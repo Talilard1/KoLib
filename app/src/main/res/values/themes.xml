@@ -15,10 +15,5 @@
         <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
     </style>
 
-    <!-- While the app starts: the dark the opening animation begins from. -->
-    <style name="Theme.KoLib.Starting">
-        <item name="android:windowBackground">@color/opening_night</item>
-    </style>
-    <!-- While the app starts, with the opening animation off (Android 12 and later show the mark). -->
-    <style name="Theme.KoLib.Starting.Mark" />
+    <!-- While the app starts: see themes_starting.xml. -->
 </resources>

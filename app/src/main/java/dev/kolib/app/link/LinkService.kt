@@ -12,7 +12,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import dev.kolib.app.KoLibApp
-import dev.kolib.app.MainActivity
+import dev.kolib.app.KoLibActivity
 import dev.kolib.app.R
 import dev.kolib.app.log.AppLog
 import dev.kolib.app.tr
@@ -57,7 +57,7 @@ class LinkService : Service() {
             here: List<Pair<String, Int?>> = emptyList(),
         ): android.app.Notification {
             val open = PendingIntent.getActivity(
-                context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                context, 0, Intent(context, KoLibActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val b = NotificationCompat.Builder(context, CHANNEL)

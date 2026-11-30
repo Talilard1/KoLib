@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/icons/starting_screens.py: change it there. -->
+<resources>
+    <!-- While KoLib starts, before it has told Android which look's to show (or before Android 13): black. -->
+    <style name="Theme.KoLib.Starting">
+        <item name="android:windowBackground">@color/starting_black</item>
+    </style>
+    <!-- What KoLib asked for before 3.6 with the opening off: black now too. -->
+    <style name="Theme.KoLib.Starting.Mark" />
+    <style name="Theme.KoLib.Starting.Open" />
+    <style name="Theme.KoLib.Starting.Look" />
+    <style name="Theme.KoLib.Starting.Open.System">
+        <item name="android:windowBackground">@color/starting_open_system</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.System">
+        <item name="android:windowBackground">@color/starting_look_system</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Light">
+        <item name="android:windowBackground">@color/starting_open_light</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Light">
+        <item name="android:windowBackground">@color/starting_look_light</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Dark">
+        <item name="android:windowBackground">@color/starting_open_dark</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Dark">
+        <item name="android:windowBackground">@color/starting_look_dark</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Oled">
+        <item name="android:windowBackground">@color/starting_open_oled</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Oled">
+        <item name="android:windowBackground">@color/starting_look_oled</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Bookcase">
+        <item name="android:windowBackground">@color/starting_open_bookcase</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Bookcase">
+        <item name="android:windowBackground">@color/starting_look_bookcase</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.BookcaseDark">
+        <item name="android:windowBackground">@color/starting_open_bookcase_dark</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.BookcaseDark">
+        <item name="android:windowBackground">@color/starting_look_bookcase_dark</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.CleanLight">
+        <item name="android:windowBackground">@color/starting_open_clean_light</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.CleanLight">
+        <item name="android:windowBackground">@color/starting_look_clean_light</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.CleanDark">
+        <item name="android:windowBackground">@color/starting_open_clean_dark</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.CleanDark">
+        <item name="android:windowBackground">@color/starting_look_clean_dark</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Manuscript">
+        <item name="android:windowBackground">@color/starting_open_manuscript</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Manuscript">
+        <item name="android:windowBackground">@color/starting_look_manuscript</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Romance">
+        <item name="android:windowBackground">@color/starting_open_romance</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Romance">
+        <item name="android:windowBackground">@color/starting_look_romance</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Cinema">
+        <item name="android:windowBackground">@color/starting_open_cinema</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Cinema">
+        <item name="android:windowBackground">@color/starting_look_cinema</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Terminal">
+        <item name="android:windowBackground">@color/starting_open_terminal</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Terminal">
+        <item name="android:windowBackground">@color/starting_look_terminal</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Starship">
+        <item name="android:windowBackground">@color/starting_open_starship</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Starship">
+        <item name="android:windowBackground">@color/starting_look_starship</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Hologram">
+        <item name="android:windowBackground">@color/starting_open_hologram</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Hologram">
+        <item name="android:windowBackground">@color/starting_look_hologram</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Relic">
+        <item name="android:windowBackground">@color/starting_open_relic</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Relic">
+        <item name="android:windowBackground">@color/starting_look_relic</item>
+    </style>
+</resources>

@@ -12,7 +12,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import dev.kolib.app.KoLibApp
-import dev.kolib.app.MainActivity
+import dev.kolib.app.KoLibActivity
 import dev.kolib.app.R
 import dev.kolib.app.log.AppLog
 import dev.kolib.app.tr
@@ -55,7 +55,7 @@ class AiAnswerService : Service() {
                     nm.createNotificationChannel(NotificationChannel(READY, tr("AI answers"), NotificationManager.IMPORTANCE_DEFAULT))
                 }
                 val open = PendingIntent.getActivity(
-                    context, 1, Intent(context, MainActivity::class.java).setAction(ACTION_OPEN).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                    context, 1, Intent(context, KoLibActivity::class.java).setAction(ACTION_OPEN).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
                 val text = cleanAnswer(answer).replace(Regex("\\s+"), " ").trim()
@@ -94,7 +94,7 @@ class AiAnswerService : Service() {
         }
         try {
             val open = PendingIntent.getActivity(
-                this, 0, Intent(this, MainActivity::class.java).setAction(ACTION_OPEN).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                this, 0, Intent(this, KoLibActivity::class.java).setAction(ACTION_OPEN).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             // No hurry to show it: most answers are done before Android would.

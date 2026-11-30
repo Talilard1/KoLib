@@ -3873,5 +3873,12 @@
 "Getting the model ready…",
 "Please wait: this takes a few moments.",
 "Runs AI models on the device, with the libraries it includes.",
-"© 2023–2026 The ggml authors"
+"© 2023–2026 The ggml authors",
+"App icon",
+"The home screen can take a moment to show the new icon, and on some phones KoLib has to be put back on it from the apps screen. Notifications may keep the white one.",
+"The first time, KoLib closes and opens again to change its icon.",
+"On some phones, KoLib has to be put back on the home screen from the apps screen after a change. Notifications may keep the white icon.",
+"Change icon",
+"Choose the app icon",
+"KoLib's icon is white now. In Settings, under Look, you can choose it in the colours of any look, not just the one you use. Bookcase's is the old icon."
 ]

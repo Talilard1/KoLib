@@ -92,7 +92,7 @@ class ReaderActivityTest {
     @Test
     fun theLibraryStaysInUseWithAReaderOverIt() {
         val id = add("garden-${UUID.randomUUID()}.epub", TestBooks.garden(File(app.cacheDir, "garden-${UUID.randomUUID()}.epub")))
-        val main = Robolectric.buildActivity(MainActivity::class.java, Intent(Intent.ACTION_MAIN)).setup()
+        val main = Robolectric.buildActivity(KoLibActivity::class.java, Intent(Intent.ACTION_MAIN)).setup()
         idle()
         assertTrue(app.inUse.value)
         // The reader opens over the library's screen, which stops: KoLib is still in use.

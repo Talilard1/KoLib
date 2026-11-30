@@ -21,7 +21,7 @@ class MainActivityStartTest {
         val app = ApplicationProvider.getApplicationContext<KoLibApp>()
         app.themeSettings.setOpening(opening)
         val launch = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val controller = Robolectric.buildActivity(MainActivity::class.java, launch).setup()
+        val controller = Robolectric.buildActivity(KoLibActivity::class.java, launch).setup()
         val activity = controller.get()
         // Through the whole opening and out the other side.
         repeat(75) {

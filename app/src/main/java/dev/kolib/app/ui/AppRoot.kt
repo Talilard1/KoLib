@@ -1605,6 +1605,8 @@ fun LookDialog(
             })
             val look: @Composable ColumnScope.() -> Unit = {
                 Box(Modifier.padding(4.dp)) { dev.kolib.app.ui.theme.ThemePicker(current, onPick) }
+                // The icon on the home screen, chosen apart from the look.
+                dev.kolib.app.ui.theme.AppIconLine(Modifier.padding(top = 4.dp))
                 if (onOpening != null) Column(Modifier.padding(top = 8.dp)) {
                     SwitchLine(tr("Opening animation"), tr("Plays after each update. Tap it to skip."), opening, onOpening)
                     if (onOpeningEveryTime != null) SwitchLine(

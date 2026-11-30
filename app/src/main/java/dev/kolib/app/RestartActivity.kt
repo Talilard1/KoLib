@@ -20,7 +20,7 @@ class RestartActivity : Activity() {
         Handler(Looper.getMainLooper()).postDelayed({
             if (pid > 0) Process.killProcess(pid)
             startActivity(
-                Intent(this, MainActivity::class.java)
+                Intent(this, KoLibActivity::class.java)
                     .setAction(ACTION_RESTARTED)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             )
@@ -32,7 +32,7 @@ class RestartActivity : Activity() {
     companion object {
         private const val PID = "pid"
 
-        /** What MainActivity is started with after starting again: no opening, nothing to add. */
+        /** What KoLibActivity is started with after starting again: no opening, nothing to add. */
         const val ACTION_RESTARTED = "dev.kolib.app.RESTARTED"
 
         fun restart(activity: Activity) {

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/icons/starting_screens.py: change it there. -->
+<resources>
+    <color name="starting_black">#FF000000</color>
+    <color name="starting_open_system">#FF1E120B</color>
+    <color name="starting_look_system">#FFFBF7EF</color>
+    <color name="starting_open_light">#FF1E120B</color>
+    <color name="starting_look_light">#FFFBF7EF</color>
+    <color name="starting_open_dark">#FF1E120B</color>
+    <color name="starting_look_dark">#FF1A110B</color>
+    <color name="starting_open_oled">#FF000000</color>
+    <color name="starting_look_oled">#FF000000</color>
+    <color name="starting_open_bookcase">#FF170D06</color>
+    <color name="starting_look_bookcase">#FF2A1B12</color>
+    <color name="starting_open_bookcase_dark">#FF1E120B</color>
+    <color name="starting_look_bookcase_dark">#FF1A110B</color>
+    <color name="starting_open_clean_light">#FF0A0D14</color>
+    <color name="starting_look_clean_light">#FFF3F3F6</color>
+    <color name="starting_open_clean_dark">#FF0A0D14</color>
+    <color name="starting_look_clean_dark">#FF0B0B0D</color>
+    <color name="starting_open_manuscript">#FF1C0806</color>
+    <color name="starting_look_manuscript">#FFF2E6CC</color>
+    <color name="starting_open_romance">#FF1E0710</color>
+    <color name="starting_look_romance">#FFFCF2F1</color>
+    <color name="starting_open_cinema">#FF080506</color>
+    <color name="starting_look_cinema">#FF0A0A0C</color>
+    <color name="starting_open_terminal">#FF020604</color>
+    <color name="starting_look_terminal">#FF030806</color>
+    <color name="starting_open_starship">#FF070B13</color>
+    <color name="starting_look_starship">#FF0A0F18</color>
+    <color name="starting_open_hologram">#FF02070F</color>
+    <color name="starting_look_hologram">#FF030A14</color>
+    <color name="starting_open_relic">#FF0C0E0D</color>
+    <color name="starting_look_relic">#FF0F1211</color>
+</resources>

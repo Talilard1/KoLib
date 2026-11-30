@@ -547,6 +547,11 @@ class PhoneShots {
         )
     }
 
+    /** Choosing the app icon, the Bookcase one on (and Relic tapped, to change to). */
+    @Test @Config(qualifiers = PHONE) fun appIconChoices() = shot("p114_app_icons", ThemeChoice.BOOKCASE) {
+        dev.kolib.app.ui.theme.AppIconPicker(dev.kolib.app.ui.theme.AppIcon.BOOKCASE, onPick = {}, onDismiss = {})
+    }
+
     /** Settings: a page of their own on a phone held sideways and on a tablet, as on a phone upright. */
     @Test @Config(qualifiers = SIDEWAYS) fun settingsSideways() = settingsShot("p96_settings_sideways")
     @Test @Config(qualifiers = TABLET_SIDEWAYS) fun settingsOnATablet() = settingsShot("p97_settings_tablet")
@@ -686,6 +691,55 @@ class PhoneShots {
             c.drawColor(0xFF2B3A55.toInt())
             icon.monochrome!!.apply { setTint(0xFFD3E4FF.toInt()); setBounds(0, 0, size, size); draw(c) }
         }
+    }
+
+    /** Every app icon to choose from, as Android draws them, in a row of five: for looking over. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun appIcons() {
+        val size = 192
+        val gap = 24
+        val icons = dev.kolib.app.ui.theme.AppIcon.entries
+        val bmp = android.graphics.Bitmap.createBitmap(5 * (size + gap) + gap, ((icons.size + 4) / 5) * (size + gap) + gap, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        c.drawColor(0xFF6F7378.toInt())
+        icons.forEachIndexed { i, icon ->
+            val x = gap + (i % 5) * (size + gap)
+            val y = gap + (i / 5) * (size + gap)
+            context.getDrawable(icon.icon)!!.apply { setBounds(x, y, x + size, y + size); draw(c) }
+        }
+        out.mkdirs()
+        File(out, "p00_icons.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** What Android shows while KoLib starts, in each look: its background (and below each, the opening's dark), with no icon. */
+    @Test
+    @Config(qualifiers = PHONE, sdk = [35])
+    fun startingScreens() {
+        val w = 180
+        val h = 320
+        val gap = 16
+        val looks = dev.kolib.app.ui.theme.ThemeChoice.entries
+        val bmp = android.graphics.Bitmap.createBitmap(5 * (w + gap) + gap, ((looks.size + 4) / 5) * (h + 40 + gap) + gap, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        c.drawColor(0xFF6F7378.toInt())
+        val paint = android.graphics.Paint()
+        looks.forEachIndexed { i, look ->
+            val x = gap + (i % 5) * (w + gap)
+            val y = gap + (i / 5) * (h + 40 + gap)
+            val mark = dev.kolib.app.ui.theme.StartingScreen.style(look, opening = false)
+            paint.color = dev.kolib.app.ui.theme.StartingScreen.colourOf(context, mark)
+            c.drawRect(x.toFloat(), y.toFloat(), (x + w).toFloat(), (y + h).toFloat(), paint)
+            val a = context.obtainStyledAttributes(mark, intArrayOf(android.R.attr.windowSplashScreenAnimatedIcon))
+            val icon = a.getDrawable(0)
+            a.recycle()
+            val size = 140
+            icon?.apply { setBounds(x + (w - size) / 2, y + (h - size) / 2, x + (w + size) / 2, y + (h + size) / 2); draw(c) }
+            paint.color = dev.kolib.app.ui.theme.StartingScreen.colourOf(context, dev.kolib.app.ui.theme.StartingScreen.style(look, opening = true))
+            c.drawRect(x.toFloat(), (y + h + 6).toFloat(), (x + w).toFloat(), (y + h + 40).toFloat(), paint)
+        }
+        out.mkdirs()
+        File(out, "p00_starting.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     // ---- the reader and the text editor ----------------------------------------------------------------

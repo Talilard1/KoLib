@@ -1,13 +1,161 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/icons/starting_screens.py: change it there. -->
 <resources>
-    <!-- While the app starts: just the dark, so the opening animation carries straight on from it. -->
+    <!-- What Android shows while KoLib starts (Android 12 and later): just a colour, the dark the opening begins
+         from or the look's background. See values/themes_starting.xml and ui/theme/StartingScreen.kt. -->
     <style name="Theme.KoLib.Starting">
-        <item name="android:windowBackground">@color/opening_night</item>
-        <item name="android:windowSplashScreenBackground">@color/opening_night</item>
+        <item name="android:windowBackground">@color/starting_black</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_black</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
     </style>
-    <!-- With the opening animation off: KoLib's mark on the same dark. -->
-    <style name="Theme.KoLib.Starting.Mark">
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
+    <style name="Theme.KoLib.Starting.Open.System">
+        <item name="android:windowBackground">@color/starting_open_system</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_system</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.System">
+        <item name="android:windowBackground">@color/starting_look_system</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_system</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Light">
+        <item name="android:windowBackground">@color/starting_open_light</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_light</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Light">
+        <item name="android:windowBackground">@color/starting_look_light</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_light</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Dark">
+        <item name="android:windowBackground">@color/starting_open_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Dark">
+        <item name="android:windowBackground">@color/starting_look_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Oled">
+        <item name="android:windowBackground">@color/starting_open_oled</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_oled</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Oled">
+        <item name="android:windowBackground">@color/starting_look_oled</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_oled</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Bookcase">
+        <item name="android:windowBackground">@color/starting_open_bookcase</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_bookcase</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Bookcase">
+        <item name="android:windowBackground">@color/starting_look_bookcase</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_bookcase</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.BookcaseDark">
+        <item name="android:windowBackground">@color/starting_open_bookcase_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_bookcase_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.BookcaseDark">
+        <item name="android:windowBackground">@color/starting_look_bookcase_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_bookcase_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.CleanLight">
+        <item name="android:windowBackground">@color/starting_open_clean_light</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_clean_light</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.CleanLight">
+        <item name="android:windowBackground">@color/starting_look_clean_light</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_clean_light</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.CleanDark">
+        <item name="android:windowBackground">@color/starting_open_clean_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_clean_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.CleanDark">
+        <item name="android:windowBackground">@color/starting_look_clean_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_clean_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Manuscript">
+        <item name="android:windowBackground">@color/starting_open_manuscript</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_manuscript</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Manuscript">
+        <item name="android:windowBackground">@color/starting_look_manuscript</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_manuscript</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Romance">
+        <item name="android:windowBackground">@color/starting_open_romance</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_romance</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Romance">
+        <item name="android:windowBackground">@color/starting_look_romance</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_romance</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Cinema">
+        <item name="android:windowBackground">@color/starting_open_cinema</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_cinema</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Cinema">
+        <item name="android:windowBackground">@color/starting_look_cinema</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_cinema</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Terminal">
+        <item name="android:windowBackground">@color/starting_open_terminal</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_terminal</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Terminal">
+        <item name="android:windowBackground">@color/starting_look_terminal</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_terminal</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Starship">
+        <item name="android:windowBackground">@color/starting_open_starship</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_starship</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Starship">
+        <item name="android:windowBackground">@color/starting_look_starship</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_starship</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Hologram">
+        <item name="android:windowBackground">@color/starting_open_hologram</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_hologram</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Hologram">
+        <item name="android:windowBackground">@color/starting_look_hologram</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_hologram</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Open.Relic">
+        <item name="android:windowBackground">@color/starting_open_relic</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_open_relic</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+    </style>
+    <style name="Theme.KoLib.Starting.Look.Relic">
+        <item name="android:windowBackground">@color/starting_look_relic</item>
+        <item name="android:windowSplashScreenBackground">@color/starting_look_relic</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
     </style>
 </resources>

@@ -212,7 +212,7 @@ class ShareToDeviceActivity : ComponentActivity() {
             if (what.books) {
                 // Books are chosen in the library, in KoLib, which sends them.
                 startActivity(
-                    Intent(this, dev.kolib.app.MainActivity::class.java)
+                    Intent(this, dev.kolib.app.KoLibActivity::class.java)
                         .setAction(ACTION_SEND_BOOKS)
                         .putExtra(EXTRA_DEVICE, d.id)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

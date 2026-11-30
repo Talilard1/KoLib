@@ -240,7 +240,7 @@ class KoLibApp : Application() {
             override fun onActivityStarted(activity: android.app.Activity) {
                 started++
                 inFront = true
-                if (activity is MainActivity || activity is ReaderActivity) {
+                if (activity is KoLibActivity || activity is ReaderActivity) {
                     screensStarted++
                     inUse.value = true
                 }
@@ -251,7 +251,7 @@ class KoLibApp : Application() {
                 inFront = started > 0
                 // Out of sight, a model kept ready is let go of after a while.
                 if (!inFront) aiHub?.settle()
-                if (activity is MainActivity || activity is ReaderActivity) {
+                if (activity is KoLibActivity || activity is ReaderActivity) {
                     screensStarted = (screensStarted - 1).coerceAtLeast(0)
                     if (screensStarted == 0 && !activity.isChangingConfigurations) inUse.value = false
                 }

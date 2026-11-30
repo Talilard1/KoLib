@@ -114,9 +114,6 @@ class OpeningClock {
     val showingApp: Boolean get() = skipping || time >= Opening.REVEAL - 0.05f
 }
 
-/** The same dark brown the system shows while the app starts: the opening starts from it, so the two meet without a seam. */
-internal val StartingNight = Color(0xFF1E120B)
-
 // The colours of the look the opening is drawn in (see OpeningLook): gold on dark brown, unless another look is chosen.
 internal val OpeningNight: Color get() = OpeningColours.look.night
 internal val Glow: Color get() = OpeningColours.look.glow
@@ -131,7 +128,8 @@ internal val MarkMid: Color get() = OpeningColours.look.markMid
 
 /**
  * The opening over the app: plays once, [sound] or not, then calls [onDone]; a tap skips it. [light] is the
- * lighter version, for phones and slower devices. It's drawn in the colours of [look], the app's look.
+ * lighter version, for phones and slower devices. It's drawn in the colours of [look], the app's look, and comes in
+ * from [startedOn], what Android showed while KoLib started, when that wasn't its own dark already.
  */
 @Composable
 fun OpeningAnimation(
@@ -139,6 +137,7 @@ fun OpeningAnimation(
     light: Boolean = false,
     clock: OpeningClock = remember { OpeningClock() },
     look: dev.kolib.app.ui.theme.ThemeChoice = dev.kolib.app.ui.theme.ThemeChoice.SYSTEM,
+    startedOn: Color? = null,
     onDone: () -> Unit,
 ) {
     // Set before any of it is made: what's drawn once and kept is drawn in these colours.
@@ -236,27 +235,29 @@ fun OpeningAnimation(
             .semantics { contentDescription = tr("KoLib. Tap to skip.") }
             .pointerInput(Unit) { detectTapGestures { clock.skipping = true } }
     ) {
-        OpeningScene({ clock.time }, { fade }, light)
+        OpeningScene({ clock.time }, { fade }, light, startFrom = startedOn)
     }
 }
 
 /**
  * The opening at [time] seconds in, drawn at [alpha]: in full, or, [light], the lighter version that does
  * much less work each frame. Both are read while drawing, so each frame redraws without anything rebuilt.
+ * [startFrom]: what Android showed while KoLib started, which its dark comes in from when it's another colour.
  */
 @Composable
-fun OpeningScene(time: () -> Float, alpha: () -> Float = { 1f }, light: Boolean = false, modifier: Modifier = Modifier) {
+fun OpeningScene(time: () -> Float, alpha: () -> Float = { 1f }, light: Boolean = false, modifier: Modifier = Modifier, startFrom: Color? = null) {
     Box(modifier.fillMaxSize()) {
         if (light) LightOpening(time, alpha, Modifier) else FullOpening(time, alpha, Modifier)
-        // In another look, its dark comes in from the brown the system starts the app on, before the threads do.
-        if (OpeningColours.look.night != StartingNight) Canvas(Modifier.fillMaxSize()) {
+        // Android showed another colour (black, before it knew the look, or the look's background): the
+        // opening's dark comes in from it, before the threads do.
+        if (startFrom != null && startFrom != OpeningColours.look.night) Canvas(Modifier.fillMaxSize()) {
             val t = time()
-            if (t < START_BLEND) drawRect(StartingNight, alpha = alpha() * (1f - (t / START_BLEND).let { it * it * (3f - 2f * it) }))
+            if (t < START_BLEND) drawRect(startFrom, alpha = alpha() * (1f - (t / START_BLEND).let { it * it * (3f - 2f * it) }))
         }
     }
 }
 
-/** How long the dark of another look takes to come in from the system's, in seconds. */
+/** How long the opening's dark takes to come in from what Android showed, in seconds. */
 private const val START_BLEND = 0.4f
 
 /** The KoLib name laid out once: the whole word, and each letter on its own where the word puts it. */

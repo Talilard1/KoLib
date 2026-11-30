@@ -1,0 +1,89 @@
+@fr
+3875|Icône de l’appli
+3877|La première fois, KoLib se ferme et se rouvre pour changer d’icône.
+3878|Sur certains téléphones, il faut remettre KoLib sur l’écran d’accueil depuis l’écran des applis après un changement. Les notifications peuvent garder l’icône blanche.
+3879|Changer d’icône
+@de
+3875|App-Symbol
+3877|Beim ersten Mal schließt sich KoLib und öffnet sich wieder, um das Symbol zu ändern.
+3878|Auf manchen Handys muss KoLib nach einer Änderung vom App-Bildschirm aus wieder auf den Startbildschirm gelegt werden. Benachrichtigungen behalten vielleicht das weiße Symbol.
+3879|Symbol ändern
+@es
+3875|Icono de la app
+3877|La primera vez, KoLib se cierra y se vuelve a abrir para cambiar el icono.
+3878|En algunos teléfonos, después de un cambio hay que volver a poner KoLib en la pantalla de inicio desde la pantalla de aplicaciones. Las notificaciones pueden seguir mostrando el icono blanco.
+3879|Cambiar icono
+@it
+3875|Icona dell’app
+3877|La prima volta, KoLib si chiude e si riapre per cambiare l’icona.
+3878|Su alcuni telefoni, dopo un cambio bisogna rimettere KoLib nella schermata Home dalla schermata delle app. Le notifiche potrebbero tenere l’icona bianca.
+3879|Cambia icona
+@nl
+3875|App-pictogram
+3877|De eerste keer sluit KoLib en gaat het weer open om het pictogram te wijzigen.
+3878|Op sommige telefoons moet je KoLib na een wijziging vanuit het appscherm opnieuw op het startscherm zetten. Meldingen houden misschien het witte pictogram.
+3879|Pictogram wijzigen
+@pt
+3875|Ícone do app
+3877|Na primeira vez, o KoLib fecha e abre de novo para mudar o ícone.
+3878|Em alguns celulares, depois de uma mudança é preciso colocar o KoLib de volta na tela inicial pela tela de apps. As notificações podem continuar com o ícone branco.
+3879|Mudar ícone
+@ro
+3875|Pictograma aplicației
+3877|Prima dată, KoLib se închide și se redeschide ca să schimbe pictograma.
+3878|Pe unele telefoane, după o schimbare KoLib trebuie pus din nou pe ecranul de pornire din ecranul de aplicații. Notificările pot păstra pictograma albă.
+3879|Schimbă pictograma
+@ru
+3875|Значок приложения
+3877|В первый раз KoLib закроется и снова откроется, чтобы сменить значок.
+3878|На некоторых телефонах после смены KoLib придётся снова вынести на главный экран с экрана приложений. В уведомлениях может остаться белый значок.
+3879|Сменить значок
+@ja
+3875|アプリのアイコン
+3877|初回は、アイコンを変更するためにKoLibがいったん閉じて再び開きます。
+3878|機種によっては、変更後にアプリ画面からKoLibをホーム画面に置き直す必要があります。通知には白いアイコンが残ることがあります。
+3879|アイコンを変更
+@ko
+3875|앱 아이콘
+3877|처음 한 번은 아이콘을 바꾸기 위해 KoLib이 닫혔다가 다시 열려요.
+3878|일부 휴대폰에서는 변경 후 앱 화면에서 KoLib을 홈 화면에 다시 올려야 해요. 알림에는 흰색 아이콘이 계속 보일 수 있어요.
+3879|아이콘 변경
+@zh
+3875|应用图标
+3877|第一次更换时，KoLib 会关闭并重新打开以更换图标。
+3878|在某些手机上，更换后需要从应用列表重新把 KoLib 放到主屏幕上。通知中可能仍显示白色图标。
+3879|更换图标
+
+@fr
+3880|Choisissez l’icône de l’appli
+3881|L’icône de KoLib est blanche désormais. Dans Réglages, sous Apparence, vous pouvez la choisir aux couleurs de n’importe quel thème, pas seulement celui que vous utilisez. Celle d’Étagères est l’ancienne icône.
+@de
+3880|Wähle das App-Symbol
+3881|Das Symbol von KoLib ist jetzt weiß. In den Einstellungen unter „Aussehen“ kannst du es in den Farben jedes Aussehens wählen, nicht nur des aktuellen. Das von „Bücherregal“ ist das alte Symbol.
+@es
+3880|Elige el icono de la app
+3881|El icono de KoLib ahora es blanco. En Ajustes, en Aspecto, puedes elegirlo con los colores de cualquier tema, no solo del que usas. El de Estantería es el icono antiguo.
+@it
+3880|Scegli l’icona dell’app
+3881|L’icona di KoLib ora è bianca. In Impostazioni, sotto Aspetto, puoi sceglierla con i colori di qualsiasi tema, non solo di quello che usi. Quella di Scaffale è l’icona di prima.
+@nl
+3880|Kies het app-pictogram
+3881|Het pictogram van KoLib is nu wit. In Instellingen kun je het onder Uiterlijk in de kleuren van elk uiterlijk kiezen, niet alleen van het uiterlijk dat je gebruikt. Dat van Boekenkast is het oude pictogram.
+@pt
+3880|Escolha o ícone do app
+3881|O ícone do KoLib agora é branco. Em Configurações, em Aparência, você pode escolhê-lo nas cores de qualquer tema, não só do que você usa. O de Estante é o ícone antigo.
+@ro
+3880|Alege pictograma aplicației
+3881|Pictograma KoLib e acum albă. În Setări, la Aspect, o poți alege în culorile oricărei teme, nu doar ale celei pe care o folosești. Cea de la Bibliotecă cu rafturi e pictograma veche.
+@ru
+3880|Выберите значок приложения
+3881|Значок KoLib теперь белый. В настройках, в разделе «Внешний вид», его можно выбрать в цветах любой темы, а не только той, что у вас включена. Значок темы «Книжный шкаф» — прежний.
+@ja
+3880|アプリのアイコンを選べます
+3881|KoLibのアイコンは白になりました。設定の「見た目」で、使っているものに限らず、どの見た目の色合いのアイコンにも変えられます。「本棚」のアイコンは以前のものです。
+@ko
+3880|앱 아이콘을 고를 수 있어요
+3881|KoLib 아이콘이 이제 흰색이에요. 설정의 '모습'에서 사용 중인 테마뿐 아니라 어떤 테마 색의 아이콘이든 고를 수 있어요. '책장' 아이콘이 예전 아이콘이에요.
+@zh
+3880|选择应用图标
+3881|KoLib 的图标现在是白色的。在“设置”的“外观”中，可以选用任意外观配色的图标，不必与你使用的外观相同。“书柜”的图标就是原来的图标。

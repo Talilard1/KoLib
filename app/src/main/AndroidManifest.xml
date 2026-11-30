@@ -81,21 +81,14 @@
             android:name="libOpenCL.so"
             android:required="false" />
 
+        <!-- The app's screen. It's opened from the home screen through one of the icons below. -->
         <activity
-            android:name=".MainActivity"
+            android:name=".KoLibActivity"
             android:theme="@style/Theme.KoLib.Starting"
             android:exported="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
             <!-- "Share" a book to the app, or open one with it, to add it to the library. Plain text and
                  web pages aren't listed: KoLib would be offered for every one, though it takes them from the file picker. -->
             <intent-filter android:label="@string/add_to_library">
@@ -138,6 +131,268 @@
             </intent-filter>
         </activity>
 
+        <!-- KoLib's icon on the home screen: one of these, chosen in Settings (see ui/theme/AppIcons.kt), the others
+             off. The one KoLib is installed with has the name the app's screen had before there was a choice, so home
+             screens keep it through the update; .icon.White is the same icon, for going back to it once that one's been
+             turned off (the others are only ever put back to off as here, as Android closes KoLib's window when the
+             one it was opened from is turned off). Each carries the shortcuts: Android takes them from the one that's on. -->
+        <activity-alias
+            android:name=".MainActivity"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.White"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Light"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_light"
+            android:roundIcon="@mipmap/ic_launcher_light"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Dark"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_dark"
+            android:roundIcon="@mipmap/ic_launcher_dark"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Oled"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_oled"
+            android:roundIcon="@mipmap/ic_launcher_oled"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Bookcase"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_bookcase"
+            android:roundIcon="@mipmap/ic_launcher_bookcase"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.BookcaseDark"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_bookcase_dark"
+            android:roundIcon="@mipmap/ic_launcher_bookcase_dark"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.CleanLight"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_clean_light"
+            android:roundIcon="@mipmap/ic_launcher_clean_light"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.CleanDark"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_clean_dark"
+            android:roundIcon="@mipmap/ic_launcher_clean_dark"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Manuscript"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_manuscript"
+            android:roundIcon="@mipmap/ic_launcher_manuscript"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Romance"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_romance"
+            android:roundIcon="@mipmap/ic_launcher_romance"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Cinema"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_cinema"
+            android:roundIcon="@mipmap/ic_launcher_cinema"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Terminal"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_terminal"
+            android:roundIcon="@mipmap/ic_launcher_terminal"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Starship"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_starship"
+            android:roundIcon="@mipmap/ic_launcher_starship"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Hologram"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_hologram"
+            android:roundIcon="@mipmap/ic_launcher_hologram"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Relic"
+            android:targetActivity=".KoLibActivity"
+            android:icon="@mipmap/ic_launcher_relic"
+            android:roundIcon="@mipmap/ic_launcher_relic"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Each paired device at the top of other apps' Share (and in KoLib's shortcuts). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+
         <!-- The readers, on a screen of their own, as Mihon's reader is: turned the way they're to be read as they open,
              and made anew as they turn (no configChanges). -->
         <activity
@@ -151,7 +406,7 @@
              while such an app is installed: otherwise Android would ask about KoLib each time the Kobo connects. -->
         <activity-alias
             android:name=".KoboConnected"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".KoLibActivity"
             android:label="@string/app_name"
             android:enabled="false"
             android:exported="true">

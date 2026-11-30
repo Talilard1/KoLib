@@ -80,7 +80,7 @@ class UsbHandlersTest {
         val alias = ComponentName(context.packageName, "dev.kolib.app.KoboConnected")
         // In the manifest, off to begin with, and for any device from Kobo.
         val info = pm.getActivityInfo(alias, PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.GET_META_DATA)
-        assertEquals("dev.kolib.app.MainActivity", info.targetActivity)
+        assertEquals("dev.kolib.app.KoLibActivity", info.targetActivity)
         val parser = info.loadXmlMetaData(pm, UsbManager.ACTION_USB_DEVICE_ATTACHED)!!
         val f = UsbHandlers.readFilters(parser)
         assertEquals(listOf(UsbFilter(vendorId = 0x2237)), f)

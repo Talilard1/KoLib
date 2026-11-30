@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.NewReleases
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Image
@@ -81,6 +82,7 @@ object WhatsNew {
             Note(Icons.Outlined.AutoStories, tr("Lore"), tr("Select a name or word and tap Lore: who or what it is in the story so far, and where it first came up. It only goes by what you've read, so it gives nothing away.")),
             Note(Icons.Outlined.Image, tr("Pictures and comic pages"), tr("Ask the AI about a picture in a book, or a page of a comic.")),
             Note(Icons.Outlined.EditNote, tr("Your own instructions"), tr("Write the chat's instructions from scratch. The library's chat leaves your book list out unless you want it, and keeps to what you've told it.")),
+            Note(Icons.Outlined.Palette, tr("Choose the app icon"), tr("KoLib's icon is white now. In Settings, under Look, you can choose it in the colours of any look, not just the one you use. Bookcase's is the old icon.")),
         )
         "3.5", "3.5.1" -> listOf(
             Note(

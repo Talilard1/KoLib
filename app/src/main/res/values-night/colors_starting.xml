@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/icons/starting_screens.py: change it there. -->
+<resources>
+    <color name="starting_look_system">#FF1A110B</color>
+</resources>

@@ -12,7 +12,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import dev.kolib.app.KoLibApp
-import dev.kolib.app.MainActivity
+import dev.kolib.app.KoLibActivity
 import dev.kolib.app.R
 import dev.kolib.app.log.AppLog
 import dev.kolib.app.tr
@@ -96,7 +96,7 @@ class AiDownloadService : Service() {
     private fun notification(s: Map<String, AiDownload>): android.app.Notification {
         val entry = s.entries.firstOrNull { it.value.error == null }
         val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            this, 0, Intent(this, KoLibActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val b = NotificationCompat.Builder(this, CHANNEL)

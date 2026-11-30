@@ -28,8 +28,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 
-class MainActivity : ComponentActivity() {
+class KoLibActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
     private val libraryVm: LibraryViewModel by viewModels()
 
@@ -82,8 +84,14 @@ class MainActivity : ComponentActivity() {
         val playOpening = savedInstanceState == null && themes.openingDue(installed) &&
             (intent?.action == null || intent?.action == Intent.ACTION_MAIN)
         if (playOpening) themes.openingPlayed(installed)
-        // The starting screen is for the next start: the opening's own, when it's to play each time.
-        matchStartingScreen(themes.opening.value && themes.openingEveryTime.value)
+        // What Android showed while KoLib started this time, which the opening carries on from; then what it's to show
+        // from the next start on, in the look chosen: the opening's own dark, when it's to play each time, or the look's background.
+        val startedOn = androidx.compose.ui.graphics.Color(dev.kolib.app.ui.theme.StartingScreen.shown(this))
+        lifecycleScope.launch {
+            combine(themes.choice, themes.opening, themes.openingEveryTime) { look, opening, everyTime -> look to (opening && everyTime) }
+                .distinctUntilChanged()
+                .collect { (look, opening) -> dev.kolib.app.ui.theme.StartingScreen.set(this@KoLibActivity, look, opening) }
+        }
         // The Kobo is looked for, and the link to other devices kept up, while KoLib is in use: the library or a reader.
         lifecycleScope.launch { app.inUse.collect { inUse(it) } }
         // Looking for devices the whole time KoLib is open, turned on or off while it is.
@@ -109,15 +117,9 @@ class MainActivity : ComponentActivity() {
                     AppRoot(
                         vm, libraryVm, theme = theme, onTheme = themes::set,
                         opening = opening,
-                        onOpening = { on ->
-                            themes.setOpening(on)
-                            matchStartingScreen(on && openingEveryTime)
-                        },
+                        onOpening = themes::setOpening,
                         openingEveryTime = openingEveryTime,
-                        onOpeningEveryTime = { on ->
-                            themes.setOpeningEveryTime(on)
-                            matchStartingScreen(opening && on)
-                        },
+                        onOpeningEveryTime = themes::setOpeningEveryTime,
                         openingSound = openingSound,
                         onOpeningSound = themes::setOpeningSound,
                         openingLight = openingLight,
@@ -140,19 +142,7 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 }
-                if (showOpening) OpeningAnimation(sound = openingSound, light = openingLight, clock = clock, look = theme) { showOpening = false }
-            }
-        }
-    }
-
-    /**
-     * What Android shows while the app starts, from the next start on (Android 13 and later): just the
-     * dark the opening begins from, or, with the opening off, KoLib's mark on it.
-     */
-    private fun matchStartingScreen(opening: Boolean) {
-        if (Build.VERSION.SDK_INT >= 33) {
-            runCatching {
-                splashScreen.setSplashScreenTheme(if (opening) R.style.Theme_KoLib_Starting else R.style.Theme_KoLib_Starting_Mark)
+                if (showOpening) OpeningAnimation(sound = openingSound, light = openingLight, clock = clock, look = theme, startedOn = startedOn) { showOpening = false }
             }
         }
     }

@@ -8,6 +8,6 @@
     </style>
     <!-- With the opening animation off: KoLib's mark on the same dark. -->
     <style name="Theme.KoLib.Starting.Mark">
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
     </style>
 </resources>

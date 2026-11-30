@@ -1,12 +1,16 @@
 package dev.kolib.app.ai
 
 import dev.kolib.app.log.AppLog
+import dev.kolib.app.tr
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-/** A question and its answer in a chat, and where it was asked: a book's title, or nothing for the library. */
-data class SavedTurn(val question: String, val answer: String, val where: String)
+/**
+ * A question and its answer in a chat, and where it was asked: a book's title, or nothing for the library; and the
+ * pages online the answer came from (their titles and addresses), if it looked anything up.
+ */
+data class SavedTurn(val question: String, val answer: String, val where: String, val sources: List<Pair<String, String>> = emptyList())
 
 /** A chat that's been kept: what it's called (its first question), when it was last added to, and how long it is. */
 data class SavedChat(val id: String, val title: String, val changedAt: Long, val questions: Int)
@@ -27,7 +31,13 @@ class ChatStore(private val dir: File) {
 
     fun load(id: String): List<SavedTurn>? = try {
         val turns = JSONObject(file(id).readText()).optJSONArray("turns") ?: JSONArray()
-        (0 until turns.length()).mapNotNull { i -> turns.optJSONObject(i)?.let { SavedTurn(it.optString("q"), it.optString("a"), it.optString("where")) } }
+        (0 until turns.length()).mapNotNull { i ->
+            turns.optJSONObject(i)?.let {
+                val s = it.optJSONArray("s")
+                val sources = (0 until (s?.length() ?: 0)).mapNotNull { j -> s?.optJSONObject(j)?.let { o -> o.optString("t") to o.optString("u") } }
+                SavedTurn(it.optString("q"), it.optString("a"), it.optString("where"), sources)
+            }
+        }
     } catch (e: Exception) {
         null
     }
@@ -38,7 +48,16 @@ class ChatStore(private val dir: File) {
         try {
             dir.mkdirs()
             val o = JSONObject().put("title", title(turns)).put("changedAt", now)
-                .put("turns", JSONArray(turns.map { JSONObject().put("q", it.question).put("a", it.answer).put("where", it.where) }))
+                .put(
+                    "turns",
+                    JSONArray(
+                        turns.map { t ->
+                            JSONObject().put("q", t.question).put("a", t.answer).put("where", t.where).apply {
+                                if (t.sources.isNotEmpty()) put("s", JSONArray(t.sources.map { (title, url) -> JSONObject().put("t", title).put("u", url) }))
+                            }
+                        },
+                    ),
+                )
             val part = File(dir, "$id.json.part")
             part.writeText(o.toString())
             if (!part.renameTo(file(id))) {
@@ -120,52 +139,113 @@ object LibraryAi {
      * and the [books] (the ones on the screen first). The same for every question while the screen stays as it
      * is, so the model keeps it read from one question to the next. Returns it, and how many books it lists.
      */
-    fun context(engine: AiEngine, books: List<Shelved>, screen: String, answerIn: String, instructions: String = ""): Pair<AiMessage, Int> {
+    fun context(engine: AiEngine, books: List<Shelved>, screen: String, answerIn: String, instructions: String = "", online: Boolean = false): Pair<AiMessage, Int> {
         val (list, left) = shelf(books, room(engine), engine::countTokens)
-        return Prompts.librarySystem(books.size, answerIn, instructions, screen, list, left) to books.size - left
-    }
-
-    /** What's read ahead while a question is typed in the library: its context and the conversation so far. */
-    fun ahead(engine: AiEngine, history: MutableList<AiMessage>, books: List<Shelved>, screen: String, answerIn: String, instructions: String = ""): List<AiMessage> {
-        val system = context(engine, books, screen, answerIn, instructions).first
-        return listOf(system) + BookAi.fitHistory(engine, system, history, AHEAD_ROOM)
+        return Prompts.librarySystem(books.size, answerIn, instructions, screen, list, left, online = online) to books.size - left
     }
 
     /**
-     * Answers [question] about the reader's library, whose [books] are given with the ones on the [screen] first.
-     * [history] is the conversation so far, and gets this question and its answer added.
+     * What a question in the library is asked with: the model's instructions (with the list of books, if [listAll]),
+     * how many books they list, and the tools it's offered: a way to look through the books where it isn't told
+     * them, and [web]'s where it may look things up online. Only a model that can use tools is offered any.
+     */
+    private fun setting(
+        engine: AiEngine, books: List<Shelved>, screen: String, answerIn: String, instructions: String, listAll: Boolean, web: List<AiTool>,
+    ): Triple<AiMessage, Int, List<AiTool>> {
+        val look = !listAll && engine.canUseTools
+        val online = web.isNotEmpty() && engine.canUseTools
+        val (system, listed) = if (listAll) context(engine, books, screen, answerIn, instructions, online)
+        else Prompts.librarySystem(books.size, answerIn, instructions, screen, listed = false, canLook = look, online = online) to 0
+        val tools = (if (look) listOf(findBooks(books, engine)) else emptyList()) + (if (online) web else emptyList())
+        return Triple(system, listed, tools)
+    }
+
+    /**
+     * What's read ahead while a question is typed in the library: its context and the conversation so far, and the
+     * tools it'll be offered (see [answer]: [web] are the online ones, only their shape matters here).
+     */
+    fun ahead(
+        engine: AiEngine, history: MutableList<AiMessage>, books: List<Shelved>, screen: String, answerIn: String, instructions: String = "",
+        listAll: Boolean = true, web: List<AiTool> = emptyList(),
+    ): Pair<List<AiMessage>, List<AiTool>> {
+        val (system, _, tools) = setting(engine, books, screen, answerIn, instructions, listAll, web)
+        return (listOf(system) + BookAi.fitHistory(engine, system, history, AHEAD_ROOM)) to tools
+    }
+
+    /**
+     * The model's way of looking through the library, for when it isn't shown the list: the books with words
+     * asked for, or (with none) as much of the whole list as fits.
+     */
+    fun findBooks(books: List<Shelved>, engine: AiEngine): AiTool = AiTool(
+        "find_books",
+        "Looks through the reader's library (their own books). With words, finds the books whose title, author, series or tags have " +
+            "them; without, gives the whole list, as much of it as fits. Use it for any question about the reader's own books.",
+        org.json.JSONObject().put("type", "object").put(
+            "properties",
+            org.json.JSONObject().put("words", org.json.JSONObject().put("type", "string").put("description", "A title, author, series or tag to look for. Leave it out for the whole list.")),
+        ),
+        doing = { tr("Looking through your books…") },
+        run = { args ->
+            val words = args.optString("words").trim()
+            if (words.isEmpty()) {
+                val (list, left) = shelf(books, room(engine), engine::countTokens)
+                if (list.isBlank()) "The library is empty." else list + (if (left > 0) "(and $left more not listed)" else "")
+            } else {
+                matching(books, 0, words, room(engine), engine::countTokens).ifBlank { "No books in the library match “$words”." }
+            }
+        },
+    )
+
+    /**
+     * Answers [question] about the reader's library, whose [books] are given with the ones on the [screen] first:
+     * told them all ([listAll]), or told only of the ones the question names, with a way to look through the rest.
+     * [web] are the tools for looking things up online, where the user lets it. [history] is the conversation so
+     * far, and gets this question and its answer added.
      */
     fun answer(
         engine: AiEngine, history: MutableList<AiMessage>, question: String, books: List<Shelved>, answerIn: String,
-        instructions: String = "", screen: String = "", onProgress: (Float) -> Unit = {}, onText: (String) -> Unit,
+        instructions: String = "", screen: String = "", listAll: Boolean = true, web: List<AiTool> = emptyList(),
+        onProgress: (Float) -> Unit = {}, onDoing: (String) -> Unit = {}, onTake: () -> Unit = {}, onText: (String) -> Unit,
     ): AiEnd {
-        val (system, listed) = context(engine, books, screen, answerIn, instructions)
-        val more = matching(books, listed, question, minOf(600, engine.contextTokens / 8), engine::countTokens)
-        return converse(engine, history, system, Prompts.libraryQuestion(question, more), question, onProgress, onText)
+        val (system, listed, tools) = setting(engine, books, screen, answerIn, instructions, listAll, web)
+        val asked = Prompts.libraryQuestion(question, matching(books, listed, question, minOf(600, engine.contextTokens / 8), engine::countTokens))
+        return converse(engine, history, system, asked, question, tools, onProgress, onDoing, onTake, onText)
     }
 
     /**
      * Answers [question] from what the model knows, without being shown anything: for a question asked in a
-     * book ([title] by [author]) with the reading of it turned off.
+     * book ([title] by [author]) with the reading of it turned off. [web]: as for [answer].
      */
     fun plain(
         engine: AiEngine, history: MutableList<AiMessage>, question: String, title: String, author: String?, answerIn: String,
-        instructions: String = "", onProgress: (Float) -> Unit = {}, onText: (String) -> Unit,
-    ): AiEnd = converse(engine, history, Prompts.plainSystem(title, author, answerIn, instructions), AiMessage.user("Question: " + question.trim()), question, onProgress, onText)
+        instructions: String = "", web: List<AiTool> = emptyList(), onProgress: (Float) -> Unit = {}, onDoing: (String) -> Unit = {},
+        onTake: () -> Unit = {}, onText: (String) -> Unit,
+    ): AiEnd {
+        val tools = if (engine.canUseTools) web else emptyList()
+        return converse(
+            engine, history, Prompts.plainSystem(title, author, answerIn, instructions, tools.isNotEmpty()), AiMessage.user("Question: " + question.trim()),
+            question, tools, onProgress, onDoing, onTake, onText,
+        )
+    }
 
-    /** What's read ahead for a question in a book with the reading of it turned off. */
-    fun plainAhead(engine: AiEngine, history: MutableList<AiMessage>, title: String, author: String?, answerIn: String, instructions: String = ""): List<AiMessage> {
-        val system = Prompts.plainSystem(title, author, answerIn, instructions)
-        return listOf(system) + BookAi.fitHistory(engine, system, history, AHEAD_ROOM)
+    /** What's read ahead for a question in a book with the reading of it turned off, and the tools it'll be offered. */
+    fun plainAhead(
+        engine: AiEngine, history: MutableList<AiMessage>, title: String, author: String?, answerIn: String, instructions: String = "",
+        web: List<AiTool> = emptyList(),
+    ): Pair<List<AiMessage>, List<AiTool>> {
+        val tools = if (engine.canUseTools) web else emptyList()
+        val system = Prompts.plainSystem(title, author, answerIn, instructions, tools.isNotEmpty())
+        return (listOf(system) + BookAi.fitHistory(engine, system, history, AHEAD_ROOM)) to tools
     }
 
     private fun converse(
-        engine: AiEngine, history: MutableList<AiMessage>, system: AiMessage, asked: AiMessage, question: String,
-        onProgress: (Float) -> Unit, onText: (String) -> Unit,
+        engine: AiEngine, history: MutableList<AiMessage>, system: AiMessage, asked: AiMessage, question: String, tools: List<AiTool>,
+        onProgress: (Float) -> Unit, onDoing: (String) -> Unit, onTake: () -> Unit, onText: (String) -> Unit,
     ): AiEnd {
         BookAi.fitHistory(engine, system, history, engine.countTokens(asked.content))
         val said = StringBuilder()
-        val end = engine.generate(listOf(system) + history + asked, ANSWER, 0.5f, onProgress) { said.append(it); onText(it) }
+        val end = if (tools.isEmpty()) engine.generate(listOf(system) + history + asked, ANSWER, 0.5f, onProgress) { said.append(it); onText(it) }
+        else ToolChat.answer(engine, listOf(system) + history + asked, tools, ANSWER, 0.5f, onProgress, onDoing, { said.clear(); onTake() }) { said.append(it); onText(it) }
         if (end == AiEnd.DONE || end == AiEnd.LENGTH) {
             history += AiMessage.user("Question: " + question.trim())
             history += AiMessage.assistant(cleanAnswer(said.toString()))

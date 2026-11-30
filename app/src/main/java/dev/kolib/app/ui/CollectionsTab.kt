@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.SearchOff
 
 /** Key used for the "not in any collection" entry. */
 const val NO_COLLECTION_KEY = "\u0000none"
@@ -106,7 +107,7 @@ fun CollectionsTab(
         books = { onBack ->
             selected?.let { entry ->
                 CollectionBooks(
-                    view, live, entry, extras, book?.contentId, onBack, browse.collectionScroll.grid(entry.key),
+                    view, live, entry, extras, browse, book?.contentId, onBack, browse.collectionScroll.grid(entry.key),
                     onOpenBook = { browse.collectionBookId = it }, onAddToLibrary = onAddToLibrary,
                     mode = browse.mode, onMode = { browse.mode = it },
                 )
@@ -147,6 +148,7 @@ private fun CollectionBooks(
     live: Boolean,
     entry: CollectionEntry,
     extras: KoboExtras,
+    browse: BrowseState,
     selectedId: String?,
     onBack: (() -> Unit)?,
     gridState: LazyGridState,
@@ -155,7 +157,21 @@ private fun CollectionBooks(
     mode: dev.kolib.app.ui.components.ShelfMode = dev.kolib.app.ui.components.ShelfMode.COMFORTABLE,
     onMode: (dev.kolib.app.ui.components.ShelfMode) -> Unit = {},
 ) {
-    val notInLibrary = entry.books.filter { it.isSideloaded && !extras.inLibrary(it) }
+    // The collection's books in the Kobo's order, through the Collections tab's own filters.
+    val books = remember(
+        entry, extras, browse.sort, browse.descending, browse.collectionSource, browse.collectionStatus, browse.collectionInLibrary,
+        browse.collectionTags, browse.collectionTagsMatchAll,
+    ) {
+        BookSorting.filter(
+            entry.books, view.snapshot.collectionsByBook, "", browse.collectionSource, browse.collectionStatus, browse.sort, browse.descending,
+            tags = browse.collectionTags, tagsMatchAll = browse.collectionTagsMatchAll, extras = extras, inLibrary = browse.collectionInLibrary,
+        )
+    }
+    val notInLibrary = books.filter { it.isSideloaded && !extras.inLibrary(it) }
+    val filtered = browse.collectionFiltered
+    // Filter, Sort and Display, as over the Books tab.
+    val shelfExtras = koboCollectionShelfExtras(entry.books, extras, browse)
+    val addLabel = if (notInLibrary.size == books.size && !filtered) tr("Add all to library") else tr("Add {0} to library", notInLibrary.size)
     val phone = phoneLayout()
     Column(Modifier.fillMaxSize()) {
         // On a phone: back and the name on one line, and the button under them the width of the screen.
@@ -167,13 +183,13 @@ private fun CollectionBooks(
                     Text(entry.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(Fmt.plural(entry.books.size, "book"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                dev.kolib.app.ui.components.DisplayButton(mode, onMode)
+                dev.kolib.app.ui.components.DisplayButton(mode, onMode, extras = shelfExtras)
             }
             if (live && notInLibrary.isNotEmpty()) {
                 FilledTonalButton(onClick = { onAddToLibrary(notInLibrary) }, modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp)) {
                     Icon(Icons.Filled.LibraryAdd, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (notInLibrary.size == entry.books.size) tr("Add all to library") else tr("Add {0} to library", notInLibrary.size))
+                    Text(addLabel)
                 }
             }
         } else CollectionHeader(
@@ -184,13 +200,19 @@ private fun CollectionBooks(
                 FilledTonalButton(onClick = { onAddToLibrary(notInLibrary) }) {
                     Icon(Icons.Filled.LibraryAdd, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (notInLibrary.size == entry.books.size) tr("Add all to library") else tr("Add {0} to library", notInLibrary.size))
+                    Text(addLabel)
                 }
             }) else null,
-            display = { dev.kolib.app.ui.components.DisplayButton(mode, onMode) },
+            display = { dev.kolib.app.ui.components.DisplayButton(mode, onMode, extras = shelfExtras) },
         )
-        if (entry.books.isEmpty()) {
-            EmptyState(
+        // While filtered: how many are showing, by what, in what order, and a way back to them all.
+        if (filtered) ShelfLine(
+            books.size, entry.books.size, narrowed = true, browse.collectionFilterWords(), tr("sorted by {0}", browse.sortDescription),
+            onClear = { browse.clearCollectionFilters() }, modifier = Modifier.padding(start = 16.dp, end = 8.dp),
+        )
+        if (books.isEmpty()) {
+            if (entry.books.isNotEmpty()) EmptyState(Icons.Outlined.SearchOff, tr("No matching books"), tr("Try other filters, or clear them."))
+            else EmptyState(
                 Icons.Outlined.CollectionsBookmark,
                 tr("Empty collection"),
                 if (entry.key == NO_COLLECTION_KEY) tr("Every book on this Kobo is in at least one collection.") else tr("None of this collection's books are on the Kobo right now."),
@@ -200,7 +222,7 @@ private fun CollectionBooks(
         if (mode == dev.kolib.app.ui.components.ShelfMode.LIST) {
             // As a list, as the Books tab's is.
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
-                items(entry.books, key = { it.contentId }) { book ->
+                items(books, key = { it.contentId }) { book ->
                     BookListRow(
                         book, view.covers, view.snapshot.collectionsByBook[book.contentId]?.size ?: 0,
                         detail = null, highlighted = book.contentId == selectedId, picked = null, inLibrary = extras.inLibrary(book),
@@ -226,7 +248,7 @@ private fun CollectionBooks(
                     .fillMaxSize()
                     .then(if (bookcase) Modifier.background((dev.kolib.app.ui.theme.LocalKoLibStyle.current.shelf ?: ShelfColors).back) else Modifier),
             ) {
-                itemsIndexed(entry.books, key = { _, b -> b.contentId }) { index, book ->
+                itemsIndexed(books, key = { _, b -> b.contentId }) { index, book ->
                     BookGridItem(
                         book,
                         view.covers,
@@ -234,7 +256,7 @@ private fun CollectionBooks(
                         inLibrary = extras.inLibrary(book),
                         onClick = { onOpenBook(book.contentId) },
                         shelfIndex = index,
-                        shelfCount = entry.books.size,
+                        shelfCount = books.size,
                         padding = cellPadding,
                     )
                 }

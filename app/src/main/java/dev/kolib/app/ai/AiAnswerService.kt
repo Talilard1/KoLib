@@ -62,7 +62,7 @@ class AiAnswerService : Service() {
                 nm.notify(
                     ANSWER,
                     NotificationCompat.Builder(context, READY)
-                        .setSmallIcon(R.drawable.ic_notify_text)
+                        .setSmallIcon(R.drawable.ic_notify_kolib)
                         .setContentTitle(tr("Your answer is ready"))
                         .setContentText(what)
                         .setStyle(NotificationCompat.BigTextStyle().bigText(what + "\n" + text.take(400)))
@@ -99,7 +99,7 @@ class AiAnswerService : Service() {
             )
             // No hurry to show it: most answers are done before Android would.
             val n = NotificationCompat.Builder(this, CHANNEL)
-                .setSmallIcon(R.drawable.ic_notify_text)
+                .setSmallIcon(R.drawable.ic_notify_kolib)
                 .setContentTitle(tr("Answering…"))
                 .setOngoing(true)
                 .setSilent(true)

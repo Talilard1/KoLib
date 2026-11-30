@@ -20,9 +20,37 @@ class BookAiTest {
         assertTrue(system.content.contains("Answer in French"))
         assertTrue(user.content.contains("“The Keeper's Island” by A. Writer"))
         assertTrue(user.content.contains("\"At the top, the old house brooded over the valley.\""))
-        // Asked what it means first, then what it means in the sentence.
-        assertTrue(user.content.contains("Define \"brooded\", then say what it means in this sentence."))
-        assertTrue(user.content.indexOf(Prompts.MEANING) < user.content.indexOf(Prompts.HERE))
+        // Asked what it means first, then what it means in the sentence, with what the sentence is saying.
+        assertTrue(user.content.contains("Define \"brooded\". Then explain it in this sentence"))
+        assertTrue(user.content.contains("what the sentence is saying"))
+        assertTrue(system.content.indexOf(Prompts.MEANING) < system.content.indexOf(Prompts.HERE))
+        // What's the same for every word comes first, all of it: the next word looked up finds it read already.
+        val next = FakeEngine()
+        BookAi.explain(next, "valley", "The road wound down into the valley.", book, "French", {}) {}
+        assertEquals(system, next.asked.single().first())
+    }
+
+    @Test
+    fun anAnswerIsEndedOnceItsWholeNotLeftToGoOnUnseen() {
+        // A model that goes on past the two lines asked for: ended at the end of the second, nothing after it written.
+        val engine = FakeEngine { "Meaning: noun, a beat of the heart\nHere: \"heartbeats\" means moments of time here. Only a few passed.\n Note: and on it goes, never shown." }
+        val said = StringBuilder()
+        val end = BookAi.explain(engine, "heartbeats", "Only heartbeats had passed.", book, "English", {}) { said.append(it) }
+        assertEquals(AiEnd.DONE, end)
+        assertTrue(engine.stopped)
+        assertFalse(said.contains("Note"))
+        assertEquals("noun, a beat of the heart", Prompts.readLookUp(said.toString()).meaning)
+        // One that stops by itself isn't stopped.
+        val tidy = FakeEngine()
+        assertEquals(AiEnd.DONE, BookAi.explain(tidy, "brooded", "The house brooded.", book, "English", {}) {})
+        assertFalse(tidy.stopped)
+        // Lore too: ended once the names that go with it are written.
+        val lore = FakeEngine { "What it is: a boy from the mill.\n- He helps Rosa.\nRelated: Rosa, the mill\n More that's never shown." }
+        val told = StringBuilder()
+        assertEquals(AiEnd.DONE, BookAi.loreAnswer(lore, listOf(AiMessage.user("Who or what is \"Tam\"?"))) { told.append(it) })
+        assertTrue(lore.stopped)
+        assertFalse(told.contains("More"))
+        assertEquals(listOf("Rosa", "the mill"), Prompts.readLore(told.toString()).related)
     }
 
     @Test
@@ -163,11 +191,13 @@ class BookAiTest {
     fun whatsReadAheadIsWhatTheQuestionIsAskedAfter() {
         val engine = FakeEngine { "An answer." }
         val history = arrayListOf(AiMessage.user("Question: Who is Tobias?"), AiMessage.assistant("The keeper."))
-        val ahead = BookAi.ahead(engine, ArrayList(history), book, at(longer(), screen = "She blew the whistle."), "English")
+        val (ahead, tools) = BookAi.ahead(engine, ArrayList(history), book, at(longer(), screen = "She blew the whistle."), "English")
         BookAi.answer(engine, ArrayList(history), "Who is Ansel?", book, at(longer(), screen = "She blew the whistle."), "English", null, {}) {}
         // Everything before the question, as it's asked: so reading it ahead leaves only the question to read.
         assertEquals(ahead, engine.asked.single().dropLast(1))
         assertEquals(3, ahead.size)
+        // A model that can't use tools is offered none.
+        assertTrue(tools.isEmpty())
     }
 
     @Test

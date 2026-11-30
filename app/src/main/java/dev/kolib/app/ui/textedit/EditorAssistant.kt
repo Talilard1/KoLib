@@ -254,7 +254,7 @@ fun EditorAssistant(state: TextEditState, onDismiss: () -> Unit, given: TextEdit
                 // What it's doing, and what it's written so far.
                 PartOf(working) {
                     Column {
-                        Text(if (busy == AiHub.State.OPENING) tr("Getting {0} ready…", hub.name()) else it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+                        Text(if (busy == AiHub.State.OPENING) hub.readying() else it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
                         LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
                     }
                 }

@@ -1,0 +1,187 @@
+@fr
+3797|Univers
+3798|Sélectionnez un nom ou un mot et touchez Univers : qui ou ce que c’est dans l’histoire jusqu’ici, et où il est apparu la première fois. Seul ce que vous avez lu compte, donc rien n’est dévoilé.
+3799|Options de la conversation
+3800|C’est la première fois qu’il apparaît.
+3801|Apparaît {0} fois jusqu’ici, la première dans « {1} ».
+3802|Apparaît {0} fois jusqu’ici.
+3803|Aller à la première fois
+3804|Jusqu’ici dans l’histoire
+3805|Lecture des passages où il apparaît…
+3806|En lien
+3807|Qui ou ce que c’est dans l’histoire
+3808|Un modèle d’IA sur cet appareil peut vous le dire, d’après ce que vous avez lu jusqu’ici.
+3809|Rien trouvé en ligne. Vérifiez la connexion Internet.
+3810|En ligne
+3811|Les pages en ligne peuvent dévoiler la suite du livre.
+3812|Touchez pour afficher
+@de
+3797|Hintergrund
+3798|Wähle einen Namen oder ein Wort aus und tippe auf Hintergrund: wer oder was es bisher in der Geschichte ist und wo es zuerst vorkam. Es zählt nur, was du gelesen hast, also wird nichts verraten.
+3799|Chat-Optionen
+3800|Hier kommt es zum ersten Mal vor.
+3801|Kommt bisher {0}-mal vor, zuerst in „{1}“.
+3802|Kommt bisher {0}-mal vor.
+3803|Zur ersten Stelle
+3804|Bisher in der Geschichte
+3805|Liest die Stellen, an denen es vorkommt…
+3806|Verbunden
+3807|Wer oder was es in der Geschichte ist
+3808|Ein KI-Modell auf diesem Gerät kann es dir sagen, nach dem, was du bisher gelesen hast.
+3809|Online nichts gefunden. Prüf die Internetverbindung.
+3810|Online
+3811|Seiten im Netz können verraten, was später im Buch passiert.
+3812|Zum Anzeigen tippen
+@es
+3797|Trasfondo
+3798|Selecciona un nombre o una palabra y toca Trasfondo: quién o qué es en la historia hasta ahora, y dónde apareció por primera vez. Solo cuenta lo que has leído, así que no desvela nada.
+3799|Opciones del chat
+3800|Es la primera vez que aparece.
+3801|Aparece {0} veces hasta ahora, la primera en «{1}».
+3802|Aparece {0} veces hasta ahora.
+3803|Ir a la primera vez
+3804|Hasta ahora en la historia
+3805|Leyendo dónde aparece…
+3806|Relacionados
+3807|Quién o qué es en la historia
+3808|Un modelo de IA en este dispositivo puede decírtelo, a partir de lo que has leído hasta ahora.
+3809|No se encontró nada en internet. Comprueba la conexión.
+3810|En internet
+3811|Las páginas de internet pueden desvelar lo que pasa más adelante en el libro.
+3812|Toca para mostrar
+@it
+3797|Nella storia
+3798|Seleziona un nome o una parola e tocca Nella storia: chi o cosa è nella storia finora, e dove è apparso la prima volta. Conta solo quello che hai letto, quindi non svela nulla.
+3799|Opzioni della chat
+3800|È la prima volta che compare.
+3801|Compare {0} volte finora, la prima in «{1}».
+3802|Compare {0} volte finora.
+3803|Vai alla prima volta
+3804|Finora nella storia
+3805|Leggo dove compare…
+3806|Collegati
+3807|Chi o cosa è nella storia
+3808|Un modello IA su questo dispositivo può dirtelo, in base a quello che hai letto finora.
+3809|Niente trovato online. Controlla la connessione a Internet.
+3810|Online
+3811|Le pagine online possono svelare cosa succede più avanti nel libro.
+3812|Tocca per mostrare
+@nl
+3797|Achtergrond
+3798|Selecteer een naam of woord en tik op Achtergrond: wie of wat het tot nu toe in het verhaal is, en waar het voor het eerst voorkwam. Alleen wat je gelezen hebt telt, dus er wordt niets verklapt.
+3799|Chatopties
+3800|Hier komt het voor het eerst voor.
+3801|Komt tot nu toe {0} keer voor, het eerst in ‘{1}’.
+3802|Komt tot nu toe {0} keer voor.
+3803|Naar de eerste keer
+3804|Tot nu toe in het verhaal
+3805|Leest waar het voorkomt…
+3806|Verwant
+3807|Wie of wat het in het verhaal is
+3808|Een AI-model op dit apparaat kan het je vertellen, op basis van wat je tot nu toe gelezen hebt.
+3809|Niets gevonden online. Controleer de internetverbinding.
+3810|Online
+3811|Pagina’s online kunnen verklappen wat er later in het boek gebeurt.
+3812|Tik om te tonen
+@pt
+3797|Na história
+3798|Selecione um nome ou uma palavra e toque em Na história: quem ou o que é na história até agora, e onde apareceu pela primeira vez. Só conta o que você leu, então nada é revelado.
+3799|Opções do chat
+3800|É a primeira vez que aparece.
+3801|Aparece {0} vezes até agora, a primeira em “{1}”.
+3802|Aparece {0} vezes até agora.
+3803|Ir para a primeira vez
+3804|Até agora na história
+3805|Lendo onde aparece…
+3806|Relacionados
+3807|Quem ou o que é na história
+3808|Um modelo de IA neste aparelho pode contar, com base no que você leu até agora.
+3809|Nada encontrado na internet. Verifique a conexão.
+3810|Na internet
+3811|Páginas na internet podem revelar o que acontece mais adiante no livro.
+3812|Toque para mostrar
+@ro
+3797|În poveste
+3798|Selectează un nume sau un cuvânt și atinge În poveste: cine sau ce este în poveste până acum și unde a apărut prima dată. Contează doar ce ai citit, deci nu dezvăluie nimic.
+3799|Opțiunile chatului
+3800|Este prima dată când apare.
+3801|Apare de {0} {0:dată|ori|de ori} până acum, prima dată în „{1}”.
+3802|Apare de {0} {0:dată|ori|de ori} până acum.
+3803|Mergi la prima apariție
+3804|Până acum în poveste
+3805|Se citește unde apare…
+3806|Legate
+3807|Cine sau ce este în poveste
+3808|Un model AI de pe acest dispozitiv îți poate spune, din ce ai citit până acum.
+3809|Nimic găsit online. Verifică conexiunea la internet.
+3810|Online
+3811|Paginile online pot dezvălui ce se întâmplă mai târziu în carte.
+3812|Atinge pentru a afișa
+@ru
+3797|В сюжете
+3798|Выделите имя или слово и нажмите «В сюжете»: кто или что это в истории на данный момент и где оно впервые появилось. Учитывается только прочитанное, так что ничего не раскрывается.
+3799|Настройки чата
+3800|Здесь оно появляется впервые.
+3801|Пока встречается {0} {0:раз|раза|раз}, впервые — в «{1}».
+3802|Пока встречается {0} {0:раз|раза|раз}.
+3803|К первому упоминанию
+3804|Что известно пока
+3805|Читаем, где оно встречается…
+3806|Связанные
+3807|Кто или что это в сюжете
+3808|Модель ИИ на этом устройстве может рассказать, исходя из прочитанного вами.
+3809|В интернете ничего не найдено. Проверьте подключение к интернету.
+3810|В интернете
+3811|Страницы в интернете могут раскрыть, что будет дальше в книге.
+3812|Нажмите, чтобы показать
+@ja
+3797|物語では
+3798|名前や言葉を選んで「物語では」をタップすると、これまでの物語でそれが誰・何なのか、最初にどこで出てきたかがわかります。読んだところだけを使うので、先の内容は明かしません。
+3799|チャットのオプション
+3800|ここで初めて出てきます。
+3801|これまでに{0}回出てきました。最初は「{1}」です。
+3802|これまでに{0}回出てきました。
+3803|最初の場所へ
+3804|これまでの物語では
+3805|出てくる箇所を読んでいます…
+3806|関連
+3807|物語の中で誰・何なのか
+3808|この端末のAIモデルが、これまでに読んだ内容から教えてくれます。
+3809|オンラインでは見つかりませんでした。インターネット接続を確認してください。
+3810|オンライン
+3811|オンラインのページには、この本の先の展開が書かれていることがあります。
+3812|タップして表示
+@ko
+3797|이야기 속
+3798|이름이나 단어를 선택하고 ‘이야기 속’을 탭하면 지금까지의 이야기에서 그것이 누구 또는 무엇인지, 처음 어디서 나왔는지 알려 줘요. 읽은 부분만 보기 때문에 앞의 내용은 알려 주지 않아요.
+3799|채팅 옵션
+3800|여기서 처음 나와요.
+3801|지금까지 {0}번 나왔어요. 처음 나온 곳은 “{1}”이에요.
+3802|지금까지 {0}번 나왔어요.
+3803|처음 나온 곳으로 가기
+3804|지금까지의 이야기
+3805|나오는 부분을 읽는 중…
+3806|관련
+3807|이야기 속에서 누구 또는 무엇인지
+3808|이 기기의 AI 모델이 지금까지 읽은 내용으로 알려 줄 수 있어요.
+3809|온라인에서 찾지 못했어요. 인터넷 연결을 확인하세요.
+3810|온라인
+3811|온라인 페이지는 책의 뒷부분 내용을 알려 줄 수 있어요.
+3812|탭해서 보기
+@zh
+3797|故事设定
+3798|选中一个名字或词语，点按“故事设定”：看看到目前为止它在故事中是谁或是什么，以及它最早在哪里出现。只依据你已读的内容，因此不会剧透。
+3799|聊天选项
+3800|这是它第一次出现。
+3801|到目前为止出现了 {0} 次，最早在“{1}”。
+3802|到目前为止出现了 {0} 次。
+3803|跳到第一次出现处
+3804|到目前为止的故事
+3805|正在阅读它出现的段落…
+3806|相关
+3807|它在故事中是谁或是什么
+3808|此设备上的 AI 模型可以根据你目前读过的内容告诉你。
+3809|在网上没有找到。请检查网络连接。
+3810|网上
+3811|网上的页面可能会剧透书中后面的情节。
+3812|点按显示

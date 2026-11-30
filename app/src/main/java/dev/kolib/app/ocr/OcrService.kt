@@ -122,7 +122,7 @@ class OcrService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val b = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notify_text)
+            .setSmallIcon(R.drawable.ic_notify_kolib)
             .setContentTitle(title?.let { tr("Converting “{0}” to text", it) } ?: tr("Text recognition"))
             .setOngoing(true)
             .setOnlyAlertOnce(true)

@@ -71,6 +71,21 @@ class BrowseState {
     /** The Collections tab: the collection open in it, and the book of it open beside it. */
     var collectionKey by mutableStateOf<String?>(null)
     var collectionBookId by mutableStateOf<String?>(null)
+    /** The Collections tab's own filters, for the books of the collection open (they're in the Books tab's order). */
+    var collectionSource by mutableStateOf(SourceFilter.ALL)
+    var collectionStatus by mutableStateOf<StatusFilter?>(null)
+    var collectionInLibrary by mutableStateOf<InLibraryFilter?>(null)
+    var collectionTags by mutableStateOf<Set<String>>(emptySet())
+    var collectionTagsMatchAll by mutableStateOf(true)
+    val collectionFiltered: Boolean
+        get() = collectionSource != SourceFilter.ALL || collectionStatus != null || collectionInLibrary != null || collectionTags.isNotEmpty()
+
+    fun clearCollectionFilters() {
+        collectionSource = SourceFilter.ALL
+        collectionStatus = null
+        collectionInLibrary = null
+        collectionTags = emptySet()
+    }
     val collectionScroll = CollectionScroll()
     val gridState = LazyGridState()
     val listState = LazyListState()

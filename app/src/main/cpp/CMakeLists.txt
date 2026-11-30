@@ -32,6 +32,8 @@ set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_APP OFF CACHE BOOL "" FORCE)
 set(LLAMA_OPENSSL OFF CACHE BOOL "" FORCE)
+# Pictures: what lets a model that can see read one.
+set(LLAMA_BUILD_MTMD ON CACHE BOOL "" FORCE)
 
 add_subdirectory(${LLAMA_SRC} llama)
 
@@ -40,5 +42,6 @@ target_include_directories(kolib-llm PRIVATE
     ${LLAMA_SRC}/include
     ${LLAMA_SRC}/common
     ${LLAMA_SRC}/ggml/include
+    ${LLAMA_SRC}/tools/mtmd
     ${LLAMA_SRC}/vendor)
-target_link_libraries(kolib-llm llama llama-common log)
+target_link_libraries(kolib-llm llama llama-common mtmd log)

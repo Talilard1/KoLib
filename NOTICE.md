@@ -22,14 +22,18 @@ Third-party components and their licences are listed below. Each licence text is
 | Leptonica, © 2001 Leptonica | Image handling for Tesseract | BSD 2-clause | `leptonica-BSD.txt` |
 | libjpeg, © 1991–2024 Thomas G. Lane, Guido Vollbeding. This software is based in part on the work of the Independent JPEG Group | JPEG support for Tesseract | IJG | `libjpeg-IJG.txt` |
 | libpng, © 1995–2025 The PNG Reference Library Authors | PNG support for Tesseract | PNG Reference Library License 2 | `libpng-LICENSE.txt` |
-| llama.cpp, © 2023–2026 The ggml authors, with the libraries it includes (their licences are in `third_party/llama.cpp/licenses`) | Runs AI models on the device (64-bit builds) | MIT | `llama.cpp-MIT.txt` |
-| AI models: Gemma 4 E2B and E4B (© Google), Qwen3.5 0.8B (© Alibaba Cloud) | Not bundled: downloaded from Hugging Face when the user asks for one | Apache 2.0 | `apache-2.0.txt` |
+| llama.cpp, © 2023–2026 The ggml authors, with the libraries it includes: nlohmann/json (MIT), xxHash (BSD 2-clause), rotate-bits (MIT), and stb_image, miniaudio, subprocess.h and SHA-1 and SHA-256 code (public domain) | Runs AI models on the device (64-bit builds) | MIT, and theirs | `llama.cpp-MIT.txt` (all of them) |
+| AI models: Gemma 4 E2B and E4B (© Google) and Qwen3.5 0.8B, 2B, 4B and 9B (© Alibaba Cloud), with the parts that let them see pictures | Not bundled: downloaded from Hugging Face when the user asks for one | Apache 2.0 | `apache-2.0.txt` |
+| EmbeddingGemma 2 (© Google) | Search by meaning. Not bundled: downloaded from Hugging Face when the user turns it on | Its own terms, on its Hugging Face page | |
+| Wikipedia, © its contributors | Pages the AI reads when it looks things up online (only if that's turned on). Not bundled: fetched from wikipedia.org | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/ |
 | Wiktionary, © its contributors | Dictionary entries. Not bundled: fetched from en.wiktionary.org when a word is looked up | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/ |
 | ZXing (`com.google.zxing:core`), © ZXing authors | QR codes for pairing devices | Apache 2.0 | `apache-2.0.txt` |
 | CameraX (`androidx.camera`), © The Android Open Source Project | The camera, for scanning a pairing QR code | Apache 2.0 | `apache-2.0.txt` |
 | Sample books: *Alice's Adventures in Wonderland* (Lewis Carroll), *Persuasion* (Jane Austen), *The Wisdom of Father Brown* (G. K. Chesterton) | Books to try KoLib with. Their covers, made with KoLib's cover designer, and the comic *The Lighthouse Cat* are part of KoLib | Texts in the public domain | `sample-books.txt` |
 
-Test-only libraries (JUnit, Robolectric, Roborazzi, sqlite-jdbc) are not part of the app.
+Test-only libraries (JUnit, Robolectric, Roborazzi, sqlite-jdbc) are not part of the app. Nor are the
+[OpenCL headers](https://github.com/KhronosGroup/OpenCL-Headers) (© The Khronos Group, Apache 2.0), used
+to build llama.cpp's graphics-chip part: the app uses the device's own OpenCL library.
 
 ## What was learned from Calibre
 

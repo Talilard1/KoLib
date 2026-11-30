@@ -22,7 +22,10 @@ every screen, saved in `app/build/outputs/roborazzi/`.
 
 The part that runs AI models on the device is [llama.cpp](https://github.com/ggml-org/llama.cpp)
 (a git submodule in `third_party/llama.cpp`) with a small layer of KoLib's own in `app/src/main/cpp`.
-It's built once, outside Gradle, for 64-bit devices (arm64-v8a and x86_64):
+On 64-bit Arm it can run models on the graphics chip (Adreno's, through OpenCL): that part's built
+against the [OpenCL headers](https://github.com/KhronosGroup/OpenCL-Headers) (another submodule, in
+`third_party/OpenCL-Headers`) and uses the device's own OpenCL library. It's built once, outside
+Gradle, for 64-bit devices (arm64-v8a and x86_64):
 
 ```
 git submodule update --init --depth 1
@@ -34,7 +37,9 @@ That needs the Android NDK, CMake 3.22 or newer and Ninja, and puts the librarie
 `app/src/main/cpp` or updating llama.cpp.
 
 Without those libraries KoLib still builds and runs; it just can't run models itself, and says so.
-`tools/llama/try.cpp` runs the same layer on a computer, for trying a model and a prompt.
+`tools/llama/try.cpp` runs the same layer on a computer, for trying a model and a prompt, and
+`tools/llama/try-more.cpp` tries its newer parts: a chat with a tool, a conversation kept and taken
+up again, a picture, and finding passages by meaning.
 
 ## The signing key
 

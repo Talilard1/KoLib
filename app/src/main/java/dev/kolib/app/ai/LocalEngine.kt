@@ -5,13 +5,41 @@ import dev.kolib.app.log.AppLog
 import dev.kolib.app.tr
 import java.io.File
 
-/** A model in a file on this device, run by llama.cpp. */
-class LocalEngine private constructor(private var handle: Long, override val contextTokens: Int) : AiEngine {
+/** The graphics chip couldn't open a model (the processor still may). */
+class GpuException(message: String) : AiException(message)
+
+/**
+ * A model in a file on this device, run by llama.cpp on the [runner] it was opened on. On the graphics chip, [guard]
+ * hears work start and end, so that if the chip takes KoLib down, the next opening knows.
+ */
+class LocalEngine private constructor(
+    private var handle: Long,
+    override val contextTokens: Int,
+    val runner: Runner,
+    private val guard: (Boolean) -> Unit = {},
+) : AiEngine {
 
     /** How fast the last prompt was read, in tokens a second: what a prompt of a given length will take. */
     @Volatile
     var readSpeed: Float? = null
         private set
+
+    /** How fast the last answer was written, in tokens a second. */
+    @Volatile
+    var writeSpeed: Float? = null
+        private set
+
+    /** How many tokens the last answer or reading ahead read (what it held already, it didn't). */
+    val lastReadTokens: Int get() = handle.let { if (it == 0L) 0 else LlamaNative.lastRead(it) }
+
+    private inline fun <T> guarded(work: () -> T): T {
+        if (runner == Runner.GPU) guard(true)
+        try {
+            return work()
+        } finally {
+            if (runner == Runner.GPU) guard(false)
+        }
+    }
 
     override var lastError: String? = null
         private set
@@ -25,26 +53,27 @@ class LocalEngine private constructor(private var handle: Long, override val con
         lastError = null
         val started = System.nanoTime()
         var readIn = 0L
+        var pieces = 0
         val sink = object : LlamaNative.Sink {
             override fun progress(p: Float): Boolean {
-                if (p >= 1f) readIn = System.nanoTime() - started
+                if (p >= 1f && readIn == 0L) readIn = System.nanoTime() - started
                 onProgress(p)
                 return true
             }
 
             override fun text(utf8: ByteArray): Boolean {
+                pieces++
                 onText(String(utf8, Charsets.UTF_8))
                 return true
             }
         }
-        val code = LlamaNative.generate(
-            h, messages.map { it.role }.toTypedArray(), messages.map { it.content.toByteArray(Charsets.UTF_8) }.toTypedArray(),
-            maxTokens, temperature, sink,
-        )
-        // Only what it actually read counts (what it held already, it didn't), and only enough to tell: a little is
-        // over before the clock has anything to measure.
-        val read = LlamaNative.lastRead(h)
-        if (readIn > 300_000_000L && read > 200) readSpeed = read / (readIn / 1e9f)
+        val code = guarded {
+            LlamaNative.generate(
+                h, messages.map { it.role }.toTypedArray(), messages.map { it.content.toByteArray(Charsets.UTF_8) }.toTypedArray(),
+                maxTokens, temperature, sink,
+            )
+        }
+        noteSpeeds(h, started, readIn, pieces)
         return ended(h, code)
     }
 
@@ -53,11 +82,141 @@ class LocalEngine private constructor(private var handle: Long, override val con
         if (h == 0L || messages.isEmpty()) return AiEnd.FAILED
         lastError = null
         val started = System.nanoTime()
-        val code = LlamaNative.prefill(h, messages.map { it.role }.toTypedArray(), messages.map { it.content.toByteArray(Charsets.UTF_8) }.toTypedArray())
+        val code = guarded {
+            LlamaNative.prefill(h, messages.map { it.role }.toTypedArray(), messages.map { it.content.toByteArray(Charsets.UTF_8) }.toTypedArray())
+        }
         val took = System.nanoTime() - started
         val read = LlamaNative.lastRead(h)
         if (code == 0 && took > 300_000_000L && read > 200) readSpeed = read / (took / 1e9f)
         return ended(h, code)
+    }
+
+    /**
+     * How fast an answer that began at [started] read (taking [readIn] nanoseconds) and wrote ([pieces] tokens). Only
+     * what it actually read counts (what it held already, it didn't), and only enough to tell: a little is over
+     * before the clock has anything to measure.
+     */
+    private fun noteSpeeds(h: Long, started: Long, readIn: Long, pieces: Int) {
+        val read = LlamaNative.lastRead(h)
+        if (readIn > 300_000_000L && read > 200) readSpeed = read / (readIn / 1e9f)
+        val writing = System.nanoTime() - started - readIn
+        if (readIn > 0L && pieces > 8 && writing > 300_000_000L) writeSpeed = (pieces - 1) / (writing / 1e9f)
+    }
+
+    override val canUseTools: Boolean get() = true
+
+    override fun gentle(on: Boolean) {
+        val h = handle
+        // On the graphics chip, which draws the screen too, it rests longer between steps.
+        if (h != 0L) LlamaNative.setGentle(h, if (!on) 0 else if (runner == Runner.GPU) 30 else 3)
+    }
+
+    /** The projector file the model looks at pictures with, once it's been given it. */
+    private var eyes: File? = null
+
+    override fun see(
+        messages: List<AiMessage>, picture: Picture, eyes: File, maxTokens: Int, temperature: Float,
+        onProgress: (Float) -> Unit, onText: (String) -> Unit,
+    ): AiEnd {
+        val h = handle
+        if (h == 0L) return AiEnd.FAILED
+        lastError = null
+        if (this.eyes != eyes) {
+            AppLog.i("AI", "Giving the model its eyes: ${eyes.name} (${eyes.length() / 1_000_000} MB)")
+            if (!guarded { LlamaNative.attachVision(h, eyes.absolutePath) }) {
+                lastError = String(LlamaNative.error(h), Charsets.UTF_8).ifBlank { null }
+                AppLog.w("AI", "The model couldn't be given its eyes: $lastError")
+                return AiEnd.FAILED
+            }
+            this.eyes = eyes
+        }
+        val started = System.nanoTime()
+        var readIn = 0L
+        var pieces = 0
+        val sink = object : LlamaNative.Sink {
+            override fun progress(p: Float): Boolean {
+                if (p >= 1f && readIn == 0L) readIn = System.nanoTime() - started
+                onProgress(p)
+                return true
+            }
+
+            override fun text(utf8: ByteArray): Boolean {
+                pieces++
+                onText(String(utf8, Charsets.UTF_8))
+                return true
+            }
+        }
+        val code = guarded {
+            LlamaNative.see(
+                h, messages.map { it.role }.toTypedArray(), messages.map { it.content.toByteArray(Charsets.UTF_8) }.toTypedArray(),
+                picture.rgb, picture.width, picture.height, maxTokens, temperature, sink,
+            )
+        }
+        noteSpeeds(h, started, readIn, pieces)
+        return ended(h, code)
+    }
+
+    override val heldTokens: Int get() = handle.let { if (it == 0L) 0 else LlamaNative.held(it) }
+
+    override fun keep(file: File): Boolean {
+        val h = handle
+        return h != 0L && guarded { LlamaNative.saveState(h, file.absolutePath) }
+    }
+
+    override fun restore(file: File): Boolean {
+        val h = handle
+        return h != 0L && guarded { LlamaNative.loadState(h, file.absolutePath) }
+    }
+
+    override fun prefill(messages: List<AiMessage>, tools: List<AiTool>): AiEnd {
+        if (tools.isEmpty()) return prefill(messages)
+        val h = handle
+        if (h == 0L || messages.isEmpty()) return AiEnd.FAILED
+        lastError = null
+        val started = System.nanoTime()
+        val code = guarded {
+            LlamaNative.prefillChat(h, ToolChat.json(messages).toString().toByteArray(Charsets.UTF_8), ToolChat.json(tools).toString().toByteArray(Charsets.UTF_8))
+        }
+        val took = System.nanoTime() - started
+        val read = LlamaNative.lastRead(h)
+        if (code == 0 && took > 300_000_000L && read > 200) readSpeed = read / (took / 1e9f)
+        return ended(h, code)
+    }
+
+    override fun chat(
+        messages: org.json.JSONArray, tools: org.json.JSONArray, maxTokens: Int, temperature: Float,
+        onProgress: (Float) -> Unit, onText: (String) -> Unit,
+    ): Pair<AiEnd, org.json.JSONObject?> {
+        val h = handle
+        if (h == 0L) return AiEnd.FAILED to null
+        lastError = null
+        val started = System.nanoTime()
+        var readIn = 0L
+        var pieces = 0
+        val sink = object : LlamaNative.Sink {
+            override fun progress(p: Float): Boolean {
+                if (p >= 1f && readIn == 0L) readIn = System.nanoTime() - started
+                onProgress(p)
+                return true
+            }
+
+            override fun text(utf8: ByteArray): Boolean {
+                pieces++
+                onText(String(utf8, Charsets.UTF_8))
+                return true
+            }
+        }
+        val code = guarded {
+            LlamaNative.chat(
+                h, messages.toString().toByteArray(Charsets.UTF_8),
+                if (tools.length() == 0) ByteArray(0) else tools.toString().toByteArray(Charsets.UTF_8),
+                maxTokens, temperature, false, sink,
+            )
+        }
+        noteSpeeds(h, started, readIn, pieces)
+        val end = ended(h, code)
+        val reply = runCatching { org.json.JSONObject(String(LlamaNative.lastReply(h), Charsets.UTF_8)) }.getOrNull()
+        return end to reply
     }
 
     override fun yieldAhead() {
@@ -89,31 +248,51 @@ class LocalEngine private constructor(private var handle: Long, override val con
     }
 
     companion object {
+        /** The graphics chips models can run on here, by name: none where llama.cpp found none it can use. */
+        fun accelerators(context: Context): List<String> =
+            if (!LlamaNative.available(context)) emptyList()
+            else String(LlamaNative.accelerators(), Charsets.UTF_8).lines().filter { it.isNotBlank() }
+                .map { line -> line.substringAfter('\t').trim().ifEmpty { line.substringBefore('\t').trim() } }
+
         /**
          * Opens the model in [file], holding up to [wantContext] tokens (or as many as the model was made for, if
-         * that's fewer).
+         * that's fewer), on [runner]. Throws [GpuException] where the graphics chip can't open it.
          */
-        fun open(context: Context, file: File, wantContext: Int): LocalEngine {
+        fun open(context: Context, file: File, wantContext: Int, runner: Runner = Runner.CPU, guard: (Boolean) -> Unit = {}): LocalEngine {
             if (!LlamaNative.available(context)) throw AiException(tr("This device can't run AI models itself. You can still use a server of your own."))
             if (!file.isFile) throw AiException(tr("The model's file is missing. Download it again."))
-            val copied = LlamaNative.copiedSize(file.absolutePath)
-            val room = copyRoom(Device.memory(context), Device.available(context))
-            val copy = copied in 0..room
-            AppLog.i(
-                "AI", "Opening ${file.name} (${file.length() / 1_000_000} MB): " +
-                    (if (copy) "its weights copied into a faster order (${copied / 1_000_000} MB)"
-                    else "its weights used from the file (${copied / 1_000_000} MB would be copied; room for ${room / 1_000_000} MB)"),
-            )
-            val handle = LlamaNative.load(file.absolutePath, wantContext, Device.threads(), copy)
+            val gpu = runner == Runner.GPU
+            val copy = if (gpu) {
+                AppLog.i("AI", "Opening ${file.name} (${file.length() / 1_000_000} MB) on the graphics chip")
+                false
+            } else {
+                val copied = LlamaNative.copiedSize(file.absolutePath)
+                val room = copyRoom(Device.memory(context), Device.available(context))
+                (copied in 0..room).also { copy ->
+                    AppLog.i(
+                        "AI", "Opening ${file.name} (${file.length() / 1_000_000} MB) on the processor: " +
+                            (if (copy) "its weights copied into a faster order (${copied / 1_000_000} MB)"
+                            else "its weights used from the file (${copied / 1_000_000} MB would be copied; room for ${room / 1_000_000} MB)"),
+                    )
+                }
+            }
+            if (gpu) guard(true)
+            val handle = try {
+                LlamaNative.load(file.absolutePath, wantContext, Device.threads(), Device.readingThreads(), copy, if (gpu) 0 else -1)
+            } finally {
+                if (gpu) guard(false)
+            }
             if (handle == 0L) {
                 val why = String(LlamaNative.loadError(), Charsets.UTF_8)
+                AppLog.w("AI", "Opening ${file.name} failed: $why")
+                if (gpu) throw GpuException(tr("The graphics chip couldn't open this model."))
                 throw AiException(
                     if (why == "memory") tr("There isn't enough free memory for this model. Close other apps, or choose a smaller model.")
                     else tr("This model couldn't be opened. Its file may be damaged, or it's a kind KoLib can't run."),
                 )
             }
             val held = String(LlamaNative.describe(handle), Charsets.UTF_8).substringAfterLast('\n').trim().toIntOrNull() ?: wantContext
-            return LocalEngine(handle, held)
+            return LocalEngine(handle, held, runner, guard)
         }
     }
 }

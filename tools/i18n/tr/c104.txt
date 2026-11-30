@@ -1,0 +1,198 @@
+@fr
+3856|Le test n’a pas pu aller jusqu’au bout.
+3857|Choisissez ce qui la fait tourner : le processeur ou la puce graphique. Testez la vitesse dans les réglages de l’IA, et Automatique utilise le plus rapide. Quand vous revenez à une conversation, elle reprend tout de suite là où elle s’était arrêtée.
+3858|Le processeur, jusqu’à ce que vous testiez la vitesse : ensuite, le plus rapide des deux.
+3859|Tester la vitesse
+3860|Sur la puce graphique, il peut y avoir un léger à-coup pendant le chargement du modèle : quand vous ouvrez un livre, par exemple, ou à la première recherche. Sur les appareils d’avant 2024, elle risque fort de faire ramer tout KoLib : choisissez alors Processeur.
+3861|Tester la vitesse ?
+3862|KoLib fait tourner le modèle sur le processeur puis sur la puce graphique, pour voir lequel est le plus rapide. Cela prend quelques instants, alors patientez pendant le test.
+3863|Si la puce graphique est plus rapide, Automatique l’utilise.
+3864|Tester
+3865|Vitesse testée
+3866|Test de la vitesse
+3867|Ouverture du modèle sur le processeur…
+3868|Chronométrage du processeur…
+3869|Ouverture du modèle sur la puce graphique…
+3870|Chronométrage de la puce graphique…
+3871|Préparation du modèle…
+3872|Patientez : cela prend quelques instants.
+@de
+3856|Der Test konnte nicht zu Ende laufen.
+3857|Wähle, worauf sie läuft: Prozessor oder Grafikchip. Teste die Geschwindigkeit in den KI-Einstellungen, dann nutzt Automatisch das Schnellere. Kehrst du zu einem Chat zurück, macht sie sofort dort weiter, wo sie aufgehört hat.
+3858|Der Prozessor, bis du die Geschwindigkeit testest: danach das Schnellere von beiden.
+3859|Geschwindigkeit testen
+3860|Auf dem Grafikchip kann es beim Laden des Modells kurz hängen: etwa wenn du ein Buch öffnest oder beim ersten Nachschlagen. Auf Geräten von vor 2024 lässt er wahrscheinlich ganz KoLib stark ruckeln: Wähle dort Prozessor.
+3861|Geschwindigkeit testen?
+3862|KoLib lässt das Modell auf dem Prozessor und dann auf dem Grafikchip laufen, um zu sehen, was schneller ist. Das dauert einen Moment, also warte bitte, bis der Test fertig ist.
+3863|Ist der Grafikchip schneller, nutzt Automatisch ihn.
+3864|Testen
+3865|Geschwindigkeit getestet
+3866|Geschwindigkeit wird getestet
+3867|Das Modell wird auf dem Prozessor geöffnet …
+3868|Der Prozessor wird gemessen …
+3869|Das Modell wird auf dem Grafikchip geöffnet …
+3870|Der Grafikchip wird gemessen …
+3871|Das Modell wird bereit gemacht …
+3872|Bitte warte: Das dauert einen Moment.
+@es
+3856|La prueba no pudo terminar.
+3857|Elige con qué funciona: el procesador o el chip gráfico. Prueba la velocidad en los ajustes de la IA, y Automático usará el más rápido. Al volver a un chat, retoma al instante donde lo dejó.
+3858|El procesador, hasta que pruebes la velocidad: después, el más rápido de los dos.
+3859|Probar la velocidad
+3860|Con el chip gráfico puede haber un pequeño tirón mientras se carga el modelo: al abrir un libro, por ejemplo, o en la primera consulta. En dispositivos anteriores a 2024, lo más probable es que haga ir muy lento todo KoLib: en ese caso, elige Procesador.
+3861|¿Probar la velocidad?
+3862|KoLib hace funcionar el modelo con el procesador y luego con el chip gráfico, para ver cuál es más rápido. Tarda unos momentos, así que espera mientras se hace la prueba.
+3863|Si el chip gráfico es más rápido, Automático lo usa.
+3864|Probar
+3865|Velocidad probada
+3866|Probando la velocidad
+3867|Abriendo el modelo con el procesador…
+3868|Midiendo el procesador…
+3869|Abriendo el modelo con el chip gráfico…
+3870|Midiendo el chip gráfico…
+3871|Preparando el modelo…
+3872|Espera: tarda unos momentos.
+@it
+3856|Il test non è riuscito a finire.
+3857|Scegli su cosa gira: il processore o il chip grafico. Fai il test di velocità nelle impostazioni dell’IA, e Automatico usa il più veloce. Quando torni a una chat, riprende subito da dove si era fermata.
+3858|Il processore, finché non fai il test di velocità: poi il più veloce dei due.
+3859|Fai il test di velocità
+3860|Sul chip grafico può esserci un piccolo intoppo mentre il modello si carica: quando apri un libro, per esempio, o alla prima ricerca. Sui dispositivi di prima del 2024, probabilmente farà andare a scatti tutta KoLib: lì scegli Processore.
+3861|Fare il test di velocità?
+3862|KoLib fa girare il modello sul processore e poi sul chip grafico, per vedere quale è più veloce. Ci vuole qualche momento, quindi aspetta mentre il test è in corso.
+3863|Se il chip grafico è più veloce, Automatico usa quello.
+3864|Fai il test
+3865|Velocità misurata
+3866|Test di velocità in corso
+3867|Apertura del modello sul processore…
+3868|Misurazione del processore…
+3869|Apertura del modello sul chip grafico…
+3870|Misurazione del chip grafico…
+3871|Preparazione del modello…
+3872|Aspetta: ci vuole qualche momento.
+@nl
+3856|De test kon niet afgemaakt worden.
+3857|Kies waarop hij draait: de processor of de grafische chip. Test de snelheid in de AI-instellingen, en Automatisch gebruikt wat het snelst is. Kom je terug in een chat, dan gaat hij meteen verder waar hij was.
+3858|De processor, tot je de snelheid test: daarna wat het snelst is.
+3859|Snelheid testen
+3860|Op de grafische chip kan het laden van het model even haperen: als je een boek opent, bijvoorbeeld, of bij het eerste opzoeken. Op apparaten van vóór 2024 laat hij waarschijnlijk heel KoLib flink haperen: kies daar Processor.
+3861|Snelheid testen?
+3862|KoLib laat het model op de processor en daarna op de grafische chip draaien, om te zien wat sneller is. Dat duurt even, dus wacht tot de test klaar is.
+3863|Is de grafische chip sneller, dan gebruikt Automatisch die.
+3864|Testen
+3865|Snelheid getest
+3866|Snelheid testen
+3867|Model openen op de processor…
+3868|De processor meten…
+3869|Model openen op de grafische chip…
+3870|De grafische chip meten…
+3871|Model klaarmaken…
+3872|Even wachten: dit duurt een paar tellen.
+@pt
+3856|O teste não conseguiu terminar.
+3857|Escolha onde ela roda: no processador ou no chip gráfico. Teste a velocidade nas configurações da IA, e o Automático usa o mais rápido. Ao voltar a uma conversa, ela continua na hora de onde parou.
+3858|O processador, até você testar a velocidade: depois, o mais rápido dos dois.
+3859|Testar a velocidade
+3860|No chip gráfico, pode haver uma pequena travada enquanto o modelo carrega: ao abrir um livro, por exemplo, ou na primeira consulta. Em aparelhos anteriores a 2024, ele provavelmente vai deixar todo o KoLib muito lento: nesse caso, escolha Processador.
+3861|Testar a velocidade?
+3862|O KoLib roda o modelo no processador e depois no chip gráfico, para ver qual é mais rápido. Leva alguns instantes, então aguarde enquanto o teste roda.
+3863|Se o chip gráfico for mais rápido, o Automático usa ele.
+3864|Testar
+3865|Velocidade testada
+3866|Testando a velocidade
+3867|Abrindo o modelo no processador…
+3868|Medindo o processador…
+3869|Abrindo o modelo no chip gráfico…
+3870|Medindo o chip gráfico…
+3871|Preparando o modelo…
+3872|Aguarde: leva alguns instantes.
+@ro
+3856|Testul nu s-a putut termina.
+3857|Alege pe ce rulează: procesorul sau cipul grafic. Testează viteza în setările AI, iar Automat folosește varianta mai rapidă. Când revii la o conversație, reia imediat de unde a rămas.
+3858|Procesorul, până când testezi viteza: apoi varianta mai rapidă dintre cele două.
+3859|Testează viteza
+3860|Pe cipul grafic poate apărea o mică sacadare cât se încarcă modelul: când deschizi o carte, de exemplu, sau la prima căutare. Pe dispozitivele de dinainte de 2024, probabil va face tot KoLib să meargă foarte greu: acolo alege Procesor.
+3861|Testezi viteza?
+3862|KoLib rulează modelul pe procesor și apoi pe cipul grafic, ca să vadă care e mai rapid. Durează câteva momente, așa că te rugăm să aștepți cât rulează testul.
+3863|Dacă cipul grafic e mai rapid, Automat îl folosește pe el.
+3864|Testează
+3865|Viteză testată
+3866|Se testează viteza
+3867|Se deschide modelul pe procesor…
+3868|Se măsoară procesorul…
+3869|Se deschide modelul pe cipul grafic…
+3870|Se măsoară cipul grafic…
+3871|Se pregătește modelul…
+3872|Te rugăm să aștepți: durează câteva momente.
+@ru
+3856|Проверку не удалось завершить.
+3857|Выберите, на чём он работает: на процессоре или на графическом чипе. Проверьте скорость в настройках ИИ, и «Автоматически» будет использовать то, что быстрее. Когда вы возвращаетесь в чат, он сразу продолжает с того места, где остановился.
+3858|Процессор, пока вы не проверите скорость: потом то, что быстрее.
+3859|Проверить скорость
+3860|На графическом чипе при загрузке модели возможна небольшая заминка: например, когда вы открываете книгу или при первом обращении к словарю. На устройствах старше 2024 года он, скорее всего, будет сильно тормозить весь KoLib: там выберите «Процессор».
+3861|Проверить скорость?
+3862|KoLib запустит модель на процессоре, а затем на графическом чипе, чтобы узнать, что быстрее. Это займёт несколько мгновений, поэтому подождите, пока идёт проверка.
+3863|Если графический чип быстрее, «Автоматически» использует его.
+3864|Проверить
+3865|Скорость проверена
+3866|Проверка скорости
+3867|Модель открывается на процессоре…
+3868|Замеряем процессор…
+3869|Модель открывается на графическом чипе…
+3870|Замеряем графический чип…
+3871|Модель готовится…
+3872|Подождите: это займёт несколько мгновений.
+@ja
+3856|テストを最後まで完了できませんでした。
+3857|AIを動かすものを選べます：プロセッサかグラフィックチップか。AI設定で速度をテストすると、「自動」は速いほうを使います。チャットに戻ると、すぐに続きから再開します。
+3858|速度をテストするまではプロセッサ。テスト後は速いほうを使います。
+3859|速度をテスト
+3860|グラフィックチップでは、モデルの読み込み中に少し引っかかることがあります（本を開いたときや、最初に調べたときなど）。2024年より前の端末では、KoLib全体がひどく重くなるおそれがあります。その場合は「プロセッサ」を選んでください。
+3861|速度をテストしますか？
+3862|KoLibはモデルをプロセッサで動かしてから、グラフィックチップで動かし、どちらが速いかを調べます。少し時間がかかりますので、テストが終わるまでお待ちください。
+3863|グラフィックチップのほうが速ければ、「自動」はそちらを使います。
+3864|テスト
+3865|速度をテストしました
+3866|速度をテストしています
+3867|プロセッサでモデルを開いています…
+3868|プロセッサを計測しています…
+3869|グラフィックチップでモデルを開いています…
+3870|グラフィックチップを計測しています…
+3871|モデルを準備しています…
+3872|お待ちください。少し時間がかかります。
+@ko
+3856|시험을 끝까지 마치지 못했어요.
+3857|무엇으로 실행할지 고를 수 있어요: 프로세서 또는 그래픽 칩. AI 설정에서 속도를 시험하면 자동이 더 빠른 쪽을 써요. 채팅으로 돌아오면 멈췄던 곳에서 바로 이어 가요.
+3858|속도를 시험하기 전까지는 프로세서, 시험한 뒤에는 더 빠른 쪽을 써요.
+3859|속도 시험하기
+3860|그래픽 칩에서는 모델을 불러올 때 잠깐 멈칫할 수 있어요. 책을 열 때나 처음 찾아볼 때 같은 경우예요. 2024년 이전 기기에서는 KoLib 전체가 심하게 버벅일 가능성이 높아요. 그럴 때는 프로세서를 고르세요.
+3861|속도를 시험할까요?
+3862|KoLib이 모델을 프로세서에서 돌린 다음 그래픽 칩에서 돌려서 어느 쪽이 더 빠른지 확인해요. 잠시 걸리니 시험이 끝날 때까지 기다려 주세요.
+3863|그래픽 칩이 더 빠르면 자동이 그래픽 칩을 써요.
+3864|시험하기
+3865|속도 시험 완료
+3866|속도 시험 중
+3867|프로세서에서 모델을 여는 중…
+3868|프로세서 측정 중…
+3869|그래픽 칩에서 모델을 여는 중…
+3870|그래픽 칩 측정 중…
+3871|모델 준비 중…
+3872|기다려 주세요. 잠시 걸려요.
+@zh
+3856|测试没能完成。
+3857|选择用什么来运行它：处理器或图形芯片。在 AI 设置中测一下速度，“自动”就会使用更快的那个。回到对话时，它会立刻从上次停下的地方继续。
+3858|测速之前用处理器，测速之后用更快的那个。
+3859|测一下速度
+3860|使用图形芯片时，模型加载期间可能会稍有卡顿，比如打开书时或第一次查询时。在 2024 年之前的设备上，它很可能会让整个 KoLib 严重卡顿，这时请选择“处理器”。
+3861|测一下速度？
+3862|KoLib 会先在处理器上运行模型，再在图形芯片上运行，看哪个更快。这需要一点时间，请在测试期间稍候。
+3863|如果图形芯片更快，“自动”就会使用它。
+3864|测试
+3865|测速完成
+3866|正在测速
+3867|正在处理器上打开模型…
+3868|正在测量处理器…
+3869|正在图形芯片上打开模型…
+3870|正在测量图形芯片…
+3871|正在准备模型…
+3872|请稍候：这需要一点时间。

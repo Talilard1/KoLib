@@ -406,13 +406,14 @@ class ToursTest {
     private fun addSamples(vm: LibraryViewModel, onlyIfEmpty: Boolean): Int {
         var added = -1
         vm.addSamples(onlyIfEmpty) { added = it }
-        // Up to a minute: four books and their covers, slower on a busy machine.
+        // Up to a minute: four books and their covers, slower on a busy machine. The main thread's clock is moved on
+        // with real time, so a wait there (for the library to load, if it hasn't yet) comes to an end.
         repeat(3_000) {
             if (added >= 0) return added
-            shadowOf(Looper.getMainLooper()).idle()
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(20))
             Thread.sleep(20)
         }
-        error("The samples took too long")
+        error("The samples took too long: loaded=${app.library.loaded} job=${vm.job.value} books=${app.library.books.value.size}")
     }
 
     @Test

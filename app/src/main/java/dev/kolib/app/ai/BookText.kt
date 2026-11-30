@@ -202,6 +202,28 @@ object BookText {
     fun keywords(question: String): List<String> =
         wordRe.findAll(question).map { it.value }.filter { it.length > 1 && it.lowercase() !in common }.distinctBy { it.lowercase() }.toList()
 
+    /**
+     * Passages found two ways, together: [first] (those found by meaning, say) up to half of [mostTokens], then
+     * [second] (by their words), then more of [first] if there's room; each once, in the book's order.
+     */
+    fun merge(first: List<Passage>, second: List<Passage>, mostTokens: Int, count: (String) -> Int): List<Passage> {
+        val chosen = LinkedHashMap<Pair<Int, Int>, Passage>()
+        var held = 0
+        fun take(p: Passage, upTo: Int): Boolean {
+            if ((p.chapter to p.paragraph) in chosen) return true
+            val n = count(p.text) + 2
+            if (held + n > upTo) return false
+            chosen[p.chapter to p.paragraph] = p
+            held += n
+            return true
+        }
+        val rest = ArrayList<Passage>()
+        for (p in first) if (!take(p, mostTokens / 2)) rest += p
+        for (p in second) take(p, mostTokens)
+        for (p in rest) take(p, mostTokens)
+        return chosen.values.sortedWith(compareBy({ it.chapter }, { it.paragraph }))
+    }
+
     /** A passage of the book: which chapter (by its place in the book) and paragraph it is, and its words. */
     data class Passage(val chapter: Int, val paragraph: Int, val text: String)
 

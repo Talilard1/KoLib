@@ -16,7 +16,6 @@ import dev.kolib.app.MainActivity
 import dev.kolib.app.R
 import dev.kolib.app.log.AppLog
 import dev.kolib.app.tr
-import dev.kolib.app.ui.components.Fmt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -101,7 +100,7 @@ class AiDownloadService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val b = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notify_text)
+            .setSmallIcon(R.drawable.ic_notify_kolib)
             .setContentTitle(tr("Downloading {0}", AiModels.byId(entry?.key)?.name ?: tr("AI model")))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -110,7 +109,7 @@ class AiDownloadService : Service() {
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         val d = entry?.value
         if (d != null && d.total > 0) {
-            b.setContentText(tr("{0} of {1}", Fmt.bytes(this, d.bytes), Fmt.bytes(this, d.total)))
+            b.setContentText(dev.kolib.app.ui.ai.downloadLine(this, d))
                 .setProgress(1000, (d.bytes * 1000 / d.total).toInt(), false)
         } else b.setProgress(0, 0, true)
         return b.build()

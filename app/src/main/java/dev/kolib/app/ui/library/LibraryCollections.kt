@@ -22,6 +22,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.outlined.CollectionsBookmark
+import androidx.compose.material.icons.outlined.SearchOff
+import dev.kolib.app.ui.collectionFilterWords
 import dev.kolib.app.ui.components.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -94,9 +96,14 @@ internal fun LibraryCollectionsTab(
 ) {
     val collections = remember(books) { libraryCollections(books) }
     val chosen = collections.firstOrNull { it.key == browse.collectionKey }
-    // The collection's books in the order the library is sorted in.
-    val shown = remember(chosen, browse.sort, browse.descending, reading, here) {
-        chosen?.let { LibrarySorting.filter(it.books, "", LibraryFilter.ALL, null, browse.sort, browse.descending, reading = reading, here = here) }.orEmpty()
+    // The collection's books in the order the library is sorted in, through the Collections tab's own filters.
+    val shown = remember(chosen, browse.sort, browse.descending, browse.collectionFilter, browse.collectionTags, browse.collectionTagsMatchAll, reading, here) {
+        chosen?.let {
+            LibrarySorting.filter(
+                it.books, "", browse.collectionFilter, null, browse.sort, browse.descending, browse.collectionTags, browse.collectionTagsMatchAll,
+                reading = reading, here = here,
+            )
+        }.orEmpty()
     }
     val book = browse.collectionBookId?.let { id -> shown.firstOrNull { it.id == id } }
     val count = collections.size - 1
@@ -152,7 +159,8 @@ private fun CollectionShelf(
     // Books of the collection that aren't on the Kobo yet, to send in one go (as the Kobo's collections add theirs to the library).
     val notOnKobo = books.filter { it.koboPath == null }
     val phone = phoneLayout()
-    val sendLabel = if (notOnKobo.size == books.size) tr("Send all to Kobo") else tr("Send {0} to Kobo", notOnKobo.size)
+    // (With a filter on, it's those showing that are sent, so it says how many.)
+    val sendLabel = if (notOnKobo.size == books.size && !browse.collectionFiltered) tr("Send all to Kobo") else tr("Send {0} to Kobo", notOnKobo.size)
     Column(Modifier.fillMaxSize()) {
         if (phone) Column(Modifier.padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -160,7 +168,7 @@ private fun CollectionShelf(
                 Spacer(Modifier.width(4.dp))
                 Column(Modifier.weight(1f)) {
                     Text(collection.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(Fmt.plural(books.size, "book"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(Fmt.plural(collection.books.size, "book"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (koboConnected && notOnKobo.isNotEmpty()) {
@@ -172,7 +180,7 @@ private fun CollectionShelf(
             }
         } else CollectionHeader(
             name = collection.name,
-            count = books.size,
+            count = collection.books.size,
             onBack = onBack,
             action = if (koboConnected && notOnKobo.isNotEmpty()) ({
                 FilledTonalButton(onClick = { onSend(notOnKobo.map { it.id }) }) {
@@ -181,10 +189,17 @@ private fun CollectionShelf(
                     Text(sendLabel)
                 }
             }) else null,
-            display = { dev.kolib.app.ui.components.DisplayButton(browse.mode, { browse.mode = it }) },
+            // Filter, Sort and Display, as over the Books tab. (On a phone, it's the button at the top.)
+            display = { dev.kolib.app.ui.components.DisplayButton(browse.mode, { browse.mode = it }, extras = dev.kolib.app.ui.libraryCollectionShelfExtras(collection.books, browse)) },
+        )
+        // While filtered: how many are showing, by what, in what order, and a way back to them all.
+        if (browse.collectionFiltered) dev.kolib.app.ui.ShelfLine(
+            books.size, collection.books.size, narrowed = true, browse.collectionFilterWords(), tr("sorted by {0}", browse.sortDescription),
+            onClear = { browse.clearCollectionFilters() }, modifier = Modifier.padding(start = 16.dp, end = 8.dp),
         )
         if (books.isEmpty()) {
-            EmptyState(
+            if (collection.books.isNotEmpty()) EmptyState(Icons.Outlined.SearchOff, tr("No matching books"), tr("Try other filters, or clear them."))
+            else EmptyState(
                 Icons.Outlined.CollectionsBookmark,
                 tr("Empty collection"),
                 if (collection.key == NO_COLLECTION_KEY) tr("Every book in your library is in at least one collection.") else tr("No books are in this collection."),

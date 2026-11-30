@@ -1,0 +1,55 @@
+@fr
+3783|Préparation du livre pour la recherche par le sens : {0} chapitres sur {1}.
+3784|Recherche par le sens
+3785|Trouver des passages par leur sens
+3786|L’IA trouve les parties d’un livre qui répondent à une question même quand elles le disent avec d’autres mots. Il lui faut un petit modèle à part ({0}), et elle parcourt chaque livre une fois pendant que vous le lisez.
+@de
+3783|Das Buch wird für die Suche nach Bedeutung vorbereitet: {0} von {1} Kapiteln.
+3784|Suche nach Bedeutung
+3785|Stellen nach ihrer Bedeutung finden
+3786|Die KI findet die Stellen eines Buchs, die eine Frage beantworten, auch wenn sie es mit anderen Worten sagen. Dafür braucht sie ein kleines eigenes Modell ({0}) und geht jedes Buch einmal durch, während du es liest.
+@es
+3783|Preparando el libro para buscar por significado: {0} de {1} capítulos.
+3784|Búsqueda por significado
+3785|Encontrar pasajes por lo que significan
+3786|La IA encuentra las partes de un libro que responden a una pregunta aunque lo digan con otras palabras. Necesita un modelo pequeño propio ({0}) y repasa cada libro una vez mientras lo lees.
+@it
+3783|Preparo il libro per la ricerca per significato: {0} capitoli su {1}.
+3784|Ricerca per significato
+3785|Trova i passi per quello che significano
+3786|L’IA trova le parti di un libro che rispondono a una domanda anche quando lo dicono con altre parole. Le serve un piccolo modello tutto suo ({0}) e scorre ogni libro una volta mentre lo leggi.
+@nl
+3783|Het boek klaarmaken om op betekenis te zoeken: {0} van {1} hoofdstukken.
+3784|Zoeken op betekenis
+3785|Passages vinden op wat ze betekenen
+3786|De AI vindt de delen van een boek die een vraag beantwoorden, ook als ze het met andere woorden zeggen. Daarvoor is een klein eigen model nodig ({0}) en hij gaat elk boek één keer door terwijl je het leest.
+@pt
+3783|Preparando o livro para buscar pelo significado: {0} de {1} capítulos.
+3784|Busca pelo significado
+3785|Encontrar trechos pelo que significam
+3786|A IA encontra as partes de um livro que respondem a uma pergunta mesmo quando dizem isso com outras palavras. Ela precisa de um modelo pequeno próprio ({0}) e percorre cada livro uma vez enquanto você lê.
+@ro
+3783|Se pregătește cartea pentru căutarea după sens: {0} din {1} capitole.
+3784|Căutare după sens
+3785|Găsește pasaje după ce înseamnă
+3786|AI-ul găsește părțile unei cărți care răspund la o întrebare chiar și când o spun cu alte cuvinte. Are nevoie de un model mic al său ({0}) și parcurge fiecare carte o dată, pe măsură ce o citești.
+@ru
+3783|Готовим книгу к поиску по смыслу: {0} из {1} глав.
+3784|Поиск по смыслу
+3785|Находить отрывки по смыслу
+3786|ИИ находит части книги, которые отвечают на вопрос, даже если они говорят об этом другими словами. Для этого нужна небольшая отдельная модель ({0}), и он один раз проходит каждую книгу по мере чтения.
+@ja
+3783|意味で検索できるよう本を準備しています：{1}章中{0}章。
+3784|意味で検索
+3785|意味で文章を見つける
+3786|別の言葉で書かれていても、質問の答えになる部分をAIが本から見つけます。専用の小さなモデル（{0}）が必要で、読み進めるにつれて各本を一度だけ処理します。
+@ko
+3783|의미로 찾을 수 있게 책을 준비하는 중: {1}장 중 {0}장.
+3784|의미로 찾기
+3785|뜻으로 구절 찾기
+3786|다른 말로 쓰여 있어도 질문에 답이 되는 부분을 AI가 책에서 찾아요. 작은 전용 모델({0})이 필요하고, 읽어 나가면서 책마다 한 번씩 훑어요.
+@zh
+3783|正在准备按含义搜索这本书：已完成 {1} 章中的 {0} 章。
+3784|按含义搜索
+3785|按含义查找段落
+3786|即使换了说法，AI 也能找到书中回答问题的部分。它需要一个小型专用模型（{0}），并会在你阅读时把每本书过一遍。

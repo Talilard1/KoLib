@@ -61,7 +61,7 @@ class LinkService : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val b = NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_notify_devices)
+                .setSmallIcon(R.drawable.ic_notify_kolib)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setSilent(true)

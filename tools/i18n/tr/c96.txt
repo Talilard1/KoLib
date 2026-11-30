@@ -1,0 +1,121 @@
+@fr
+3787|Une IA plus rapide
+3788|Choisissez ce qui la fait tourner : le processeur ou la puce graphique. En Automatique, KoLib trouve le plus rapide sur votre appareil. Quand vous revenez à une conversation, elle reprend tout de suite là où elle en était.
+3789|Elle peut chercher en ligne
+3790|Activez-la et l’IA peut chercher sur le web et lire des pages, quand vous le lui demandez ou quand une question le demande. Désactivée, elle ne peut pas du tout accéder à Internet.
+3791|Elle cherche dans le livre
+3792|Elle parcourt elle-même ce que vous avez lu jusqu’ici, jamais plus loin, et vous montre où elle a trouvé les choses. Elle peut aussi trouver des passages par leur sens.
+3793|Images et pages de BD
+3794|Posez une question à l’IA sur une image d’un livre ou une page d’une BD.
+3795|Vos propres instructions
+3796|Écrivez les instructions de la conversation à partir de zéro. La conversation de la bibliothèque laisse de côté la liste de vos livres sauf si vous la voulez, et s’en tient à ce que vous lui avez dit.
+@de
+3787|Eine schnellere KI
+3788|Wähle, worauf sie läuft: Prozessor oder Grafikchip. Auf Automatisch findet KoLib das Schnellere auf deinem Gerät. Kehrst du zu einem Chat zurück, macht sie sofort dort weiter, wo sie aufgehört hat.
+3789|Sie kann online nachschlagen
+3790|Schalte es ein, und die KI kann im Web suchen und Seiten lesen, wenn du sie darum bittest oder eine Frage es braucht. Ausgeschaltet kann sie gar nicht ins Internet.
+3791|Sie durchsucht das Buch
+3792|Sie sieht selbst nach in dem, was du bisher gelesen hast, nie weiter, und zeigt dir, wo sie etwas gefunden hat. Sie kann Stellen auch nach ihrer Bedeutung finden.
+3793|Bilder und Comicseiten
+3794|Frag die KI zu einem Bild in einem Buch oder einer Seite eines Comics.
+3795|Deine eigenen Anweisungen
+3796|Schreib die Anweisungen des Chats ganz neu. Der Chat der Bibliothek lässt deine Bücherliste weg, wenn du sie nicht willst, und hält sich an das, was du ihm gesagt hast.
+@es
+3787|Una IA más rápida
+3788|Elige con qué funciona: el procesador o el chip gráfico. En Automático, KoLib encuentra el más rápido en tu dispositivo. Al volver a un chat, retoma al instante donde lo dejó.
+3789|Puede buscar en internet
+3790|Actívalo y la IA podrá buscar en la web y leer páginas, cuando se lo pidas o cuando una pregunta lo necesite. Desactivada, no puede acceder a internet en absoluto.
+3791|Busca en el libro
+3792|Busca por sí misma en lo que has leído hasta ahora, nunca más allá, y te muestra dónde lo encontró. También puede encontrar pasajes por su significado.
+3793|Imágenes y páginas de cómic
+3794|Pregunta a la IA por una imagen de un libro o una página de un cómic.
+3795|Tus propias instrucciones
+3796|Escribe las instrucciones del chat desde cero. El chat de la biblioteca deja fuera tu lista de libros salvo que la quieras, y se ciñe a lo que le has dicho.
+@it
+3787|Un’IA più veloce
+3788|Scegli su cosa gira: il processore o il chip grafico. In Automatico, KoLib trova il più veloce sul tuo dispositivo. Quando torni a una chat, riprende subito da dove si era fermata.
+3789|Può cercare online
+3790|Attivala e l’IA può cercare sul web e leggere pagine, quando glielo chiedi o quando una domanda lo richiede. Disattivata, non può accedere a internet in alcun modo.
+3791|Cerca nel libro
+3792|Cerca da sola in quello che hai letto finora, mai oltre, e ti mostra dove ha trovato le cose. Sa trovare i passi anche per significato.
+3793|Immagini e pagine dei fumetti
+3794|Chiedi all’IA di un’immagine di un libro o di una pagina di un fumetto.
+3795|Le tue istruzioni
+3796|Scrivi da zero le istruzioni della chat. La chat della libreria lascia fuori l’elenco dei tuoi libri se non lo vuoi, e si attiene a quello che le hai detto.
+@nl
+3787|Een snellere AI
+3788|Kies waarop hij draait: de processor of de grafische chip. Op Automatisch zoekt KoLib uit wat het snelst is op je apparaat. Kom je terug in een chat, dan gaat hij meteen verder waar hij was.
+3789|Hij kan online opzoeken
+3790|Zet het aan en de AI kan op het web zoeken en pagina’s lezen, als je erom vraagt of als een vraag het nodig heeft. Uit kan hij helemaal niet op internet.
+3791|Hij doorzoekt het boek
+3792|Hij kijkt zelf in wat je tot nu toe gelezen hebt, nooit verder, en laat zien waar hij iets vond. Hij kan passages ook op betekenis vinden.
+3793|Afbeeldingen en stripbladzijden
+3794|Vraag de AI naar een afbeelding in een boek of een bladzijde van een strip.
+3795|Je eigen instructies
+3796|Schrijf de instructies van de chat helemaal zelf. De chat van de bibliotheek laat je boekenlijst weg tenzij je die wilt, en houdt zich aan wat je hem gezegd hebt.
+@pt
+3787|Uma IA mais rápida
+3788|Escolha onde ela roda: no processador ou no chip gráfico. No Automático, o KoLib descobre o mais rápido no seu aparelho. Ao voltar a uma conversa, ela continua na hora de onde parou.
+3789|Ela pode pesquisar na internet
+3790|Ligue e a IA pode pesquisar na web e ler páginas, quando você pede ou quando uma pergunta precisa. Desligada, ela não consegue acessar a internet de jeito nenhum.
+3791|Ela pesquisa no livro
+3792|Ela procura sozinha no que você leu até agora, nunca além, e mostra onde encontrou as coisas. Também consegue achar trechos pelo significado.
+3793|Imagens e páginas de quadrinhos
+3794|Pergunte à IA sobre uma imagem de um livro ou uma página de quadrinhos.
+3795|Suas próprias instruções
+3796|Escreva as instruções da conversa do zero. A conversa da biblioteca deixa sua lista de livros de fora, a menos que você queira, e segue o que você disse.
+@ro
+3787|Un AI mai rapid
+3788|Alege pe ce rulează: procesorul sau cipul grafic. Pe Automat, KoLib găsește varianta mai rapidă pe dispozitivul tău. Când revii la o conversație, reia imediat de unde a rămas.
+3789|Poate căuta online
+3790|Pornește-l și AI-ul poate căuta pe web și citi pagini, când îi ceri sau când o întrebare o cere. Oprit, nu poate accesa deloc internetul.
+3791|Caută în carte
+3792|Caută singur în ce ai citit până acum, niciodată mai departe, și îți arată unde a găsit lucrurile. Poate găsi pasaje și după sens.
+3793|Imagini și pagini de benzi desenate
+3794|Întreabă AI-ul despre o imagine dintr-o carte sau o pagină de bandă desenată.
+3795|Instrucțiunile tale
+3796|Scrie de la zero instrucțiunile conversației. Conversația bibliotecii lasă deoparte lista ta de cărți dacă nu o vrei și se ține de ce i-ai spus.
+@ru
+3787|ИИ стал быстрее
+3788|Выберите, на чём он работает: на процессоре или на графическом чипе. В режиме «Автоматически» KoLib сам находит, что быстрее на вашем устройстве. Когда вы возвращаетесь в чат, он сразу продолжает с того места, где остановился.
+3789|Он умеет искать в интернете
+3790|Включите — и ИИ сможет искать в интернете и читать страницы, когда вы просите или когда это нужно для ответа. Когда выключено, у него вообще нет доступа к интернету.
+3791|Он ищет по книге
+3792|Он сам ищет в том, что вы уже прочли, никогда дальше, и показывает, где нашёл. Он умеет находить отрывки и по смыслу.
+3793|Картинки и страницы комиксов
+3794|Спросите ИИ о картинке в книге или о странице комикса.
+3795|Ваши собственные инструкции
+3796|Пишите инструкции чата с нуля. Чат библиотеки не получает список ваших книг, если вы этого не хотите, и придерживается того, что вы ему сказали.
+@ja
+3787|より速いAI
+3788|AIを動かすものを選べます：プロセッサかグラフィックチップか。「自動」なら、KoLibがお使いの端末で速いほうを見つけます。チャットに戻ると、すぐに続きから再開します。
+3789|ネットで調べられます
+3790|オンにすると、頼まれたときや質問に必要なときに、AIがウェブを検索してページを読めます。オフのときは、インターネットにまったく接続できません。
+3791|本の中を探します
+3792|これまでに読んだところだけを（その先は決して見ずに）自分で探し、どこで見つけたかを示します。意味で文章を探すこともできます。
+3793|画像とマンガのページ
+3794|本の画像やマンガのページについてAIに聞けます。
+3795|自分だけの指示
+3796|チャットの指示を一から書けます。ライブラリのチャットは、望まない限り本のリストを使わず、あなたの指示を守ります。
+@ko
+3787|더 빨라진 AI
+3788|무엇으로 실행할지 고를 수 있어요: 프로세서 또는 그래픽 칩. 자동으로 두면 KoLib이 기기에서 더 빠른 쪽을 찾아요. 채팅으로 돌아오면 멈췄던 곳에서 바로 이어 가요.
+3789|온라인에서 찾아볼 수 있어요
+3790|켜면 부탁하거나 질문에 필요할 때 AI가 웹을 검색하고 페이지를 읽을 수 있어요. 끄면 인터넷에 전혀 접속할 수 없어요.
+3791|책을 찾아봐요
+3792|지금까지 읽은 부분만(그 뒤는 절대 보지 않고) 스스로 찾아보고, 어디서 찾았는지 보여 줘요. 뜻으로 구절을 찾을 수도 있어요.
+3793|그림과 만화 페이지
+3794|책 속 그림이나 만화 페이지에 대해 AI에게 물어보세요.
+3795|나만의 지시
+3796|채팅의 지시를 처음부터 직접 쓰세요. 서재 채팅은 원하지 않으면 책 목록을 쓰지 않고, 말한 대로 따라요.
+@zh
+3787|更快的 AI
+3788|选择用什么来运行它：处理器或图形芯片。选“自动”时，KoLib 会找出在你的设备上更快的那个。回到对话时，它会立刻从上次停下的地方继续。
+3789|它可以上网查找
+3790|打开后，在你要求或问题需要时，AI 可以搜索网页并阅读页面。关闭时，它完全无法访问互联网。
+3791|它会在书中查找
+3792|它会自己在你目前读过的部分里查找，绝不往后看，并告诉你在哪里找到的。它还能按含义查找段落。
+3793|图片和漫画页
+3794|就书中的图片或漫画的某一页问 AI。
+3795|你自己的指示
+3796|从头写聊天的指示。书库的聊天除非你需要，否则不使用你的书单，并且遵循你给它的指示。

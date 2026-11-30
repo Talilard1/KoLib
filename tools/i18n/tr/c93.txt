@@ -1,0 +1,165 @@
+@fr
+3760|Recherche de « {0} » dans le livre…
+3761|Recherche de « {0} » sur le web…
+3762|Lecture de {0}…
+3763|Trouvé dans le livre
+3764|Y aller
+3765|Cherché en ligne
+3766|Cherche en ligne
+3767|Recherches en ligne
+3768|Chercher en ligne
+3769|L’IA peut chercher sur le web et lire les pages qu’elle trouve, quand vous le lui demandez ou quand une question le demande. Ce qu’elle cherche est envoyé à Tavily et à Wikipédia. Désactivée, elle ne peut pas du tout accéder à Internet.
+3770|Clé Tavily (si vous en avez une)
+3771|Sans clé, elle peut chercher sur le web quelques fois par jour, puis sur Wikipédia. Une clé gratuite de Tavily lui permet de chercher 1 000 fois par mois.
+3772|Obtenir une clé gratuite
+3773|Pour l’instant, seuls les modèles sur cet appareil peuvent chercher en ligne.
+@de
+3760|Sucht im Buch nach „{0}“…
+3761|Sucht im Web nach „{0}“…
+3762|Liest {0}…
+3763|Im Buch gefunden
+3764|Hingehen
+3765|Online nachgeschlagen
+3766|Schlägt online nach
+3767|Online nachschlagen
+3768|Online nachschlagen
+3769|Die KI kann im Web suchen und die gefundenen Seiten lesen, wenn du sie darum bittest oder eine Frage es braucht. Was sie sucht, geht an Tavily und Wikipedia. Ausgeschaltet kann sie gar nicht ins Internet.
+3770|Tavily-Schlüssel (falls du einen hast)
+3771|Ohne Schlüssel kann sie ein paar Mal am Tag im Web suchen, danach in Wikipedia. Mit einem kostenlosen Schlüssel von Tavily kann sie 1.000 Mal im Monat suchen.
+3772|Kostenlosen Schlüssel holen
+3773|Bisher können nur Modelle auf diesem Gerät online nachschlagen.
+@es
+3760|Buscando «{0}» en el libro…
+3761|Buscando «{0}» en la web…
+3762|Leyendo {0}…
+3763|Encontrado en el libro
+3764|Ir allí
+3765|Buscado en internet
+3766|Busca en internet
+3767|Búsquedas en internet
+3768|Buscar en internet
+3769|La IA puede buscar en la web y leer las páginas que encuentra, cuando se lo pides o cuando una pregunta lo necesita. Lo que busca se envía a Tavily y a Wikipedia. Desactivada, no puede acceder a internet en absoluto.
+3770|Clave de Tavily (si tienes una)
+3771|Sin clave puede buscar en la web unas cuantas veces al día, y después en Wikipedia. Con una clave gratuita de Tavily puede buscar 1000 veces al mes.
+3772|Conseguir una clave gratuita
+3773|Por ahora solo los modelos de este dispositivo pueden buscar en internet.
+@it
+3760|Sto cercando «{0}» nel libro…
+3761|Sto cercando «{0}» sul web…
+3762|Sto leggendo {0}…
+3763|Trovato nel libro
+3764|Vai lì
+3765|Cercato online
+3766|Cerca online
+3767|Ricerche online
+3768|Cerca online
+3769|L’IA può cercare sul web e leggere le pagine che trova, quando glielo chiedi o quando una domanda lo richiede. Quello che cerca viene inviato a Tavily e a Wikipedia. Disattivata, non può accedere a internet in alcun modo.
+3770|Chiave Tavily (se ne hai una)
+3771|Senza chiave può cercare sul web qualche volta al giorno, e poi su Wikipedia. Con una chiave gratuita di Tavily può cercare 1.000 volte al mese.
+3772|Ottieni una chiave gratuita
+3773|Per ora solo i modelli su questo dispositivo possono cercare online.
+@nl
+3760|Zoekt in het boek naar ‘{0}’…
+3761|Zoekt op het web naar ‘{0}’…
+3762|Leest {0}…
+3763|Gevonden in het boek
+3764|Ga erheen
+3765|Online opgezocht
+3766|Zoekt online op
+3767|Online opzoeken
+3768|Online opzoeken
+3769|De AI kan op het web zoeken en de pagina’s lezen die hij vindt, als je erom vraagt of als een vraag het nodig heeft. Wat hij zoekt, gaat naar Tavily en Wikipedia. Uit kan hij helemaal niet op internet.
+3770|Tavily-sleutel (als je er een hebt)
+3771|Zonder sleutel kan hij een paar keer per dag op het web zoeken, en daarna op Wikipedia. Met een gratis sleutel van Tavily kan hij 1000 keer per maand zoeken.
+3772|Gratis sleutel krijgen
+3773|Voorlopig kunnen alleen modellen op dit apparaat online opzoeken.
+@pt
+3760|Procurando “{0}” no livro…
+3761|Procurando “{0}” na web…
+3762|Lendo {0}…
+3763|Encontrado no livro
+3764|Ir até lá
+3765|Pesquisado na internet
+3766|Pesquisa na internet
+3767|Pesquisas na internet
+3768|Pesquisar na internet
+3769|A IA pode pesquisar na web e ler as páginas que encontra, quando você pede ou quando uma pergunta precisa. O que ela pesquisa vai para a Tavily e a Wikipédia. Desligada, ela não consegue acessar a internet de jeito nenhum.
+3770|Chave da Tavily (se você tiver uma)
+3771|Sem chave ela pode pesquisar na web algumas vezes por dia, e depois na Wikipédia. Uma chave gratuita da Tavily permite pesquisar 1.000 vezes por mês.
+3772|Pegar uma chave gratuita
+3773|Por enquanto, só modelos neste aparelho podem pesquisar na internet.
+@ro
+3760|Se caută „{0}” în carte…
+3761|Se caută „{0}” pe web…
+3762|Se citește {0}…
+3763|Găsit în carte
+3764|Mergi acolo
+3765|Căutat online
+3766|Caută online
+3767|Căutări online
+3768|Caută online
+3769|AI-ul poate căuta pe web și citi paginile pe care le găsește, când îi ceri sau când o întrebare o cere. Ce caută ajunge la Tavily și Wikipedia. Oprit, nu poate accesa deloc internetul.
+3770|Cheie Tavily (dacă ai una)
+3771|Fără cheie poate căuta pe web de câteva ori pe zi, apoi pe Wikipedia. O cheie gratuită de la Tavily îi permite să caute de 1.000 de ori pe lună.
+3772|Obține o cheie gratuită
+3773|Deocamdată doar modelele de pe acest dispozitiv pot căuta online.
+@ru
+3760|Ищем «{0}» в книге…
+3761|Ищем «{0}» в интернете…
+3762|Читаем {0}…
+3763|Найдено в книге
+3764|Перейти
+3765|Найдено в интернете
+3766|Ищет в интернете
+3767|Поиск в интернете
+3768|Искать в интернете
+3769|ИИ может искать в интернете и читать найденные страницы, когда вы просите или когда это нужно для ответа. Что он ищет, отправляется в Tavily и Википедию. Когда выключено, у него вообще нет доступа к интернету.
+3770|Ключ Tavily (если он у вас есть)
+3771|Без ключа он может искать в интернете несколько раз в день, а затем в Википедии. С бесплатным ключом Tavily — 1000 поисков в месяц.
+3772|Получить бесплатный ключ
+3773|Пока искать в интернете могут только модели на этом устройстве.
+@ja
+3760|本の中で「{0}」を探しています…
+3761|ウェブで「{0}」を検索しています…
+3762|{0}を読んでいます…
+3763|本の中で見つかった箇所
+3764|そこへ移動
+3765|ネットで調べたもの
+3766|ネットで調べる
+3767|ネットで調べもの
+3768|ネットで調べる
+3769|頼まれたときや質問に必要なときに、AIがウェブを検索して見つけたページを読めるようになります。検索内容はTavilyとウィキペディアに送られます。オフのときは、インターネットにまったく接続できません。
+3770|Tavilyのキー（お持ちの場合）
+3771|キーがなくても1日に数回ウェブを検索でき、その後はウィキペディアを使います。Tavilyの無料キーがあれば月に1,000回検索できます。
+3772|無料のキーを入手
+3773|今のところ、ネットで調べられるのはこの端末上のモデルだけです。
+@ko
+3760|책에서 “{0}”을(를) 찾는 중…
+3761|웹에서 “{0}”을(를) 검색하는 중…
+3762|{0} 읽는 중…
+3763|책에서 찾은 곳
+3764|거기로 가기
+3765|온라인에서 찾아본 곳
+3766|온라인에서 찾아봐요
+3767|온라인에서 찾아보기
+3768|온라인에서 찾아보기
+3769|부탁하거나 질문에 필요할 때 AI가 웹을 검색하고 찾은 페이지를 읽을 수 있어요. 검색하는 내용은 Tavily와 위키백과로 보내져요. 끄면 인터넷에 전혀 접속할 수 없어요.
+3770|Tavily 키(있다면)
+3771|키가 없어도 하루에 몇 번은 웹을 검색할 수 있고, 그다음엔 위키백과를 써요. Tavily 무료 키가 있으면 한 달에 1,000번 검색할 수 있어요.
+3772|무료 키 받기
+3773|지금은 이 기기에 있는 모델만 온라인에서 찾아볼 수 있어요.
+@zh
+3760|正在书中查找“{0}”…
+3761|正在网上搜索“{0}”…
+3762|正在阅读 {0}…
+3763|在书中找到
+3764|前往
+3765|上网查到的
+3766|会上网查找
+3767|上网查找
+3768|上网查找
+3769|在你要求或问题需要时，AI 可以搜索网页并阅读找到的页面。它搜索的内容会发送给 Tavily 和维基百科。关闭后，它完全无法访问互联网。
+3770|Tavily 密钥（如果你有）
+3771|没有密钥时，它每天可以在网上搜索几次，之后改用维基百科。用 Tavily 的免费密钥，每月可以搜索 1,000 次。
+3772|获取免费密钥
+3773|目前只有此设备上的模型可以上网查找。

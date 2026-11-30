@@ -31,6 +31,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performScrollTo
@@ -106,11 +107,14 @@ class AiScreenshotTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val app get() = context as KoLibApp
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val asked = ArrayList<List<AiMessage>>()
+    private val asked: MutableList<List<AiMessage>> = java.util.Collections.synchronizedList(ArrayList<List<AiMessage>>())
     private val engines = java.util.Collections.synchronizedList(ArrayList<FakeEngine>())
     /** When set, the model's answers wait for it: as if the model were slow. */
     @Volatile
     private var holding: java.util.concurrent.Semaphore? = null
+    /** What's been looked up online, from the lore card. */
+    private val searched = java.util.Collections.synchronizedList(ArrayList<String>())
+    private var savedSearch = dev.kolib.app.ui.reader.loreSearch
 
     @get:Rule
     val compose = createComposeRule()
@@ -123,6 +127,7 @@ class AiScreenshotTest {
         context.getSharedPreferences("ai", Context.MODE_PRIVATE).edit().clear().commit()
         File(context.filesDir, "models").deleteRecursively()
         File(context.filesDir, "ai").deleteRecursively()
+        File(context.filesDir, "lore").deleteRecursively()
         Wiktionary.fetcher = { url ->
             when (url.substringAfterLast('/')) {
                 "brooded" -> javaClass.getResourceAsStream("/wiktionary/brooded.json")!!.bufferedReader().readText()
@@ -134,6 +139,7 @@ class AiScreenshotTest {
 
     @After
     fun tearDown() {
+        dev.kolib.app.ui.reader.loreSearch = savedSearch
         Wiktionary.fetcher = Wiktionary::get
         scope.cancel()
     }
@@ -152,6 +158,9 @@ class AiScreenshotTest {
                         last.startsWith("Instruction:") -> "Rosa came back to *the* garden at the end of winter."
                         messages.first().content.contains("Books in the library:") -> "You have The Garden, by A. Gardener. It's the only one, so start there."
                         messages.first().content.contains("You have not been shown any of it") -> "It's a quiet story about a garden brought back to life."
+                        last.contains("in the story so far? Reply in this form") -> "What it is: a boy from the village, who lives at the mill below it.\n" +
+                            "- He has offered to help Rosa clear the garden.\n- He reads out the words on the sundial.\nRelated: Rosa, the mill, Gandalf"
+                        last.contains("means as it's used in") -> "\"Tam\" here means the boy from the mill. The sentence says he read the sundial's words aloud, slowly."
                         last.contains("Define \"") -> "Meaning: verb, to think about something sad or worrying for a long time\nHere: The old house stood over the valley in a dark, heavy way, as if it were watching it."
                         last.contains("Summarise it") -> "Rosa comes back to the garden after the winter and finds it overgrown, with the gate rusted shut.\n\n" +
                             "- Rosa climbs the wall and finds the garden gone wild.\n- She uncovers the old sundial under the ivy.\n- A boy from the village offers to help her clear the paths.\n- They find the first green shoots by the pond."
@@ -424,6 +433,112 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
     @Config(qualifiers = PHONE)
     fun lookingAWordUpInTheBookOnAPhone() = lookUp("90_look_up_phone", 1)
 
+    private val tamSaid = "Tam read them out slowly: the hours pass, the garden stays."
+
+    /** Lore: who or what a name is in the story so far, from what's been read; the names with it; and what's online, covered. */
+    private fun lore(name: String, columns: Int) {
+        hub()
+        dev.kolib.app.ui.reader.loreSearch = { _, _, query ->
+            searched += query
+            listOf(dev.kolib.app.ai.WebLookup.Found("Tam (The Garden)", "https://garden.example.org/wiki/Tam", "Tam is the miller's son. Later in the book he marries Rosa and takes over the mill."))
+        }
+        val c = reader(columns)
+        c.lookUpForPreview("Tam", tamSaid, wordAt(columns), lore = true)
+        show(c)
+        // Where it comes up is there at once; then what it is, and what's known of it so far.
+        compose.waitUntil(20_000) { compose.onAllNodes(hasTestTag("lore-what")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(20_000) { app.ai.busy.value == AiHub.State.IDLE }
+        compose.waitUntil(20_000) { compose.onAllNodes(hasTestTag("lore-related")).fetchSemanticsNodes().size == 2 }
+        compose.onNodeWithText(tr("Comes up {0} times so far, first in “{1}”.", 2, "The Wall")).assertExists()
+        compose.onNodeWithText("a boy from the village, who lives at the mill below it.").assertExists()
+        assertEquals(2, compose.onAllNodes(hasTestTag("lore-fact")).fetchSemanticsNodes().size)
+        compose.onNodeWithText("He reads out the words on the sundial.").assertExists()
+        // Asked once, and told only what's been read: the chapters so far, not the letter in the next.
+        val lores = synchronized(asked) { asked.filter { it.last().content.contains("in the story so far? Reply in this form") } }
+        assertEquals(1, lores.size)
+        val user = lores.single().last().content
+        assertTrue(user.contains("His name was Tam"))
+        assertFalse(user.contains("potting shed"))
+        // Who or what it is in the story, not what it means in the sentence it was found in: that's Look up's.
+        assertFalse(user.contains("Where the reader found it"))
+        compose.onNodeWithTag("lore-here-button").assertDoesNotExist()
+        // Of the names the model gave with it, only those in what's been read.
+        compose.onNodeWithText("Rosa").assertExists()
+        compose.onNodeWithText("Gandalf").assertDoesNotExist()
+        val screen = compose.onRoot().fetchSemanticsNode().size
+        assertTrue(compose.onNodeWithTag("lore-card").fetchSemanticsNode().size.height < screen.height * 0.6f)
+        shoot(name)
+        // Online: found, but covered, as it can give away what's ahead; shown when tapped.
+        compose.onNodeWithTag("lore-online-button").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("lore-online-covered")).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(searched.single().contains("Tam") && searched.single().contains("The Garden"))
+        compose.onNodeWithText("Later in the book", substring = true).assertDoesNotExist()
+        compose.onNodeWithTag("lore-online-covered").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Later in the book", substring = true).assertExists()
+        shoot(name + "_online")
+        // A name that goes with it, tapped: the same for that, carrying on from what the model read for Tam; and back again.
+        compose.onNodeWithText("Rosa").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.waitUntil(20_000) { synchronized(asked) { asked.any { it.last().content.contains("is \"Rosa\" in the story so far") } } }
+        val rosa = synchronized(asked) { asked.last { it.last().content.contains("is \"Rosa\" in the story so far") } }
+        assertTrue(rosa.any { it.content.contains("Who or what is \"Tam\"") })
+        assertTrue(rosa.any { it.role == "assistant" && it.content.contains("a boy from the village") })
+        compose.onNodeWithTag("lore-term").assertTextEquals("Rosa")
+        compose.waitUntil(20_000) { app.ai.busy.value == AiHub.State.IDLE }
+        compose.onNodeWithTag("lore-back").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("lore-term").assertTextEquals("Tam")
+        // Kept: there at once, not asked again.
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("lore-what")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("a boy from the village, who lives at the mill below it.").assertExists()
+        assertEquals(1, synchronized(asked) { asked.count { it.last().content.contains("Who or what is \"Tam\"") } })
+    }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun loreOnAPhone() = lore("93_lore_phone", 1)
+
+    @Test
+    @Config(qualifiers = TABLET)
+    fun loreOnATablet() = lore("93_lore", 2)
+
+    /** The look-up card and the lore card go to each other, for the same words. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun theLookUpCardOpensLore() {
+        hub()
+        val c = reader(1)
+        c.lookUpForPreview("Tam", tamSaid, wordAt(1))
+        show(c)
+        compose.waitUntil(20_000) { compose.onAllNodes(hasTestTag("look-up-ai")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(20_000) { app.ai.busy.value == AiHub.State.IDLE }
+        compose.onNodeWithTag("look-up-lore").performClick()
+        compose.waitUntil(20_000) { compose.onAllNodes(hasTestTag("lore-what")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("look-up-card").assertDoesNotExist()
+        compose.waitUntil(20_000) { app.ai.busy.value == AiHub.State.IDLE }
+        compose.onNodeWithTag("lore-look-up").performClick()
+        compose.waitUntil(20_000) { compose.onAllNodes(hasTestTag("look-up-card")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("lore-card").assertDoesNotExist()
+        // Looked up again, now Lore has said what Tam is: it's told that, so a name's told as the story has it.
+        compose.waitUntil(20_000) { synchronized(asked) { asked.any { it.last().content.contains("In the story so far, \"Tam\" is a boy from the village") } } }
+    }
+
+    /** With no model, the lore card still says where the name comes up, and how to have more. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun loreWithNoModelStillSaysWhereItComesUp() {
+        hub(withModel = false)
+        val c = reader(1)
+        c.lookUpForPreview("Tam", tamSaid, wordAt(1), lore = true)
+        show(c)
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("lore-seen")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("lore-what").assertDoesNotExist()
+        compose.onNodeWithText(tr("Who or what it is in the story")).assertExists()
+        assertTrue(asked.isEmpty())
+        shoot("93_lore_no_model_phone")
+    }
+
     @Test
     @Config(qualifiers = PHONE)
     fun lookingAWordUpWithNoModelStillHasTheDictionary() {
@@ -520,8 +635,13 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         assertEquals(listOf("Who is Tam?"), app.chat.turns.map { it.question })
         // The first answer isn't in what the model is reminded of: it was taken back.
         assertEquals(2, asked.last().size)
-        // With the reading of the book turned off, it's asked without being shown any of it.
+        // With the reading of the book turned off (in the chat's options), it's asked without being shown any of it.
+        compose.onNodeWithTag("chat-options").performClick()
+        compose.waitForIdle()
         compose.onNodeWithTag("chat-reads-book").performClick()
+        compose.waitForIdle()
+        androidx.test.espresso.Espresso.pressBack()
+        compose.waitForIdle()
         compose.onNodeWithTag("companion-question").performTextInput("What kind of book is it?")
         compose.onNodeWithTag("companion-send").performClick()
         compose.waitUntil(20_000) { answered(3) }
@@ -547,6 +667,9 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         val books = lib.books.value
         val place = dev.kolib.app.ui.ai.ChatPlace.Library(books) { dev.kolib.app.ui.ai.LibraryOnScreen("The library, showing 1 book, by title, in this order.", books.map { it.id }) }
         compose.setContent { AppSurface(ThemeChoice.SYSTEM) { dev.kolib.app.ui.ai.AiLayer(place) } }
+        // Told the whole list with every question: it's off as the chat starts, and turned on here.
+        assertFalse(app.chat.libraryList)
+        app.chat.libraryList = true
         app.aiPanel.open()
         compose.onNodeWithText("What should I read next?").performClick()
         compose.waitUntil(20_000) { answered(1) }
@@ -791,12 +914,16 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         compose.setContent { AppSurface(ThemeChoice.SYSTEM) { Box(Modifier.fillMaxSize()) { Page(); dev.kolib.app.ui.ai.AiLayer(place) } } }
         app.aiPanel.open(tab = 1)
         compose.waitForIdle()
-        // Book notes, turned on: kept to the charger if wanted, and how far they've got.
+        // Book notes, turned on in the chat's options: kept to the charger if wanted, and how far they've got.
+        compose.onNodeWithTag("chat-options").performClick()
+        compose.waitForIdle()
         compose.onNodeWithTag("chat-notes").performClick()
         compose.waitForIdle()
         assertTrue(notes.on.value)
         compose.onNodeWithTag("chat-notes-charging").assertExists()
         compose.onNodeWithTag("chat-notes-status").assertExists()
+        androidx.test.espresso.Espresso.pressBack()
+        compose.waitForIdle()
         // Words picked out on the page to ask about; and KoLib closed last time while the model was open.
         app.chat.attached = "the hours pass, the garden stays"
         app.aiClosed.value = dev.kolib.app.ai.AiClosed.MEMORY
@@ -866,9 +993,9 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         compose.waitForIdle()
         compose.onNodeWithText("Everything else on this device").assertExists()
         captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/${name}_storage.png")
-        // Picked for the device: 8 GB and a fast processor.
-        assertEquals("gemma-4-e4b", hub.suggested.id)
-        assertEquals(listOf("gemma-4-e4b", "qwen3.5-4b", "gemma-4-e2b"), hub.picks.map { it.id })
+        // Picked for the device: 8 GB and a fast processor. Gemma 4 E2B first, then the better one it runs well, then a quicker one.
+        assertEquals("gemma-4-e2b", hub.suggested.id)
+        assertEquals(listOf("gemma-4-e2b", "gemma-4-e4b", "qwen3.5-2b"), hub.picks.map { it.id })
         compose.onNodeWithTag("ai-picked-for").assertTextEquals(tr("Picked for this device: {0} of memory and a fast processor.", tr("{0} GB", 8)))
         assertTrue(hub.ready())
         // The chat's instructions, changed and kept as a preset: then there's a choice of them to switch between.
@@ -910,6 +1037,66 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
     @Test
     @Config(qualifiers = TABLET)
     fun theAiSettings() = setup("94_ai_setup")
+
+    /**
+     * The speed's tested only when asked: after a word on what it takes and what the graphics chip can cost, in a window
+     * that shows how far it's got, with nothing to close it by till it's done. Then what it found. On the graphics chip,
+     * what that can cost is said under the choices.
+     */
+    @Test
+    @Config(qualifiers = TABLET)
+    fun theSpeedIsTestedInAWindowWhenAsked() {
+        val going = java.util.concurrent.Semaphore(0)
+        val store = dev.kolib.app.ai.SpeedStore(context)
+        val hub = AiHub(
+            context, scope, canRunHere = { true }, deviceMemory = { 7_400_000_000L }, deviceSpeed = { dev.kolib.app.ai.Device.Speed.FAST },
+            findAccelerators = { listOf("QUALCOMM Adreno(TM) 830") },
+            openLocal = { _, tokens -> FakeEngine(tokens) { "An answer." } },
+            testLocal = { file, tokens, _, step ->
+                step(dev.kolib.app.ai.TestStep.CPU_OPEN)
+                step(dev.kolib.app.ai.TestStep.CPU_RUN)
+                going.acquire()
+                store.put(file, dev.kolib.app.ai.Speeds(47f, 7.8f, 811f, 22f, dev.kolib.app.ai.GpuResult.OK))
+                FakeEngine(tokens) { "An answer." }
+            },
+        )
+        val model = AiModels.byId("gemma-4-e2b")!!
+        hub.models.dir.mkdirs()
+        RandomAccessFile(hub.models.file(model), "rw").use { it.setLength(model.bytes) }
+        hub.settingsStore.set(hub.settings.value.copy(source = "model:${model.id}"))
+        app.ai = hub
+        compose.mainClock.autoAdvance = true
+        compose.setContent { AppSurface(ThemeChoice.SYSTEM) { AiSetupDialog(onDismiss = {}, hub = hub) } }
+        compose.waitForIdle()
+        compose.onNodeWithTag("ai-retest").performScrollTo()
+        // Never tested: Automatic's on the processor, and nothing's said of the graphics chip's catches.
+        compose.onNodeWithText(tr("The processor, until you test the speed: then whichever is quicker.")).assertExists()
+        compose.onNodeWithTag("ai-retest").assertTextEquals(tr("Test the speed"))
+        compose.onNodeWithTag("ai-gpu-catches").assertDoesNotExist()
+        compose.onNodeWithTag("ai-retest").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(tr("Test the speed?")).assertExists()
+        compose.onNodeWithTag("ai-test-start").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasText(tr("Timing the processor…"))).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(tr("Testing the speed")).assertExists()
+        compose.onNodeWithTag("ai-test-progress").assertExists()
+        compose.onNodeWithTag("ai-test-done").assertDoesNotExist()
+        shoot("94b_ai_speed_test")
+        going.release()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("ai-test-done")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(tr("Speed tested")).assertExists()
+        val inWindow = androidx.compose.ui.test.hasAnyAncestor(hasTestTag("ai-speed-test"))
+        compose.onNode(hasText(tr("The graphics chip: the quicker for this model.")) and inWindow).assertExists()
+        compose.onNode(hasText(tr("Graphics chip: reads {0} tokens a second, writes {1}.", "811", "22")) and inWindow).assertExists()
+        shoot("94c_ai_speed_tested")
+        compose.onNodeWithTag("ai-test-done").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("ai-speed-test").assertDoesNotExist()
+        assertEquals(null, hub.speedTest.value)
+        // On Automatic, it runs on the graphics chip now: what that can cost is said.
+        compose.onNodeWithTag("ai-gpu-catches").performScrollTo().assertExists()
+        compose.onNodeWithTag("ai-retest").assertTextEquals(tr("Test the speed again"))
+    }
 
 
 

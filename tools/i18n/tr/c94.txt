@@ -1,0 +1,110 @@
+@fr
+3774|Ce modèle ne peut pas regarder les images.
+3775|{0} a besoin de son lecteur d’images pour regarder les images. Téléchargez-le, puis posez la question à nouveau.
+3776|L’image en question
+3777|Ce modèle ne peut pas regarder les images. Choisissez l’un de ceux de KoLib dans les réglages de l’IA.
+3778|Posez une question sur cette image.
+3779|Pour regarder les images, {0} a besoin de son lecteur d’images ({1}).
+3780|Ne pas poser de question sur cette image
+3781|Demander à l’IA à propos de cette page
+3782|Demander à l’IA à propos de cette image
+@de
+3774|Dieses Modell kann keine Bilder ansehen.
+3775|{0} braucht seinen Bildleser, um Bilder anzusehen. Lade ihn herunter und frag dann noch einmal.
+3776|Das Bild, nach dem gefragt wurde
+3777|Dieses Modell kann keine Bilder ansehen. Wähle in den KI-Einstellungen eines von KoLibs Modellen.
+3778|Frag nach diesem Bild.
+3779|Um Bilder anzusehen, braucht {0} seinen Bildleser ({1}).
+3780|Nicht nach diesem Bild fragen
+3781|Die KI zu dieser Seite fragen
+3782|Die KI zu diesem Bild fragen
+@es
+3774|Este modelo no puede ver imágenes.
+3775|{0} necesita su lector de imágenes para ver imágenes. Descárgalo y vuelve a preguntar.
+3776|La imagen por la que se pregunta
+3777|Este modelo no puede ver imágenes. Elige uno de los de KoLib en los ajustes de la IA.
+3778|Pregunta por esta imagen.
+3779|Para ver imágenes, {0} necesita su lector de imágenes ({1}).
+3780|No preguntar por esta imagen
+3781|Preguntar a la IA por esta página
+3782|Preguntar a la IA por esta imagen
+@it
+3774|Questo modello non può guardare le immagini.
+3775|{0} ha bisogno del suo lettore di immagini per guardarle. Scaricalo, poi chiedi di nuovo.
+3776|L’immagine di cui si chiede
+3777|Questo modello non può guardare le immagini. Scegline uno di KoLib nelle impostazioni dell’IA.
+3778|Chiedi di questa immagine.
+3779|Per guardare le immagini, {0} ha bisogno del suo lettore di immagini ({1}).
+3780|Non chiedere di questa immagine
+3781|Chiedi all’IA di questa pagina
+3782|Chiedi all’IA di questa immagine
+@nl
+3774|Dit model kan geen afbeeldingen bekijken.
+3775|{0} heeft zijn afbeeldingslezer nodig om afbeeldingen te bekijken. Download hem en vraag het dan opnieuw.
+3776|De afbeelding waarnaar gevraagd is
+3777|Dit model kan geen afbeeldingen bekijken. Kies er een van KoLib in de AI-instellingen.
+3778|Vraag naar deze afbeelding.
+3779|Om afbeeldingen te bekijken heeft {0} zijn afbeeldingslezer nodig ({1}).
+3780|Niet naar deze afbeelding vragen
+3781|De AI vragen naar deze pagina
+3782|De AI vragen naar deze afbeelding
+@pt
+3774|Este modelo não consegue ver imagens.
+3775|{0} precisa do seu leitor de imagens para ver imagens. Baixe-o e pergunte de novo.
+3776|A imagem sobre a qual você perguntou
+3777|Este modelo não consegue ver imagens. Escolha um dos modelos do KoLib nas configurações da IA.
+3778|Pergunte sobre esta imagem.
+3779|Para ver imagens, {0} precisa do seu leitor de imagens ({1}).
+3780|Não perguntar sobre esta imagem
+3781|Perguntar à IA sobre esta página
+3782|Perguntar à IA sobre esta imagem
+@ro
+3774|Acest model nu poate privi imagini.
+3775|{0} are nevoie de cititorul său de imagini ca să privească imagini. Descarcă-l, apoi întreabă din nou.
+3776|Imaginea despre care s-a întrebat
+3777|Acest model nu poate privi imagini. Alege unul dintre modelele KoLib în setările AI.
+3778|Întreabă despre această imagine.
+3779|Ca să privească imagini, {0} are nevoie de cititorul său de imagini ({1}).
+3780|Nu întreba despre această imagine
+3781|Întreabă AI-ul despre această pagină
+3782|Întreabă AI-ul despre această imagine
+@ru
+3774|Эта модель не умеет смотреть на картинки.
+3775|Чтобы смотреть на картинки, {0} нужен модуль для картинок. Скачайте его и спросите ещё раз.
+3776|Картинка, о которой спросили
+3777|Эта модель не умеет смотреть на картинки. Выберите одну из моделей KoLib в настройках ИИ.
+3778|Спросите об этой картинке.
+3779|Чтобы смотреть на картинки, {0} нужен модуль для картинок ({1}).
+3780|Не спрашивать об этой картинке
+3781|Спросить ИИ об этой странице
+3782|Спросить ИИ об этой картинке
+@ja
+3774|このモデルは画像を見ることができません。
+3775|画像を見るには、{0}に画像リーダーが必要です。ダウンロードしてから、もう一度聞いてください。
+3776|質問した画像
+3777|このモデルは画像を見ることができません。AI設定でKoLibのモデルを選んでください。
+3778|この画像について聞いてください。
+3779|画像を見るには、{0}に画像リーダー（{1}）が必要です。
+3780|この画像については聞かない
+3781|このページについてAIに聞く
+3782|この画像についてAIに聞く
+@ko
+3774|이 모델은 그림을 볼 수 없어요.
+3775|그림을 보려면 {0}에 그림 리더가 필요해요. 내려받은 다음 다시 물어보세요.
+3776|물어본 그림
+3777|이 모델은 그림을 볼 수 없어요. AI 설정에서 KoLib 모델 중 하나를 고르세요.
+3778|이 그림에 대해 물어보세요.
+3779|그림을 보려면 {0}에 그림 리더({1})가 필요해요.
+3780|이 그림에 대해 묻지 않기
+3781|이 페이지에 대해 AI에게 묻기
+3782|이 그림에 대해 AI에게 묻기
+@zh
+3774|这个模型看不了图片。
+3775|{0} 需要它的图片读取器才能看图片。下载后再问一次。
+3776|所问的图片
+3777|这个模型看不了图片。请在 AI 设置中选择 KoLib 自带的模型。
+3778|问问这张图片。
+3779|要看图片，{0} 需要它的图片读取器（{1}）。
+3780|不问这张图片
+3781|就这一页问 AI
+3782|就这张图片问 AI

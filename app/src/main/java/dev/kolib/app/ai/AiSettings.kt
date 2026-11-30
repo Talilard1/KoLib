@@ -38,6 +38,17 @@ data class AiSettings(
     val preload: Boolean = false,
     /** Instructions kept under names, to switch between. */
     val presets: List<PromptPreset> = emptyList(),
+    /** What runs a model on the device: "auto" (whichever is quicker for it), "cpu" or "gpu" (see Runners). */
+    val hardware: String = "auto",
+    /**
+     * The AI may look things up online. Off, it's given no way to reach the internet at all, and nothing it can do
+     * turns this on.
+     */
+    val online: Boolean = false,
+    /** The user's own key for Tavily, which searches the web; blank, it searches without one (a few times a day). */
+    val searchKey: String = "",
+    /** A book's passages are found by what they mean as well as by their words (see Meaning). */
+    val meaning: Boolean = false,
 ) {
     /** The preset in use: the one whose instructions the chat has now, if it has any of them. */
     val preset: PromptPreset? get() = chatPrompt.takeIf { it.isNotEmpty() }?.let { now -> presets.firstOrNull { it.text == now } }
@@ -99,6 +110,10 @@ class AiSettingsStore(context: Context) {
         mascot = prefs.getString("mascot", "robot").orEmpty(),
         mascotButton = prefs.getBoolean("mascot_button", false),
         preload = prefs.getBoolean("preload", false),
+        hardware = prefs.getString("hardware", "auto").orEmpty().ifEmpty { "auto" },
+        online = prefs.getBoolean("online", false),
+        searchKey = prefs.getString("search_key", "").orEmpty(),
+        meaning = prefs.getBoolean("meaning", false),
         mascotNames = readMap(prefs.getString("mascot_names", null)),
         mascotPrompts = readMap(prefs.getString("mascot_prompts", null)),
         presets = runCatching {
@@ -119,6 +134,10 @@ class AiSettingsStore(context: Context) {
             .putString("mascot", s.mascot)
             .putBoolean("mascot_button", s.mascotButton)
             .putBoolean("preload", s.preload)
+            .putString("hardware", s.hardware)
+            .putBoolean("online", s.online)
+            .putString("search_key", s.searchKey)
+            .putBoolean("meaning", s.meaning)
             .putString("prompt_presets", org.json.JSONArray().apply { s.presets.forEach { put(org.json.JSONObject().put("name", it.name).put("text", it.text)) } }.toString())
             .putString("mascot_names", org.json.JSONObject(s.mascotNames).toString())
             .putString("mascot_prompts", org.json.JSONObject(s.mascotPrompts).toString())

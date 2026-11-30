@@ -1,0 +1,44 @@
+@fr
+3853|Quand rien n’est ouvert, glisser depuis un bord agit comme un glissement n’importe où sur la page. Ouvrez les panneaux depuis le menu. Quand un panneau est ouvert, glisser depuis un bord revient en arrière.
+3854|Glisser depuis un bord ouvre les panneaux
+3855|Ouvrez la table des matières et les réglages depuis le menu. Quand l’un d’eux est ouvert, glissez depuis un bord pour le fermer.
+@de
+3853|Ist nichts offen, wirkt ein Wischen vom Rand wie ein Wischen irgendwo auf der Seite. Die Leisten öffnest du über das Menü. Ist eine offen, geht ein Wischen vom Rand zurück.
+3854|Wischen vom Rand öffnet die Leisten
+3855|Öffne den Inhalt und die Einstellungen über das Menü. Ist eins davon offen, wische vom Rand, um es zu schließen.
+@es
+3853|Sin nada abierto, deslizar desde un borde funciona como deslizar en cualquier parte de la página. Abre los paneles desde el menú. Con uno abierto, deslizar desde un borde vuelve atrás.
+3854|Deslizar desde los bordes abre los paneles
+3855|Abre el índice y los ajustes desde el menú. Con uno abierto, desliza desde un borde para cerrarlo.
+@it
+3853|Senza niente di aperto, scorrere da un bordo funziona come scorrere in un punto qualsiasi della pagina. Apri i pannelli dal menu. Con uno aperto, scorrere da un bordo torna indietro.
+3854|Scorrere dai bordi apre i pannelli
+3855|Apri l’indice e le impostazioni dal menu. Con uno dei due aperto, scorri da un bordo per chiuderlo.
+@nl
+3853|Als er niets open is, werkt vegen vanaf een rand zoals vegen ergens anders op de pagina. Open de panelen via het menu. Met een paneel open ga je terug door vanaf een rand te vegen.
+3854|Vegen vanaf de rand opent de panelen
+3855|Open de inhoud en de instellingen via het menu. Is er een open, veeg dan vanaf een rand om die te sluiten.
+@pt
+3853|Sem nada aberto, deslizar de uma borda funciona como deslizar em qualquer ponto da página. Abra os painéis pelo menu. Com um aberto, deslizar de uma borda volta.
+3854|Deslizar das bordas abre os painéis
+3855|Abra o sumário e as configurações pelo menu. Com um deles aberto, deslize de uma borda para fechá-lo.
+@ro
+3853|Când nu e nimic deschis, glisarea de la o margine funcționează ca o glisare oriunde pe pagină. Deschide panourile din meniu. Cu unul deschis, glisarea de la o margine te duce înapoi.
+3854|Glisarea de la margini deschide panourile
+3855|Deschide cuprinsul și setările din meniu. Cu unul dintre ele deschis, glisează de la o margine ca să-l închizi.
+@ru
+3853|Когда ничего не открыто, смахивание от края работает как смахивание в любом месте страницы. Панели открываются из меню. Когда панель открыта, смахивание от края возвращает назад.
+3854|Смахивание от края открывает панели
+3855|Содержание и настройки открываются из меню. Когда одно из них открыто, смахните от края, чтобы закрыть его.
+@ja
+3853|何も開いていないときは、端からのスワイプはページ上のほかの場所でのスワイプと同じように動作します。パネルはメニューから開きます。パネルが開いているときは、端からのスワイプで戻ります。
+3854|端からのスワイプでパネルを開く
+3855|目次と設定はメニューから開きます。開いているときは、端からスワイプすると閉じます。
+@ko
+3853|아무것도 열려 있지 않을 때 가장자리에서 밀면 페이지의 다른 곳에서 미는 것과 똑같이 작동해요. 패널은 메뉴에서 여세요. 패널이 열려 있을 때 가장자리에서 밀면 뒤로 가요.
+3854|가장자리에서 밀면 패널 열기
+3855|목차와 설정은 메뉴에서 여세요. 열려 있을 때 가장자리에서 밀면 닫혀요.
+@zh
+3853|没有打开任何内容时，从边缘滑入与在页面其他位置滑动的效果相同。请从菜单打开面板。面板打开时，从边缘滑入即可返回。
+3854|边缘滑动打开面板
+3855|请从菜单打开目录和设置。打开后，从边缘滑入即可关闭。

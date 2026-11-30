@@ -14,12 +14,12 @@ int main(int argc, char ** argv) {
         fprintf(stderr, "usage: try model.gguf n_ctx max_tokens system user [user2]\n");
         return 2;
     }
-    kl::init("");
+    kl::init("", "/tmp/kl-cache");
     std::string error;
     auto t0 = std::chrono::steady_clock::now();
     fprintf(stderr, "[weights a faster order would copy: %.2f GB]\n", kl::copied_size(argv[1]) / 1e9);
     // KL_NO_COPY=1: the weights used where they lie in the file (as the app does for a model too big to hold twice).
-    kl::Engine * e = kl::load(argv[1], atoi(argv[2]), 2, getenv("KL_NO_COPY") == nullptr, error);
+    kl::Engine * e = kl::load(argv[1], atoi(argv[2]), 2, 2, getenv("KL_NO_COPY") == nullptr, -1, error);
     if (!e) {
         fprintf(stderr, "couldn't load: %s\n", error.c_str());
         return 1;

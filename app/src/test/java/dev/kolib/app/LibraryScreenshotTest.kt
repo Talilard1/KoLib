@@ -355,6 +355,63 @@ class LibraryScreenshotTest {
         collectionKey = "sherlock holmes"
     }
 
+    /**
+     * A collection's books can be filtered and sorted, as the Books tab's can: from the button at the top, with the
+     * Collections tab showing. Its filters are its own: nothing matching, the line over them says so, with a way back.
+     */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun aCollectionsBooksAreFilteredAndSortedPhone() {
+        var browse: LibraryBrowseState? = null
+        libraryScreen("22f_library_collection_filtered_phone", act = {
+            compose.mainClock.autoAdvance = true
+            compose.waitForIdle()
+            // Every book came from the Kobo: none of them isn't on it.
+            compose.onNodeWithText(tr("No matching books")).assertIsDisplayed()
+            compose.onNodeWithTag("shelf-line").assertIsDisplayed()
+            compose.onNodeWithTag("shelf-clear").performClick()
+            compose.waitForIdle()
+            compose.onNodeWithText(tr("No matching books")).assertDoesNotExist()
+            compose.onNodeWithTag("shelf-line").assertDoesNotExist()
+            // Filter, Sort and Display, from the one button.
+            compose.onNodeWithTag("display-button").performClick()
+            compose.waitForIdle()
+            compose.onNodeWithTag("display-tab-filter").assertIsDisplayed()
+            compose.onNodeWithTag("display-tab-sort").performClick()
+            compose.waitForIdle()
+            compose.onNodeWithText(LibrarySort.AUTHOR.label).performClick()
+            compose.waitForIdle()
+            compose.mainClock.autoAdvance = false
+        }) {
+            browse = this
+            tab = 1
+            collectionKey = "sherlock holmes"
+            collectionFilter = dev.kolib.app.ui.library.LibraryFilter.NOT_ON_KOBO
+        }
+        assertEquals(dev.kolib.app.ui.library.LibraryFilter.ALL, browse!!.collectionFilter)
+        assertEquals(LibrarySort.AUTHOR, browse!!.sort)
+        // The Books tab's filters are left as they were.
+        assertEquals(dev.kolib.app.ui.library.LibraryFilter.ALL, browse!!.filter)
+    }
+
+    /** On a tablet, from the button over the collection's books. */
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun aCollectionsBooksAreFilteredAndSorted() = libraryScreen("21g_library_collection_filters", act = {
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("display-button").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("display-tab-filter").assertIsDisplayed()
+        compose.onNodeWithTag("display-tab-sort").assertIsDisplayed()
+        // A collection's filters don't include which collection.
+        compose.onNodeWithText(tr("Collection and tags")).assertDoesNotExist()
+        compose.mainClock.autoAdvance = false
+    }) {
+        tab = 1
+        collectionKey = "sherlock holmes"
+    }
+
     @Test
     @Config(qualifiers = PHONE)
     fun libraryCollectionBookPhone() = libraryScreen("22d_library_collection_book_phone") {

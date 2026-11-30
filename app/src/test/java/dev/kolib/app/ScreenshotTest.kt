@@ -9,6 +9,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeLeft
@@ -198,6 +202,36 @@ class ScreenshotTest {
     fun collectionBookOpenPortrait() = deviceScreen("06b_collection_book_portrait", tab = 1, collection = "Sherlock Holmes", configure = {
         collectionBookId = FakeKobo.books.first { it.title == "The Sign of the Four" }.contentId
     })
+
+    /**
+     * A collection's books can be filtered and sorted, as the Books tab's can, from the button over them, with filters
+     * of their own: with nothing matching, the line over them says so, with a way back to them all.
+     */
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun aCollectionsBooksAreFilteredAndSorted() {
+        var browse: BrowseState? = null
+        deviceScreen("05d_collection_filtered", tab = 1, collection = "Sherlock Holmes", configure = {
+            browse = this
+            // Nothing's in the library here.
+            collectionInLibrary = dev.kolib.app.ui.InLibraryFilter.IN
+        }, act = {
+            compose.mainClock.autoAdvance = true
+            compose.waitForIdle()
+            compose.onNodeWithText(tr("No matching books")).assertIsDisplayed()
+            compose.onNodeWithTag("shelf-clear").performClick()
+            compose.waitForIdle()
+            compose.onNodeWithText(tr("No matching books")).assertDoesNotExist()
+            compose.onNodeWithTag("display-button").performClick()
+            compose.waitForIdle()
+            compose.onNodeWithTag("display-tab-filter").assertIsDisplayed()
+            compose.onNodeWithTag("display-tab-sort").assertIsDisplayed()
+            compose.mainClock.autoAdvance = false
+        })
+        assertEquals(null, browse!!.collectionInLibrary)
+        // The Books tab's filters are left as they were.
+        assertEquals(null, browse!!.inLibrary)
+    }
 
     @Test
     @Config(qualifiers = LANDSCAPE)

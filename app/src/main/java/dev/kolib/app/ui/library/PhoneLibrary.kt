@@ -219,6 +219,10 @@ internal fun PhoneLibraryScreen(
     comicActions: ComicActions = ComicActions(),
 ) {
     val notComics = remember(books, comics) { if (comics.isEmpty()) books else books.filterNot { it.isComic } }
+    // The books of the collection open in the Collections tab (or with none open, all of them), for the tags to filter by.
+    val collectionBooks = remember(books, browse.collectionKey) {
+        browse.collectionKey?.let { key -> libraryCollections(books).firstOrNull { it.key == key }?.books } ?: books
+    }
     val comicEntries = remember(comics) { dev.kolib.app.library.ComicSeries.entries(comics) }
     val openSeries = if (browse.tab == 2) browse.comicKey?.let { k -> comicEntries.firstOrNull { it.key == k } } else null
     // A book from a collection (in the Collections tab) opens on a page of its own too, going back to the collection; a
@@ -405,8 +409,8 @@ internal fun PhoneLibraryScreen(
                                 onHelp = { showHelp = true },
                                 modifier = Modifier.weight(1f).tourPlace("library-search"),
                             )
-                            // Filter, Sort and Display, all from the one button, as Mihon's (with the Books tab showing,
-                            // its filters and order; with the others, how they show).
+                            // Filter, Sort and Display, all from the one button, as Mihon's (with each tab showing, its
+                            // own filters and order; the Collections tab's, for the books of a collection).
                             DisplayButton(
                                 if (browse.tab == 2) browse.comicMode else browse.mode,
                                 { if (browse.tab == 2) browse.comicMode = it else browse.mode = it },
@@ -414,7 +418,7 @@ internal fun PhoneLibraryScreen(
                                 extras = when (browse.tab) {
                                     0 -> dev.kolib.app.ui.libraryShelfExtras(notComics, browse)
                                     2 -> dev.kolib.app.ui.comicShelfExtras(browse, wide = false)
-                                    else -> null
+                                    else -> dev.kolib.app.ui.libraryCollectionShelfExtras(collectionBooks, browse)
                                 },
                             )
                         }

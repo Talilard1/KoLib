@@ -23,6 +23,10 @@ import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.automirrored.outlined.ManageSearch
+import androidx.compose.material.icons.outlined.TravelExplore
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
@@ -70,6 +74,14 @@ object WhatsNew {
 
     /** The notes for KoLib [version] (its name, as "3.5"); null for a version that has none. */
     fun notes(version: String): List<Note>? = when (version.substringBefore('-').substringBefore(' ').trim()) {
+        "3.6" -> listOf(
+            Note(Icons.Outlined.Speed, tr("A quicker AI"), tr("Choose what runs it: the processor or the graphics chip. Test the speed in AI settings, and Automatic uses the quicker. Coming back to a chat, it picks up where it left off straight away.")),
+            Note(Icons.Outlined.TravelExplore, tr("It can look things up online"), tr("Turn it on and the AI can search the web and read pages, when you ask it to or when a question needs it. Off, it can't reach the internet at all.")),
+            Note(Icons.AutoMirrored.Outlined.ManageSearch, tr("It searches the book"), tr("It looks through what you've read so far for itself, never further on, and shows you where it found things. It can find passages by meaning too.")),
+            Note(Icons.Outlined.AutoStories, tr("Lore"), tr("Select a name or word and tap Lore: who or what it is in the story so far, and where it first came up. It only goes by what you've read, so it gives nothing away.")),
+            Note(Icons.Outlined.Image, tr("Pictures and comic pages"), tr("Ask the AI about a picture in a book, or a page of a comic.")),
+            Note(Icons.Outlined.EditNote, tr("Your own instructions"), tr("Write the chat's instructions from scratch. The library's chat leaves your book list out unless you want it, and keeps to what you've told it.")),
+        )
         "3.5", "3.5.1" -> listOf(
             Note(
                 Icons.Outlined.Dashboard, tr("A simpler layout"),

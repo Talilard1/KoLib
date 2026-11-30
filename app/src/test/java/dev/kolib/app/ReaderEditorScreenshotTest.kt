@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import android.content.Context
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -533,6 +534,63 @@ class ReaderEditorScreenshotTest {
         compose.runOnIdle { back!!.onBackPressed() }
         compose.waitForIdle()
         compose.onNodeWithTag("reader-panel").assertDoesNotExist()
+    }
+
+    /**
+     * Edge swipes set not to open the panels (and not to go back throughout): with nothing open, a swipe in from a side
+     * is the page's, and doesn't leave the book; with a panel open, it still goes back. Set in Controls, where the switch
+     * is only while edge swipes don't always go back.
+     */
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun setNotToOpenThePanelsASwipeInWithNothingOpenIsThePages() {
+        val (files, structure) = garden()
+        val c = ReaderController(files, structure, "The Garden", "en", null, ReaderSettings(theme = ReaderTheme.PAPER), context.assets)
+        c.showForPreview(1, 3, 12)
+        c.lookTab = dev.kolib.app.ui.reader.LookTab.CONTROLS.ordinal
+        val panel = androidx.compose.runtime.mutableStateOf(Panel.LOOK)
+        var leftBook = 0
+        compose.mainClock.autoAdvance = true
+        compose.setContent {
+            // Under the reader's own: a back that it doesn't take leaves the book.
+            androidx.activity.compose.BackHandler { leftBook++ }
+            AppSurface(ThemeChoice.SYSTEM) {
+                androidx.compose.runtime.key(panel.value) {
+                    ReaderScreen(c, onSettings = { c.applySettings(it) }, onClose = { leftBook++ }, onEdit = {}, pagePreview = { FakePage(ReaderTheme.PAPER, 2) }, initialPanel = panel.value)
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("edge-opens").performScrollTo()
+        compose.onNodeWithText(tr("Swipe in from the left edge for contents, or the right for settings. With a panel open, swiping in from an edge goes back.")).assertExists()
+        compose.onNodeWithTag("edge-opens").performClick()
+        compose.waitForIdle()
+        assertFalse(c.settings.edgeOpens)
+        assertFalse(c.settings.edgeBack)
+        compose.onNodeWithText(tr("With nothing open, a swipe in from an edge works like a swipe anywhere on the page. Open the panels from the menu. With one open, swiping in from an edge goes back.")).assertExists()
+        fun swipeInFromTheLeft() {
+            compose.onRoot().performTouchInput {
+                down(Offset(2f, height * 0.5f))
+                repeat(16) { moveBy(Offset(width * 0.3f / 16, 0f), 16) }
+                up()
+            }
+            compose.waitForIdle()
+        }
+        // With a panel open, it goes back: the settings' group, then the panel.
+        c.lookTab = -1
+        compose.waitForIdle()
+        swipeInFromTheLeft()
+        compose.onNodeWithTag("reader-panel").assertDoesNotExist()
+        assertEquals(0, leftBook)
+        // With nothing open, it's the page's: the book stays open.
+        swipeInFromTheLeft()
+        swipeInFromTheLeft()
+        assertEquals(0, leftBook)
+        // Set to go back throughout, the switch goes, and a swipe in with nothing open leaves the book.
+        c.applySettings(c.settings.copy(edgeBack = true))
+        compose.waitForIdle()
+        swipeInFromTheLeft()
+        assertEquals(1, leftBook)
     }
 
     /**

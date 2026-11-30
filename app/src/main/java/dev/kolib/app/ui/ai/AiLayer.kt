@@ -39,6 +39,9 @@ import androidx.compose.material.icons.filled.Minimize
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -441,17 +444,37 @@ private fun BoxWithConstraintsScope.AiWindow(panel: AiPanel, place: ChatPlace, o
                     Row(Modifier.fillMaxWidth().padding(start = if (book != null && ready) 4.dp else 20.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (book != null && ready) {
                             TabRow(selectedTabIndex = panel.tab, modifier = Modifier.weight(1f), containerColor = Color.Transparent) {
-                                Tab(selected = panel.tab == 0, onClick = { panel.showTab(0) }, text = { Text(tr("Summary")) })
-                                Tab(selected = panel.tab == 1, onClick = { panel.showTab(1) }, text = { Text(tr("Ask")) }, modifier = Modifier.testTag("ai-tab-ask"))
+                                // A word a tab, never broken over two lines.
+                                Tab(selected = panel.tab == 0, onClick = { panel.showTab(0) }, text = { Text(tr("Summary"), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) })
+                                Tab(selected = panel.tab == 1, onClick = { panel.showTab(1) }, text = { Text(tr("Ask"), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }, modifier = Modifier.testTag("ai-tab-ask"))
                             }
                         } else {
                             // Who the AI is: tapped, the characters to switch to.
                             CharacterTitle(Modifier.weight(1f))
                         }
-                        IconButton(onClick = { setup = true }) { Icon(Icons.Outlined.Settings, tr("AI and dictionary settings")) }
-                        IconButton(onClick = { panel.fill(!full) }, modifier = Modifier.testTag("ai-full")) {
-                            if (full) Icon(Icons.Filled.FullscreenExit, tr("Leave full screen"))
-                            else Icon(Icons.Filled.Fullscreen, tr("Full screen"))
+                        // Narrow (a phone), the settings and full screen go in a menu, so the tabs have the room.
+                        if (width < px(440f)) {
+                            var more by remember { mutableStateOf(false) }
+                            Box {
+                                IconButton(onClick = { more = true }, modifier = Modifier.testTag("ai-more")) { Icon(Icons.Filled.MoreVert, tr("More options")) }
+                                DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(if (full) tr("Leave full screen") else tr("Full screen")) },
+                                        leadingIcon = { Icon(if (full) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen, null) },
+                                        onClick = { more = false; panel.fill(!full) }, modifier = Modifier.testTag("ai-full"),
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(tr("AI and dictionary settings")) }, leadingIcon = { Icon(Icons.Outlined.Settings, null) },
+                                        onClick = { more = false; setup = true },
+                                    )
+                                }
+                            }
+                        } else {
+                            IconButton(onClick = { setup = true }) { Icon(Icons.Outlined.Settings, tr("AI and dictionary settings")) }
+                            IconButton(onClick = { panel.fill(!full) }, modifier = Modifier.testTag("ai-full")) {
+                                if (full) Icon(Icons.Filled.FullscreenExit, tr("Leave full screen"))
+                                else Icon(Icons.Filled.Fullscreen, tr("Full screen"))
+                            }
                         }
                         IconButton(onClick = {
                             panel.minimise()
@@ -464,7 +487,7 @@ private fun BoxWithConstraintsScope.AiWindow(panel: AiPanel, place: ChatPlace, o
                 when {
                     !ready -> NotReady(book != null) { setup = true }
                     book != null && panel.tab == 0 -> SummaryTab(book.controller, book.companion, hub, book.language)
-                    else -> ChatPane(chat, place, hub, onSettings = { setup = true })
+                    else -> ChatPane(chat, place, hub, onSettings = { setup = true }, onGoTo = { panel.minimise() })
                 }
             }
         }

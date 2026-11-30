@@ -174,15 +174,24 @@ class ReadingSetupTest {
         assertEquals(!volume, c.settings.volumeKeys)
         tap("setup-next")
 
-        // One switch: swipes in from the sides pull out the panels (going back with one open), or always go back.
+        // Swipes in from the sides pull out the panels (going back with one open), or always go back.
         compose.onNodeWithText("Edge swipes").assertIsDisplayed()
         compose.onNodeWithText("Try it: swipe in from an edge for a panel, then in from an edge again to close it.").assertIsDisplayed()
         tap("setup-edge-back")
         assertTrue(c.settings.edgeBack)
         assertFalse(c.settings.edgePanels)
         compose.onNodeWithText("Try it: swipe in from either edge.").assertIsDisplayed()
+        // Going back throughout, whether they open the panels isn't asked.
+        compose.onNodeWithTag("setup-edge-opens").assertDoesNotExist()
         tap("setup-edge-back")
         assertFalse(c.settings.edgeBack)
+        // Or neither: with nothing open, they're the page's.
+        tap("setup-edge-opens")
+        assertFalse(c.settings.edgeOpens)
+        assertFalse(c.settings.edgePanels)
+        compose.onNodeWithText("With nothing open, a swipe in from an edge works like a swipe anywhere on the page. Open the panels from the menu. With one open, swiping in from an edge goes back.").assertIsDisplayed()
+        tap("setup-edge-opens")
+        assertTrue(c.settings.edgeOpens)
         tap("setup-next")
 
         // Then where a swipe across the contents changes tab: the contents open for it. Kept as it is, it's on.

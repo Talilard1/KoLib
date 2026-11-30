@@ -78,6 +78,106 @@ fun koboShelfExtras(snapshot: KoboSnapshot, extras: KoboExtras, browse: BrowseSt
     filtered = browse.filtered,
 )
 
+/**
+ * The one button over a collection's books in the library: their filters (a collection's own, so not which collection),
+ * the library's order (the Books tab's too), and how they show. [books]: the collection's, for the tags it offers.
+ */
+@Composable
+fun libraryCollectionShelfExtras(books: List<LibraryBook>, browse: LibraryBrowseState) = ShelfExtras(
+    filter = { LibraryCollectionFilterChoices(books, browse) },
+    sort = {
+        SortChoices(LibrarySort.entries, browse.sort, browse.descending, { it.label }, { o, d -> if (d) o.descending else o.ascending }) { browse.sortBy(it) }
+    },
+    filtered = browse.collectionFiltered,
+)
+
+/** The one button over a collection's books on the Kobo: their filters, the Kobo's order (its Books tab's too), and how they show. */
+@Composable
+fun koboCollectionShelfExtras(books: List<dev.kolib.app.kobo.KoboBook>, extras: KoboExtras, browse: BrowseState) = ShelfExtras(
+    filter = { KoboCollectionFilterChoices(books, extras, browse) },
+    sort = {
+        SortChoices(KoboSort.entries, browse.sort, browse.descending, { it.label }, { o, d -> if (d) o.descending else o.ascending }) { browse.sortBy(it) }
+    },
+    filtered = browse.collectionFiltered,
+)
+
+/** The filters on for a collection's books in the library, in a few words. */
+fun LibraryBrowseState.collectionFilterWords(): String? =
+    listOfNotNull(collectionFilter.takeIf { it != LibraryFilter.ALL }?.label, tagWords(collectionTags, collectionTagsMatchAll)).joinToString(" · ").ifEmpty { null }
+
+/** The filters on for a collection's books on the Kobo, in a few words. */
+fun BrowseState.collectionFilterWords(): String? =
+    listOfNotNull(
+        collectionSource.takeIf { it != SourceFilter.ALL }?.label, collectionStatus?.label, collectionInLibrary?.label,
+        tagWords(collectionTags, collectionTagsMatchAll),
+    ).joinToString(" · ").ifEmpty { null }
+
+/** How many of [books] have each tag, A to Z. */
+private fun <B> tagCountsOf(books: List<B>, tags: (B) -> List<String>): List<Pair<String, Int>> =
+    books.flatMap { b -> tags(b).distinctBy { it.lowercase() } }.groupingBy { it }.eachCount()
+        .entries.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.key }).map { it.key to it.value }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColumnScope.LibraryCollectionFilterChoices(books: List<LibraryBook>, browse: LibraryBrowseState) {
+    val tagCounts = remember(books) { tagCountsOf(books) { it.meta.tags } }
+    SheetHeading(tr("Show"), top = true)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        LibraryFilter.entries.forEach { f ->
+            FilterChip(
+                selected = browse.collectionFilter == f,
+                onClick = { browse.collectionFilter = f },
+                label = { Text(f.label) },
+                modifier = Modifier.testTag("filter-${f.name.lowercase()}"),
+            )
+        }
+    }
+    if (tagCounts.isNotEmpty()) {
+        SheetHeading(tr("Tags"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            PhoneTagsChip(tagCounts, browse.collectionTags, browse.collectionTagsMatchAll) { chosen, matchAll ->
+                browse.collectionTags = chosen
+                browse.collectionTagsMatchAll = matchAll
+            }
+        }
+    }
+    ClearFiltersLine(browse.collectionFiltered) { browse.clearCollectionFilters() }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColumnScope.KoboCollectionFilterChoices(books: List<dev.kolib.app.kobo.KoboBook>, extras: KoboExtras, browse: BrowseState) {
+    val tagCounts = remember(books, extras) { tagCountsOf(books) { extras.tags(it) } }
+    SheetHeading(tr("Show"), top = true)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SourceFilter.entries.forEach { f ->
+            FilterChip(selected = browse.collectionSource == f, onClick = { browse.collectionSource = f }, label = { Text(f.label) })
+        }
+    }
+    SheetHeading(tr("Reading"))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        StatusFilter.entries.forEach { f ->
+            PhoneToggleChip(f.label, browse.collectionStatus == f) { browse.collectionStatus = if (browse.collectionStatus == f) null else f }
+        }
+    }
+    SheetHeading(tr("Library"))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        InLibraryFilter.entries.forEach { f ->
+            PhoneToggleChip(f.label, browse.collectionInLibrary == f) { browse.collectionInLibrary = if (browse.collectionInLibrary == f) null else f }
+        }
+    }
+    if (tagCounts.isNotEmpty()) {
+        SheetHeading(tr("Tags"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            PhoneTagsChip(tagCounts, browse.collectionTags, browse.collectionTagsMatchAll) { chosen, matchAll ->
+                browse.collectionTags = chosen
+                browse.collectionTagsMatchAll = matchAll
+            }
+        }
+    }
+    ClearFiltersLine(browse.collectionFiltered) { browse.clearCollectionFilters() }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ColumnScope.LibraryFilterChoices(all: List<LibraryBook>, browse: LibraryBrowseState) {

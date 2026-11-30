@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -106,8 +107,9 @@ private sealed interface Dict {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettings: (ReaderSettings) -> Unit, language: String?) {
-    val text = controller.lookUpText ?: return
+fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettings: (ReaderSettings) -> Unit, language: String?, lore: dev.kolib.app.ai.LoreMemory? = null) {
+    // (Looked up as lore, it's the lore card's: see LoreCard.)
+    val text = controller.lookUpText?.takeIf { !controller.lookUpLore } ?: return
     val context = LocalContext.current
     val apps = remember { LookUp.apps(context) }
     val hub = (context.applicationContext as KoLibApp).ai
@@ -135,6 +137,10 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
     }
 
     val ready = remember(ai, files) { hub.ready(ai) }
+    // What Lore has said of it already (written no further on than the reader is), for a name: told as the story has it.
+    var known by remember(word) { mutableStateOf("") }
+    // What the model was asked, kept: what it means here, if the answer leaves it out, carries on from it.
+    var asked by remember(word, ai.source) { mutableStateOf<List<dev.kolib.app.ai.AiMessage>?>(null) }
     val said = remember(word, ai.source) { MutableStateFlow("") }
     val saidNow by said.collectAsState()
     var working by remember(word, ai.source) { mutableStateOf(false) }
@@ -149,13 +155,36 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
         try {
             val sentence = BookText.sentenceWith(controller.lookUpParagraph, word)
             val book = BookAi.Book(controller.bookTitle, controller.bookAuthor, language)
+            val answerIn = Prompts.languageName(L10n.language)
+            if (phrase && lore != null) {
+                val progress = controller.bookProgress
+                known = withContext(Dispatchers.IO) { runCatching { lore.usable(word, progress)?.let { Prompts.readLore(it.answer).what } }.getOrNull() }.orEmpty()
+            }
+            var lastWord = 0L
             val (end, error) = hub.use { engine ->
-                BookAi.explain(engine, word, sentence, book, Prompts.languageName(L10n.language), {}) { piece -> said.update { it + piece } } to engine.lastError
+                BookAi.explain(engine, word, sentence, book, answerIn, {}, known) { piece ->
+                    lastWord = System.nanoTime()
+                    said.update { it + piece }
+                } to engine.lastError
             }
             if (end == AiEnd.FAILED || end == AiEnd.TOO_LONG) failed = error ?: tr("The model couldn't answer.")
-            else seconds = (System.nanoTime() - started) / 1e9f
+            else {
+                val now = System.nanoTime()
+                seconds = (now - started) / 1e9f
+                // The timer should stop with the answer: noted where it didn't.
+                if (lastWord != 0L && now - lastWord > 300_000_000L) {
+                    dev.kolib.app.log.AppLog.i("LookUp", "The timer stopped %.1f s after the answer's last word".format(java.util.Locale.ROOT, (now - lastWord) / 1e9))
+                }
+                if (end != AiEnd.CANCELLED) asked = BookAi.explaining(word, sentence, book, answerIn, known)
+            }
         } catch (e: AiException) {
             failed = e.message
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            // Never a reason to close KoLib.
+            dev.kolib.app.log.AppLog.w("LookUp", "Couldn't look “$word” up", e)
+            failed = tr("The model couldn't answer.")
         } finally {
             working = false
         }
@@ -187,12 +216,11 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
         hereWorking = true
         try {
             val sentence = BookText.sentenceWith(controller.lookUpParagraph, word)
-            hub.use { engine ->
-                engine.generate(
-                    Prompts.inSentence(word, sentence.ifBlank { word }, controller.bookTitle, controller.bookAuthor, Prompts.languageName(L10n.language)),
-                    120, 0.2f, {},
-                ) { piece -> hereSaid.update { it + piece } }
-            }
+            // Carrying on from the look-up, the model has read the sentence already: only this is new to it.
+            val before = asked
+            val messages = if (before != null && said.value.isNotBlank()) before + dev.kolib.app.ai.AiMessage.assistant(said.value) + Prompts.lookUpHere(word)
+            else Prompts.inSentence(word, sentence.ifBlank { word }, controller.bookTitle, controller.bookAuthor, Prompts.languageName(L10n.language), known)
+            hub.use { engine -> engine.generate(messages, 200, 0.2f, {}) { piece -> hereSaid.update { it + piece } } }
         } catch (e: AiException) {
             hereSaid.value = e.message.orEmpty()
         } finally {
@@ -225,7 +253,7 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
                 when {
                     looked.meaning.isNotEmpty() -> StreamingText(looked.meaning, working && looked.here.isEmpty(), Modifier.testTag("look-up-ai"), style = MaterialTheme.typography.bodyLarge)
                     working -> StreamingText(
-                        if (busy == AiHub.State.OPENING) tr("Getting {0} ready…", hub.name(ai)) else tr("Thinking…"), true,
+                        if (busy == AiHub.State.OPENING) hub.readying(ai) else tr("Thinking…"), true,
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -311,6 +339,8 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
             if (ready && dict != Dict.Off) {
                 Pill(tr("Dictionary"), Icons.AutoMirrored.Outlined.MenuBook, chosen = dictOpen, modifier = Modifier.testTag("look-up-dictionary-button")) { dictOpen = !dictOpen }
             }
+            // Who or what it is in the story so far, for a name or a word: the lore card, for the same words.
+            if (phrase) Pill(tr("Lore"), Icons.Outlined.AutoStories, modifier = Modifier.testTag("look-up-lore")) { controller.lookUpLore = true }
             Pill("Google", Icons.Outlined.Search, modifier = Modifier.testTag("look-up-google")) {
                 web = "Google" to "https://www.google.com/search?q=" + Uri.encode(LookUp.defineQuery(text))
             }
@@ -332,13 +362,13 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
 }
 
 @Composable
-private fun Label(text: String, top: Int = 0) {
+internal fun Label(text: String, top: Int = 0) {
     Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = top.dp, bottom = 2.dp))
 }
 
 /** One of the small buttons along the bottom of the card. */
 @Composable
-private fun Pill(
+internal fun Pill(
     label: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, picture: android.graphics.drawable.Drawable? = null,
     chosen: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit,
 ) {

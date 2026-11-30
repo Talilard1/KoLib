@@ -648,20 +648,25 @@ private fun KeysStep(s: ReaderSettings, c: SetupColours, change: (ReaderSettings
 
 /**
  * Swipes in from the sides: they pull out the side panels (and go back with one open), or, set to, go back throughout,
- * with KoLib's own arrow. Tried there and then.
+ * with KoLib's own arrow; or, set not to open the panels, they're the page's with nothing open. Tried there and then.
  */
 @Composable
 private fun SwipesStep(s: ReaderSettings, c: SetupColours, backTried: Boolean, change: (ReaderSettings) -> Unit) {
     val tryIt = when {
         s.edgeBack && backTried -> tr("That's it. In a book, it goes back, just like Back.")
         s.edgeBack -> tr("Try it: swipe in from either edge.")
-        else -> tr("Try it: swipe in from an edge for a panel, then in from an edge again to close it.")
+        s.edgeOpens -> tr("Try it: swipe in from an edge for a panel, then in from an edge again to close it.")
+        else -> null
     }
     StepTitle(tr("Edge swipes"), tryIt, c)
     Spacer(Modifier.height(8.dp))
-    SetupSwitch(
-        tr("Edge swipes always go back"), dev.kolib.app.ui.reader.edgeSwipesHelp(s.edgeBack), s.edgeBack, c, "setup-edge-back",
-    ) { change(s.copy(edgeBack = it)) }
+    SetupSwitch(tr("Edge swipes always go back"), null, s.edgeBack, c, "setup-edge-back") { change(s.copy(edgeBack = it)) }
+    // Going back throughout, they don't open the panels either way.
+    if (!s.edgeBack) SetupSwitch(tr("Edge swipes open the panels"), null, s.edgeOpens, c, "setup-edge-opens") { change(s.copy(edgeOpens = it)) }
+    Text(
+        dev.kolib.app.ui.reader.edgeSwipesHelp(s.edgeBack, s.edgeOpens), color = c.soft, style = SetupLabel.copy(fontWeight = FontWeight.Normal),
+        modifier = Modifier.padding(horizontal = Edge, vertical = 4.dp).testTag("setup-edge-help"),
+    )
 }
 
 /**
@@ -946,7 +951,11 @@ private fun DoneStep(s: ReaderSettings, c: SetupColours) {
     Column(Modifier.padding(start = Edge, end = Edge, top = 10.dp)) {
         IconLine(
             Icons.Outlined.Swipe,
-            if (s.edgeBack) tr("Swipe in from either edge to go back.") else tr("Swipe from the left edge for contents, or the right edge for settings."), c,
+            when {
+                s.edgeBack -> tr("Swipe in from either edge to go back.")
+                s.edgeOpens -> tr("Swipe from the left edge for contents, or the right edge for settings.")
+                else -> tr("Open the contents and settings from the menu. With one open, swipe in from an edge to close it.")
+            }, c,
         )
         when (s.levelSide) {
             LevelSide.LEFT -> tr("Swipe up or down the left edge to change the brightness.")

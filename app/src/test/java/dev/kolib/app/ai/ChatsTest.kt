@@ -65,8 +65,9 @@ class ChatsTest {
         // The conversation remembers the question as it was asked.
         assertEquals(listOf("Question: Which Wheel of Time books do I have?", "You have two Wheel of Time books."), history.map { it.content })
         // Read ahead, it's the same: only the question is left.
-        val ahead = LibraryAi.ahead(engine, ArrayList(), shelf, screen, "English")
+        val (ahead, tools) = LibraryAi.ahead(engine, ArrayList(), shelf, screen, "English")
         assertEquals(listOf(system), ahead)
+        assertTrue(tools.isEmpty())
     }
 
     @Test

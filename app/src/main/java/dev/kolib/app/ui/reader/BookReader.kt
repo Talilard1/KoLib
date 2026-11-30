@@ -98,6 +98,7 @@ fun BookReader(
                     bookAuthor = book.authorLine,
                     bookDescription = book.meta.description?.let { dev.kolib.app.epub.EpubText.plainText(it).replace(Regex("\\s+"), " ").trim() },
                     bookSeriesIndex = book.meta.seriesIndex,
+                    bookSeries = book.meta.series?.takeIf { it.isNotBlank() },
                     koboSpans = koboSpans,
                     session = session,
                 ).apply {

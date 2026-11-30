@@ -17,13 +17,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -51,9 +49,13 @@ import dev.kolib.app.ai.Fit
 import dev.kolib.app.ai.FoundFile
 import dev.kolib.app.ai.FoundModel
 import dev.kolib.app.ai.ModelSearch
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.asPaddingValues
 import dev.kolib.app.tr
+import dev.kolib.app.ui.components.FullScreenWindow
 import dev.kolib.app.ui.components.Fmt
-import dev.kolib.app.ui.components.FloatingWindow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -95,11 +97,8 @@ fun ModelSearchWindow(hub: AiHub, onDismiss: () -> Unit) {
         }
     }
 
-    FloatingWindow(onDismiss, Modifier.testTag("model-search"), maxWidth = 600.dp) {
-        Row(Modifier.padding(start = 20.dp, end = 6.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("Find a model"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, tr("Close")) }
-        }
+    // A page over the whole screen, with the room for a long list of what's found.
+    FullScreenWindow(tr("Find a model"), onBack = onDismiss, modifier = Modifier.testTag("model-search"), backTag = "model-search-back", maxWidth = 760.dp) {
         OutlinedTextField(
             value = typed, onValueChange = { typed = it }, singleLine = true,
             placeholder = { Text(tr("Search Hugging Face")) }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
@@ -130,7 +129,10 @@ fun ModelSearchWindow(hub: AiHub, onDismiss: () -> Unit) {
                     val known = (files[m.repo] as? Files.Found)?.files
                     if (suits && known != null) known.any { ModelSearch.fit(ModelSearch.held(it), hub.memory) != Fit.TOO_BIG } else true
                 }
-                LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth().padding(bottom = 10.dp)) {
+                LazyColumn(
+                    Modifier.weight(1f).fillMaxWidth().imePadding(),
+                    contentPadding = WindowInsets.navigationBars.asPaddingValues(),
+                ) {
                     items(shown, key = { it.repo }) { model ->
                         LaunchedEffect(model.repo) {
                             if (model.gated || files[model.repo] is Files.Found) return@LaunchedEffect

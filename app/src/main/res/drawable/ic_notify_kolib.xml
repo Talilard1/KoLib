@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    KoLib's mark, the open book, in one colour: the icon on all of KoLib's notifications. Android colours it in to
+    match the status bar and the notifications (where the phone shows apps' own icons rather than their full-colour
+    ones), so it's only the shape that counts. Drawn heavier than the app icon's, to read at the status bar's size.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="68"
+    android:viewportHeight="68">
+    <group
+        android:translateX="2"
+        android:translateY="1.5">
+        <path
+            android:pathData="M32,17 C25,11.5 15,10.5 6,12.5 V50 C15,48 25,49 32,54.5"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="5.2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M32,17 C39,11.5 49,10.5 58,12.5 V50 C49,48 39,49 32,54.5"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="5.2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M44,12 V27 L47.5,24 L51,27 V11.6"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="4.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

@@ -33,6 +33,7 @@ std::string chars(JNIEnv * env, jstring s) {
 }
 
 kl::Engine * engine(jlong handle) { return reinterpret_cast<kl::Engine *>(handle); }
+kl::Embedder * embedder(jlong handle) { return reinterpret_cast<kl::Embedder *>(handle); }
 
 std::vector<kl::Message> conversation(JNIEnv * env, jobjectArray roles, jobjectArray contents) {
     std::vector<kl::Message> messages;
@@ -47,17 +48,59 @@ std::vector<kl::Message> conversation(JNIEnv * env, jobjectArray roles, jobjectA
     return messages;
 }
 
+// A Sink's calls (LlamaNative.Sink): how much is read, and the reply's words (and its thinking) as they come.
+struct Sink {
+    JNIEnv * env;
+    jobject sink;
+    jmethodID progress = nullptr;
+    jmethodID text = nullptr;
+    jmethodID thought = nullptr;
+
+    Sink(JNIEnv * env, jobject sink) : env(env), sink(sink) {
+        jclass cls = env->GetObjectClass(sink);
+        progress = env->GetMethodID(cls, "progress", "(F)Z");
+        text = env->GetMethodID(cls, "text", "([B)Z");
+        thought = env->GetMethodID(cls, "thought", "([B)Z");
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(cls);
+    }
+
+    bool ok() const { return progress && text; }
+
+    bool on_progress(float p) const {
+        jboolean go = env->CallBooleanMethod(sink, progress, (jfloat) p);
+        if (env->ExceptionCheck()) return false;
+        return go == JNI_TRUE;
+    }
+
+    bool send(jmethodID m, const std::string & s) const {
+        if (!m) return true;
+        jbyteArray a = bytes(env, s);
+        jboolean go = env->CallBooleanMethod(sink, m, a);
+        env->DeleteLocalRef(a);
+        if (env->ExceptionCheck()) return false;
+        return go == JNI_TRUE;
+    }
+};
+
 }  // namespace
 
 extern "C" {
 
-JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_init(JNIEnv * env, jobject, jstring dir) {
-    kl::init(chars(env, dir));
+JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_init(JNIEnv * env, jobject, jstring dir, jstring cache) {
+    kl::init(chars(env, dir), chars(env, cache));
 }
 
-JNIEXPORT jlong JNICALL Java_dev_kolib_app_ai_LlamaNative_load(JNIEnv * env, jobject, jstring path, jint n_ctx, jint n_threads, jboolean copy_weights) {
+JNIEXPORT jbyteArray JNICALL Java_dev_kolib_app_ai_LlamaNative_accelerators(JNIEnv * env, jobject) {
+    return bytes(env, kl::accelerators());
+}
+
+JNIEXPORT jlong JNICALL Java_dev_kolib_app_ai_LlamaNative_load(
+        JNIEnv * env, jobject, jstring path, jint n_ctx, jint n_threads, jint n_threads_batch, jboolean copy_weights,
+        jint accelerator) {
     g_load_error.clear();
-    kl::Engine * e = kl::load(chars(env, path), n_ctx, n_threads, copy_weights == JNI_TRUE, g_load_error);
+    kl::Engine * e = kl::load(chars(env, path), n_ctx, n_threads, n_threads_batch, copy_weights == JNI_TRUE, accelerator,
+                              g_load_error);
     return reinterpret_cast<jlong>(e);
 }
 
@@ -75,6 +118,10 @@ JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_unload(JNIEnv *, jobjec
 
 JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_stop(JNIEnv *, jobject, jlong handle) {
     if (handle) engine(handle)->stop.store(true);
+}
+
+JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_setGentle(JNIEnv *, jobject, jlong handle, jint rest_ms) {
+    if (handle) engine(handle)->gentle.store(rest_ms);
 }
 
 JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_yieldAhead(JNIEnv *, jobject, jlong handle) {
@@ -106,28 +153,104 @@ JNIEXPORT jint JNICALL Java_dev_kolib_app_ai_LlamaNative_prefill(
     return (jint) kl::prefill(engine(handle), messages);
 }
 
+JNIEXPORT jint JNICALL Java_dev_kolib_app_ai_LlamaNative_prefillChat(
+        JNIEnv * env, jobject, jlong handle, jbyteArray messages_json, jbyteArray tools_json) {
+    if (!handle || !messages_json) return kl::FAILED;
+    return (jint) kl::prefill_chat(engine(handle), bytes(env, messages_json), bytes(env, tools_json));
+}
+
 JNIEXPORT jint JNICALL Java_dev_kolib_app_ai_LlamaNative_generate(
         JNIEnv * env, jobject, jlong handle, jobjectArray roles, jobjectArray contents,
         jint max_tokens, jfloat temperature, jobject sink) {
     if (!handle || !roles || !contents || !sink) return kl::FAILED;
     std::vector<kl::Message> messages = conversation(env, roles, contents);
-    jclass cls = env->GetObjectClass(sink);
-    jmethodID progress = env->GetMethodID(cls, "progress", "(F)Z");
-    jmethodID text = env->GetMethodID(cls, "text", "([B)Z");
-    if (!progress || !text) return kl::FAILED;
-    auto on_progress = [&](float p) {
-        jboolean go = env->CallBooleanMethod(sink, progress, (jfloat) p);
-        if (env->ExceptionCheck()) return false;
-        return go == JNI_TRUE;
-    };
-    auto on_text = [&](const std::string & s) {
-        jbyteArray a = bytes(env, s);
-        jboolean go = env->CallBooleanMethod(sink, text, a);
-        env->DeleteLocalRef(a);
-        if (env->ExceptionCheck()) return false;
-        return go == JNI_TRUE;
-    };
-    return (jint) kl::generate(engine(handle), messages, max_tokens, temperature, on_progress, on_text);
+    Sink s(env, sink);
+    if (!s.ok()) return kl::FAILED;
+    return (jint) kl::generate(engine(handle), messages, max_tokens, temperature,
+        [&](float p) { return s.on_progress(p); },
+        [&](const std::string & t) { return s.send(s.text, t); });
+}
+
+JNIEXPORT jint JNICALL Java_dev_kolib_app_ai_LlamaNative_chat(
+        JNIEnv * env, jobject, jlong handle, jbyteArray messages_json, jbyteArray tools_json,
+        jint max_tokens, jfloat temperature, jboolean think, jobject sink) {
+    if (!handle || !messages_json || !sink) return kl::FAILED;
+    Sink s(env, sink);
+    if (!s.ok()) return kl::FAILED;
+    std::string out;
+    return (jint) kl::chat(engine(handle), bytes(env, messages_json), bytes(env, tools_json), max_tokens, temperature,
+        think == JNI_TRUE,
+        [&](float p) { return s.on_progress(p); },
+        [&](const std::string & t) { return s.send(s.text, t); },
+        [&](const std::string & t) { return s.send(s.thought, t); },
+        out);
+}
+
+JNIEXPORT jbyteArray JNICALL Java_dev_kolib_app_ai_LlamaNative_lastReply(JNIEnv * env, jobject, jlong handle) {
+    return bytes(env, handle ? engine(handle)->reply : std::string());
+}
+
+JNIEXPORT jboolean JNICALL Java_dev_kolib_app_ai_LlamaNative_saveState(JNIEnv * env, jobject, jlong handle, jstring path) {
+    return kl::save_state(engine(handle), chars(env, path)) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL Java_dev_kolib_app_ai_LlamaNative_loadState(JNIEnv * env, jobject, jlong handle, jstring path) {
+    return kl::load_state(engine(handle), chars(env, path)) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jint JNICALL Java_dev_kolib_app_ai_LlamaNative_held(JNIEnv *, jobject, jlong handle) {
+    return (jint) kl::held(engine(handle));
+}
+
+JNIEXPORT jboolean JNICALL Java_dev_kolib_app_ai_LlamaNative_attachVision(JNIEnv * env, jobject, jlong handle, jstring path) {
+    if (!handle) return JNI_FALSE;
+    std::string error;
+    const bool ok = kl::attach_vision(engine(handle), chars(env, path), error);
+    if (!ok) engine(handle)->error = error;
+    return ok ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jint JNICALL Java_dev_kolib_app_ai_LlamaNative_see(
+        JNIEnv * env, jobject, jlong handle, jobjectArray roles, jobjectArray contents,
+        jbyteArray rgb, jint width, jint height, jint max_tokens, jfloat temperature, jobject sink) {
+    if (!handle || !roles || !contents || !rgb || !sink) return kl::FAILED;
+    std::vector<kl::Message> messages = conversation(env, roles, contents);
+    const std::string pixels = bytes(env, rgb);
+    if ((long) pixels.size() < (long) width * height * 3) return kl::FAILED;
+    Sink s(env, sink);
+    if (!s.ok()) return kl::FAILED;
+    return (jint) kl::see(engine(handle), messages, (const unsigned char *) pixels.data(), width, height, max_tokens, temperature,
+        [&](float p) { return s.on_progress(p); },
+        [&](const std::string & t) { return s.send(s.text, t); });
+}
+
+JNIEXPORT jlong JNICALL Java_dev_kolib_app_ai_LlamaNative_embedderLoad(JNIEnv * env, jobject, jstring path, jint n_threads) {
+    g_load_error.clear();
+    return reinterpret_cast<jlong>(kl::embedder_load(chars(env, path), n_threads, g_load_error));
+}
+
+JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_embedderUnload(JNIEnv *, jobject, jlong handle) {
+    kl::embedder_unload(embedder(handle));
+}
+
+JNIEXPORT jint JNICALL Java_dev_kolib_app_ai_LlamaNative_embedderSize(JNIEnv *, jobject, jlong handle) {
+    return (jint) kl::embedder_size(embedder(handle));
+}
+
+JNIEXPORT jfloatArray JNICALL Java_dev_kolib_app_ai_LlamaNative_embed(JNIEnv * env, jobject, jlong handle, jobjectArray texts) {
+    if (!handle || !texts) return nullptr;
+    std::vector<std::string> in;
+    const jsize n = env->GetArrayLength(texts);
+    for (jsize i = 0; i < n; i++) {
+        auto t = (jbyteArray) env->GetObjectArrayElement(texts, i);
+        in.push_back(bytes(env, t));
+        env->DeleteLocalRef(t);
+    }
+    std::vector<float> out;
+    if (!kl::embed(embedder(handle), in, out)) return nullptr;
+    jfloatArray a = env->NewFloatArray((jsize) out.size());
+    if (a && !out.empty()) env->SetFloatArrayRegion(a, 0, (jsize) out.size(), out.data());
+    return a;
 }
 
 }  // extern "C"

@@ -1,0 +1,297 @@
+@fr
+3734|Recherche de ce qui fait tourner {0} le plus vite sur cet appareil (une seule fois)…
+3735|Recherche dans vos livres…
+3736|La puce graphique n’a pas pu ouvrir ce modèle.
+3737|Posez une question sur vos livres, ou sur autre chose. Il consulte votre bibliothèque quand une question le demande.
+3738|Lit la liste de vos livres
+3739|{0}/s
+3740|environ {0} secondes restantes
+3741|Fonctionne sur
+3742|Le processeur : cet appareil n’a pas de puce graphique que KoLib peut utiliser.
+3743|Essaie le processeur et la puce graphique la première fois que le modèle s’ouvre, et garde le plus rapide.
+3744|La puce graphique : la plus rapide pour ce modèle.
+3745|Le processeur : le plus rapide pour ce modèle.
+3746|Processeur
+3747|Fait tourner tous les modèles.
+3748|Puce graphique
+3749|Aucune sur cet appareil que KoLib peut utiliser.
+3750|Les réponses de la puce graphique étaient fausses avec ce modèle, donc Automatique utilise le processeur.
+3751|La puce graphique n’a pas pu ouvrir ce modèle, donc il tourne sur le processeur.
+3752|KoLib s’est fermé pendant que la puce graphique faisait tourner ce modèle, donc il tourne sur le processeur.
+3753|Test de ce qui fait tourner ce modèle le plus vite. Cela prend environ une minute.
+3754|Processeur : lit {0} jetons par seconde, en écrit {1}.
+3755|Puce graphique : lit {0} jetons par seconde, en écrit {1}.
+3756|Tourne sur la puce graphique en ce moment.
+3757|Tourne sur le processeur en ce moment.
+3758|Dernière réponse : {0} jetons lus par seconde, {1} écrits.
+3759|Refaire le test de vitesse
+@de
+3734|Es wird ermittelt, womit {0} auf diesem Gerät am schnellsten läuft (nur dieses eine Mal)…
+3735|Deine Bücher werden durchgesehen…
+3736|Der Grafikchip konnte dieses Modell nicht öffnen.
+3737|Frag nach deinen Büchern oder nach etwas anderem. Es sieht in deiner Bibliothek nach, wenn eine Frage es braucht.
+3738|Liest deine Bücherliste
+3739|{0}/s
+3740|noch etwa {0} Sekunden
+3741|Läuft auf
+3742|Der Prozessor: Dieses Gerät hat keinen Grafikchip, den KoLib nutzen kann.
+3743|Probiert beim ersten Öffnen des Modells den Prozessor und den Grafikchip aus und bleibt beim schnelleren.
+3744|Der Grafikchip: für dieses Modell der schnellere.
+3745|Der Prozessor: für dieses Modell der schnellere.
+3746|Prozessor
+3747|Führt jedes Modell aus.
+3748|Grafikchip
+3749|Auf diesem Gerät keiner, den KoLib nutzen kann.
+3750|Die Antworten des Grafikchips waren bei diesem Modell falsch, daher nutzt Automatisch den Prozessor.
+3751|Der Grafikchip konnte dieses Modell nicht öffnen, daher läuft es auf dem Prozessor.
+3752|KoLib wurde geschlossen, während der Grafikchip dieses Modell ausführte, daher läuft es auf dem Prozessor.
+3753|Es wird getestet, womit dieses Modell schneller läuft. Das dauert etwa eine Minute.
+3754|Prozessor: liest {0} Tokens pro Sekunde, schreibt {1}.
+3755|Grafikchip: liest {0} Tokens pro Sekunde, schreibt {1}.
+3756|Läuft gerade auf dem Grafikchip.
+3757|Läuft gerade auf dem Prozessor.
+3758|Letzte Antwort: {0} Tokens pro Sekunde gelesen, {1} geschrieben.
+3759|Geschwindigkeit erneut testen
+@es
+3734|Buscando con qué funciona {0} más rápido en este dispositivo (solo esta vez)…
+3735|Buscando en tus libros…
+3736|El chip gráfico no pudo abrir este modelo.
+3737|Pregunta por tus libros o por cualquier otra cosa. Mira tu biblioteca cuando una pregunta lo necesita.
+3738|Lee tu lista de libros
+3739|{0}/s
+3740|quedan unos {0} segundos
+3741|Funciona con
+3742|El procesador: este dispositivo no tiene un chip gráfico que KoLib pueda usar.
+3743|Prueba el procesador y el chip gráfico la primera vez que se abre el modelo, y se queda con el más rápido.
+3744|El chip gráfico: el más rápido para este modelo.
+3745|El procesador: el más rápido para este modelo.
+3746|Procesador
+3747|Funciona con todos los modelos.
+3748|Chip gráfico
+3749|Ninguno en este dispositivo que KoLib pueda usar.
+3750|Las respuestas del chip gráfico salieron mal con este modelo, así que Automático usa el procesador.
+3751|El chip gráfico no pudo abrir este modelo, así que funciona con el procesador.
+3752|KoLib se cerró mientras el chip gráfico ejecutaba este modelo, así que funciona con el procesador.
+3753|Probando con qué funciona este modelo más rápido. Tarda más o menos un minuto.
+3754|Procesador: lee {0} tokens por segundo y escribe {1}.
+3755|Chip gráfico: lee {0} tokens por segundo y escribe {1}.
+3756|Funcionando ahora con el chip gráfico.
+3757|Funcionando ahora con el procesador.
+3758|Última respuesta: leyó {0} tokens por segundo y escribió {1}.
+3759|Volver a probar la velocidad
+@it
+3734|Sto cercando cosa fa girare {0} più velocemente su questo dispositivo (solo questa volta)…
+3735|Sto guardando tra i tuoi libri…
+3736|Il chip grafico non è riuscito ad aprire questo modello.
+3737|Chiedi dei tuoi libri o di qualsiasi altra cosa. Guarda nella tua libreria quando una domanda lo richiede.
+3738|Legge l’elenco dei tuoi libri
+3739|{0}/s
+3740|circa {0} secondi rimanenti
+3741|Funziona su
+3742|Il processore: questo dispositivo non ha un chip grafico che KoLib possa usare.
+3743|Prova il processore e il chip grafico la prima volta che il modello si apre, e tiene il più veloce.
+3744|Il chip grafico: il più veloce per questo modello.
+3745|Il processore: il più veloce per questo modello.
+3746|Processore
+3747|Fa girare qualsiasi modello.
+3748|Chip grafico
+3749|Nessuno su questo dispositivo che KoLib possa usare.
+3750|Le risposte del chip grafico erano sbagliate con questo modello, quindi Automatico usa il processore.
+3751|Il chip grafico non è riuscito ad aprire questo modello, quindi gira sul processore.
+3752|KoLib si è chiuso mentre il chip grafico faceva girare questo modello, quindi gira sul processore.
+3753|Sto provando cosa fa girare questo modello più velocemente. Ci vuole circa un minuto.
+3754|Processore: legge {0} token al secondo, ne scrive {1}.
+3755|Chip grafico: legge {0} token al secondo, ne scrive {1}.
+3756|Ora gira sul chip grafico.
+3757|Ora gira sul processore.
+3758|Ultima risposta: letti {0} token al secondo, scritti {1}.
+3759|Rifai il test di velocità
+@nl
+3734|Uitzoeken waarop {0} het snelst draait op dit apparaat (alleen deze keer)…
+3735|Je boeken doorzoeken…
+3736|De grafische chip kon dit model niet openen.
+3737|Vraag naar je boeken of naar iets anders. Het kijkt in je bibliotheek als een vraag erom vraagt.
+3738|Leest je boekenlijst
+3739|{0}/s
+3740|nog ongeveer {0} seconden
+3741|Draait op
+3742|De processor: dit apparaat heeft geen grafische chip die KoLib kan gebruiken.
+3743|Probeert de processor en de grafische chip de eerste keer dat het model opent, en houdt het bij de snelste.
+3744|De grafische chip: de snelste voor dit model.
+3745|De processor: de snelste voor dit model.
+3746|Processor
+3747|Draait elk model.
+3748|Grafische chip
+3749|Geen op dit apparaat die KoLib kan gebruiken.
+3750|De antwoorden van de grafische chip kwamen er bij dit model verkeerd uit, dus Automatisch gebruikt de processor.
+3751|De grafische chip kon dit model niet openen, dus het draait op de processor.
+3752|KoLib sloot terwijl de grafische chip dit model draaide, dus het draait op de processor.
+3753|Testen waarop dit model sneller draait. Dit duurt ongeveer een minuut.
+3754|Processor: leest {0} tokens per seconde, schrijft er {1}.
+3755|Grafische chip: leest {0} tokens per seconde, schrijft er {1}.
+3756|Draait nu op de grafische chip.
+3757|Draait nu op de processor.
+3758|Laatste antwoord: {0} tokens per seconde gelezen, {1} geschreven.
+3759|Snelheid opnieuw testen
+@pt
+3734|Descobrindo o que roda {0} mais rápido neste aparelho (só desta vez)…
+3735|Procurando nos seus livros…
+3736|O chip gráfico não conseguiu abrir este modelo.
+3737|Pergunte sobre seus livros ou sobre qualquer outra coisa. Ele olha a sua biblioteca quando uma pergunta precisa.
+3738|Lê sua lista de livros
+3739|{0}/s
+3740|cerca de {0} segundos restantes
+3741|Roda no
+3742|O processador: este aparelho não tem um chip gráfico que o KoLib possa usar.
+3743|Testa o processador e o chip gráfico na primeira vez que o modelo abre e fica com o mais rápido.
+3744|O chip gráfico: o mais rápido para este modelo.
+3745|O processador: o mais rápido para este modelo.
+3746|Processador
+3747|Roda qualquer modelo.
+3748|Chip gráfico
+3749|Nenhum neste aparelho que o KoLib possa usar.
+3750|As respostas do chip gráfico saíram erradas com este modelo, então o Automático usa o processador.
+3751|O chip gráfico não conseguiu abrir este modelo, então ele roda no processador.
+3752|O KoLib fechou enquanto o chip gráfico rodava este modelo, então ele roda no processador.
+3753|Testando o que roda este modelo mais rápido. Leva cerca de um minuto.
+3754|Processador: lê {0} tokens por segundo e escreve {1}.
+3755|Chip gráfico: lê {0} tokens por segundo e escreve {1}.
+3756|Rodando no chip gráfico agora.
+3757|Rodando no processador agora.
+3758|Última resposta: leu {0} tokens por segundo e escreveu {1}.
+3759|Testar a velocidade de novo
+@ro
+3734|Se caută ce rulează {0} cel mai repede pe acest dispozitiv (doar de data asta)…
+3735|Se caută prin cărțile tale…
+3736|Cipul grafic nu a putut deschide acest model.
+3737|Întreabă despre cărțile tale sau despre orice altceva. Se uită în biblioteca ta când o întrebare o cere.
+3738|Citește lista ta de cărți
+3739|{0}/s
+3740|aproximativ {0} secunde rămase
+3741|Rulează pe
+3742|Procesorul: acest dispozitiv nu are un cip grafic pe care KoLib să-l poată folosi.
+3743|Încearcă procesorul și cipul grafic prima dată când se deschide modelul și îl păstrează pe cel mai rapid.
+3744|Cipul grafic: cel mai rapid pentru acest model.
+3745|Procesorul: cel mai rapid pentru acest model.
+3746|Procesor
+3747|Rulează orice model.
+3748|Cip grafic
+3749|Niciunul pe acest dispozitiv pe care KoLib să-l poată folosi.
+3750|Răspunsurile cipului grafic au ieșit greșit cu acest model, așa că Automat folosește procesorul.
+3751|Cipul grafic nu a putut deschide acest model, așa că rulează pe procesor.
+3752|KoLib s-a închis în timp ce cipul grafic rula acest model, așa că rulează pe procesor.
+3753|Se testează ce rulează acest model mai repede. Durează cam un minut.
+3754|Procesor: citește {0} tokeni pe secundă, scrie {1}.
+3755|Cip grafic: citește {0} tokeni pe secundă, scrie {1}.
+3756|Rulează acum pe cipul grafic.
+3757|Rulează acum pe procesor.
+3758|Ultimul răspuns: a citit {0} tokeni pe secundă, a scris {1}.
+3759|Testează din nou viteza
+@ru
+3734|Ищем, на чём {0} работает быстрее всего на этом устройстве (только в этот раз)…
+3735|Просматриваем ваши книги…
+3736|Графический чип не смог открыть эту модель.
+3737|Спросите о своих книгах или о чём угодно. Он заглядывает в вашу библиотеку, когда это нужно для ответа.
+3738|Читает список ваших книг
+3739|{0}/с
+3740|осталось около {0} секунд
+3741|Работает на
+3742|Процессор: на этом устройстве нет графического чипа, который может использовать KoLib.
+3743|При первом открытии модели пробует процессор и графический чип и остаётся на том, что быстрее.
+3744|Графический чип: он быстрее для этой модели.
+3745|Процессор: он быстрее для этой модели.
+3746|Процессор
+3747|Работает с любой моделью.
+3748|Графический чип
+3749|На этом устройстве нет такого, который может использовать KoLib.
+3750|С этой моделью графический чип давал неверные ответы, поэтому «Автоматически» использует процессор.
+3751|Графический чип не смог открыть эту модель, поэтому она работает на процессоре.
+3752|KoLib закрылся, пока графический чип выполнял эту модель, поэтому она работает на процессоре.
+3753|Проверяем, на чём эта модель работает быстрее. Это займёт около минуты.
+3754|Процессор: читает {0} токенов в секунду, пишет {1}.
+3755|Графический чип: читает {0} токенов в секунду, пишет {1}.
+3756|Сейчас работает на графическом чипе.
+3757|Сейчас работает на процессоре.
+3758|Последний ответ: {0} токенов в секунду при чтении, {1} при письме.
+3759|Проверить скорость ещё раз
+@ja
+3734|この端末で{0}を最も速く動かせるものを調べています（今回のみ）…
+3735|あなたの本を調べています…
+3736|グラフィックチップはこのモデルを開けませんでした。
+3737|あなたの本のことでも、ほかのことでも聞いてください。質問に必要なときはライブラリを調べます。
+3738|本のリストを読む
+3739|{0}/秒
+3740|残り約{0}秒
+3741|実行に使うもの
+3742|プロセッサ：この端末にはKoLibが使えるグラフィックチップがありません。
+3743|モデルを初めて開くときにプロセッサとグラフィックチップを試し、速いほうを使い続けます。
+3744|グラフィックチップ：このモデルでは速いほうです。
+3745|プロセッサ：このモデルでは速いほうです。
+3746|プロセッサ
+3747|どのモデルも動かせます。
+3748|グラフィックチップ
+3749|この端末にはKoLibが使えるものがありません。
+3750|このモデルではグラフィックチップの答えが正しく出なかったため、「自動」はプロセッサを使います。
+3751|グラフィックチップがこのモデルを開けなかったため、プロセッサで動かしています。
+3752|グラフィックチップでこのモデルを動かしている間にKoLibが閉じたため、プロセッサで動かしています。
+3753|このモデルをどちらで動かすと速いかテストしています。1分ほどかかります。
+3754|プロセッサ：1秒に{0}トークンを読み、{1}トークンを書きます。
+3755|グラフィックチップ：1秒に{0}トークンを読み、{1}トークンを書きます。
+3756|現在はグラフィックチップで動いています。
+3757|現在はプロセッサで動いています。
+3758|前回の回答：1秒に{0}トークンを読み、{1}トークンを書きました。
+3759|もう一度速度をテスト
+@ko
+3734|이 기기에서 {0}을(를) 가장 빠르게 돌리는 걸 찾고 있어요(이번 한 번만)…
+3735|책을 살펴보고 있어요…
+3736|그래픽 칩이 이 모델을 열지 못했어요.
+3737|책에 대해서든 다른 무엇이든 물어보세요. 질문에 필요할 때 서재를 살펴봐요.
+3738|책 목록을 읽어요
+3739|{0}/초
+3740|약 {0}초 남음
+3741|실행하는 곳
+3742|프로세서: 이 기기에는 KoLib이 쓸 수 있는 그래픽 칩이 없어요.
+3743|모델을 처음 열 때 프로세서와 그래픽 칩을 모두 시험해 보고 더 빠른 쪽을 써요.
+3744|그래픽 칩: 이 모델에는 더 빨라요.
+3745|프로세서: 이 모델에는 더 빨라요.
+3746|프로세서
+3747|모든 모델을 실행해요.
+3748|그래픽 칩
+3749|이 기기에는 KoLib이 쓸 수 있는 게 없어요.
+3750|이 모델에서 그래픽 칩의 답이 틀리게 나와서 자동은 프로세서를 써요.
+3751|그래픽 칩이 이 모델을 열지 못해서 프로세서에서 실행해요.
+3752|그래픽 칩이 이 모델을 실행하는 동안 KoLib이 닫혀서 프로세서에서 실행해요.
+3753|이 모델을 어느 쪽에서 더 빨리 돌리는지 시험하고 있어요. 1분쯤 걸려요.
+3754|프로세서: 초당 {0}토큰을 읽고 {1}토큰을 써요.
+3755|그래픽 칩: 초당 {0}토큰을 읽고 {1}토큰을 써요.
+3756|지금 그래픽 칩에서 실행 중이에요.
+3757|지금 프로세서에서 실행 중이에요.
+3758|마지막 답변: 초당 {0}토큰을 읽고 {1}토큰을 썼어요.
+3759|속도 다시 시험하기
+@zh
+3734|正在查找在这台设备上运行 {0} 最快的方式（仅此一次）…
+3735|正在查看你的书…
+3736|图形芯片无法打开这个模型。
+3737|可以问你的书，也可以问别的。问题需要时，它会查看你的书库。
+3738|读取你的书单
+3739|{0}/秒
+3740|大约还剩 {0} 秒
+3741|运行于
+3742|处理器：这台设备没有 KoLib 能用的图形芯片。
+3743|模型第一次打开时，分别试用处理器和图形芯片，之后一直用更快的那个。
+3744|图形芯片：对这个模型更快。
+3745|处理器：对这个模型更快。
+3746|处理器
+3747|能运行所有模型。
+3748|图形芯片
+3749|这台设备上没有 KoLib 能用的。
+3750|这个模型在图形芯片上给出的答案不对，所以“自动”使用处理器。
+3751|图形芯片无法打开这个模型，所以它在处理器上运行。
+3752|图形芯片运行这个模型时 KoLib 关闭了，所以它在处理器上运行。
+3753|正在测试这个模型在哪里运行更快。大约需要一分钟。
+3754|处理器：每秒读取 {0} 个词元，写出 {1} 个。
+3755|图形芯片：每秒读取 {0} 个词元，写出 {1} 个。
+3756|现在在图形芯片上运行。
+3757|现在在处理器上运行。
+3758|上一个回答：每秒读取 {0} 个词元，写出 {1} 个。
+3759|再测一次速度

@@ -65,6 +65,8 @@ class ReaderController(
     val bookDescription: String? = null,
     /** The book's number in its series, if it has one: a title starting with it has it there to sort by. */
     private val bookSeriesIndex: Double? = null,
+    /** The series the book is in, if it's in one: for the AI to name where a story's set when the book hasn't yet. */
+    val bookSeries: String? = null,
     /**
      * How the Kobo shares this book out between its chapters, when the Kobo has a place in it: how far through
      * the book is then counted as the Kobo counts it, so the two say the same.
@@ -1611,6 +1613,9 @@ class ReaderController(
     /** Words to look up (the look-up sheet is showing). */
     var lookUpText by mutableStateOf<String?>(null)
 
+    /** The words are looked up as lore: what they are in the story so far, rather than what they mean (see LoreCard). */
+    var lookUpLore by mutableStateOf(false)
+
     /** The paragraph the words being looked up are in, to tell how they're used there. */
     var lookUpParagraph: String = ""
         private set
@@ -1696,7 +1701,7 @@ class ReaderController(
             when (action) {
                 SelectionAction.HIGHLIGHT -> addAnnotation(sel)
                 SelectionAction.NOTE -> addAnnotation(sel)?.let { editingNote = it }
-                SelectionAction.LOOK_UP -> {
+                SelectionAction.LOOK_UP, SelectionAction.LORE -> {
                     lookUpParagraph = sel.optString("para")
                     fun box(r: JSONObject): android.graphics.RectF {
                         val x = r.optDouble("x", 0.0).toFloat()
@@ -1705,6 +1710,7 @@ class ReaderController(
                     }
                     lookUpRect = sel.optJSONObject("rect")?.let { box(it) }
                     lookUpLines = sel.optJSONArray("lines")?.let { all -> (0 until all.length()).mapNotNull { i -> all.optJSONObject(i)?.let { box(it) } } }.orEmpty()
+                    lookUpLore = action == SelectionAction.LORE
                     lookUpText = sel.optString("text").trim()
                 }
                 SelectionAction.SEARCH -> searchRequest = sel.optString("text").replace(Regex("\\s+"), " ").trim()
@@ -2078,10 +2084,11 @@ class ReaderController(
     }
 
     /** For pictures and tests: [text] being looked up, from [paragraph]. */
-    internal fun lookUpForPreview(text: String, paragraph: String, rect: android.graphics.RectF? = null) {
+    internal fun lookUpForPreview(text: String, paragraph: String, rect: android.graphics.RectF? = null, lore: Boolean = false) {
         lookUpParagraph = paragraph
         lookUpRect = rect
         lookUpLines = listOfNotNull(rect)
+        lookUpLore = lore
         lookUpText = text
     }
 
@@ -2090,6 +2097,7 @@ class ReaderController(
         lookUpParagraph = ""
         lookUpRect = rect
         lookUpLines = emptyList()
+        lookUpLore = false
         lookUpText = text
     }
 

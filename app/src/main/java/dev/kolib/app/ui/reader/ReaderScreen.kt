@@ -328,7 +328,7 @@ internal fun ReaderScreen(
     val companion = remember(controller) { CompanionState() }
     val aiPlace = remember(controller, companion) {
         val notes = controller.notesFile?.let { dev.kolib.app.ai.BookNotes(it) }
-        val book = dev.kolib.app.ai.BookAi.Book(controller.bookTitle, controller.bookAuthor, controller.bookLanguage, controller.bookDescription)
+        val book = dev.kolib.app.ai.BookAi.Book(controller.bookTitle, controller.bookAuthor, controller.bookLanguage, controller.bookDescription, controller.bookSeries)
         val writer = notes?.let { n ->
             dev.kolib.app.ai.NotesWriter(
                 n, app.ai, book,
@@ -343,7 +343,16 @@ internal fun ReaderScreen(
                 },
             )
         }
-        dev.kolib.app.ui.ai.ChatPlace.Book(controller, controller.bookLanguage, companion, notes, writer)
+        // Its passages by meaning, kept beside its notes.
+        val meaning = controller.notesFile?.let { f ->
+            dev.kolib.app.ai.MeaningIndexer(
+                app.ai, dev.kolib.app.ai.MeaningStore(java.io.File(f.parentFile, "ai-meaning.bin")),
+                title = { controller.titleOf(it) }, paragraphs = { controller.paragraphsOf(it) },
+            )
+        }
+        // What Lore has said of its names, kept beside its notes.
+        val lore = dev.kolib.app.ai.LoreMemory(controller.notesFile?.let { java.io.File(it.parentFile, "ai-lore.json") })
+        dev.kolib.app.ui.ai.ChatPlace.Book(controller, controller.bookLanguage, companion, notes, writer, meaning, lore)
     }
     val aiHost = dev.kolib.app.ui.ai.LocalAiHost.current
     if (aiHost != null) DisposableEffect(aiHost, aiPlace) {
@@ -353,6 +362,15 @@ internal fun ReaderScreen(
     // A summary being written stops when the book is closed; the notes are written while it's open.
     DisposableEffect(companion) { onDispose { companion.job?.cancel() } }
     LaunchedEffect(aiPlace) { aiPlace.writer?.run() }
+    // Worked through by meaning as it's read, where that's on: the chapters read so far, and the one the reader's in.
+    val aiSettings by app.ai.settings.collectAsState()
+    val modelFiles by app.ai.filesChanged.collectAsState()
+    LaunchedEffect(aiPlace, controller.chapterIndex, aiSettings.meaning, modelFiles) {
+        if (!app.ai.meaningReady()) return@LaunchedEffect
+        kotlinx.coroutines.delay(5_000)
+        val upTo = controller.chapterIndex.coerceIn(0, (controller.chapters.size - 1).coerceAtLeast(0))
+        aiPlace.meaning?.run((0..upTo).filter { controller.chapters.getOrNull(it)?.linear == true })
+    }
     // Got ready for questions about the book as it opens, if asked to be: what's on the page read ahead.
     LaunchedEffect(aiPlace) {
         if (app.ai.settings.value.preload && app.ai.ready()) {
@@ -513,10 +531,13 @@ internal fun ReaderScreen(
         controller.externalLink == null && !controller.atEnd && controller.openAnnotation == null && controller.editingNote == null &&
         controller.lookUpText == null
     // A swipe in from a side pulls out a panel when nothing's over the page (unless KoLib's back gesture is set to have
-    // the sides throughout); otherwise it's KoLib's back swipe. (Not while choosing words: the handles go to the edges.)
+    // the sides throughout, or they're set not to open the panels); otherwise it's KoLib's back swipe. Set to do neither,
+    // a swipe in with nothing open is the page's, as anywhere on it (in pages, it turns the page). (Not while choosing
+    // words: the handles go to the edges.)
     val sidesOpenPanels = s.edgePanels && pageClear() && panelsAllowed
+    val sidesThePages = !s.edgeBack && !s.edgeOpens && pageClear() && panelsAllowed
     // (Nor while the line in the contents is being set: a swipe to close them from the very edge is part of that.)
-    val backSwipe = !sidesOpenPanels && !controller.selecting && lineSetup == null
+    val backSwipe = !sidesOpenPanels && !sidesThePages && !controller.selecting && lineSetup == null
     // The screen round the page: the page's colour, or black where a camera is hidden in a strip of its own.
     val stripColor = if (below && camera) Color.Black else pageColor
     CompositionLocalProvider(LocalTourPlaces provides tourPlaces.takeIf { touring }) {
@@ -785,7 +806,9 @@ internal fun ReaderScreen(
         // Highlights: the card for a tapped one, writing a note, looking words up.
         AnnotationCard(controller, s, onSettings)
         NoteDialog(controller)
-        LookUpSheet(controller, s, onSettings, controller.bookLanguage)
+        LookUpSheet(controller, s, onSettings, controller.bookLanguage, aiPlace.lore)
+        // Who or what a name or word is in the story so far.
+        LoreCard(aiPlace)
         // Summaries of the chapter and questions about the book: the AI's window over the page, where nothing above
         // this screen draws it (in pictures and tests).
         if (aiHost == null) dev.kolib.app.ui.ai.AiLayer(aiPlace)
@@ -1933,7 +1956,9 @@ private fun ControlSettings(s: ReaderSettings, onChange: (ReaderSettings) -> Uni
 
     Heading(tr("Swipes"))
     SwitchRow(tr("Edge swipes always go back"), s.edgeBack) { onChange(s.copy(edgeBack = it)) }
-    Help(edgeSwipesHelp(s.edgeBack))
+    // Going back throughout, they don't open the panels either way.
+    if (!s.edgeBack) SwitchRow(tr("Edge swipes open the panels"), s.edgeOpens, Modifier.testTag("edge-opens")) { onChange(s.copy(edgeOpens = it)) }
+    Help(edgeSwipesHelp(s.edgeBack, s.edgeOpens))
     // In the contents: where a swipe across changes tab (above the line), and closes them (below it), set by trying it.
     Spacer(Modifier.height(8.dp))
     ValueRow(tr("Tab swiping in the contents"), tr("Top {0}%", (s.tabSwipeLine * 100).roundToInt()), "set-tab-line", onSetTabLine)
@@ -2039,9 +2064,9 @@ private fun <T> RadioChoices(options: List<T>, selected: T, label: (T) -> String
 }
 
 @Composable
-private fun SwitchRow(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(label: String, on: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable { onChange(!on) }.padding(vertical = 6.dp),
+        modifier.fillMaxWidth().clickable { onChange(!on) }.padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(end = 12.dp))
@@ -2245,6 +2270,22 @@ private fun BoxScope.ViewerButtons(controller: ReaderController, path: String?, 
         if (path != null) {
             fun withBytes(work: suspend (ByteArray) -> Unit) {
                 scope.launch { withContext(Dispatchers.IO) { controller.pictureBytes(path) }?.let { work(it) } }
+            }
+            // The AI looks at it, with a question about it.
+            val app = context.applicationContext as dev.kolib.app.KoLibApp
+            if (app.ai.ready() && app.ai.eyesFor() != null) {
+                IconButton(
+                    modifier = Modifier.clip(CircleShape).background(backing).testTag("picture-ask-ai"),
+                    onClick = {
+                        withBytes { bytes ->
+                            val bitmap = withContext(Dispatchers.Default) { dev.kolib.app.ui.ai.forTheAi(bytes) } ?: return@withBytes
+                            val book = controller.bookTitle.let { t -> controller.bookAuthor?.takeIf { it.isNotBlank() }?.let { "“$t” by $it" } ?: "“$t”" }
+                            app.chat.picture = dev.kolib.app.ui.ai.ChatSession.Attached(bitmap, "a picture in the book $book")
+                            onClose()
+                            app.aiPanel.open(tab = 1)
+                        }
+                    },
+                ) { Icon(Icons.Outlined.AutoAwesome, tr("Ask the AI about this picture"), tint = Color.White) }
             }
             IconButton(modifier = Modifier.clip(CircleShape).background(backing), onClick = { withBytes { SavedPictures.share(context, it, path, controller.bookTitle) } }) {
                 Icon(Icons.Outlined.Share, tr("Share"), tint = Color.White)

@@ -124,12 +124,14 @@ class WhatsNewTest {
         settle()
         assertEquals(1, told)
         assertTrue(!showing("whats-new"))
-        // The reader changed in this update: going through the reading setup again is suggested, before any tour.
-        assertTrue(showing("reader-changed"))
-        assertEquals(WhatsNew.setupSeenBefore(BuildConfig.VERSION_NAME) != null, showing("reader-changed-seen-before"))
-        assertTrue("no tour under it", !showing("tour"))
-        compose.onNodeWithTag("reader-changed-later").performClick()
-        settle()
+        if (WhatsNew.suggestsReadingSetup(BuildConfig.VERSION_NAME)) {
+            // The reader changed in this update: going through the reading setup again is suggested, before any tour.
+            assertTrue(showing("reader-changed"))
+            assertEquals(WhatsNew.setupSeenBefore(BuildConfig.VERSION_NAME) != null, showing("reader-changed-seen-before"))
+            assertTrue("no tour under it", !showing("tour"))
+            compose.onNodeWithTag("reader-changed-later").performClick()
+            settle()
+        }
         assertTrue(!showing("reader-changed"))
         // The library's tour, now.
         assertTrue(showing("tour"))
@@ -141,6 +143,8 @@ class WhatsNewTest {
         assertTrue(WhatsNew.suggestsReadingSetup("3.5") && WhatsNew.suggestsReadingSetup("3.5 preview"))
         assertTrue(WhatsNew.suggestsReadingSetup("3.5.1") && WhatsNew.suggestsReadingSetup("3.5.1 preview"))
         assertTrue(!WhatsNew.suggestsReadingSetup("3.6"))
+        // Only where this version's update changed the reader.
+        assumeTrue(WhatsNew.suggestsReadingSetup(BuildConfig.VERSION_NAME))
         show()
         compose.onNodeWithTag("whats-new-done").performClick()
         settle()

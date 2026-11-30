@@ -48,6 +48,127 @@ class AiHubTest {
 
     private fun AiHub.addOwn(name: String = "Tiny.gguf") = models.addOwn(name, ("GGUF" + "x".repeat(100)).byteInputStream())
 
+    /**
+     * The speed's tested only when asked, never as a model opens: told step by step as it goes, the model's left open
+     * from it, and it's done till seen. One that can't finish says so, and the model isn't left open.
+     */
+    @Test
+    fun theSpeedIsTestedOnlyWhenAskedStepByStep() {
+        val steps = java.util.Collections.synchronizedList(ArrayList<TestStep>())
+        val choices = java.util.Collections.synchronizedList(ArrayList<String>())
+        var fail = false
+        val hub = AiHub(
+            context, scope, canRunHere = { true }, deviceMemory = { 7_400_000_000L }, deviceSpeed = { Device.Speed.FAST },
+            findAccelerators = { listOf("A graphics chip") },
+            openLocal = { file, tokens -> opened += file to tokens; FakeEngine(tokens).also { engines += it } },
+            testLocal = { _, tokens, choice, step ->
+                choices += choice
+                TestStep.entries.forEach { step(it); steps += it }
+                if (fail) throw AiException("It couldn't.")
+                FakeEngine(tokens).also { engines += it }
+            },
+        )
+        hub.addOwn()
+        hub.settingsStore.set(hub.settings.value.copy(source = "own:Tiny", hardware = Runners.CPU))
+        // Opening it to answer doesn't test it.
+        runBlocking { hub.use { it.contextTokens } }
+        assertTrue(steps.isEmpty())
+        assertEquals(1, opened.size)
+        // Asked, it's tested on both, whatever's chosen, and left open from the test.
+        hub.testSpeed()
+        runBlocking { for (i in 0 until 200) if (hub.speedTest.value?.done != true) delay(10) }
+        assertEquals(TestStep.entries, steps.toList())
+        assertEquals(listOf(Runners.CPU), choices.toList())
+        assertEquals(AiHub.SpeedTest(TestStep.READY, done = true), hub.speedTest.value)
+        assertTrue(hub.held.value)
+        runBlocking { hub.use { it.contextTokens } }
+        assertEquals("Not opened again: the test left it open", 1, opened.size)
+        hub.speedTestSeen()
+        assertNull(hub.speedTest.value)
+        // One that can't finish.
+        fail = true
+        hub.testSpeed()
+        runBlocking { for (i in 0 until 200) if (hub.speedTest.value?.done != true) delay(10) }
+        assertTrue(hub.speedTest.value!!.failed)
+        assertFalse(hub.held.value)
+        hub.speedTestSeen()
+        assertNull(hub.speedTest.value)
+    }
+
+    /** A model that counts what it holds read, and keeps it in a file and takes it up from one. */
+    private class Reader(private val inner: FakeEngine) : AiEngine by inner {
+        var held = 0
+        val takenUp = ArrayList<Int>()
+        override val heldTokens: Int get() = held
+        override fun keep(file: File): Boolean {
+            file.writeText(held.toString())
+            return true
+        }
+        override fun restore(file: File): Boolean {
+            held = file.readText().toInt()
+            takenUp += held
+            return true
+        }
+        override fun generate(messages: List<AiMessage>, maxTokens: Int, temperature: Float, onProgress: (Float) -> Unit, onText: (String) -> Unit): AiEnd {
+            held += 700
+            return inner.generate(messages, maxTokens, temperature, onProgress, onText)
+        }
+    }
+
+    /**
+     * Finding passages by meaning can be the first thing to use the AI's library, before any model's been opened (as a
+     * book opens, say): it's loaded first, and where it can't be, nothing's found by meaning, and KoLib carries on.
+     */
+    @Test
+    fun theMeaningModelBeforeAnyModelIsOpenedDoesntTakeKoLibDown() {
+        val hub = hub()
+        hub.models.dir.mkdirs()
+        java.io.RandomAccessFile(hub.models.file(AiModels.meaning), "rw").use { it.setLength(AiModels.meaning.bytes) }
+        hub.settingsStore.set(hub.settings.value.copy(meaning = true))
+        assertTrue(hub.meaningReady())
+        // (There's no AI library to load in tests: as if it couldn't be, or hadn't been yet.)
+        val found = kotlinx.coroutines.runBlocking { hub.embedInBackground(listOf("The wind rose in the hills.")) }
+        assertTrue(found is AiHub.Embedded.Failed)
+    }
+
+    @Test
+    fun whatWasReadIsKeptAndTakenUpAgainComingBackToAConversation() {
+        File(context.cacheDir, "ai-read").deleteRecursively()
+        val readers = ArrayList<Reader>()
+        val hub = AiHub(
+            context, scope, canRunHere = { true }, deviceMemory = { 7_400_000_000L }, deviceSpeed = { Device.Speed.FAST },
+            openLocal = { _, tokens -> Reader(FakeEngine(tokens)).also { readers += it } },
+        )
+        hub.addOwn()
+        hub.settingsStore.set(hub.settings.value.copy(source = "own:Tiny"))
+        fun ask(place: String?) = runBlocking { hub.use(place) { e -> e.generate(listOf(AiMessage.user("?")), 5, 0.2f, {}) {} } }
+        ask("book:A")
+        // Over to the library: the book's reading is kept; there's nothing kept for the library yet.
+        ask("library")
+        val first = readers.single()
+        assertTrue(first.takenUp.isEmpty())
+        // Back to the book: the library's kept, and the book's taken up as it was left.
+        ask("book:A")
+        assertEquals(listOf(700), first.takenUp)
+        // Something else (a word looked up): the book's reading kept again first.
+        ask(null)
+        ask("book:A")
+        assertEquals(listOf(700, 1400), first.takenUp)
+        // Let go of, and opened again: it takes up where it was.
+        runBlocking {
+            hub.unload()
+            delay(300)
+        }
+        ask("book:A")
+        assertEquals(2, readers.size)
+        assertEquals(listOf(2100), readers[1].takenUp)
+        // A little read isn't worth keeping.
+        File(context.cacheDir, "ai-read").deleteRecursively()
+        readers[1].held = 100
+        ask("library")
+        assertEquals(0, File(context.cacheDir, "ai-read").listFiles()?.count { it.name.endsWith(".bin") } ?: 0)
+    }
+
     @Test
     fun nothingAnswersUntilAModelIsChosen() {
         val hub = hub()

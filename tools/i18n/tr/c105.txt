@@ -1,0 +1,33 @@
+@fr
+3873|Fait tourner les modèles d’IA sur l’appareil, avec les bibliothèques qu’il contient.
+3874|© 2023–2026 Les auteurs de ggml
+@de
+3873|Führt KI-Modelle auf dem Gerät aus, mit den Bibliotheken, die es enthält.
+3874|© 2023–2026 Die ggml-Autoren
+@es
+3873|Ejecuta modelos de IA en el dispositivo, con las bibliotecas que incluye.
+3874|© 2023–2026 Los autores de ggml
+@it
+3873|Fa girare i modelli di IA sul dispositivo, con le librerie che include.
+3874|© 2023–2026 Gli autori di ggml
+@nl
+3873|Laat AI-modellen op het apparaat draaien, met de bibliotheken die erin zitten.
+3874|© 2023–2026 De ggml-auteurs
+@pt
+3873|Roda modelos de IA no aparelho, com as bibliotecas que inclui.
+3874|© 2023–2026 Os autores do ggml
+@ro
+3873|Rulează modele AI pe dispozitiv, cu bibliotecile pe care le include.
+3874|© 2023–2026 autorii ggml
+@ru
+3873|Запускает модели ИИ на устройстве, вместе с библиотеками, которые в него входят.
+3874|© 2023–2026 Авторы ggml
+@ja
+3873|端末上で AI モデルを動かします。含まれているライブラリも同梱しています。
+3874|© 2023–2026 ggml の作者
+@ko
+3873|기기에서 AI 모델을 실행해요. 포함된 라이브러리도 함께 들어 있어요.
+3874|© 2023–2026 ggml 저작자
+@zh
+3873|在设备上运行 AI 模型，并附带其包含的库。
+3874|© 2023–2026 ggml 作者

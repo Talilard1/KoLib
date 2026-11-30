@@ -11,36 +11,30 @@ class AiModelsTest {
     private fun sold(n: Int) = (n * gb * 0.92).toLong()
 
     @Test
-    fun eachDeviceIsSuggestedTheBestModelItRunsComfortably() {
+    fun gemma4E2BIsSuggestedWhereverItRunsWell() {
         val (slow, mid, fast) = Triple(Device.Speed.SLOW, Device.Speed.MID, Device.Speed.FAST)
-        // An old phone: the small one; with a recent processor, the next one up.
+        // Quick, and good enough for most of what's asked: suggested on any device that runs it comfortably.
+        for ((gb, speed) in listOf(6 to mid, 8 to mid, 8 to fast, 12 to fast, 16 to fast, 12 to mid)) {
+            assertEquals("$gb GB, $speed", "gemma-4-e2b", AiModels.bestFor(sold(gb), speed).id)
+        }
+        // An old phone, or too little memory for it: the best that does run comfortably, or the smallest.
         assertEquals("qwen3.5-0.8b", AiModels.bestFor(sold(4), slow).id)
         assertEquals("qwen3.5-2b", AiModels.bestFor(sold(4), fast).id)
-        // A mid-range phone of the last few years, with 6 GB or 8.
-        assertEquals("gemma-4-e2b", AiModels.bestFor(sold(6), mid).id)
-        assertEquals("gemma-4-e2b", AiModels.bestFor(sold(8), mid).id)
-        // A fast tablet with 8 GB, or a phone with 12: the best of the four-billion ones.
-        assertEquals("gemma-4-e4b", AiModels.bestFor(sold(8), fast).id)
-        assertEquals("gemma-4-e4b", AiModels.bestFor(sold(12), fast).id)
-        // With 16 GB, the best there is.
-        assertEquals("qwen3.5-9b", AiModels.bestFor(sold(16), fast).id)
-        // Plenty of memory but an older processor: the bigger ones would crawl.
-        assertEquals("gemma-4-e2b", AiModels.bestFor(sold(12), mid).id)
-        // Too little memory for any: the smallest.
         assertEquals("qwen3.5-0.8b", AiModels.bestFor(1_000_000_000L, fast).id)
     }
 
     @Test
     fun eachDeviceIsOfferedTheThreeThatSuitItBest() {
         fun picks(gb: Int, speed: Device.Speed) = AiModels.picks(sold(gb), speed).map { it.id }
-        // The fast tablet: the best it runs comfortably, and the two below.
-        assertEquals(listOf("gemma-4-e4b", "qwen3.5-4b", "gemma-4-e2b"), picks(8, Device.Speed.FAST))
-        // A phone with 12 GB: above those, the nine-billion one, a tight fit.
-        assertEquals(listOf("qwen3.5-9b", "gemma-4-e4b", "qwen3.5-4b"), picks(12, Device.Speed.FAST))
-        // The mid-range phone with 6 GB: the one it runs well, the smaller one below, and above, the best that runs at all (slowly).
-        assertEquals(listOf("gemma-4-e4b", "gemma-4-e2b", "qwen3.5-2b"), picks(6, Device.Speed.MID))
-        // An old phone.
-        assertEquals(listOf("gemma-4-e2b", "qwen3.5-2b", "qwen3.5-0.8b"), picks(4, Device.Speed.SLOW))
+        // The one suggested first; then the best it runs comfortably above that, for better answers; then the next quicker.
+        assertEquals(listOf("gemma-4-e2b", "gemma-4-e4b", "qwen3.5-2b"), picks(8, Device.Speed.FAST))
+        assertEquals(listOf("gemma-4-e2b", "gemma-4-e4b", "qwen3.5-2b"), picks(12, Device.Speed.FAST))
+        // With 16 GB, the best there is above it.
+        assertEquals(listOf("gemma-4-e2b", "qwen3.5-9b", "qwen3.5-2b"), picks(16, Device.Speed.FAST))
+        // The mid-range phone with 6 GB: above it, the best that runs at all (slowly).
+        assertEquals(listOf("gemma-4-e2b", "gemma-4-e4b", "qwen3.5-2b"), picks(6, Device.Speed.MID))
+        // An old phone: the small one it runs well; Gemma 4 E2B, slowly; the one between.
+        assertEquals(listOf("qwen3.5-0.8b", "gemma-4-e2b", "qwen3.5-2b"), picks(4, Device.Speed.SLOW))
         // Always the one suggested.
         for (gb in listOf(2, 3, 4, 6, 8, 12, 16)) for (speed in Device.Speed.values()) {
             assertTrue("$gb GB, $speed", AiModels.bestFor(sold(gb), speed) in AiModels.picks(sold(gb), speed))

@@ -1,0 +1,55 @@
+@fr
+3848|Dernière apparition dans « {0} ».
+3849|Aller à la dernière fois
+3850|Une nouvelle apparition depuis.
+3851|{0} nouvelles apparitions depuis.
+@de
+3848|Zuletzt in „{0}“.
+3849|Zur letzten Stelle
+3850|Seitdem noch einmal vorgekommen.
+3851|Seitdem noch {0}-mal vorgekommen.
+@es
+3848|Apareció por última vez en «{0}».
+3849|Ir a la última vez
+3850|Ha vuelto a aparecer una vez desde entonces.
+3851|Ha vuelto a aparecer {0} veces desde entonces.
+@it
+3848|Ultima volta in «{0}».
+3849|Vai all’ultima volta
+3850|Da allora ricompare una volta.
+3851|Da allora ricompare {0} volte.
+@nl
+3848|Het laatst in ‘{0}’.
+3849|Naar de laatste keer
+3850|Sindsdien nog één keer voorgekomen.
+3851|Sindsdien nog {0} keer voorgekomen.
+@pt
+3848|A última vez foi em “{0}”.
+3849|Ir para a última vez
+3850|Apareceu mais uma vez desde então.
+3851|Apareceu mais {0} vezes desde então.
+@ro
+3848|Ultima dată a apărut în „{0}”.
+3849|Mergi la ultima apariție
+3850|A mai apărut o dată de atunci.
+3851|A mai apărut de {0} {0:dată|ori|de ori} de atunci.
+@ru
+3848|В последний раз — в «{0}».
+3849|К последнему упоминанию
+3850|С тех пор — ещё одно упоминание.
+3851|С тех пор — ещё {0} {0:упоминание|упоминания|упоминаний}.
+@ja
+3848|最後に出てきたのは「{0}」です。
+3849|最後の場所へ
+3850|その後もう1回出てきました。
+3851|その後さらに{0}回出てきました。
+@ko
+3848|마지막으로 나온 곳은 “{0}”이에요.
+3849|마지막으로 나온 곳으로 가기
+3850|그 뒤로 한 번 더 나왔어요.
+3851|그 뒤로 {0}번 더 나왔어요.
+@zh
+3848|上一次出现在“{0}”。
+3849|跳到上一次出现处
+3850|此后又出现了一次。
+3851|此后又出现了 {0} 次。

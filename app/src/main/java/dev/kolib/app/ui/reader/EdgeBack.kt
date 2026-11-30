@@ -44,11 +44,13 @@ import kotlin.math.min
 
 /**
  * What a swipe in from a side does in a book: with KoLib's back gesture set to have the sides throughout ([alwaysBack]),
- * it goes back; else it pulls out a panel, and goes back with one open.
+ * it goes back; else it pulls out a panel ([opens]; or, set not to, is the page's), and goes back with one open.
  */
-internal fun edgeSwipesHelp(alwaysBack: Boolean): String =
-    if (alwaysBack) tr("Swiping in from either edge closes what's open, or leaves the book. Open the panels from the menu.")
-    else tr("Swipe in from the left edge for contents, or the right for settings. With a panel open, swiping in from an edge goes back.")
+internal fun edgeSwipesHelp(alwaysBack: Boolean, opens: Boolean = true): String = when {
+    alwaysBack -> tr("Swiping in from either edge closes what's open, or leaves the book. Open the panels from the menu.")
+    opens -> tr("Swipe in from the left edge for contents, or the right for settings. With a panel open, swiping in from an edge goes back.")
+    else -> tr("With nothing open, a swipe in from an edge works like a swipe anywhere on the page. Open the panels from the menu. With one open, swiping in from an edge goes back.")
+}
 
 /**
  * KoLib's own back swipe, for the reader: in from either side edge, with an arrow that grows out of the

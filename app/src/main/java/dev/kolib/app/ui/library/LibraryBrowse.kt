@@ -74,6 +74,16 @@ class LibraryBrowseState {
     /** The Collections tab: the collection open in it (by its key, see libraryCollections), and the book of it open beside it. */
     var collectionKey by mutableStateOf<String?>(null)
     var collectionBookId by mutableStateOf<String?>(null)
+    /** The Collections tab's own filters, for the books of the collection open (they're in the Books tab's order). */
+    var collectionFilter by mutableStateOf(LibraryFilter.ALL)
+    var collectionTags by mutableStateOf<Set<String>>(emptySet())
+    var collectionTagsMatchAll by mutableStateOf(true)
+    val collectionFiltered: Boolean get() = collectionFilter != LibraryFilter.ALL || collectionTags.isNotEmpty()
+
+    fun clearCollectionFilters() {
+        collectionFilter = LibraryFilter.ALL
+        collectionTags = emptySet()
+    }
     val collectionScroll = dev.kolib.app.ui.CollectionScroll()
     val gridState = LazyGridState()
     val listState = LazyListState()

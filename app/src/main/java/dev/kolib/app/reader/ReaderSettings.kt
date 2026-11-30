@@ -332,6 +332,12 @@ data class ReaderSettings(
      */
     val edgeBack: Boolean = false,
     /**
+     * With [edgeBack] off, a swipe in from the left opens the contents and from the right the reading settings. Off,
+     * with nothing open, a swipe in from an edge is the page's, as a swipe anywhere on it is (in pages, it turns the
+     * page); the panels open from the menu, and with one open a swipe in from an edge still goes back.
+     */
+    val edgeOpens: Boolean = true,
+    /**
      * The text keeps out from under a camera in the screen (scrolling, it fades out going by behind it). Off, it has
      * the whole screen; what's shown in the margins still keeps clear of the camera.
      */
@@ -411,8 +417,8 @@ data class ReaderSettings(
 ) {
     val scrolling: Boolean get() = flow == ReaderFlow.SCROLL
 
-    /** A swipe in from a side, with nothing open, opens the panel on that side (see [edgeBack]). */
-    val edgePanels: Boolean get() = !edgeBack
+    /** A swipe in from a side, with nothing open, opens the panel on that side (see [edgeBack] and [edgeOpens]). */
+    val edgePanels: Boolean get() = !edgeBack && edgeOpens
 
     /**
      * Gone over to pages or to scrolling ([to]): its own look comes back (the first time, it starts as this one), and
@@ -728,7 +734,7 @@ data class ReaderSettings(
         .put("printHeads", printHeads).put("dropCaps", dropCaps).put(OTHER_LOOK, otherLook)
 
     fun pageOnly(): ReaderSettings = copy(
-        volumeKeys = true, edgeBack = false, keepScreenOn = true, brightness = -1f, brightnessFromScreen = true,
+        volumeKeys = true, edgeBack = false, edgeOpens = true, keepScreenOn = true, brightness = -1f, brightnessFromScreen = true,
         levelSide = LevelSide.LEFT, levelStart = LevelStart.ANYWHERE, otherLook = null, tabSwipeLine = TAB_LINE,
         marginItems = if (scrolling) marginItems else MarginItem.DEFAULTS,
         runningHeads = if (scrolling) runningHeads else RunningHeads.TOP,
@@ -994,6 +1000,7 @@ class ReaderSettingsStore(context: Context) {
             .putString("turn", next.pageTurn.name)
             .putBoolean("volume", next.volumeKeys)
             .putBoolean(EDGE_BACK, next.edgeBack)
+            .putBoolean(EDGE_OPENS, next.edgeOpens)
             .putString("levelSide", next.levelSide.name)
             .putString("levelStart", next.levelStart.name)
             .putString("otherLook", next.otherLook)
@@ -1048,6 +1055,8 @@ class ReaderSettingsStore(context: Context) {
         const val LANDSCAPE_LOOK = "lookLandscape"
         /** KoLib's back gesture, as there's been one switch for the sides (see [ReaderSettings.edgeBack]). */
         const val EDGE_BACK = "edgeSwipesBack"
+        /** Whether swipes in from the sides open the panels (see [ReaderSettings.edgeOpens]). */
+        const val EDGE_OPENS = "edgeSwipesOpen"
     }
 
     private fun load(): ReaderSettings {
@@ -1079,6 +1088,7 @@ class ReaderSettingsStore(context: Context) {
             volumeKeys = prefs.getBoolean("volume", d.volumeKeys),
             // A switch of its own, off to start with for everyone (whatever the edge swipes were before there was one switch).
             edgeBack = prefs.getBoolean(EDGE_BACK, d.edgeBack),
+            edgeOpens = prefs.getBoolean(EDGE_OPENS, d.edgeOpens),
             levelSide = enumOf("levelSide", d.levelSide),
             levelStart = enumOf("levelStart", d.levelStart),
             otherLook = prefs.getString("otherLook", null),

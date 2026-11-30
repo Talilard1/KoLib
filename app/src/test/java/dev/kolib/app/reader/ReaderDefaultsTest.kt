@@ -115,6 +115,22 @@ class ReaderDefaultsTest {
         assertFalse(again.edgePanels)
     }
 
+    /** Edge swipes open the panels to start with; set not to (going back only with one open), that's kept. */
+    @Test
+    @Config(qualifiers = "w411dp-h914dp-port-420dpi")
+    fun edgeSwipesNotOpeningThePanelsIsKept() {
+        val first = ReaderSettingsStore(context).settings.value
+        assertTrue(first.edgeOpens)
+        assertTrue(first.edgePanels)
+        ReaderSettingsStore(context).update { it.copy(edgeOpens = false) }
+        val again = ReaderSettingsStore(context).settings.value
+        assertFalse(again.edgeOpens)
+        assertFalse(again.edgeBack)
+        assertFalse(again.edgePanels)
+        // Going back throughout, they don't open them either way.
+        assertFalse(ReaderSettings(edgeBack = true, edgeOpens = true).edgePanels)
+    }
+
     /** Edge swipes going back starts off, for everyone: whatever the edge swipes were set to before there was one switch. */
     @Test
     @Config(qualifiers = "w411dp-h914dp-port-420dpi")

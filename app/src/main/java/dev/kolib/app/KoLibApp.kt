@@ -172,7 +172,11 @@ class KoLibApp : Application() {
         super.onTrimMemory(level)
         // A model holds a good share of the device's memory: let go of it when Android runs short.
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL && level < android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN ||
-            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE) aiHub?.release()
+            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE
+        ) {
+            dev.kolib.app.log.AppLog.i("App", "Android is short of memory (level $level): the AI model is let go of")
+            aiHub?.release()
+        }
     }
 
     /** Work that goes on whatever is on the screen: the link to the user's other devices. */

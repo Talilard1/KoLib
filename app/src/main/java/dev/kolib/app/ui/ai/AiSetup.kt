@@ -25,7 +25,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import dev.kolib.app.ui.components.AlertDialog
+import dev.kolib.app.ui.components.FullScreenWindow
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -41,6 +45,7 @@ import androidx.compose.material3.TextButton
 import dev.kolib.app.ui.components.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -65,6 +70,10 @@ import dev.kolib.app.ai.AiHub
 import dev.kolib.app.ai.AiModel
 import dev.kolib.app.ai.AiModels
 import dev.kolib.app.ai.AiSettings
+import dev.kolib.app.ai.Runners
+import dev.kolib.app.ai.Runner
+import dev.kolib.app.ai.TestStep
+import dev.kolib.app.ai.GpuResult
 import dev.kolib.app.ai.Device
 import dev.kolib.app.ai.Fit
 import dev.kolib.app.ai.ModelSearch
@@ -115,206 +124,229 @@ fun AiSetupDialog(onDismiss: () -> Unit, hub: AiHub = (LocalContext.current.appl
         }
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { MascotIcon(chosenCharacter(), BotMood.IDLE, Modifier.size(32.dp)) },
-        title = { Text(tr("AI")) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()).testTag("ai-setup")) {
+    // A page over the whole screen: there's a lot in it, and on a phone a popup is too small for it.
+    FullScreenWindow(
+        title = tr("AI"), onBack = onDismiss, modifier = Modifier.testTag("ai-setup-page"), backTag = "ai-setup-back", maxWidth = 760.dp,
+        actions = { MascotIcon(chosenCharacter(), BotMood.IDLE, Modifier.padding(end = 12.dp).size(32.dp)) },
+    ) {
+        Column(
+            Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 8.dp).testTag("ai-setup"),
+        ) {
+            Text(
+                tr("An AI model can explain a word as it's used where you're reading, summarise a chapter and answer questions about the book."),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Section(tr("Look"))
+            Note(tr("Who the AI is on your screen. Each has its own ways of showing what it's up to, its own way of talking, and keeps the instructions you last gave it."))
+            val character = chosenCharacter()
+            var making by remember { mutableStateOf(false) }
+            var renaming by remember { mutableStateOf(false) }
+            MascotPicker(character, allCharacters(), settings, onMake = { making = true }) { hub.settingsStore.set(hub.settings.value.switchedTo(it.id)) }
+            androidx.compose.foundation.layout.FlowRow {
+                TextButton(onClick = { renaming = true }, modifier = Modifier.testTag("ai-rename")) { Text(tr("Rename {0}", character.nameIn(settings))) }
+                if (character.own) TextButton(onClick = {
+                    val id = character.id
+                    hub.settingsStore.set(hub.settings.value.switchedTo(Mascot.ROBOT.id).without(id))
+                    Characters.delete(id)
+                }, modifier = Modifier.testTag("ai-delete-character")) { Text(tr("Delete {0}", character.nameIn(settings))) }
+            }
+            if (renaming) NameDialog(
+                title = tr("Rename {0}", character.nameIn(settings)), about = tr("Leave it empty for its own name again."),
+                start = settings.mascotNames[character.id].orEmpty(), placeholder = character.defaultName,
+                onDismiss = { renaming = false },
+            ) { name ->
+                hub.settingsStore.set(hub.settings.value.naming(character.id, name))
+                renaming = false
+            }
+            if (making) CharacterMakerDialog(onDismiss = { making = false }) { made ->
+                hub.settingsStore.set(hub.settings.value.switchedTo(made.id))
+                making = false
+            }
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { hub.settingsStore.set(settings.copy(mascotButton = !settings.mascotButton)) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(tr("Show it on the AI button"), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        tr("The button at the top shows its face, which changes with what the AI is doing. Off: the plain AI icon."),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = settings.mascotButton, onCheckedChange = { hub.settingsStore.set(settings.copy(mascotButton = it)) }, modifier = Modifier.testTag("ai-mascot-button"))
+            }
+            Section(tr("On this device"))
+            if (hub.onDevice) {
+                Note(tr("Runs on this device, with no internet once it's downloaded. Nothing you read leaves it."))
+                // The three that suit this device best, picked by its memory and processor; and any others already
+                // downloaded (or on their way), so they can still be used or deleted.
                 Text(
-                    tr("An AI model can explain a word as it's used where you're reading, summarise a chapter and answer questions about the book."),
-                    style = MaterialTheme.typography.bodyMedium,
+                    when (hub.speed) {
+                        Device.Speed.FAST -> tr("Picked for this device: {0} of memory and a fast processor.", tr("{0} GB", AiModels.soldGb(hub.memory)))
+                        Device.Speed.MID -> tr("Picked for this device: {0} of memory and a mid-range processor.", tr("{0} GB", AiModels.soldGb(hub.memory)))
+                        Device.Speed.SLOW -> tr("Picked for this device: {0} of memory and an older processor.", tr("{0} GB", AiModels.soldGb(hub.memory)))
+                    },
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp, bottom = 4.dp).testTag("ai-picked-for"),
                 )
-                Section(tr("Look"))
-                Note(tr("Who the AI is on your screen. Each has its own ways of showing what it's up to, its own way of talking, and keeps the instructions you last gave it."))
-                val character = chosenCharacter()
-                var making by remember { mutableStateOf(false) }
-                var renaming by remember { mutableStateOf(false) }
-                MascotPicker(character, allCharacters(), settings, onMake = { making = true }) { hub.settingsStore.set(hub.settings.value.switchedTo(it.id)) }
-                androidx.compose.foundation.layout.FlowRow {
-                    TextButton(onClick = { renaming = true }, modifier = Modifier.testTag("ai-rename")) { Text(tr("Rename {0}", character.nameIn(settings))) }
-                    if (character.own) TextButton(onClick = {
-                        val id = character.id
-                        hub.settingsStore.set(hub.settings.value.switchedTo(Mascot.ROBOT.id).without(id))
-                        Characters.delete(id)
-                    }, modifier = Modifier.testTag("ai-delete-character")) { Text(tr("Delete {0}", character.nameIn(settings))) }
+                val picks = remember(hub) { hub.picks }
+                val shown = picks + AiModels.all.filter { it !in picks && (downloads[it.id] != null || hub.models.installed(it)) }
+                shown.forEach { model ->
+                    ModelRow(
+                        model = model,
+                        installed = remember(changed, downloads[model.id]) { hub.models.installed(model) },
+                        selected = settings.modelId == model.id,
+                        download = downloads[model.id],
+                        suggested = hub.suggested.id == model.id,
+                        fit = ModelSearch.fit(model.held, hub.memory),
+                        slow = model.held > AiModels.quickUpTo(hub.speed),
+                        onUse = { use(hub, settings.copy(source = "model:${model.id}")) },
+                        onDownload = { hub.download(model) },
+                        onStop = { hub.stopDownload(model) },
+                        onDelete = { hub.delete(model) },
+                    )
                 }
-                if (renaming) NameDialog(
-                    title = tr("Rename {0}", character.nameIn(settings)), about = tr("Leave it empty for its own name again."),
-                    start = settings.mascotNames[character.id].orEmpty(), placeholder = character.defaultName,
-                    onDismiss = { renaming = false },
-                ) { name ->
-                    hub.settingsStore.set(hub.settings.value.naming(character.id, name))
-                    renaming = false
+                own.forEach { file ->
+                    val name = hub.models.ownName(file)
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { use(hub, settings.copy(source = "own:$name")) }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = settings.ownName == name, onClick = { use(hub, settings.copy(source = "own:$name")) })
+                        Column(Modifier.weight(1f)) {
+                            Text(name, style = MaterialTheme.typography.titleSmall)
+                            Text(tr("Your own model · {0}", Fmt.bytes(context, file.length()).orEmpty()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            when (ModelSearch.fit(ModelSearch.held(file.length(), name), hub.memory)) {
+                                Fit.GOOD -> {}
+                                Fit.TIGHT -> Text(tr("A tight fit: it may be slow, or close other apps"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Fit.TOO_BIG -> Text(tr("Wants more memory than this device has"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                        IconButton(onClick = { hub.deleteOwn(file) }) { Icon(Icons.Outlined.Delete, tr("Delete this model")) }
+                    }
                 }
-                if (making) CharacterMakerDialog(onDismiss = { making = false }) { made ->
-                    hub.settingsStore.set(hub.settings.value.switchedTo(made.id))
-                    making = false
+                adding?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 6.dp))
                 }
+                // Models found on Hugging Face, on their way here.
+                found.values.forEach { model -> FoundDownloadRow(hub, model, downloads[model.id]) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = { searching = true }, modifier = Modifier.testTag("ai-find-model")) {
+                        Icon(Icons.Outlined.Search, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(tr("Find a model"))
+                    }
+                    TextButton(onClick = { pickModel.launch(arrayOf("*/*")) }, enabled = adding == null, modifier = Modifier.testTag("ai-add-model")) {
+                        Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(tr("Add a model of your own"))
+                    }
+                }
+                Note(tr("Any chat model in a GGUF file works: the kind llama.cpp runs, found on Hugging Face."))
+                if (!settings.usesServer && hub.ready(settings)) RunsOn(hub, settings)
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { hub.settingsStore.set(settings.copy(mascotButton = !settings.mascotButton)) },
+                    Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(12.dp)).clickable { hub.settingsStore.set(settings.copy(preload = !settings.preload)) },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(tr("Show it on the AI button"), style = MaterialTheme.typography.titleSmall)
+                        Text(tr("Get ready when KoLib opens"), style = MaterialTheme.typography.titleSmall)
                         Text(
-                            tr("The button at the top shows its face, which changes with what the AI is doing. Off: the plain AI icon."),
+                            tr("Opens the model and reads ahead in the background, so the first answer comes sooner. Uses more memory and battery."),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Switch(checked = settings.mascotButton, onCheckedChange = { hub.settingsStore.set(settings.copy(mascotButton = it)) }, modifier = Modifier.testTag("ai-mascot-button"))
+                    Switch(checked = settings.preload, onCheckedChange = { hub.settingsStore.set(settings.copy(preload = it)) }, modifier = Modifier.testTag("ai-preload"))
                 }
-                Section(tr("On this device"))
-                if (hub.onDevice) {
-                    Note(tr("Runs on this device, with no internet once it's downloaded. Nothing you read leaves it."))
-                    // The three that suit this device best, picked by its memory and processor; and any others already
-                    // downloaded (or on their way), so they can still be used or deleted.
-                    Text(
-                        when (hub.speed) {
-                            Device.Speed.FAST -> tr("Picked for this device: {0} of memory and a fast processor.", tr("{0} GB", AiModels.soldGb(hub.memory)))
-                            Device.Speed.MID -> tr("Picked for this device: {0} of memory and a mid-range processor.", tr("{0} GB", AiModels.soldGb(hub.memory)))
-                            Device.Speed.SLOW -> tr("Picked for this device: {0} of memory and an older processor.", tr("{0} GB", AiModels.soldGb(hub.memory)))
-                        },
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 2.dp, bottom = 4.dp).testTag("ai-picked-for"),
-                    )
-                    val picks = remember(hub) { hub.picks }
-                    val shown = picks + AiModels.all.filter { it !in picks && (downloads[it.id] != null || hub.models.installed(it)) }
-                    shown.forEach { model ->
-                        ModelRow(
-                            model = model,
-                            installed = remember(changed, downloads[model.id]) { hub.models.installed(model) },
-                            selected = settings.modelId == model.id,
-                            download = downloads[model.id],
-                            suggested = hub.suggested.id == model.id,
-                            fit = ModelSearch.fit(model.held, hub.memory),
-                            slow = model.held > AiModels.quickUpTo(hub.speed),
-                            onUse = { use(hub, settings.copy(source = "model:${model.id}")) },
-                            onDownload = { hub.download(model) },
-                            onStop = { hub.stopDownload(model) },
-                            onDelete = { hub.delete(model) },
-                        )
-                    }
-                    own.forEach { file ->
-                        val name = hub.models.ownName(file)
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { use(hub, settings.copy(source = "own:$name")) }, verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = settings.ownName == name, onClick = { use(hub, settings.copy(source = "own:$name")) })
-                            Column(Modifier.weight(1f)) {
-                                Text(name, style = MaterialTheme.typography.titleSmall)
-                                Text(tr("Your own model · {0}", Fmt.bytes(context, file.length()).orEmpty()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                when (ModelSearch.fit(ModelSearch.held(file.length(), name), hub.memory)) {
-                                    Fit.GOOD -> {}
-                                    Fit.TIGHT -> Text(tr("A tight fit: it may be slow, or close other apps"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Fit.TOO_BIG -> Text(tr("Wants more memory than this device has"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
-                                }
-                            }
-                            IconButton(onClick = { hub.deleteOwn(file) }) { Icon(Icons.Outlined.Delete, tr("Delete this model")) }
-                        }
-                    }
-                    adding?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
-                        LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 6.dp))
-                    }
-                    // Models found on Hugging Face, on their way here.
-                    found.values.forEach { model -> FoundDownloadRow(hub, model, downloads[model.id]) }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TextButton(onClick = { searching = true }, modifier = Modifier.testTag("ai-find-model")) {
-                            Icon(Icons.Outlined.Search, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(tr("Find a model"))
-                        }
-                        TextButton(onClick = { pickModel.launch(arrayOf("*/*")) }, enabled = adding == null, modifier = Modifier.testTag("ai-add-model")) {
-                            Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(tr("Add a model of your own"))
-                        }
-                    }
-                    Note(tr("Any chat model in a GGUF file works: the kind llama.cpp runs, found on Hugging Face."))
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(12.dp)).clickable { hub.settingsStore.set(settings.copy(preload = !settings.preload)) },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text(tr("Get ready when KoLib opens"), style = MaterialTheme.typography.titleSmall)
+                // Whether the model is in memory now, and letting go of it to free the memory and save battery.
+                if (!settings.usesServer && hub.ready(settings)) {
+                    val held by hub.held.collectAsState()
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
+                            Text(if (held) tr("Ready, using memory") else tr("Not using memory"), style = MaterialTheme.typography.titleSmall)
                             Text(
-                                tr("Opens the model and reads ahead in the background, so the first answer comes sooner. Uses more memory and battery."),
+                                if (held) tr("Free its memory to save battery. It gets ready again the next time you ask it something.")
+                                else tr("It gets ready when you next ask it something, and frees its memory after a few minutes unused."),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Switch(checked = settings.preload, onCheckedChange = { hub.settingsStore.set(settings.copy(preload = it)) }, modifier = Modifier.testTag("ai-preload"))
+                        OutlinedButton(onClick = { hub.unload() }, enabled = held, modifier = Modifier.testTag("ai-unload")) { Text(tr("Free memory")) }
                     }
-                    // Whether the model is in memory now, and letting go of it to free the memory and save battery.
-                    if (!settings.usesServer && hub.ready(settings)) {
-                        val held by hub.held.collectAsState()
-                        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
-                                Text(if (held) tr("Ready, using memory") else tr("Not using memory"), style = MaterialTheme.typography.titleSmall)
-                                Text(
-                                    if (held) tr("Free its memory to save battery. It gets ready again the next time you ask it something.")
-                                    else tr("It gets ready when you next ask it something, and frees its memory after a few minutes unused."),
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            OutlinedButton(onClick = { hub.unload() }, enabled = held, modifier = Modifier.testTag("ai-unload")) { Text(tr("Free memory")) }
-                        }
-                    }
-                    ModelStorage(hub, own, changed)
-                } else {
-                    Note(tr("This device can't run AI models itself: that needs a 64-bit phone or tablet. You can still use a server of your own."))
                 }
-                problem?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
-
-                Section(tr("Your own server"))
-                ServerFields(hub, settings)
-
-                Section(tr("Chat instructions"))
-                Note(tr("What the chat is told before each question. Change it to change how it answers. Keep the ones you like as presets, and switch between them in the chat."))
-                val talker = chosenCharacter()
-                val own = talker.ownInstructions(settings)
-                PresetChips(settings, talker, allCharacters().map { it.id }) { hub.settingsStore.set(settings.using(it)) }
-                OutlinedTextField(
-                    value = settings.chatPrompt.ifEmpty { own },
-                    onValueChange = { hub.settingsStore.set(settings.copy(chatPrompt = if (it == own) "" else it)) },
-                    minLines = 3, maxLines = 9, textStyle = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.fillMaxWidth().testTag("ai-chat-prompt"),
-                )
-                var naming by remember { mutableStateOf(false) }
-                androidx.compose.foundation.layout.FlowRow {
-                    TextButton(onClick = { naming = true }, modifier = Modifier.testTag("ai-preset-save")) { Text(tr("Save as a preset")) }
-                    settings.preset?.let { p ->
-                        TextButton(onClick = { hub.settingsStore.set(settings.withoutPreset(p.name)) }, modifier = Modifier.testTag("ai-preset-delete")) { Text(tr("Delete “{0}”", p.name)) }
-                    }
-                    TextButton(onClick = { hub.settingsStore.set(settings.copy(chatPrompt = "")) }, enabled = settings.chatPrompt.isNotEmpty()) { Text(tr("Use {0}'s own instructions", talker.nameIn(settings))) }
-                }
-                if (naming) PresetNameDialog(settings.preset?.name.orEmpty(), onDismiss = { naming = false }) { name ->
-                    hub.settingsStore.set(settings.withPreset(name, settings.chatPrompt.ifEmpty { own }))
-                    naming = false
-                }
-
-                Section(tr("Off"))
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { use(hub, settings.copy(source = "")) }, verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = settings.source.isEmpty(), onClick = { use(hub, settings.copy(source = "")) })
-                    Text(tr("Don't use AI"), style = MaterialTheme.typography.titleSmall)
-                }
-
-                Section(tr("Dictionary"))
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { hub.settingsStore.set(settings.copy(dictionary = !settings.dictionary)) },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(tr("Look words up in Wiktionary"), style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            tr("The free dictionary, over the internet. Only the word is sent."),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Switch(checked = settings.dictionary, onCheckedChange = { hub.settingsStore.set(settings.copy(dictionary = it)) })
-                }
+                ModelStorage(hub, own, changed)
+            } else {
+                Note(tr("This device can't run AI models itself: that needs a 64-bit phone or tablet. You can still use a server of your own."))
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Done")) } },
-    )
+            problem?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
+
+            if (hub.onDevice) {
+                Section(tr("Search by meaning"))
+                MeaningSettings(hub, settings)
+            }
+
+            Section(tr("Looking things up online"))
+            OnlineSettings(hub, settings)
+
+            Section(tr("Your own server"))
+            ServerFields(hub, settings)
+
+            Section(tr("Chat instructions"))
+            Note(tr("What the chat is told before each question. Change it to change how it answers. Keep the ones you like as presets, and switch between them in the chat."))
+            val talker = chosenCharacter()
+            val own = talker.ownInstructions(settings)
+            PresetChips(settings, talker, allCharacters().map { it.id }) { hub.settingsStore.set(settings.using(it)) }
+            // The field holds what's typed, even nothing: cleared, it's empty (the character's own show faintly, and
+            // are what's used until something's typed), so instructions of one's own can be written from scratch.
+            val saved = settings.chatPrompt
+            var typed by remember(talker.id) { mutableStateOf(saved.ifEmpty { own }) }
+            LaunchedEffect(saved, own) {
+                // Changed from elsewhere (a preset chosen, the character's own asked for): the field shows it.
+                if (saved != (if (typed == own) "" else typed)) typed = saved.ifEmpty { own }
+            }
+            OutlinedTextField(
+                value = typed,
+                onValueChange = {
+                    typed = it
+                    hub.settingsStore.set(hub.settings.value.copy(chatPrompt = if (it == own) "" else it))
+                },
+                placeholder = { Text(own, style = MaterialTheme.typography.bodySmall) },
+                minLines = 4, maxLines = 16, textStyle = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth().testTag("ai-chat-prompt"),
+            )
+            var naming by remember { mutableStateOf(false) }
+            androidx.compose.foundation.layout.FlowRow {
+                TextButton(onClick = { naming = true }, modifier = Modifier.testTag("ai-preset-save")) { Text(tr("Save as a preset")) }
+                settings.preset?.let { p ->
+                    TextButton(onClick = { hub.settingsStore.set(settings.withoutPreset(p.name)) }, modifier = Modifier.testTag("ai-preset-delete")) { Text(tr("Delete “{0}”", p.name)) }
+                }
+                TextButton(onClick = { hub.settingsStore.set(settings.copy(chatPrompt = "")); typed = own }, enabled = settings.chatPrompt.isNotEmpty()) { Text(tr("Use {0}'s own instructions", talker.nameIn(settings))) }
+                TextButton(onClick = { typed = ""; hub.settingsStore.set(settings.copy(chatPrompt = "")) }, enabled = typed.isNotEmpty(), modifier = Modifier.testTag("ai-chat-prompt-clear")) { Text(tr("Clear")) }
+            }
+            if (naming) PresetNameDialog(settings.preset?.name.orEmpty(), onDismiss = { naming = false }) { name ->
+                hub.settingsStore.set(settings.withPreset(name, settings.chatPrompt.ifEmpty { own }))
+                naming = false
+            }
+
+            Section(tr("Off"))
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { use(hub, settings.copy(source = "")) }, verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = settings.source.isEmpty(), onClick = { use(hub, settings.copy(source = "")) })
+                Text(tr("Don't use AI"), style = MaterialTheme.typography.titleSmall)
+            }
+
+            Section(tr("Dictionary"))
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { hub.settingsStore.set(settings.copy(dictionary = !settings.dictionary)) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(tr("Look words up in Wiktionary"), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        tr("The free dictionary, over the internet. Only the word is sent."),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = settings.dictionary, onCheckedChange = { hub.settingsStore.set(settings.copy(dictionary = it)) })
+            }
+        }
+    }
     if (searching) ModelSearchWindow(hub, onDismiss = { searching = false })
 }
 
@@ -345,11 +377,23 @@ internal fun DownloadProgress(download: AiDownload?) {
     if (download.checking) LinearProgressIndicator(Modifier.fillMaxWidth())
     else LinearProgressIndicator(progress = { if (download.total > 0) download.bytes.toFloat() / download.total else 0f }, modifier = Modifier.fillMaxWidth())
     Text(
-        if (download.checking) tr("Checking the download…")
-        else tr("{0} of {1}", Fmt.bytes(context, download.bytes).orEmpty(), Fmt.bytes(context, download.total).orEmpty()),
+        if (download.checking) tr("Checking the download…") else downloadLine(context, download),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
+
+/** "1.2 GB of 2.5 GB · 12 MB/s · about 2 minutes left": as much of it as is known yet. */
+internal fun downloadLine(context: android.content.Context, download: AiDownload): String {
+    val parts = mutableListOf(tr("{0} of {1}", Fmt.bytes(context, download.bytes).orEmpty(), Fmt.bytes(context, download.total).orEmpty()))
+    if (download.speed > 0) parts += tr("{0}/s", Fmt.bytes(context, download.speed).orEmpty())
+    download.left?.let { parts += downloadLeft(it) }
+    return parts.joinToString(" · ")
+}
+
+/** "about 40 seconds left" (to the nearest five), "about 3 minutes left". */
+internal fun downloadLeft(millis: Long): String =
+    if (millis < 57_500) tr("about {0} seconds left", ((millis + 2_500) / 5_000 * 5).coerceAtLeast(5))
+    else tr("about {0} left", Fmt.duration(millis))
 
 /** The colours the models have in the storage bar, in turn. */
 private val segmentColours = listOf(0xFF4E8FD9, 0xFFE0903A, 0xFF57A773, 0xFFB86BC9, 0xFFD9605A, 0xFF3FA7A3, 0xFFC9A227, 0xFF7C83DB).map { androidx.compose.ui.graphics.Color(it) }
@@ -524,6 +568,184 @@ internal fun StorageBar(shares: List<StorageShare>, total: Long, free: Long, mod
     }
 }
 
+/**
+ * What runs the model: whichever of the processor and the graphics chip is quicker for it (once its speed's been
+ * tested: only when asked, after a word on what that takes), or the one chosen; how fast each was, and the last answer.
+ */
+@Composable
+private fun RunsOn(hub: AiHub, settings: AiSettings) {
+    // Found off the screen's thread: it loads the AI's libraries, and the graphics chip's driver.
+    val chips by androidx.compose.runtime.produceState(emptyList<String>(), hub) { value = hub.findChips() }
+    val testing by hub.testing.collectAsState()
+    val test by hub.speedTest.collectAsState()
+    val on by hub.runningOn.collectAsState()
+    val last by hub.lastSpeeds.collectAsState()
+    val file = hub.modelFile(settings)
+    val tested = remember(file, testing, test, on) { file?.let { hub.speeds.get(it) } }
+    var asking by remember { mutableStateOf(false) }
+    fun choose(choice: String) {
+        if (settings.hardware != choice) use(hub, settings.copy(hardware = choice))
+    }
+    Text(tr("Runs on"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, start = 12.dp))
+    HardwareRow(
+        tr("Automatic"),
+        when {
+            chips.isEmpty() -> tr("The processor: this device has no graphics chip KoLib can use.")
+            tested == null || tested.gpu == GpuResult.UNTESTED -> tr("The processor, until you test the speed: then whichever is quicker.")
+            tested.best == Runner.GPU -> tr("The graphics chip: the quicker for this model.")
+            else -> tr("The processor: the quicker for this model.")
+        },
+        settings.hardware == Runners.AUTO, true, "ai-runs-auto",
+    ) { choose(Runners.AUTO) }
+    HardwareRow(tr("Processor"), tr("Runs every model."), settings.hardware == Runners.CPU, true, "ai-runs-cpu") { choose(Runners.CPU) }
+    HardwareRow(
+        tr("Graphics chip"),
+        chips.firstOrNull() ?: tr("None on this device that KoLib can use."),
+        settings.hardware == Runners.GPU, chips.isNotEmpty(), "ai-runs-gpu",
+    ) { choose(Runners.GPU) }
+    val warning = when (tested?.gpu) {
+        GpuResult.WRONG -> tr("The graphics chip's answers came out wrong with this model, so Automatic uses the processor.")
+        GpuResult.FAILED -> tr("The graphics chip couldn't open this model, so it runs on the processor.")
+        GpuResult.STOPPED -> tr("KoLib closed while the graphics chip ran this model, so it runs on the processor.")
+        else -> null
+    }
+    Column(Modifier.padding(start = 12.dp, end = 12.dp)) {
+        warning?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp)) }
+        val small = MaterialTheme.typography.bodySmall
+        val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+        if (tested != null && tested.cpuRead > 0f) {
+            Text(tr("Processor: reads {0} tokens a second, writes {1}.", rate(tested.cpuRead), rate(tested.cpuWrite)), style = small, color = quiet, modifier = Modifier.padding(top = 6.dp))
+        }
+        if (tested != null && tested.gpuRead > 0f) {
+            Text(tr("Graphics chip: reads {0} tokens a second, writes {1}.", rate(tested.gpuRead), rate(tested.gpuWrite)), style = small, color = quiet)
+        }
+        on?.let { runner ->
+            Text(
+                if (runner == Runner.GPU) tr("Running on the graphics chip now.") else tr("Running on the processor now."),
+                style = small, color = quiet, modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        // Only the model chosen now's: another's would read as this one's.
+        last?.takeIf { it.source == settings.source }?.let { (_, read, wrote) ->
+            if (read != null || wrote != null) Text(
+                tr("Last answer: read {0} tokens a second, wrote {1}.", read?.let(::rate) ?: "–", wrote?.let(::rate) ?: "–"),
+                style = small, color = quiet,
+            )
+        }
+        // The graphics chip's catches, while it's what runs the model (or is to).
+        val onTheChip = on == Runner.GPU || settings.hardware == Runners.GPU || (settings.hardware == Runners.AUTO && tested?.best == Runner.GPU)
+        if (chips.isNotEmpty() && onTheChip) {
+            Text(gpuCatches(), style = small, color = quiet, modifier = Modifier.padding(top = 6.dp).testTag("ai-gpu-catches"))
+        }
+        if (chips.isNotEmpty()) OutlinedButton(
+            onClick = { asking = true }, enabled = !testing && file != null, modifier = Modifier.padding(top = 6.dp).testTag("ai-retest"),
+        ) { Text(if (tested == null || tested.cpuRead <= 0f) tr("Test the speed") else tr("Test the speed again")) }
+    }
+    if (asking) SpeedTestAsk(onTest = { asking = false; hub.testSpeed() }, onCancel = { asking = false })
+    test?.let { SpeedTestWindow(it, tested, onDone = { hub.speedTestSeen() }) }
+}
+
+/** What running a model on the graphics chip can cost. */
+@Composable
+private fun gpuCatches() =
+    tr("On the graphics chip, there may be a slight hitch while the model loads: when you open a book, say, or on the first look up. On devices from before 2024, it will probably make all of KoLib lag badly: there, choose Processor.")
+
+/** Asked before a speed test: what it does, that it takes a few moments, and what the graphics chip can cost. */
+@Composable
+private fun SpeedTestAsk(onTest: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(tr("Test the speed?")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("KoLib runs the model on the processor and then on the graphics chip, to see which is quicker. It takes a few moments, so please wait while it runs."))
+                Text(tr("If the graphics chip is quicker, Automatic uses it.") + " " + gpuCatches())
+            }
+        },
+        confirmButton = { TextButton(onClick = onTest, modifier = Modifier.testTag("ai-test-start")) { Text(tr("Test")) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(tr("Cancel")) } },
+    )
+}
+
+/**
+ * The speed test, under way: how far it's got, and it can't be closed till it's done (the model's being opened and
+ * run, and nothing else can use it meanwhile). Then what it found.
+ */
+@Composable
+private fun SpeedTestWindow(test: AiHub.SpeedTest, speeds: dev.kolib.app.ai.Speeds?, onDone: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = { if (test.done) onDone() },
+        properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = test.done, dismissOnClickOutside = false),
+        title = { Text(if (test.done) tr("Speed tested") else tr("Testing the speed")) },
+        text = {
+            Column(Modifier.fillMaxWidth().testTag("ai-speed-test")) {
+                val small = MaterialTheme.typography.bodySmall
+                val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+                when {
+                    !test.done -> {
+                        Text(
+                            when (test.step) {
+                                TestStep.CPU_OPEN -> tr("Opening the model on the processor…")
+                                TestStep.CPU_RUN -> tr("Timing the processor…")
+                                TestStep.GPU_OPEN -> tr("Opening the model on the graphics chip…")
+                                TestStep.GPU_RUN -> tr("Timing the graphics chip…")
+                                TestStep.READY -> tr("Getting the model ready…")
+                            },
+                        )
+                        // Each step creeps on towards its end over about as long as it takes, so the bar keeps moving.
+                        val (end, takes) = when (test.step) {
+                            TestStep.CPU_OPEN -> 0.15f to 3_000
+                            TestStep.CPU_RUN -> 0.55f to 15_000
+                            TestStep.GPU_OPEN -> 0.7f to 4_000
+                            TestStep.GPU_RUN -> 0.92f to 6_000
+                            TestStep.READY -> 0.98f to 3_000
+                        }
+                        val progress by androidx.compose.animation.core.animateFloatAsState(
+                            end, androidx.compose.animation.core.tween(takes, easing = androidx.compose.animation.core.LinearOutSlowInEasing), label = "test",
+                        )
+                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).testTag("ai-test-progress"))
+                        Text(tr("Please wait: this takes a few moments."), style = small, color = quiet)
+                    }
+                    test.failed -> Text(tr("The test couldn't finish."))
+                    else -> {
+                        if (speeds != null && speeds.cpuRead > 0f) Text(tr("Processor: reads {0} tokens a second, writes {1}.", rate(speeds.cpuRead), rate(speeds.cpuWrite)))
+                        if (speeds != null && speeds.gpuRead > 0f) Text(tr("Graphics chip: reads {0} tokens a second, writes {1}.", rate(speeds.gpuRead), rate(speeds.gpuWrite)))
+                        val verdict = when (speeds?.gpu) {
+                            GpuResult.WRONG -> tr("The graphics chip's answers came out wrong with this model, so Automatic uses the processor.")
+                            GpuResult.FAILED -> tr("The graphics chip couldn't open this model, so it runs on the processor.")
+                            null, GpuResult.UNTESTED -> null
+                            else -> if (speeds.best == Runner.GPU) tr("The graphics chip: the quicker for this model.") else tr("The processor: the quicker for this model.")
+                        }
+                        verdict?.let { Text(it, modifier = Modifier.padding(top = 8.dp)) }
+                    }
+                }
+            }
+        },
+        confirmButton = { if (test.done) TextButton(onClick = onDone, modifier = Modifier.testTag("ai-test-done")) { Text(tr("Done")) } },
+    )
+}
+
+/** A speed in tokens a second, for the screen: whole numbers, but tenths below ten. */
+private fun rate(perSecond: Float): String {
+    if (perSecond <= 0f) return "–"
+    val places = if (perSecond < 10f) 1 else 0
+    return java.text.NumberFormat.getNumberInstance().apply { minimumFractionDigits = places; maximumFractionDigits = places }.format(perSecond.toDouble())
+}
+
+@Composable
+private fun HardwareRow(title: String, line: String, selected: Boolean, enabled: Boolean, tag: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, onClick = onClick).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onClick, enabled = enabled)
+        Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
 private fun use(hub: AiHub, next: AiSettings) {
     hub.settingsStore.set(next)
     // Whatever was open is let go of; the one chosen is opened when it's first asked something.
@@ -573,6 +795,79 @@ private fun ModelRow(
             download != null -> TextButton(onClick = onDownload) { Text(tr("Try again")) }
             else -> TextButton(onClick = onDownload) { Text(tr("Download")) }
         }
+    }
+}
+
+/**
+ * Whether a book's passages are found by what they mean as well as by their words: it needs a small model of its
+ * own, downloaded as it's turned on.
+ */
+@Composable
+private fun MeaningSettings(hub: AiHub, settings: AiSettings) {
+    val context = LocalContext.current
+    val downloads by hub.downloads.collectAsState()
+    val changed by hub.filesChanged.collectAsState()
+    val model = AiModels.meaning
+    val here = remember(changed, downloads[model.id]) { hub.models.installed(model) }
+    fun turn(on: Boolean) {
+        hub.settingsStore.set(settings.copy(meaning = on))
+        if (on && !here && downloads[model.id] == null) hub.download(model)
+    }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { turn(!settings.meaning) }.testTag("ai-meaning"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
+            Text(tr("Find passages by what they mean"), style = MaterialTheme.typography.titleSmall)
+            Text(
+                tr("The AI finds the parts of a book that answer a question even when they say it in other words. It needs a small model of its own ({0}), and works through each book once as you read it.", Fmt.bytes(context, model.bytes).orEmpty()),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = settings.meaning, onCheckedChange = { turn(it) }, modifier = Modifier.testTag("ai-meaning-switch"))
+    }
+    if (settings.meaning && !here) {
+        val download = downloads[model.id]
+        Column(Modifier.padding(start = 12.dp, top = 4.dp)) {
+            if (download == null || download.error != null) {
+                download?.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = { hub.download(model) }) { Text(if (download?.error != null) tr("Try again") else tr("Download")) }
+            } else {
+                DownloadProgress(download)
+            }
+        }
+    }
+}
+
+/**
+ * Whether the AI may look things up online (off unless the user turns it on: then it's given no way to reach the
+ * internet at all), and the user's own key for the search, if they have one.
+ */
+@Composable
+private fun OnlineSettings(hub: AiHub, settings: AiSettings) {
+    val links = androidx.compose.ui.platform.LocalUriHandler.current
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { hub.settingsStore.set(settings.copy(online = !settings.online)) }.testTag("ai-online"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
+            Text(tr("Look things up online"), style = MaterialTheme.typography.titleSmall)
+            Text(
+                tr("The AI can search the web and read the pages it finds, when you ask it to or when a question needs it. What it searches for goes to Tavily and Wikipedia. Off, it can't reach the internet at all."),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = settings.online, onCheckedChange = { hub.settingsStore.set(settings.copy(online = it)) }, modifier = Modifier.testTag("ai-online-switch"))
+    }
+    if (settings.online) {
+        OutlinedTextField(
+            value = settings.searchKey, onValueChange = { hub.settingsStore.set(hub.settings.value.copy(searchKey = it.trim())) },
+            label = { Text(tr("Tavily key (if you have one)")) }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("ai-search-key"),
+        )
+        Note(tr("Without a key it can search the web a few times a day, and Wikipedia after that. A free key from Tavily lets it search 1,000 times a month."))
+        TextButton(onClick = { runCatching { links.openUri("https://app.tavily.com") } }) { Text(tr("Get a free key")) }
+        if (settings.usesServer) Note(tr("Only models on this device can look things up for now."))
     }
 }
 

@@ -21,8 +21,35 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
-/** How a download of a model is going. */
-data class AiDownload(val bytes: Long, val total: Long, val error: String? = null, val checking: Boolean = false)
+/** How a download of a model is going: [speed] is in bytes a second, over the last few seconds (0 till it's known). */
+data class AiDownload(
+    val bytes: Long,
+    val total: Long,
+    val error: String? = null,
+    val checking: Boolean = false,
+    val speed: Long = 0,
+) {
+    /** How long it has still to go at [speed], in ms: null while that isn't known. */
+    val left: Long? get() = if (speed > 0 && total > bytes && error == null && !checking) (total - bytes) * 1000 / speed else null
+}
+
+/**
+ * How fast a download is going, over the last [window] ms, so its speed (and the time it has left) is steady rather
+ * than jumping with every piece that comes in.
+ */
+class DownloadSpeed(private val window: Long = 5_000) {
+    private val samples = ArrayDeque<Pair<Long, Long>>()
+
+    /** [bytes] had come in all by [now] (ms): how fast it's going, in bytes a second, or 0 till it's been going a moment. */
+    fun add(now: Long, bytes: Long): Long {
+        samples.addLast(now to bytes)
+        // The oldest kept is the last one from before the window: the speed is over the whole of it.
+        while (samples.size > 2 && now - samples[1].first >= window) samples.removeFirst()
+        val (then, before) = samples.first()
+        val took = now - then
+        return if (took < 1_000) 0 else ((bytes - before) * 1000 / took).coerceAtLeast(0)
+    }
+}
 
 /**
  * The app's language model: which one the user chose, its files, and the one place it's asked anything, one
@@ -32,11 +59,19 @@ data class AiDownload(val bytes: Long, val total: Long, val error: String? = nul
 class AiHub(
     private val context: Context,
     private val scope: CoroutineScope,
-    canRunHere: () -> Boolean = { LlamaNative.available(context) },
+    /** Whether models can run here: asked from the screen, so it's only whether the libraries are here, not loaded. */
+    canRunHere: () -> Boolean = { LlamaNative.present(context) },
     deviceMemory: () -> Long = { Device.memory(context) },
     deviceSpeed: () -> Device.Speed = { Device.speed() },
-    /** Opens a model file to hold so many tokens; and the user's server. (Tests put their own in.) */
-    private val openLocal: (File, Int) -> AiEngine = { file, tokens -> LocalEngine.open(context, file, tokens) },
+    /** The graphics chips models can run on (it loads the AI's libraries). (Tests put their own in.) */
+    private val findAccelerators: () -> List<String> = { LocalEngine.accelerators(context) },
+    /**
+     * Opens a model file to hold so many tokens (by default, on what the settings say to run it on); and the user's
+     * server. (Tests put their own in.)
+     */
+    private val openLocal: ((File, Int) -> AiEngine)? = null,
+    /** Tests a model file's speed and opens it (see [Runners.test]): the file, tokens, what's chosen to run it, and the steps. (Tests put their own in.) */
+    private val testLocal: ((File, Int, String, (TestStep) -> Unit) -> AiEngine)? = null,
     private val openServer: (AiSettings) -> AiEngine = { s -> ServerEngine(s.serverAddress, s.serverKey, s.serverModel) },
     /** Where a model's file is downloaded from (from so many bytes in). */
     private val fetch: (String, Long) -> ModelStore.Answer = { url, from -> ModelStore.fetch(url, from) },
@@ -78,6 +113,7 @@ class AiHub(
         downloadStates.value = downloadStates.value + (model.id to AiDownload(models.partBytes(model), model.bytes))
         val job = scope.launch(Dispatchers.IO) {
             var last = 0L
+            val speed = DownloadSpeed()
             try {
                 // One stopped a moment ago may still be finishing the piece it was reading: waited for, so that
                 // two never write to the file at once.
@@ -87,7 +123,9 @@ class AiHub(
                     val now = System.currentTimeMillis()
                     if (isActive && (now - last > 300 || bytes >= model.bytes)) {
                         last = now
-                        downloadStates.value = downloadStates.value + (model.id to AiDownload(bytes, model.bytes, checking = bytes >= model.bytes))
+                        val going = speed.add(now, bytes)
+                        downloadStates.value = downloadStates.value +
+                            (model.id to AiDownload(bytes, model.bytes, checking = bytes >= model.bytes, speed = going))
                     }
                 }
                 downloadStates.value = downloadStates.value - model.id
@@ -135,6 +173,11 @@ class AiHub(
     val downloading: Boolean get() = downloadStates.value.values.any { it.error == null }
 
     fun delete(model: AiModel) {
+        // Its picture reader goes with it.
+        model.eyes?.let { eyes ->
+            stopDownload(eyes)
+            models.delete(eyes)
+        }
         stopDownload(model)
         if (settings.value.modelId == model.id) {
             release()
@@ -156,9 +199,15 @@ class AiHub(
     // ---- the model in use ----------------------------------------------------------------------------
 
     /** The file of the model chosen, if it's one on the device and it's here. */
-    private fun modelFile(s: AiSettings): File? =
+    fun modelFile(s: AiSettings): File? =
         s.modelId?.let { id -> AiModels.byId(id)?.takeIf { models.installed(it) }?.let { models.file(it) } }
             ?: s.ownName?.let { models.ownFile(it).takeIf { f -> f.isFile } }
+
+    /** What lets the model chosen look at pictures, where it can: KoLib's own models each have a picture reader to download. */
+    fun eyesFor(s: AiSettings = settings.value): AiModel? = if (s.usesServer || !onDevice) null else AiModels.byId(s.modelId)?.eyes
+
+    /** The picture reader's file, where it's been downloaded. */
+    fun eyesFile(s: AiSettings = settings.value): File? = eyesFor(s)?.takeIf { models.installed(it) }?.let { models.file(it) }
 
     /** There's a model to ask: one chosen that's on the device (and can run here), or a server filled in. */
     fun ready(s: AiSettings = settings.value): Boolean =
@@ -172,15 +221,59 @@ class AiHub(
         else -> ""
     }
 
+    /** What the screen says while the model's being made ready. */
+    fun readying(s: AiSettings = settings.value): String = tr("Getting {0} ready…", name(s))
+
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "kolib-ai").apply { isDaemon = true } }.asCoroutineDispatcher()
     @Volatile
     private var engine: AiEngine? = null
-    private var engineFor: AiSettings? = null
+    private var engineFor: List<String>? = null
+
+    /**
+     * What the open model depends on: which it is (or which server), and what runs it. The rest of the settings
+     * (the character, its instructions, looking things up online) change nothing about it, so it isn't opened again
+     * for them.
+     */
+    private fun engineKey(s: AiSettings) = listOf(s.source, s.serverAddress, s.serverKey, s.serverModel, s.hardware)
     private var uses = 0L
 
     private val state = MutableStateFlow(State.IDLE)
     /** What the model is doing now: nothing, being opened, or answering. */
     val busy: StateFlow<State> = state
+
+    /** How fast each model ran on the processor and the graphics chip, where that's been tested. */
+    val speeds = SpeedStore(context)
+
+    private val testingNow = MutableStateFlow(false)
+    /** A model is being run on the processor and then on the graphics chip, to find which is quicker (see [testSpeed]). */
+    val testing: StateFlow<Boolean> = testingNow
+
+    /** A speed test under way ([step] how far it's got), or done ([done]; [failed] if it couldn't finish), till it's been seen. */
+    data class SpeedTest(val step: TestStep = TestStep.CPU_OPEN, val done: Boolean = false, val failed: Boolean = false)
+
+    private val speedTestNow = MutableStateFlow<SpeedTest?>(null)
+    /** The speed test under way, or done and not yet seen: null with none. */
+    val speedTest: StateFlow<SpeedTest?> = speedTestNow
+
+    /**
+     * The graphics chips on this device that models can run on, by name: none if there aren't any. Finding them loads
+     * the AI's libraries, so not on the screen's thread (see [findChips]).
+     */
+    val chips: List<String> by lazy { if (onDevice) runCatching { findAccelerators() }.getOrDefault(emptyList()) else emptyList() }
+
+    /** [chips], found off the screen's thread. */
+    suspend fun findChips(): List<String> = withContext(Dispatchers.Default) { chips }
+
+    private val runningOnNow = MutableStateFlow<Runner?>(null)
+    /** What the model that's open runs on; null with none open (or a server answering). */
+    val runningOn: StateFlow<Runner?> = runningOnNow
+
+    /** How fast the last answer was read and written, in tokens a second (null where it was too short to tell), by the model ([source]) that wrote it. */
+    data class LastSpeeds(val source: String, val read: Float?, val wrote: Float?)
+
+    private val lastSpeedsNow = MutableStateFlow<LastSpeeds?>(null)
+    /** How fast the last answer was, and which model wrote it. */
+    val lastSpeeds: StateFlow<LastSpeeds?> = lastSpeedsNow
 
     private val heldNow = MutableStateFlow(false)
     /** A model on this device is open: held in memory, which it takes a good share of, until it's let go. */
@@ -206,17 +299,24 @@ class AiHub(
     /** On the worker thread: the engine for what's chosen now, opened if it isn't yet. */
     private fun open(): AiEngine {
         val s = settings.value
-        engine?.let { if (engineFor == s.copy(dictionary = true)) return it }
+        engine?.let { if (engineFor == engineKey(s)) return it }
         closeNow()
         if (!ready(s)) throw AiException(tr("Choose an AI model first."))
         state.value = State.OPENING
         val made = if (s.usesServer) openServer(s) else {
             onHolding(true)
-            try { openLocal(modelFile(s)!!, contextFor()) } catch (e: Throwable) { onHolding(false); throw e }
+            try {
+                val file = modelFile(s)!!
+                openLocal?.invoke(file, contextFor()) ?: Runners.open(context, file, contextFor(), s.hardware, speeds)
+            } catch (e: Throwable) {
+                onHolding(false)
+                throw e
+            }
         }
         engine = made
-        engineFor = s.copy(dictionary = true)
+        engineFor = engineKey(s)
         heldNow.value = !s.usesServer
+        runningOnNow.value = (made as? LocalEngine)?.runner
         return made
     }
 
@@ -245,7 +345,12 @@ class AiHub(
         }
     }
 
-    private fun startOf(kind: Kind) = synchronized(lock) { running = kind }
+    private fun startOf(kind: Kind) {
+        synchronized(lock) { running = kind }
+        // Only what's asked goes at full speed: reading ahead and work in the background go gently, so the device
+        // stays smooth to use while they go on.
+        engine?.gentle(kind != Kind.ASKED)
+    }
 
     private fun endOf(mine: Long) {
         synchronized(lock) { running = null }
@@ -282,7 +387,10 @@ class AiHub(
     /** Runs [work] on [e] where cancelling the coroutine stops the model writing. */
     private suspend fun <T> stoppable(e: AiEngine, work: (AiEngine) -> T): T = coroutineScope {
         val done = AtomicBoolean(false)
-        val stopper = launch(Dispatchers.Default) {
+        // Run wherever it's woken: it stops the model the moment what asked is cancelled, and it's let go of the moment
+        // the work's done, with no waiting for a free thread (when the background ones are busy, the answer would
+        // seem to go on after its last word).
+        val stopper = launch(Dispatchers.Unconfined) {
             try { awaitCancellation() } finally { if (!done.get()) e.stop() }
         }
         try { work(e) } finally {
@@ -291,12 +399,149 @@ class AiHub(
         }
     }
 
+    // ---- finding passages by meaning -----------------------------------------------------------------
+
+    /** The meaning model, while it's open (on the worker only), and how long its lists of numbers are. */
+    private var embedder = 0L
+    private var embedderSize = 0
+
+    /** Whether a book's passages are found by meaning: it's turned on, and its model is here. */
+    fun meaningReady(s: AiSettings = settings.value): Boolean = s.meaning && onDevice && models.installed(AiModels.meaning)
+
+    /**
+     * On the worker (in [use], say): [texts]' lists of numbers, cut short (see [Meaning.cut]), opening the meaning
+     * model if it isn't open. Null where it isn't ready or fails.
+     */
+    fun embedHere(texts: List<String>): List<FloatArray>? {
+        if (texts.isEmpty() || !meaningReady()) return null
+        // It can be the first thing here to use the AI's library, before any model's been opened: loaded first.
+        if (!LlamaNative.available(context)) return null
+        return try {
+            if (embedder == 0L) {
+                // Mostly at work in the background, as a book's read: the threads writing has, not every core.
+                embedder = LlamaNative.embedderLoad(models.file(AiModels.meaning).absolutePath, Device.threads())
+                if (embedder == 0L) {
+                    AppLog.w("AI", "The meaning model couldn't be opened: ${String(LlamaNative.loadError(), Charsets.UTF_8)}")
+                    return null
+                }
+                embedderSize = LlamaNative.embedderSize(embedder)
+            }
+            val all = LlamaNative.embed(embedder, texts.map { it.toByteArray(Charsets.UTF_8) }.toTypedArray()) ?: return null
+            if (embedderSize <= 0 || all.size < texts.size * embedderSize) return null
+            texts.indices.map { i -> Meaning.cut(all.copyOfRange(i * embedderSize, (i + 1) * embedderSize)) }
+        } catch (e: LinkageError) {
+            // Never a reason to close KoLib: finding passages by meaning is only a help.
+            AppLog.w("AI", "The meaning model can't be used here", e)
+            null
+        }
+    }
+
+    /** What [embedInBackground] found: the lists, or that the worker was wanted, or that it can't. */
+    sealed class Embedded {
+        class Done(val vectors: List<FloatArray>) : Embedded()
+        object Busy : Embedded()
+        object Failed : Embedded()
+    }
+
+    /** [texts]' lists of numbers, worked out when nothing's waiting for the model: for indexing a book as it's read. */
+    suspend fun embedInBackground(texts: List<String>): Embedded = withContext(worker) {
+        if (waiting.get() > 0 || resting) return@withContext Embedded.Busy
+        val mine = ++uses
+        try {
+            embedHere(texts)?.let { Embedded.Done(it) } ?: Embedded.Failed
+        } finally {
+            settle(mine)
+        }
+    }
+
+    private fun closeEmbedder() {
+        if (embedder != 0L) {
+            LlamaNative.embedderUnload(embedder)
+            embedder = 0L
+        }
+    }
+
+    // ---- what the model has read, kept between openings ---------------------------------------------
+
+    /** Where what a model had read is kept, so it needn't read it all again: by model, and by conversation. */
+    private val keptDir = File(context.cacheDir, "ai-read")
+
+    /** The conversation the open model holds read (a book's chat, the library's); null for anything else. */
+    private var heldFor: String? = null
+
+    /** The file what the open model read for [place] is kept in: by the model, what runs it, and how much it holds. */
+    private fun keptFile(place: String): File? {
+        val model = modelFile(settings.value) ?: return null
+        val runner = (engine as? LocalEngine)?.runner?.name ?: "any"
+        val key = "${model.name}|${model.length()}|$runner|${contextFor()}|$place|${dev.kolib.app.BuildConfig.VERSION_CODE}"
+        val hash = java.security.MessageDigest.getInstance("SHA-1").digest(key.toByteArray()).joinToString("") { "%02x".format(it) }
+        return File(keptDir, hash.take(24) + ".bin")
+    }
+
+    /**
+     * Keeps what the open model holds read for its conversation, where there's enough of it to be worth keeping,
+     * so that coming back to it the model takes it up at once instead of reading it again.
+     */
+    private fun keepRead() {
+        val e = engine ?: return
+        val place = heldFor ?: return
+        if (e.heldTokens < KEEP_FROM) return
+        val file = keptFile(place) ?: return
+        keptDir.mkdirs()
+        if (keptDir.usableSpace < KEEP_SPARE) return
+        val part = File(file.path + ".part")
+        val started = System.currentTimeMillis()
+        if (e.keep(part) && part.renameTo(file)) {
+            AppLog.i("AI", "Kept what was read (${e.heldTokens} tokens, ${file.length() / 1_000_000} MB) in ${System.currentTimeMillis() - started} ms")
+            trimKept()
+        } else {
+            part.delete()
+        }
+    }
+
+    /** Takes up what was kept for [place], if anything was. */
+    private fun takeUp(e: AiEngine, place: String) {
+        val file = keptFile(place)?.takeIf { it.isFile } ?: return
+        val started = System.currentTimeMillis()
+        if (e.restore(file)) {
+            file.setLastModified(System.currentTimeMillis())
+            AppLog.i("AI", "Took up what was read before (${e.heldTokens} tokens) in ${System.currentTimeMillis() - started} ms")
+        } else {
+            file.delete()
+        }
+    }
+
+    /** Only the last few kept, and no more than so much of the device's storage. */
+    private fun trimKept() {
+        var total = 0L
+        (keptDir.listFiles { f -> f.name.endsWith(".bin") } ?: return).sortedByDescending { it.lastModified() }.forEachIndexed { i, f ->
+            total += f.length()
+            if (i >= KEEP_MOST || total > KEEP_BYTES) f.delete()
+        }
+    }
+
+    /**
+     * The open model is to work for the conversation at [place] (null: none worth keeping, like notes on a book):
+     * coming from another, what it read for that one is kept, and what was kept for this one is taken up.
+     */
+    private fun arrive(e: AiEngine, place: String?) {
+        if (place == heldFor && place != null) return
+        if (heldFor != null) keepRead()
+        heldFor = place
+        if (place != null) takeUp(e, place)
+    }
+
+    /** Forgets everything kept of what models read. */
+    fun forgetKept() {
+        scope.launch(worker) { keptDir.listFiles()?.forEach { it.delete() } }
+    }
+
     /**
      * Does [work] with the model, off the main thread, after anything already asked; reading ahead and work in the
      * background make way for it. Cancelling the coroutine stops the model writing. Throws [AiException] if the
-     * model can't be made ready.
+     * model can't be made ready. [place] names the conversation it's for (see [arrive]), where there is one.
      */
-    suspend fun <T> use(work: (AiEngine) -> T): T {
+    suspend fun <T> use(place: String? = null, work: (AiEngine) -> T): T {
         resting = false
         waiting.incrementAndGet()
         val counted = AtomicBoolean(true)
@@ -308,9 +553,11 @@ class AiHub(
                 val mine = ++uses
                 try {
                     val e = open()
+                    arrive(e, place)
                     state.value = State.ANSWERING
                     startOf(Kind.ASKED)
-                    stoppable(e, work)
+                    val source = settings.value.source
+                    stoppable(e, work).also { (e as? LocalEngine)?.let { l -> lastSpeedsNow.value = LastSpeeds(source, l.readSpeed, l.writeSpeed) } }
                 } finally {
                     lastAsked = System.currentTimeMillis()
                     endOf(mine)
@@ -327,7 +574,10 @@ class AiHub(
      * Anything asked meanwhile goes first; work in the background makes way for it, and so does reading ahead
      * asked for before.
      */
-    fun warm(build: (AiEngine) -> List<AiMessage>) {
+    fun warm(place: String? = null, build: (AiEngine) -> List<AiMessage>) = warmWith(place) { e -> build(e) to emptyList() }
+
+    /** Like [warm], for a conversation the model will be offered tools in: what [build] makes, and the tools. */
+    fun warmWith(place: String? = null, build: (AiEngine) -> Pair<List<AiMessage>, List<AiTool>>) {
         if (!ready() || resting) return
         lastAsked = System.currentTimeMillis()
         makeWay(forAhead = true)
@@ -337,10 +587,11 @@ class AiHub(
             try {
                 val e = open()
                 if (waiting.get() > 0) return@launch
-                val messages = build(e)
+                arrive(e, place)
+                val (messages, tools) = build(e)
                 if (messages.isEmpty() || waiting.get() > 0) return@launch
                 startOf(Kind.AHEAD)
-                e.prefill(messages)
+                e.prefill(messages, tools)
             } catch (e: AiException) {
                 // Nothing to read ahead with: the question will say why when it's asked.
             } finally {
@@ -361,6 +612,7 @@ class AiHub(
         try {
             val e = open()
             if (waiting.get() > 0) return@withContext null
+            arrive(e, null)
             startOf(Kind.BACKGROUND)
             stoppable(e, work)
         } finally {
@@ -375,12 +627,58 @@ class AiHub(
     val working: Boolean get() = synchronized(lock) { running != null } || waiting.get() > 0
 
     private fun closeNow() {
+        closeEmbedder()
         val was = engine ?: return
+        // What it read is kept, to take up when it's opened again.
+        runCatching { keepRead() }.onFailure { AppLog.w("AI", "What was read couldn't be kept", it) }
+        heldFor = null
         was.close()
         engine = null
         engineFor = null
         heldNow.value = false
+        runningOnNow.value = null
         onHolding(false)
+    }
+
+    /**
+     * Tests how fast the model chosen runs, now: on the processor and then on the graphics chip, whatever's chosen to
+     * run it (Automatic goes by it). It's left open as what's chosen has it. How far it's got is in [speedTest], till
+     * [speedTestSeen].
+     */
+    fun testSpeed() {
+        val s = settings.value
+        val file = modelFile(s) ?: return
+        if (speedTestNow.value?.done == false) return
+        resting = false
+        speedTestNow.value = SpeedTest()
+        scope.launch(worker) {
+            closeNow()
+            val mine = ++uses
+            testingNow.value = true
+            state.value = State.OPENING
+            onHolding(true)
+            try {
+                val step: (TestStep) -> Unit = { speedTestNow.value = SpeedTest(it) }
+                val made = testLocal?.invoke(file, contextFor(), s.hardware, step) ?: Runners.test(context, file, contextFor(), s.hardware, speeds, step)
+                engine = made
+                engineFor = engineKey(s)
+                heldNow.value = true
+                runningOnNow.value = (made as? LocalEngine)?.runner
+                speedTestNow.value = SpeedTest(TestStep.READY, done = true)
+            } catch (e: Throwable) {
+                AppLog.w("AI", "The speed test couldn't finish", e)
+                onHolding(false)
+                speedTestNow.value = SpeedTest(speedTestNow.value?.step ?: TestStep.CPU_OPEN, done = true, failed = true)
+            } finally {
+                testingNow.value = false
+                endOf(mine)
+            }
+        }
+    }
+
+    /** The speed test's result has been seen: it's put away. */
+    fun speedTestSeen() {
+        if (speedTestNow.value?.done == true) speedTestNow.value = null
     }
 
     /** Told as a model on the device is opened (true) and as it's let go (false): it's held in memory in between. */
@@ -403,5 +701,12 @@ class AiHub(
 
     companion object {
         private const val IDLE_MS = 4 * 60_000L
+        /** What a model has read is kept from this many tokens: less is soon read again. */
+        private const val KEEP_FROM = 600
+        /** At most so many conversations' reading kept, and so much storage taken. */
+        private const val KEEP_MOST = 4
+        private const val KEEP_BYTES = 900_000_000L
+        /** Not kept where it would leave the device less free storage than this. */
+        private const val KEEP_SPARE = 1_500_000_000L
     }
 }

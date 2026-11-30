@@ -64,6 +64,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -836,6 +837,20 @@ internal fun ComicView(
                         scope.launch { runCatching { c.pages.file(i) }.getOrNull()?.let { onCover(c.book, it) } }
                     },
                 )
+                // The AI looks at the page, with a question about it.
+                val app = context.applicationContext as dev.kolib.app.KoLibApp
+                if (app.ai.ready() && app.ai.eyesFor() != null) ListItem(
+                    headlineContent = { Text(tr("Ask the AI about this page")) },
+                    leadingContent = { Icon(Icons.Outlined.AutoAwesome, null) },
+                    modifier = Modifier.clickable {
+                        actionsFor = null
+                        scope.launch {
+                            val bitmap = withContext(Dispatchers.IO) { runCatching { dev.kolib.app.ui.ai.forTheAi(c.pages.file(i)) }.getOrNull() } ?: return@launch
+                            app.chat.picture = dev.kolib.app.ui.ai.ChatSession.Attached(bitmap, "page ${i + 1} of the comic “${c.book.title}”")
+                            app.aiPanel.open(tab = 1)
+                        }
+                    }.testTag("comic-page-ask-ai"),
+                )
                 ListItem(
                     headlineContent = { Text(tr("Share")) },
                     leadingContent = { Icon(Icons.Outlined.Share, null) },
@@ -861,6 +876,10 @@ internal fun ComicView(
             Box(Modifier.align(Alignment.CenterEnd).width(48.dp).fillMaxHeight().systemGestureExclusion().testTag("comic-edge-kept-right"))
         }
         EdgeBackIndicator(backSwipe)
+        // The AI's window, for questions about a page ("Ask the AI about this page") or the library.
+        val aiBooks by (LocalContext.current.applicationContext as dev.kolib.app.KoLibApp).library.books.collectAsStateWithLifecycle()
+        val aiPlace = remember(aiBooks) { dev.kolib.app.ui.ai.ChatPlace.Library(aiBooks) }
+        dev.kolib.app.ui.ai.AiLayer(aiPlace)
     }
 }
 

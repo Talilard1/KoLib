@@ -75,6 +75,12 @@
             android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
             android:value="true" />
 
+        <!-- The device's own OpenCL library, which runs AI models on its graphics chip (Adreno's, on Snapdragon).
+             Android only lets an app load it when asked for here; on devices without it, the processor runs them. -->
+        <uses-native-library
+            android:name="libOpenCL.so"
+            android:required="false" />
+
         <activity
             android:name=".MainActivity"
             android:theme="@style/Theme.KoLib.Starting"

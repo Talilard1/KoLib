@@ -40,6 +40,17 @@ object Device {
     }
 
     /**
+     * How many threads read a question in: every fast core but one (left for the screen), up to eight. Reading is
+     * sums the cores share out well, and it's over in moments, so the heat doesn't build. Work in the background
+     * reads with fewer (see AiEngine.gentle).
+     */
+    fun readingThreads(speeds: List<Long> = coreSpeeds(), cores: Int = Runtime.getRuntime().availableProcessors()): Int {
+        if (speeds.isEmpty()) return (cores - 2).coerceIn(2, 4)
+        val top = speeds.max()
+        return minOf(speeds.count { it >= top * 0.8 }, cores - 1).coerceIn(2, 8)
+    }
+
+    /**
      * A recent, fast processor (2022's phones and tablets on): its cores can do the sums models are made of in
      * bigger steps (the "i8mm" or "sve2" features). Older ones run the same models several times slower.
      */

@@ -1691,38 +1691,8 @@ private fun SwitchLine(title: String, detail: String, on: Boolean, onChange: (Bo
  */
 @Composable
 private fun SettingsPage(onBack: () -> Unit, kolibBack: Boolean = false, content: @Composable () -> Unit) {
-    val view = androidx.compose.ui.platform.LocalView.current
-    val window = (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
-    // Dark icons on the bars over a light look, light ones over a dark look.
-    val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    androidx.compose.runtime.SideEffect {
-        window?.let { w ->
-            androidx.core.view.WindowCompat.getInsetsController(w, view).apply {
-                isAppearanceLightStatusBars = light
-                isAppearanceLightNavigationBars = light
-            }
-        }
-    }
-    // KoLib's back swipe, as in the book open under it: the sides are kept from Android's own.
-    val backSwipe = remember { dev.kolib.app.ui.reader.EdgeBackState() }
-    Box(Modifier.fillMaxSize().appBackdrop().edgeBackSwipe(backSwipe, kolibBack, onBack).testTag("settings-page")) {
-        CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
-            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onBack, modifier = Modifier.testTag("settings-back")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Back")) }
-                    Spacer(Modifier.width(8.dp))
-                    Text(tr("Settings"), style = MaterialTheme.typography.titleLarge)
-                }
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = 1200.dp).fillMaxSize()) { content() }
-                }
-            }
-        }
-        if (kolibBack) {
-            Box(Modifier.align(Alignment.CenterStart).width(48.dp).fillMaxHeight().systemGestureExclusion())
-            Box(Modifier.align(Alignment.CenterEnd).width(48.dp).fillMaxHeight().systemGestureExclusion())
-            dev.kolib.app.ui.reader.EdgeBackIndicator(backSwipe)
-        }
+    dev.kolib.app.ui.components.FullScreenPage(tr("Settings"), onBack, Modifier.testTag("settings-page"), kolibBack, backTag = "settings-back") {
+        Box(Modifier.fillMaxSize()) { content() }
     }
 }
 

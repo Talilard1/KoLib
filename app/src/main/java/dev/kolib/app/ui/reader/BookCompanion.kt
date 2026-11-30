@@ -211,7 +211,7 @@ fun ColumnScope.SummaryTab(controller: ReaderController, state: CompanionState, 
         Spacer(Modifier.height(10.dp))
         when {
             stage != null -> {
-                Text(if (busy == AiHub.State.OPENING) tr("Getting {0} ready…", hub.name()) else stage.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (busy == AiHub.State.OPENING) hub.readying() else stage.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (fraction > 0f && fraction < 1f) LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
                 else LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
                 if (summary.isNotBlank()) SummaryText(summary, writing = true)

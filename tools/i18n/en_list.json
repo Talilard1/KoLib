@@ -3904,5 +3904,10 @@
 "1 book couldn't be synced.",
 "{0} books couldn't be synced.",
 "Couldn't sync with {0}: {1}",
-"Syncing…"
+"Syncing…",
+"Sync brings your edits over",
+"Syncing with your other devices now brings over your latest edits to a book's details, collections, text and cover, as well as where you were. The original text and cover, and a scan's pages, come too, so you can still go back to them.",
+"Sync one book",
+"Tap a book in the library, then Sync, to sync just that book with your other devices.",
+"This book isn't on {0}. To send it, use Send to device."
 ]

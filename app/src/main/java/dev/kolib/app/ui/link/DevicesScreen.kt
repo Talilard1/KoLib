@@ -617,7 +617,7 @@ fun ChooseDeviceDialog(devices: List<PairedDevice>, here: Set<String>, what: Str
     )
 }
 
-/** What the library can do with the user's other devices; null when none is paired. */
-class LinkActions(val sendBooks: (List<String>) -> Unit)
+/** What the library can do with the user's other devices; null when none is paired. [syncBook]: syncs one book with them. */
+class LinkActions(val syncBook: ((String) -> Unit)? = null, val sendBooks: (List<String>) -> Unit)
 
 val LocalLinkActions = androidx.compose.runtime.staticCompositionLocalOf<LinkActions?> { null }

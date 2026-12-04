@@ -93,14 +93,13 @@ class WhatsNewTest {
         assertEquals(null, WhatsNew.setupSeenBefore("3.5"))
     }
 
-    /** 3.6.1's note comes first, then 3.6's (someone updating from before 3.6 hasn't seen them), and it says so. */
+    /** 3.6.1's notes are its own: syncing, and nothing of 3.6's. */
     @Test
-    fun the361NotesComeBefore36s() {
+    fun the361NotesAreOnlyItsOwn() {
         val notes = WhatsNew.notes("3.6.1")!!.map { it.title }
-        assertEquals(dev.kolib.app.tr("Sync with your other devices"), notes.first())
-        assertEquals(WhatsNew.notes("3.6")!!.map { it.title }, notes.drop(1))
-        assertTrue(WhatsNew.seenBefore("3.6.1") != null)
-        assertEquals(null, WhatsNew.seenBefore("3.6"))
+        assertEquals(listOf(dev.kolib.app.tr("Sync brings your edits over"), dev.kolib.app.tr("Sync one book")), notes)
+        assertTrue(notes.none { it in WhatsNew.notes("3.6")!!.map { n -> n.title } })
+        assertEquals(null, WhatsNew.seenBefore("3.6.1"))
     }
 
     /** The first thing it says is that the layout's been reworked. */

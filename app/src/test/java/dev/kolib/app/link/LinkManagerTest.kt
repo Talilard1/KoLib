@@ -403,6 +403,39 @@ class LinkManagerTest {
         waitFor("the message") { tablet.messages.count { it == "Synced with Phone." } == 1 }
     }
 
+    /** Syncing one book (from its page): just that one goes, and a device that hasn't got it says so. */
+    @Test
+    fun syncingOneBookDoesJustThatOne() {
+        val tablet = device("Tablet")
+        val phone = device("Phone")
+        pair(phone, tablet)
+        fun record(id: String, title: String, at: Long) = JSONObject().put("id", id).put("meta", JSONObject().put("title", title)).put("modifiedAt", at)
+        fun title(d: Device, id: String) = d.host.books[id]!!.getJSONObject("meta").getString("title")
+        val (a, b, c) = List(3) { UUID.randomUUID().toString() }
+        // Both edited on the tablet since the phone had them.
+        for (id in listOf(a, b)) {
+            tablet.host.books[id] = record(id, "Edited $id", 2000)
+            tablet.host.bookFiles[id] = mapOf("book.epub" to byteArrayOf(2))
+            phone.host.books[id] = record(id, "Before $id", 1000)
+            phone.host.bookFiles[id] = mapOf("book.epub" to byteArrayOf(1))
+        }
+        // Only on the tablet.
+        tablet.host.books[c] = record(c, "Odes", 1000)
+        tablet.host.bookFiles[c] = mapOf("book.epub" to byteArrayOf(9))
+
+        assertTrue(tablet.link.syncBook(a))
+        waitFor("the message") { tablet.messages.any { it == "Synced with Phone. 1 book updated on Phone." } }
+        assertEquals("Edited $a", title(phone, a))
+        assertArrayEquals(byteArrayOf(2), phone.host.bookFiles[a]!!["book.epub"])
+        // The other stays as it was until it's synced too.
+        assertEquals("Before $b", title(phone, b))
+
+        assertTrue(tablet.link.syncBook(c))
+        waitFor("the message") { tablet.messages.any { it == "This book isn't on Phone. To send it, use Send to device." } }
+        assertFalse(phone.host.books.containsKey(c))
+        waitFor("the transfers to end") { tablet.link.transfers.value.isEmpty() }
+    }
+
     /**
      * Not looking for devices (Always look for devices, off), KoLib still takes connections while it's open, so a paired
      * device that looks can send to it; it only stops taking them when nothing wants the link at all.

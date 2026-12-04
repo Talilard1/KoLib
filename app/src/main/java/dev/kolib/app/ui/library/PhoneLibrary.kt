@@ -65,6 +65,7 @@ import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Eject
 import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.TaskAlt
@@ -217,8 +218,6 @@ internal fun PhoneLibraryScreen(
     /** The library's comics (in the Comics tab, not with the books), and what can be done with them. */
     comics: List<LibraryBook> = emptyList(),
     comicActions: ComicActions = ComicActions(),
-    /** Syncing the books on this device and the user's other devices (null with none paired). */
-    onSyncDevices: (() -> Unit)? = null,
 ) {
     val notComics = remember(books, comics) { if (comics.isEmpty()) books else books.filterNot { it.isComic } }
     // The books of the collection open in the Collections tab (or with none open, all of them), for the tags to filter by.
@@ -388,13 +387,6 @@ internal fun PhoneLibraryScreen(
                             dev.kolib.app.ui.ai.LocalOpenAiChat.current?.takeIf { dev.kolib.app.ui.ai.aiButtonShown() }?.let { open ->
                                 IconButton(onClick = open, modifier = Modifier.size(40.dp).testTag("library-ai")) { dev.kolib.app.ui.ai.AiButtonIcon(tr("AI chat")) }
                             }
-                            // Sync: with the other devices, and the Kobo's reading (a menu asks which, when it's both).
-                            LibrarySyncButton(
-                                devices = onSyncDevices,
-                                kobo = onSyncAll?.takeIf { onBoth.isNotEmpty() },
-                                modifier = Modifier.tourPlace("library-sync"),
-                                buttonModifier = Modifier.size(40.dp),
-                            )
                             Box(Modifier.tourPlace("library-menu")) { PhoneListMenu(
                                 onSelect = { browse.selecting = true },
                                 more = listOfNotNull(
@@ -766,21 +758,30 @@ internal fun PhoneBookPage(
 
             Spacer(Modifier.height(16.dp))
             // The changes made most often; the rest are in the menu at the top. A comic's pages are pictures: they're
-            // edited in the comic editor, not as text.
-            val tiles = listOf(
+            // edited in the comic editor, not as text. With a device paired, Sync: this book synced with the user's other
+            // devices (where it was left, and its edits).
+            val onSyncBook = dev.kolib.app.ui.link.LocalLinkActions.current?.syncBook?.let { sync -> { sync(book.id) } }
+            val tiles = listOfNotNull(
                 Triple(Icons.Outlined.Edit, tr("Edit details"), onEdit),
                 Triple(Icons.Outlined.Image, tr("Change cover"), onCover),
                 if (book.isComic) Triple(Icons.Outlined.PhotoLibrary, tr("Edit pages"), onEditText) else Triple(Icons.Outlined.EditNote, tr("Edit text"), onEditText),
+                onSyncBook?.let { Triple(Icons.Outlined.Devices, tr("Sync"), it) },
             )
+            // Four fit across, so Sync goes beside the rest.
+            val across = if (tiles.size == 4) 4 else 3
             Column(Modifier.tourPlace("book-edit")) {
-                tiles.chunked(3).forEach { row ->
+                tiles.chunked(across).forEach { row ->
                     Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { (icon, label, action) ->
-                            val tag = if (action === onEditText) (if (book.isComic) "book-edit-pages" else "book-edit-text") else null
+                            val tag = when {
+                                action === onEditText -> if (book.isComic) "book-edit-pages" else "book-edit-text"
+                                action === onSyncBook -> "book-sync"
+                                else -> null
+                            }
                             ActionTile(icon, label, action, Modifier.weight(1f).then(if (tag != null) Modifier.testTag(tag) else Modifier))
                         }
                         // A short last row keeps its tiles the size of the others.
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                        repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }

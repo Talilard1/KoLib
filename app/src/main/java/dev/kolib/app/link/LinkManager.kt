@@ -139,6 +139,20 @@ data class BookPlace(val id: String, val title: String, val author: String?, val
          * books), and which of [theirs] (as theirs).
          */
         fun sync(mine: List<BookPlace>, theirs: List<BookPlace>): Pair<List<BookPlace>, List<BookPlace>> {
+            val forMe = ArrayList<BookPlace>()
+            val forThem = ArrayList<BookPlace>()
+            for ((m, t) in pairs(mine, theirs)) {
+                val merged = ReadingData.mergePlace(m.state, t.state)
+                if (!ReadingData.samePlace(merged, m.state)) forMe += m.copy(state = merged)
+                if (!ReadingData.samePlace(merged, t.state)) forThem += t.copy(state = merged)
+            }
+            return forMe to forThem
+        }
+
+        /** The ids of [theirs] that are books here too, as [sync] goes by them. */
+        fun matched(mine: List<BookPlace>, theirs: List<BookPlace>): Set<String> = pairs(mine, theirs).map { it.second.id }.toSet()
+
+        private fun pairs(mine: List<BookPlace>, theirs: List<BookPlace>): List<Pair<BookPlace, BookPlace>> {
             val byId = mine.associateBy { it.id }
             val myNames = mine.groupBy(::key).filterValues { it.size == 1 }.mapValues { it.value.single() }
             val theirNames = theirs.groupingBy(::key).eachCount()
@@ -154,14 +168,7 @@ data class BookPlace(val id: String, val title: String, val author: String?, val
                 val m = myNames[k]?.takeIf { theirNames[k] == 1 } ?: continue
                 if (taken.add(m.id)) pairs += m to t
             }
-            val forMe = ArrayList<BookPlace>()
-            val forThem = ArrayList<BookPlace>()
-            for ((m, t) in pairs) {
-                val merged = ReadingData.mergePlace(m.state, t.state)
-                if (!ReadingData.samePlace(merged, m.state)) forMe += m.copy(state = merged)
-                if (!ReadingData.samePlace(merged, t.state)) forThem += t.copy(state = merged)
-            }
-            return forMe to forThem
+            return pairs
         }
     }
 }
@@ -894,10 +901,19 @@ class LinkManager(
      */
     private suspend fun serveSync(s: LinkSession, request: JSONObject) {
         val theirs = request.optJSONArray("places")?.let { a -> (0 until a.length()).mapNotNull { BookPlace.from(a.getJSONObject(it)) } }.orEmpty()
-        val (forMe, forThem) = BookPlace.sync(host.places(), theirs)
+        val mine = host.places()
+        val (forMe, forThem) = BookPlace.sync(mine, theirs)
         if (forMe.isNotEmpty()) host.applyPlaces(forMe)
-        val (iWant, theyWant) = BookVersions.newer(host.versions(), BookVersions.from(request.optJSONArray("books")))
-        s.channel.sendJson(JSONObject().put("ok", true).put("places", JSONArray().apply { forThem.forEach { put(it.toJson()) } }).put("want", JSONArray(iWant)))
+        val versions = host.versions()
+        val asked = BookVersions.from(request.optJSONArray("books"))
+        val (iWant, theyWant) = BookVersions.newer(versions, asked)
+        val reply = JSONObject().put("ok", true).put("places", JSONArray().apply { forThem.forEach { put(it.toJson()) } }).put("want", JSONArray(iWant))
+        // Particular books (one, synced from its page): which of them are here, by id or (added here too) by name.
+        if (request.optBoolean("only")) {
+            val has = (asked.keys + theirs.map { it.id }).filter { it in versions } + BookPlace.matched(mine, theirs)
+            reply.put("has", JSONArray(has.distinct()))
+        }
+        s.channel.sendJson(reply)
         val got = takeBooks(s, s.channel.receiveJson().optInt("count"))
         // Made now, after what came in: a book changed on both goes as it is with the other's changes taken.
         val outgoing = theyWant.mapNotNull { host.outgoingBook(it) }
@@ -1002,34 +1018,46 @@ class LinkManager(
     fun sync(device: PairedDevice): Job = launchSend(device, syncing = true) { sync(device, quiet = false) }
 
     /** Syncs with the paired devices on the network (or, with none found, all of them). False if none is paired. */
-    fun syncAll(): Boolean {
+    fun syncAll(): Boolean = withPaired { sync(it) }
+
+    /**
+     * Syncs one book ([id]) with the paired devices on the network (or, with none found, all of them), as [sync] does
+     * every book both have. One that hasn't got it is said to. False if none is paired.
+     */
+    fun syncBook(id: String): Boolean = withPaired { device -> launchSend(device, syncing = true) { sync(device, quiet = false, only = listOf(id)) } }
+
+    private fun withPaired(each: (PairedDevice) -> Unit): Boolean {
         val all = paired.value
         if (all.isEmpty()) return false
         val near = _nearby.value.map { it.id }.toSet()
-        all.filter { it.id in near }.ifEmpty { all }.forEach { sync(it) }
+        all.filter { it.id in near }.ifEmpty { all }.forEach(each)
         return true
     }
 
     /** Devices being synced with now (by their ids): a sync asked for while one runs (found, say, and asked) isn't run too. */
     private val syncingWith: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
 
-    private suspend fun sync(device: PairedDevice, quiet: Boolean) {
+    /** [only]: just these books (by id); otherwise every book both have. */
+    private suspend fun sync(device: PairedDevice, quiet: Boolean, only: List<String>? = null) {
         if (!syncingWith.add(device.id)) {
             if (!quiet) _messages.tryEmit(tr("Already syncing with {0}.", device.name))
             return
         }
         try {
-            syncWith(device, quiet)
+            syncWith(device, quiet, only)
         } finally {
             syncingWith.remove(device.id)
         }
     }
 
-    private suspend fun syncWith(device: PairedDevice, quiet: Boolean) {
-        val placesOut = host.places()
-        val versions = host.versions()
+    private suspend fun syncWith(device: PairedDevice, quiet: Boolean, only: List<String>?) {
+        val placesOut = host.places().let { all -> if (only == null) all else all.filter { it.id in only } }
+        val versions = host.versions().let { all -> if (only == null) all else all.filterKeys { it in only } }
         val older = connect(device).use { s ->
-            s.channel.sendJson(request("sync").put("places", JSONArray().apply { placesOut.forEach { put(it.toJson()) } }).put("books", BookVersions.toJson(versions)))
+            s.channel.sendJson(
+                request("sync").put("places", JSONArray().apply { placesOut.forEach { put(it.toJson()) } }).put("books", BookVersions.toJson(versions))
+                    .apply { if (only != null) put("only", true) }
+            )
             val reply = s.channel.receiveJson()
             // KoLib before 3.6.1 on the other device: it knows places only.
             if (!reply.optBoolean("ok") && reply.optString("error") == "unknown") return@use true
@@ -1040,16 +1068,21 @@ class LinkManager(
             s.channel.sendJson(JSONObject().put("count", outgoing.size))
             val (sent, noSpace) = pushBooks(s, outgoing)
             val got = takeBooks(s, s.channel.receiveJson().optInt("count"))
-            if (!quiet || back.isNotEmpty() || anyBookChanged(got, sent)) _messages.tryEmit(syncMessage(device.name, got, sent, noSpace))
+            // A book synced from its page that the other device hasn't got: it's sent from there, with To device.
+            val missing = reply.optJSONArray("has")?.let { has -> only.orEmpty() - BookVersions.strings(has).toSet() }.orEmpty()
+            when {
+                missing.size == 1 && only?.size == 1 -> _messages.tryEmit(tr("This book isn't on {0}. To send it, use Send to device.", device.name))
+                !quiet || back.isNotEmpty() || anyBookChanged(got, sent) -> _messages.tryEmit(syncMessage(device.name, got, sent, noSpace))
+            }
             false
         }
-        if (older) syncPlaces(device, quiet)
+        if (older) syncPlaces(device, quiet, placesOut)
     }
 
-    /** Places only, for a device with KoLib before 3.6.1. */
-    private suspend fun syncPlaces(device: PairedDevice, quiet: Boolean) {
+    /** Places only ([places], this device's), for a device with KoLib before 3.6.1. */
+    private suspend fun syncPlaces(device: PairedDevice, quiet: Boolean, places: List<BookPlace>) {
         connect(device).use { s ->
-            s.channel.sendJson(request("places").put("places", JSONArray().apply { host.places().forEach { put(it.toJson()) } }))
+            s.channel.sendJson(request("places").put("places", JSONArray().apply { places.forEach { put(it.toJson()) } }))
             val reply = check(s.channel.receiveJson())
             val back = reply.getJSONArray("places").let { a -> (0 until a.length()).mapNotNull { BookPlace.from(a.getJSONObject(it)) } }
             if (back.isNotEmpty()) host.applyPlaces(back)

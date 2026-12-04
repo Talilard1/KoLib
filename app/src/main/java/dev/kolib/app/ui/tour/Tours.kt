@@ -34,8 +34,8 @@ object Tours {
         TourStop(listOf("library-menu"), tr("Select and sync"), tr("Choose several books at once, or sync your reading with the Kobo.")),
         TourStop(listOf("library-add"), tr("Add books"), tr("Add books and comics from this device, a folder or your Kobo. You can write a new book here too.")),
         TourStop(
-            listOf("library-sync"), tr("Sync"),
-            tr("With your other devices: books on both get your latest place in them and your edits. With the Kobo: your place, bookmarks, highlights and notes, and you choose which way each goes."),
+            listOf("library-sync"), tr("Sync reading with the Kobo"),
+            tr("Your place, bookmarks, highlights and notes, between KoLib and your Kobo. You choose which way each goes."),
         ),
         TourStop(listOf("nav-kobo"), tr("Your Kobo"), tr("Plug in your Kobo to see what's on it, send it books and back it up.")),
         TourStop(listOf("nav-devices"), tr("Your other devices"), tr("Send books to KoLib on your other phones and tablets over Wi-Fi, or to your Kobo without the cable.")),

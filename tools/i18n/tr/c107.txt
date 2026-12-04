@@ -283,3 +283,80 @@
 3903|{0} 本书无法同步。
 3904|无法与 {0} 同步：{1}
 3905|正在同步…
+
+@fr
+3906|La synchronisation transfère vos modifications
+3907|La synchronisation avec vos autres appareils transfère désormais vos dernières modifications des détails, des collections, du texte et de la couverture d’un livre, en plus de l’endroit où vous en étiez. Le texte et la couverture d’origine, et les pages d’un scan, suivent aussi, pour que vous puissiez toujours y revenir.
+3908|Synchroniser un seul livre
+3909|Touchez un livre dans la bibliothèque, puis Synchroniser, pour synchroniser uniquement ce livre avec vos autres appareils.
+3910|Ce livre n’est pas sur {0}. Pour l’envoyer, utilisez Envoyer à un appareil.
+
+@de
+3906|Abgleichen bringt deine Änderungen mit
+3907|Beim Abgleich mit deinen anderen Geräten kommen jetzt auch deine letzten Änderungen an Details, Sammlungen, Text und Cover eines Buchs mit, nicht nur deine Leseposition. Der ursprüngliche Text, das ursprüngliche Cover und die Seiten eines Scans kommen auch mit, damit du weiter zu ihnen zurückkannst.
+3908|Ein Buch abgleichen
+3909|Tippe in der Bibliothek auf ein Buch und dann auf Abgleichen, um nur dieses Buch mit deinen anderen Geräten abzugleichen.
+3910|Dieses Buch ist nicht auf {0}. Zum Senden nimm An Gerät senden.
+
+@es
+3906|Al sincronizar llegan tus cambios
+3907|Al sincronizar con tus otros dispositivos, ahora también llegan tus últimos cambios en los detalles, las colecciones, el texto y la portada de un libro, además de por dónde ibas. El texto y la portada originales, y las páginas de un escaneo, también llegan, así que puedes seguir volviendo a ellos.
+3908|Sincronizar un solo libro
+3909|Toca un libro en la biblioteca y luego Sincronizar para sincronizar solo ese libro con tus otros dispositivos.
+3910|Este libro no está en {0}. Para enviarlo, usa Enviar a un dispositivo.
+
+@it
+3906|La sincronizzazione porta le tue modifiche
+3907|Ora la sincronizzazione con gli altri dispositivi porta anche le ultime modifiche a dettagli, raccolte, testo e copertina di un libro, oltre al punto in cui eri. Arrivano anche il testo e la copertina originali e le pagine di una scansione, così puoi sempre tornarci.
+3908|Sincronizza un solo libro
+3909|Tocca un libro nella libreria e poi Sincronizza per sincronizzare solo quel libro con gli altri dispositivi.
+3910|Questo libro non è su {0}. Per inviarlo, usa Invia a un dispositivo.
+
+@nl
+3906|Synchroniseren neemt je wijzigingen mee
+3907|Synchroniseren met je andere apparaten neemt nu ook je laatste wijzigingen aan de gegevens, collecties, tekst en omslag van een boek mee, naast waar je was. De oorspronkelijke tekst en omslag, en de pagina's van een scan, gaan ook mee, zodat je er nog steeds naar terug kunt.
+3908|Eén boek synchroniseren
+3909|Tik op een boek in de bibliotheek en dan op Synchroniseren om alleen dat boek met je andere apparaten te synchroniseren.
+3910|Dit boek staat niet op {0}. Gebruik Naar apparaat sturen om het te sturen.
+
+@pt
+3906|A sincronização leva suas alterações
+3907|Agora a sincronização com seus outros dispositivos também leva suas últimas alterações nos detalhes, nas coleções, no texto e na capa de um livro, além de onde você parou. O texto e a capa originais, e as páginas de uma digitalização, também vão, para você ainda poder voltar a eles.
+3908|Sincronizar um só livro
+3909|Toque em um livro na biblioteca e depois em Sincronizar para sincronizar só esse livro com seus outros dispositivos.
+3910|Este livro não está em {0}. Para enviá-lo, use Enviar para um dispositivo.
+
+@ro
+3906|Sincronizarea îți aduce modificările
+3907|Sincronizarea cu celelalte dispozitive aduce acum și ultimele tale modificări la detaliile, colecțiile, textul și coperta unei cărți, pe lângă locul unde ai ajuns. Textul și coperta originale, și paginile unei scanări, vin și ele, ca să poți reveni oricând la ele.
+3908|Sincronizează o singură carte
+3909|Atinge o carte în bibliotecă, apoi Sincronizează, ca să sincronizezi doar acea carte cu celelalte dispozitive.
+3910|Cartea asta nu e pe {0}. Ca s-o trimiți, folosește Trimite pe dispozitiv.
+
+@ru
+3906|Синхронизация переносит ваши изменения
+3907|Теперь синхронизация с другими устройствами переносит не только место чтения, но и ваши последние изменения сведений, коллекций, текста и обложки книги. Исходные текст и обложка и страницы скана тоже переносятся, так что к ним всегда можно вернуться.
+3908|Синхронизация одной книги
+3909|Нажмите на книгу в библиотеке, а затем «Синхронизировать», чтобы синхронизировать с другими устройствами только эту книгу.
+3910|Этой книги нет на {0}. Чтобы отправить её, используйте «Отправить на устройство».
+
+@ja
+3906|同期で編集も送られます
+3907|ほかのデバイスとの同期で、読んでいた位置に加えて、本の情報、コレクション、テキスト、表紙の最新の編集も送られるようになりました。元のテキストと表紙、スキャンのページも一緒に送られるので、いつでも元に戻せます。
+3908|1 冊だけ同期
+3909|ライブラリで本をタップして「同期」をタップすると、その本だけをほかのデバイスと同期します。
+3910|この本は {0} にありません。送るには「デバイスに送信」を使ってください。
+
+@ko
+3906|동기화로 편집 내용도 옮겨져요
+3907|이제 다른 기기와 동기화하면 읽던 위치와 함께 책의 세부 정보, 컬렉션, 텍스트, 표지의 최신 편집 내용도 옮겨져요. 원래 텍스트와 표지, 스캔한 페이지도 함께 옮겨져서 언제든 되돌릴 수 있어요.
+3908|책 한 권만 동기화
+3909|서재에서 책을 탭한 다음 동기화를 탭하면 그 책만 다른 기기와 동기화해요.
+3910|이 책은 {0}에 없어요. 보내려면 기기로 보내기를 사용하세요.
+
+@zh
+3906|同步会带上你的编辑
+3907|现在与其他设备同步时，除了阅读位置，还会带上你对书籍详情、书单、文本和封面的最新编辑。原始文本和封面，以及扫描的页面也会一起同步，你随时可以恢复。
+3908|只同步一本书
+3909|在书库中点按一本书，然后点按“同步”，即可只将这本书与你的其他设备同步。
+3910|{0} 上没有这本书。要发送它，请使用“发送到设备”。

@@ -165,8 +165,6 @@ class LibraryScreenshotTest {
         linked: Boolean = false,
         koboNotice: dev.kolib.app.ui.KoboNotice? = null,
         transfers: List<dev.kolib.app.link.Transfer> = emptyList(),
-        /** Reading can be synced with the Kobo (its button shows, as it does with the Kobo plugged in). */
-        koboSync: Boolean = false,
         /** Drawn over the library (a dialog). */
         over: (@Composable () -> Unit)? = null,
         act: (() -> Unit)? = null,
@@ -177,7 +175,7 @@ class LibraryScreenshotTest {
         shot(name, theme, act) {
             AppFrame(Section.LIBRARY, {}, koboConnected = true, onNarrow = {}) {
                 androidx.compose.runtime.CompositionLocalProvider(
-                    dev.kolib.app.ui.link.LocalLinkActions provides if (linked) dev.kolib.app.ui.link.LinkActions {} else null,
+                    dev.kolib.app.ui.link.LocalLinkActions provides if (linked) dev.kolib.app.ui.link.LinkActions(syncBook = { synced += it }) {} else null,
                 ) {
                 LibraryScreen(
                     books = if (empty) emptyList() else lib.books.value,
@@ -197,8 +195,6 @@ class LibraryScreenshotTest {
                     onContinueFromKobo = if (continueFromKobo) ({ _, _ -> }) else null,
                     koboNotice = koboNotice,
                     transfers = transfers,
-                    onSyncDevices = if (linked) ({}) else null,
-                    onSyncReading = if (koboSync) ({ _ -> }) else null,
                 )
                 }
             }
@@ -558,42 +554,39 @@ class LibraryScreenshotTest {
     @Config(qualifiers = PHONE)
     fun aBookOnAPhoneWithADevicePaired() = libraryScreen("34e_phone_book_linked", linked = true) { selectedId = it.titled("The Histories").id }
 
-    /** A device paired: the library's Sync button syncs with it. */
-    @Test
-    @Config(qualifiers = LANDSCAPE)
-    fun theSyncButtonWithADevicePaired() = libraryScreen("34f_library_sync_linked", linked = true, act = {
-        compose.onNodeWithTag("library-sync").assertIsDisplayed()
-    })
+    /** Books synced from their panels, with a device paired. */
+    private val synced = ArrayList<String>()
 
-    /** A device paired and the Kobo plugged in: Sync asks which. */
+    /** A device paired: a book's panel has Sync, which syncs just that book. */
     @Test
     @Config(qualifiers = LANDSCAPE)
-    fun syncAsksWhichWithADeviceAndTheKobo() {
-        libraryScreen("34g_library_sync_both", linked = true, koboSync = true)
+    fun syncingOneBookFromItsPanel() {
+        var id = ""
+        libraryScreen("34f_library_book_sync", linked = true) { selectedId = it.titled("The Histories").id.also { i -> id = i } }
         compose.mainClock.autoAdvance = true
-        compose.onNodeWithTag("library-sync").performClick()
+        compose.onNodeWithTag("book-sync").performClick()
         compose.waitForIdle()
-        compose.onNodeWithTag("library-sync-devices").assertExists()
-        compose.onNodeWithTag("library-sync-kobo").assertExists()
-        captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/34g_library_sync_which.png")
+        assertEquals(listOf(id), synced)
     }
 
-    /** Neither: no Sync button. */
-    @Test
-    @Config(qualifiers = LANDSCAPE)
-    fun noSyncButtonWithNothingToSyncWith() = libraryScreen("34h_library_no_sync", act = {
-        assertTrue(compose.onAllNodesWithTag("library-sync").fetchSemanticsNodes().isEmpty())
-    })
-
+    /** On a phone, Sync is beside the book's other changes, all four across. */
     @Test
     @Config(qualifiers = PHONE)
-    fun theSyncButtonOnAPhoneWithADevicePaired() {
-        libraryScreen("34i_phone_sync_linked", linked = true, koboSync = true)
+    fun syncingOneBookFromItsPageOnAPhone() {
+        var id = ""
+        libraryScreen("34g_phone_book_sync", linked = true) { selectedId = it.titled("The Histories").id.also { i -> id = i } }
         compose.mainClock.autoAdvance = true
-        compose.onNodeWithTag("library-sync").performClick()
+        compose.onNodeWithTag("book-sync").performClick()
         compose.waitForIdle()
-        compose.onNodeWithTag("library-sync-devices").assertExists()
-        captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/34j_phone_sync_which.png")
+        assertEquals(listOf(id), synced)
+    }
+
+    /** With no device paired, there's no Sync. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun noSyncWithNoDevicePaired() {
+        libraryScreen("34h_phone_book_no_sync") { selectedId = it.titled("The Histories").id }
+        assertTrue(compose.onAllNodesWithTag("book-sync").fetchSemanticsNodes().isEmpty())
     }
 
     @Test

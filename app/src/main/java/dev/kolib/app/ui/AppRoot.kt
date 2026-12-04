@@ -350,7 +350,7 @@ fun AppRoot(
         else tr("Sending {0} books to {1}…", ids.size, device.name)
     }
     val linkActions = remember(paired.isNotEmpty()) {
-        if (paired.isEmpty()) null else dev.kolib.app.ui.link.LinkActions { ids ->
+        if (paired.isEmpty()) null else dev.kolib.app.ui.link.LinkActions(syncBook = { id -> link.syncBook(id) }) { ids ->
             val devices = link.paired.value
             val chosen = booksFor?.let { id -> devices.firstOrNull { it.id == id } }
             booksFor = null
@@ -881,7 +881,6 @@ fun AppRoot(
                         onSyncReading = { ids -> vm.syncReading(ids) },
                         koboNotice = noticeForLibrary,
                         transfers = linkTransfers,
-                        onSyncDevices = if (paired.isNotEmpty()) ({ link.syncAll() }) else null,
                         onGroupComics = { ids, name -> libraryVm.groupComics(ids, name) },
                         onTakeOutOfSeries = { ids -> libraryVm.takeComicsOutOfSeries(ids) },
                     ) }

@@ -280,6 +280,25 @@ class KoboDbEditor(private val db: SQLiteDatabase, private val now: String = tim
         return changed
     }
 
+    /**
+     * Takes [contentId] out of every collection: for entries put in under a name the Kobo doesn't know the book by.
+     * Returns how many there were.
+     */
+    fun forgetEntriesOf(contentId: String): Int {
+        if (!hasCollections) return 0
+        val cols = columns("ShelfContent")
+        return if ("_IsDeleted" in cols) {
+            val values = ContentValues().apply {
+                put("_IsDeleted", "true")
+                if ("DateModified" in cols) put("DateModified", now)
+                if ("_IsSynced" in cols) put("_IsSynced", "false")
+            }
+            db.update("ShelfContent", values, "ContentId = ? AND (_IsDeleted IS NULL OR _IsDeleted != 'true')", arrayOf(contentId))
+        } else {
+            db.delete("ShelfContent", "ContentId = ?", arrayOf(contentId))
+        }
+    }
+
     /** Takes the book [contentId] out of the collection [name]. Returns true if it was in it. */
     fun removeFromCollection(name: String, contentId: String): Boolean {
         val shelf = findShelf(name.trim()) ?: return false

@@ -364,6 +364,103 @@ class KoboSyncTest {
         assertEquals(listOf("Greek History"), lib.book(copy.id)!!.koboCollections)
     }
 
+    // ---- a folder that's on the Kobo with other capitals ---------------------------------------------
+
+    /** The Kobo takes in the book at [path], as it does once it's unplugged. */
+    private fun takeIn(dbFile: File, path: String, title: String, size: Long) {
+        val contentId = KoboPaths.contentId(path)
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { db ->
+            db.execSQL(
+                "INSERT INTO content (ContentID, ContentType, MimeType, ImageId, Title, ___UserID, ___FileSize, IsDownloaded) VALUES (?, '6', 'application/x-kobo-epub+zip', ?, ?, '', ?, 'true')",
+                arrayOf<Any?>(contentId, KoboImages.imageIdFromContentId(contentId), title, size),
+            )
+        }
+    }
+
+    /**
+     * The Kobo's drive ignores case, but the Kobo knows a book by its place as the drive spells it. A book sent into a
+     * folder that's there with other capitals ("SMITH, JOHN" for "Smith, John") is known by the drive's spelling,
+     * so its collections go where the Kobo looks for them, and sent again it's the same book to the Kobo.
+     */
+    @Test
+    fun aBookSentIntoAFolderSpeltOtherwiseIsKnownByTheDrivesSpelling() = runBlocking {
+        val drive = File(context.cacheDir, "sync-" + UUID.randomUUID()).also { FakeKobo.create(it) }
+        val dbFile = File(drive, ".kobo/KoboReader.sqlite")
+        makeCollectionOnKobo(dbFile, "Greek History")
+        val repo = KoboRepository(context)
+        val lib = Library(context, File(context.filesDir, "sync-" + UUID.randomUUID()), null).apply { load() }
+        val source = dev.kolib.app.epub.TestEpubs.calibreEpub2(File(context.cacheDir, "sync-" + UUID.randomUUID() + "/h.epub"))
+        val book = (lib.import("h.epub", { source.inputStream() }, BookSource.FILE, collections = listOf("Greek History")) as ImportOutcome.Added).book
+        val asked = KoboPaths.forBook(book.meta, SendFormat.KEPUB)
+        val folder = asked.substringBefore('/')
+        val onDrive = folder.uppercase() + "/" + asked.substringAfter('/')
+        assertTrue(folder != folder.uppercase())
+        File(drive, folder.uppercase()).mkdirs()
+
+        val session = repo.connect(FakeDocumentsProvider.install(drive, ignoresCase = true)) {}
+        val sent = KoboSender(context).send(session, book.title, book.meta, null, lib.epubFile(book.id), SendFormat.KEPUB) as SendOutcome.Sent
+        assertEquals(onDrive, sent.path)
+        assertTrue(File(drive, onDrive).isFile)
+        assertFalse("no second folder", File(drive, folder).exists())
+        lib.markSent(book.id, sent.path, afresh = sent.koboStartsAfresh)
+        KoboSyncRunner(repo, lib, PendingKoboRecords()).run(session)
+        assertEquals(listOf("Greek History"), shelfRows(dbFile, KoboPaths.contentId(onDrive)))
+        assertEquals(emptyList<String>(), shelfRows(dbFile, KoboPaths.contentId(asked)))
+
+        // Sent again from a library that has it down under its own spelling: the Kobo keeps its record.
+        takeIn(dbFile, onDrive, book.title, File(drive, onDrive).length())
+        val next = repo.connect(FakeDocumentsProvider.install(drive, ignoresCase = true)) {}
+        val again = KoboSender(context).send(next, book.title, book.meta, asked, lib.epubFile(book.id), SendFormat.KEPUB) as SendOutcome.Sent
+        assertEquals(onDrive, again.path)
+        assertTrue(again.replaced)
+        assertNull(again.movedFrom)
+        assertNotNull(again.keptRecord)
+        assertFalse(again.koboStartsAfresh)
+    }
+
+    /**
+     * Before 3.6.1, KoLib had such a book down under its own spelling and put its collections in under that, where the
+     * Kobo doesn't look. The next time the Kobo is connected, the library takes the Kobo's spelling, the book goes into
+     * its collections under it and the entries the Kobo couldn't see go. Ones for books not in the library are moved.
+     */
+    @Test
+    fun collectionsPutInUnderAnotherSpellingAreMovedToTheKobos() = runBlocking {
+        val drive = File(context.cacheDir, "sync-" + UUID.randomUUID()).also { FakeKobo.create(it) }
+        val dbFile = File(drive, ".kobo/KoboReader.sqlite")
+        makeCollectionOnKobo(dbFile, "Greek History")
+        val repo = KoboRepository(context)
+        val lib = Library(context, File(context.filesDir, "sync-" + UUID.randomUUID()), null).apply { load() }
+        val source = dev.kolib.app.epub.TestEpubs.calibreEpub2(File(context.cacheDir, "sync-" + UUID.randomUUID() + "/h.epub"))
+        val book = (lib.import("h.epub", { source.inputStream() }, BookSource.FILE, collections = listOf("Greek History")) as ImportOutcome.Added).book
+        val asked = KoboPaths.forBook(book.meta, SendFormat.KEPUB)
+        val onDrive = asked.substringBefore('/').uppercase() + "/" + asked.substringAfter('/')
+        File(drive, onDrive).also { it.parentFile!!.mkdirs(); source.copyTo(it) }
+        takeIn(dbFile, onDrive, book.title, File(drive, onDrive).length())
+        lib.markSent(book.id, asked)
+        // What KoLib put in under its own spelling; and an entry for Dracula, which the library doesn't have, spelt otherwise.
+        val dracula = FakeKobo.books.first { it.title == "Dracula" }.contentId
+        val draculaElse = dracula.replace("Bram Stoker", "BRAM STOKER")
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { db ->
+            db.execSQL("INSERT INTO ShelfContent VALUES ('Greek History', ?, '2026-03-01T00:00:00Z', 'false', 'false')", arrayOf(KoboPaths.contentId(asked)))
+            db.execSQL("INSERT INTO ShelfContent VALUES ('Philosophy', ?, '2026-03-01T00:00:00Z', 'false', 'false')", arrayOf(draculaElse))
+        }
+
+        val runner = KoboSyncRunner(repo, lib, PendingKoboRecords())
+        val outcome = runner.run(repo.connect(FakeDocumentsProvider.install(drive, ignoresCase = true)) {})
+        assertEquals(onDrive, lib.book(book.id)!!.koboPath)
+        assertEquals(listOf("Greek History"), shelfRows(dbFile, KoboPaths.contentId(onDrive)))
+        assertEquals(emptyList<String>(), shelfRows(dbFile, KoboPaths.contentId(asked)))
+        assertEquals(listOf("Greek History"), lib.book(book.id)!!.koboCollections)
+        assertEquals(listOf("Gothic", "Philosophy"), shelfRows(dbFile, dracula))
+        assertEquals(emptyList<String>(), shelfRows(dbFile, draculaElse))
+        assertEquals(2, outcome.collectionsOnKobo)
+
+        // Next time they agree: the Kobo's database isn't written.
+        val before = dbFile.readBytes()
+        assertFalse(runner.run(outcome.session).anything)
+        assertArrayEquals(before, dbFile.readBytes())
+    }
+
     @Test
     fun theRecordOfABookSentAgainIsKeptInTheSameWrite() = runBlocking {
         val drive = File(context.cacheDir, "sync-" + UUID.randomUUID()).also { FakeKobo.create(it) }

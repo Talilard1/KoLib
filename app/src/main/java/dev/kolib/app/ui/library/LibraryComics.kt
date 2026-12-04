@@ -384,6 +384,7 @@ private fun ComicShelf(
                 ) { key -> shown.indexOfFirst { it.key == key }.takeIf { it >= 0 }?.plus(lead) }
                 if (browse.comicMode == dev.kolib.app.ui.components.ShelfMode.LIST) {
                     // The series as a list: each with its cover, name, and how many of its comics are read.
+                    dev.kolib.app.ui.components.FastScrolled(browse.comicList) {
                     LazyColumn(
                         state = browse.comicList,
                         contentPadding = PaddingValues(bottom = if (phone) 104.dp else 24.dp),
@@ -400,12 +401,13 @@ private fun ComicShelf(
                             )
                         }
                     }
+                    }
                     return@Column
                 }
                 val cellPadding = if (phone) 6.dp else 8.dp
                 val perRow = chosenPerRow() ?: if (phone) 3 else null
                 val minCell = shelfMinCell()
-                ShelfGridBox(minCell = minCell, coverPadding = cellPadding, columns = perRow, mode = browse.comicMode) {
+                ShelfGridBox(minCell = minCell, coverPadding = cellPadding, columns = perRow, mode = browse.comicMode) { dev.kolib.app.ui.components.FastScrolled(browse.comicGrid) {
                     val bookcase = LocalBookcase.current
                     LazyVerticalGrid(
                         columns = shelfCells(perRow, minCell),
@@ -431,7 +433,7 @@ private fun ComicShelf(
                             )
                         }
                     }
-                }
+                } }
             }
             }
             if (pickingReading && !phone) AtFoot {
@@ -941,7 +943,7 @@ internal fun ComicSeriesPage(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (mode != dev.kolib.app.ui.components.ShelfMode.LIST) {
                     // Each comic an entry of its own, as the series are on the shelf.
-                    androidx.compose.runtime.CompositionLocalProvider(dev.kolib.app.ui.components.LocalShelfMode provides mode) {
+                    androidx.compose.runtime.CompositionLocalProvider(dev.kolib.app.ui.components.LocalShelfMode provides mode) { dev.kolib.app.ui.components.FastScrolled(browse.comicIssueGrid) {
                     LazyVerticalGrid(
                         columns = shelfCells(chosenPerRow(), shelfMinCell()),
                         state = browse.comicIssueGrid,
@@ -961,8 +963,8 @@ internal fun ComicSeriesPage(
                             ) }
                         }
                     }
-                    }
-                } else LazyColumn(Modifier.fillMaxSize(), state = browse.comicIssues, contentPadding = PaddingValues(bottom = if (phone) 104.dp else 24.dp)) {
+                    } }
+                } else dev.kolib.app.ui.components.FastScrolled(browse.comicIssues) { LazyColumn(Modifier.fillMaxSize(), state = browse.comicIssues, contentPadding = PaddingValues(bottom = if (phone) 104.dp else 24.dp)) {
                     item(key = "head") { head(0.dp) }
                     items(issues, key = { it.id }) { issue ->
                         Box(if (issue === issues.first()) Modifier.tourPlace("comic-series-issue") else Modifier) { ComicIssueRow(
@@ -973,7 +975,7 @@ internal fun ComicSeriesPage(
                             onDetails = if (infoAtTop) null else ({ browse.comicBookId = issue.id }),
                         ) }
                     }
-                }
+                } }
             }
             if (choosing && !phone) AtFoot {
                 SelectionBar(

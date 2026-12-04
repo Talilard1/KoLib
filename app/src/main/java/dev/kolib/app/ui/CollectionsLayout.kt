@@ -163,7 +163,8 @@ fun CollectionList(
     opens: Boolean = true,
 ) {
     // On a phone, room under the last for the Add books button.
-    LazyColumn(modifier.fillMaxHeight(), state = state, contentPadding = PaddingValues(bottom = if (dev.kolib.app.ui.components.phoneLayout()) 104.dp else 24.dp)) {
+    dev.kolib.app.ui.components.FastScrolled(state, modifier.fillMaxHeight()) {
+    LazyColumn(Modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(bottom = if (dev.kolib.app.ui.components.phoneLayout()) 104.dp else 24.dp)) {
         item {
             Text(
                 heading,
@@ -196,5 +197,6 @@ fun CollectionList(
                 else Modifier.selectable(selected = e.key == selectedKey, role = Role.Tab, onClick = { onSelect(e.key) }),
             )
         }
+    }
     }
 }

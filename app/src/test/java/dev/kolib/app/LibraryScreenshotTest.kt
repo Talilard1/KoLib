@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -24,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.performScrollTo
 import dev.kolib.app.ui.AppRoot
@@ -627,6 +629,57 @@ class LibraryScreenshotTest {
         val lastShown = compose.onAllNodesWithTag("continue-book").fetchSemanticsNodes().maxBy { it.boundsInRoot.left }
         val oldest = lastShown.config.toString()
         assertTrue("the row's end isn't its last book ($lastTitle): $oldest", lastTitle in oldest)
+    }
+
+    /**
+     * A long shelf has a thumb along its right edge, as Mihon's library has: hidden till the shelf moves, then shown in
+     * the look's colour; dragged to the foot, it takes the shelf to its end, and it fades a while after.
+     */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun aLongShelfHasAThumbToDrag() {
+        var browse: LibraryBrowseState? = null
+        libraryScreen("37_phone_fast_scroll_before", readingMany = true) { browse = this }
+        compose.mainClock.autoAdvance = false
+        // Not shown till the shelf moves: it can't be caught.
+        compose.onNodeWithTag("fast-scroll").performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(0f, 600f)); up() }
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals(0, browse!!.gridState.firstVisibleItemIndex)
+        compose.onRoot().performTouchInput { swipeUp(startY = height * 0.75f, endY = height * 0.55f, durationMillis = 300) }
+        compose.mainClock.advanceTimeBy(600)
+        captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/37_phone_fast_scroll.png")
+        compose.onNodeWithTag("fast-scroll").performTouchInput {
+            down(center)
+            repeat(30) { moveBy(androidx.compose.ui.geometry.Offset(0f, 120f), delayMillis = 16) }
+        }
+        compose.mainClock.advanceTimeBy(300)
+        captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/37_phone_fast_scroll_held.png")
+        compose.onNodeWithTag("fast-scroll").performTouchInput { up() }
+        compose.mainClock.advanceTimeBy(300)
+        assertFalse("the shelf isn't at its end", browse!!.gridState.canScrollForward)
+        // And back to the top.
+        compose.onNodeWithTag("fast-scroll").performTouchInput {
+            down(center)
+            repeat(30) { moveBy(androidx.compose.ui.geometry.Offset(0f, -120f), delayMillis = 16) }
+            up()
+        }
+        compose.mainClock.advanceTimeBy(300)
+        assertFalse("the shelf isn't at its top", browse!!.gridState.canScrollBackward)
+        compose.mainClock.autoAdvance = true
+    }
+
+    /** On a tablet, in the Bookcase look: the thumb in the look's colour, at the shelf's edge beside a book's details. */
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun theThumbOnATabletBookcase() {
+        libraryScreen("37b_library_fast_scroll_bookcase", theme = ThemeChoice.BOOKCASE, readingMany = true) { lib -> selectedId = lib.titled("Dracula").id }
+        compose.mainClock.autoAdvance = false
+        compose.onRoot().performTouchInput {
+            swipe(androidx.compose.ui.geometry.Offset(width * 0.3f, height * 0.8f), androidx.compose.ui.geometry.Offset(width * 0.3f, height * 0.6f), 300)
+        }
+        compose.mainClock.advanceTimeBy(600)
+        captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/37b_library_fast_scroll_bookcase.png")
+        compose.mainClock.autoAdvance = true
     }
 
     /** A row with room for all its books doesn't scroll, and a swipe along it doesn't change the tab either. */

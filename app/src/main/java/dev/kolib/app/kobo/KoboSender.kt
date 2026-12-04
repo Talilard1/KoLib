@@ -176,6 +176,10 @@ class KoboSender(private val context: Context) {
     ): SendOutcome = withContext(Dispatchers.IO) {
         if (pdf != null) return@withContext sendAsIs(session, title, meta, koboPath, pdf, onProgress)
         var target = targetPath(meta, koboPath, format)
+        // The Kobo knows a book by its place as the drive spells it, and the drive ignores case, so a file or folder
+        // that's there already may have other capitals than asked for. Its record, collections and pictures go by that.
+        val spelt = speltOnDrive(session, target)
+        if (spelt != null) target = spelt
         var oldPath = koboPath?.takeIf { !it.equals(target, ignoreCase = true) }
         val temps = mutableListOf<File>()
         try {
@@ -217,7 +221,13 @@ class KoboSender(private val context: Context) {
             val sameRecord = record != null && target.equals(record.relativePath, ignoreCase = true)
 
             val total = upload.length().coerceAtLeast(1)
+            val folderThere = target != spelt && folderOnDrive(session, target)
             val replaced = session.tree.writeFile(target, upload) { copied -> onProgress(copied.toFloat() / total) }
+            // Into a folder that was there already: as the drive spells it.
+            if (folderThere) session.tree.spelling(target)?.takeIf { it != target }?.let { real ->
+                AppLog.i("Send", "'$title': the drive has it as $real.")
+                target = real
+            }
             val contentId = KoboPaths.contentId(target)
             // The pictures go under the name the Kobo gives them for this file; the old ones are cleared.
             val imageId = KoboImages.imageIdFromContentId(contentId)
@@ -391,7 +401,11 @@ class KoboSender(private val context: Context) {
             "cbr" -> "cbr"
             else -> "pdf"
         }
-        val target = KoboPaths.asFile(koboPath ?: KoboPaths.forBook(meta, SendFormat.EPUB), extension)
+        val asked = KoboPaths.asFile(koboPath ?: KoboPaths.forBook(meta, SendFormat.EPUB), extension)
+        // As the drive spells it (see send).
+        val spelt = speltOnDrive(session, asked)
+        val target = spelt ?: asked
+        val folderThere = spelt == null && folderOnDrive(session, target)
         val oldPath = koboPath?.takeIf { !it.equals(target, ignoreCase = true) }
         return try {
             val contentId = KoboPaths.contentId(target)
@@ -401,6 +415,8 @@ class KoboSender(private val context: Context) {
             val total = pdf.length().coerceAtLeast(1)
             val replaced = session.tree.writeFile(target, pdf) { copied -> onProgress(copied.toFloat() / total) }
             if (replaced && !unchanged) clearPictures(session, setOfNotNull(KoboImages.imageIdFromContentId(contentId), record?.imageId))
+            val written = (if (folderThere) session.tree.spelling(target) else null)
+                ?.takeIf { it != target }?.also { AppLog.i("Send", "'$title': the drive has it as $it.") } ?: target
             if (oldPath != null) {
                 runCatching {
                     if (session.tree.deleteIfExists(oldPath)) {
@@ -409,9 +425,9 @@ class KoboSender(private val context: Context) {
                     }
                 }.onFailure { AppLog.w("Send", "Couldn't delete the old copy at $oldPath", it) }
             }
-            AppLog.i("Send", "Sent '$title' to $target as a ${extension.uppercase()}${if (replaced) " (replaced)" else ""}.")
+            AppLog.i("Send", "Sent '$title' to $written as a ${extension.uppercase()}${if (replaced) " (replaced)" else ""}.")
             SendOutcome.Sent(
-                title, target, SendFormat.EPUB, replaced, oldPath, 0,
+                title, written, SendFormat.EPUB, replaced, oldPath, 0,
                 keptRecord = if (unchanged) SendOutcome.KeptRecord(contentId, pdf.length()) else null,
                 koboStartsAfresh = !unchanged,
             )
@@ -488,6 +504,14 @@ class KoboSender(private val context: Context) {
         private fun matchKey(s: String): String =
             Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).filter { it.isLetterOrDigit() }
     }
+
+    /** [path] as the drive spells it, if it's there (null if not, or if the drive can't be read). */
+    private fun speltOnDrive(session: KoboSession, path: String): String? =
+        runCatching { if (session.tree.resolve(path) != null) session.tree.spelling(path) else null }.getOrNull()
+
+    /** Whether [path]'s top folder is on the drive already, so it may be spelt otherwise than asked. */
+    private fun folderOnDrive(session: KoboSession, path: String): Boolean =
+        path.contains('/') && runCatching { session.tree.resolve(path.substringBefore('/')) != null }.getOrDefault(true)
 
     /** Removes the cover pictures kept under [imageIds], so the Kobo makes new ones (and the app forgets its copies). */
     private fun clearPictures(session: KoboSession, imageIds: Set<String>) {

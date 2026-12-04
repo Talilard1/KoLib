@@ -185,6 +185,7 @@ import dev.kolib.app.ui.components.SectionCard
 import dev.kolib.app.ui.descriptionText
 import dev.kolib.app.ui.languageName
 import dev.kolib.app.ui.theme.ShelfColors
+import dev.kolib.app.ui.components.FastScrolled
 import dev.kolib.app.ui.components.ShelfGridBox
 import dev.kolib.app.ui.components.gridCover
 import dev.kolib.app.ui.components.phoneLayout
@@ -666,7 +667,7 @@ private fun LibraryBrowser(
             dev.kolib.app.ui.components.KeepsItsPlace(if (browse.grid) browse.gridState.shelfScroll() else browse.listState.shelfScroll(), selectedId) { id ->
                 books.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.plus(lead)
             }
-            if (browse.grid) ShelfGridBox(minCell = minCell, coverPadding = 8.dp, columns = perRow, mode = browse.mode) {
+            if (browse.grid) ShelfGridBox(minCell = minCell, coverPadding = 8.dp, columns = perRow, mode = browse.mode) { FastScrolled(browse.gridState) {
                 LazyVerticalGrid(
                     columns = shelfCells(perRow, minCell),
                     state = browse.gridState,
@@ -690,7 +691,7 @@ private fun LibraryBrowser(
                         )
                     }
                 }
-            } else {
+            } } else FastScrolled(browse.listState) {
                 LazyColumn(state = browse.listState, contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
                     if (continuing.isNotEmpty()) item(key = "continue") { Column(Modifier.padding(start = 12.dp)) { continueRow() } }
                     items(books, key = { it.id }) { book ->

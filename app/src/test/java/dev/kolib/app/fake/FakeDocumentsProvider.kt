@@ -41,9 +41,18 @@ class FakeDocumentsProvider : ContentProvider() {
         @Volatile
         lateinit var root: File
 
+        /**
+         * Whether it ignores case, as the Kobo's drive does: a name finds a file or folder whatever its capitals, and
+         * one looked up or made by name is given back as asked. Only a folder's list has names as the drive keeps them.
+         */
+        @Volatile
+        var ignoresCase = false
+            private set
+
         /** Registers the provider for [rootDir] and returns the tree URI the folder picker would have returned. */
-        fun install(rootDir: File): Uri {
+        fun install(rootDir: File, ignoresCase: Boolean = false): Uri {
             root = rootDir
+            this.ignoresCase = ignoresCase
             Robolectric.buildContentProvider(FakeDocumentsProvider::class.java).create(AUTHORITY)
             return DocumentsContract.buildTreeDocumentUri(AUTHORITY, "$VOLUME:")
         }
@@ -54,7 +63,21 @@ class FakeDocumentsProvider : ContentProvider() {
     private fun fileFor(docId: String): File {
         if (!docId.startsWith("$VOLUME:")) throw FileNotFoundException("Unknown document $docId")
         val rel = docId.removePrefix("$VOLUME:")
-        return if (rel.isEmpty()) root else File(root, rel)
+        if (rel.isEmpty()) return root
+        if (!ignoresCase) return File(root, rel)
+        // Each part as the drive keeps it, where it's there with other capitals.
+        var f = root
+        for (part in rel.split('/').filter { it.isNotEmpty() }) {
+            val asked = File(f, part)
+            f = if (asked.exists()) asked else f.listFiles()?.firstOrNull { it.name.equals(part, ignoreCase = true) } ?: asked
+        }
+        return f
+    }
+
+    /** A document's id and name as asked for, where the drive ignores case (else as kept). */
+    private fun askedRow(c: MatrixCursor, f: File, docId: String) {
+        if (!ignoresCase || f == root) return addRow(c, f)
+        addRow(c, f, docId, docId.removePrefix("$VOLUME:").substringAfterLast('/'))
     }
 
     private fun docIdFor(file: File): String = "$VOLUME:" + file.relativeTo(root).path.replace(File.separatorChar, '/')
@@ -82,7 +105,7 @@ class FakeDocumentsProvider : ContentProvider() {
         if (children && !file.isDirectory) return null
         if (!children && !file.exists()) return null // the real provider returns null for a missing document
         val cursor = MatrixCursor(projection ?: DEFAULT_PROJECTION)
-        if (children) file.listFiles()?.sortedBy { it.name }?.forEach { addRow(cursor, it) } else addRow(cursor, file)
+        if (children) file.listFiles()?.sortedBy { it.name }?.forEach { addRow(cursor, it) } else askedRow(cursor, file, docId)
         return cursor
     }
 
@@ -106,10 +129,11 @@ class FakeDocumentsProvider : ContentProvider() {
             METHOD_CREATE_DOCUMENT -> {
                 val mime = extras.getString(Document.COLUMN_MIME_TYPE)
                 val name = extras.getString(Document.COLUMN_DISPLAY_NAME) ?: throw IllegalArgumentException("No name")
-                val f = File(fileFor(docId), name)
+                val made = if (docId.endsWith(":")) docId + name else "$docId/$name"
+                val f = if (ignoresCase) fileFor(made) else File(fileFor(docId), name)
                 if (mime == Document.MIME_TYPE_DIR) f.mkdirs() else f.createNewFile()
                 Bundle().apply {
-                    putParcelable(EXTRA_URI, DocumentsContract.buildDocumentUriUsingTree(uri, docIdFor(f)))
+                    putParcelable(EXTRA_URI, DocumentsContract.buildDocumentUriUsingTree(uri, if (ignoresCase) made else docIdFor(f)))
                 }
             }
             METHOD_RENAME_DOCUMENT -> {
@@ -137,10 +161,10 @@ class FakeDocumentsProvider : ContentProvider() {
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = 0
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int = 0
 
-    private fun addRow(c: MatrixCursor, f: File) {
+    private fun addRow(c: MatrixCursor, f: File, docId: String = docIdFor(f), name: String = f.name) {
         val row = c.newRow()
-        row.add(Document.COLUMN_DOCUMENT_ID, docIdFor(f))
-        row.add(Document.COLUMN_DISPLAY_NAME, if (f == root) "KOBOeReader" else f.name)
+        row.add(Document.COLUMN_DOCUMENT_ID, docId)
+        row.add(Document.COLUMN_DISPLAY_NAME, if (f == root) "KOBOeReader" else name)
         row.add(Document.COLUMN_MIME_TYPE, if (f.isDirectory) Document.MIME_TYPE_DIR else "application/octet-stream")
         row.add(Document.COLUMN_SIZE, if (f.isDirectory) null else f.length())
         row.add(Document.COLUMN_LAST_MODIFIED, f.lastModified())

@@ -87,6 +87,44 @@ object KoboSync {
         return Plan(changes, notListed, missing.values.toList())
     }
 
+    /**
+     * Books the library has on the Kobo at a path the Kobo spells otherwise (other capitals, or accents written
+     * another way): by book, the path as the Kobo has it. A drive that ignores case finds the file either way, but the
+     * Kobo knows the book only by its own spelling, and collections are kept under that.
+     */
+    fun respelled(books: List<LibraryBook>, snapshot: KoboSnapshot): Map<String, String> {
+        val loose = HashMap<String, KoboBook>()
+        for (b in snapshot.allBooks) if (b.isSideloaded && b.relativePath != null) loose.putIfAbsent(looseKey(b.contentId), b)
+        val out = HashMap<String, String>()
+        for (book in books) {
+            val path = book.koboPath ?: continue
+            val contentId = KoboPaths.contentId(path)
+            if (contentId in snapshot.booksById) continue
+            val there = loose[looseKey(contentId)] ?: continue
+            out[book.id] = there.relativePath ?: continue
+        }
+        return out
+    }
+
+    private fun looseKey(contentId: String) = Normalizer.normalize(contentId, Normalizer.Form.NFC).lowercase()
+
+    /**
+     * Collection entries for a book the Kobo has under another spelling of its place (KoLib before 3.6.1 could put them
+     * in so, when a folder was there already with other capitals): by the spelling they're under, the Kobo's spelling
+     * and the collections. The Kobo doesn't show the book in them.
+     */
+    fun misspeltEntries(snapshot: KoboSnapshot): Map<String, Pair<String, List<String>>> {
+        val loose = HashMap<String, String>()
+        for (b in snapshot.allBooks) loose.putIfAbsent(looseKey(b.contentId), b.contentId)
+        val out = HashMap<String, Pair<String, List<String>>>()
+        for ((contentId, shelves) in snapshot.collectionsByBook) {
+            if (contentId in snapshot.booksById || shelves.isEmpty()) continue
+            val there = loose[looseKey(contentId)] ?: continue
+            out[contentId] = there to shelves
+        }
+        return out
+    }
+
     /** Whether the Kobo has a collection of that name (any case), not counting ones deleted there. */
     fun existsOn(snapshot: KoboSnapshot): (String) -> Boolean {
         val names = snapshot.collections.flatMap { listOfNotNull(it.name, it.internalName) }.map(::key).toSet()

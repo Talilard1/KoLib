@@ -948,6 +948,22 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
         }
     }
 
+    /**
+     * Books on the Kobo under a path spelt otherwise than the library had it (other capitals: the drive ignores case,
+     * the Kobo doesn't): [paths], by book, as the Kobo has them. Their collections are compared afresh.
+     */
+    suspend fun respellKoboPaths(paths: Map<String, String>) = withContext(Dispatchers.IO) {
+        if (paths.isEmpty()) return@withContext
+        lock.withLock {
+            val now = System.currentTimeMillis()
+            // What was agreed of their collections was under the other spelling, which the Kobo didn't know: compared afresh.
+            val changed = _books.value.mapNotNull { b -> paths[b.id]?.takeIf { it != b.koboPath }?.let { b.copy(koboPath = it, koboCollections = null, koboAt = now) } }
+            changed.forEach { db.upsert(it) }
+            val byId = changed.associateBy { it.id }
+            _books.update { list -> list.map { byId[it.id] ?: it } }
+        }
+    }
+
     /** Books deleted from the Kobo: forget where they were. */
     suspend fun forgetKoboPaths(paths: Collection<String>) = withContext(Dispatchers.IO) {
         if (paths.isEmpty()) return@withContext

@@ -941,7 +941,7 @@ private fun PhoneBooksPage(
     // Room under the last row, so the Add books button (or the bar for chosen books) doesn't cover it.
     val underLast = 104.dp
     val perRow = chosenPerRow() ?: 3
-    if (browse.grid) ShelfGridBox(minCell = 100.dp, coverPadding = 6.dp, columns = perRow, mode = browse.mode) {
+    if (browse.grid) ShelfGridBox(minCell = 100.dp, coverPadding = 6.dp, columns = perRow, mode = browse.mode) { dev.kolib.app.ui.components.FastScrolled(browse.gridState) {
         val bookcase = LocalBookcase.current
         LazyVerticalGrid(
             columns = GridCells.Fixed(perRow),
@@ -965,7 +965,7 @@ private fun PhoneBooksPage(
                 )
             }
         }
-    } else {
+    } } else dev.kolib.app.ui.components.FastScrolled(browse.listState) {
         LazyColumn(state = browse.listState, contentPadding = PaddingValues(bottom = underLast), modifier = Modifier.fillMaxSize()) {
             if (continuing.isNotEmpty()) item(key = "continue") { continueRow() }
             items(visible, key = { it.id }) { book ->

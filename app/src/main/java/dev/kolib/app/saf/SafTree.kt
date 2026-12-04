@@ -100,6 +100,29 @@ class SafTree(private val resolver: ContentResolver, val treeUri: Uri) {
         return entry
     }
 
+    /**
+     * [path] as the drive itself spells it: each folder's and the file's name as they're kept on it (the drive ignores
+     * case, so a folder that's already there may be spelt otherwise). Found by listing, not by looking up the path as
+     * asked, which gives back the spelling asked for. Null if it isn't there.
+     */
+    fun spelling(path: String): String? {
+        val parts = path.split('/').filter { it.isNotEmpty() }
+        if (parts.isEmpty()) return null
+        var current = rootDocId
+        val names = ArrayList<String>(parts.size)
+        for (part in parts) {
+            val kids = try {
+                children(current)
+            } catch (e: IOException) {
+                return null
+            }
+            val entry = kids.firstOrNull { it.name == part } ?: kids.firstOrNull { it.name.equals(part, ignoreCase = true) } ?: return null
+            names += entry.name
+            current = entry.docId
+        }
+        return names.joinToString("/")
+    }
+
     /** Opens the file at [path] for reading anywhere in it (null if it isn't there). */
     fun openFileDescriptor(path: String): ParcelFileDescriptor? {
         val parts = path.split('/').filter { it.isNotEmpty() }

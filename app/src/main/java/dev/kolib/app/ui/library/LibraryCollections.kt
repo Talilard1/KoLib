@@ -212,6 +212,7 @@ private fun CollectionShelf(
         if (browse.mode == dev.kolib.app.ui.components.ShelfMode.LIST) {
             // As a list, as the Books tab's is.
             val listState = androidx.compose.runtime.key(collection.key) { androidx.compose.foundation.lazy.rememberLazyListState() }
+            dev.kolib.app.ui.components.FastScrolled(listState) {
             androidx.compose.foundation.lazy.LazyColumn(state = listState, contentPadding = PaddingValues(bottom = if (phone) 104.dp else 24.dp), modifier = Modifier.fillMaxSize()) {
                 items(books, key = { it.id }) { book ->
                     LibraryListItem(
@@ -221,13 +222,16 @@ private fun CollectionShelf(
                     )
                 }
             }
+            }
             return@Column
         }
         ShelfGridBox(minCell = minCell, coverPadding = cellPadding, columns = perRow, mode = browse.mode) {
             val bookcase = LocalBookcase.current
+            val gridState = browse.collectionScroll.grid(collection.key)
+            dev.kolib.app.ui.components.FastScrolled(gridState) {
             LazyVerticalGrid(
                 columns = shelfCells(perRow, minCell),
-                state = browse.collectionScroll.grid(collection.key),
+                state = gridState,
                 contentPadding = if (bookcase) PaddingValues(top = 8.dp, bottom = if (phone) 104.dp else 24.dp)
                 else PaddingValues(start = if (phone) 8.dp else 12.dp, end = if (phone) 8.dp else 12.dp, top = 8.dp, bottom = if (phone) 104.dp else 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(if (bookcase || phone) 0.dp else 4.dp),
@@ -247,6 +251,7 @@ private fun CollectionShelf(
                         padding = cellPadding,
                     )
                 }
+            }
             }
         }
     }

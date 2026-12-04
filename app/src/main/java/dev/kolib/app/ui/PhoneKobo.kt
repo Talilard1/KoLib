@@ -179,7 +179,7 @@ internal fun PhoneKoboBrowser(
             }
             val underLast = if (browse.selecting) 104.dp else 24.dp
             val perRow = chosenPerRow() ?: 3
-            if (browse.grid) ShelfGridBox(minCell = 100.dp, coverPadding = 6.dp, columns = perRow, mode = browse.mode) {
+            if (browse.grid) ShelfGridBox(minCell = 100.dp, coverPadding = 6.dp, columns = perRow, mode = browse.mode) { dev.kolib.app.ui.components.FastScrolled(browse.gridState) {
                 val bookcase = LocalBookcase.current
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(perRow),
@@ -211,7 +211,7 @@ internal fun PhoneKoboBrowser(
                         )
                     }
                 }
-            } else {
+            } } else dev.kolib.app.ui.components.FastScrolled(browse.listState) {
                 LazyColumn(state = browse.listState, contentPadding = PaddingValues(bottom = underLast), modifier = Modifier.fillMaxSize()) {
                     if (!browse.whereNoteSeen && !browse.selecting) item(key = "where") {
                         dev.kolib.app.ui.components.KoboWhereNote(onDismiss = { browse.whereNoteSeen = true }, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))

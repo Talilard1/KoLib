@@ -63,6 +63,20 @@ class KoboSyncRunner(
         val records = pending.forConnection(session.connectedAtMillis).filterKeys { it in session.snapshot.booksById }
         pending.done(pending.forConnection(session.connectedAtMillis).keys - records.keys)
 
+        // Books on the Kobo under another spelling of their place (a folder that was there with other capitals): the
+        // library takes the Kobo's, and the collection entries put in under the old one, which the Kobo can't see, go.
+        val respelled = KoboSync.respelled(library.books.value, session.snapshot)
+        val unseen = respelled.keys.mapNotNull { id -> library.book(id)?.koboPath?.let(KoboPaths::contentId) }
+            .filter { session.snapshot.collectionsByBook[it].orEmpty().isNotEmpty() }
+        if (respelled.isNotEmpty()) {
+            AppLog.i("Sync", "${respelled.size} book(s) are on the Kobo under another spelling: ${respelled.values.joinToString { "'$it'" }}.")
+            library.respellKoboPaths(respelled)
+        }
+        // Other collection entries put in under another spelling of a book's place: they go under the Kobo's, so the
+        // book shows in the collection they were put in for.
+        val misspelt = KoboSync.misspeltEntries(session.snapshot).filterKeys { it !in unseen }
+        if (misspelt.isNotEmpty()) AppLog.i("Sync", "${misspelt.size} book(s) were put in collections under another spelling of their place; putting them in under the Kobo's.")
+
         val plan = KoboSync.plan(library.books.value, session.snapshot)
         // Books whose file has gone from the Kobo were deleted there; ones still there are waiting to be added.
         val (gone, waiting) = plan.notListed.partition { b ->
@@ -74,13 +88,27 @@ class KoboSyncRunner(
         }
 
         val forKobo = plan.koboChanges + KoboSync.waitingChanges(waiting, session.snapshot)
+        // Books waiting for the Kobo to add them that nothing's done to: why (so a log shows it).
+        val exists = KoboSync.existsOn(session.snapshot)
+        for (b in waiting) {
+            if (forKobo.any { it.bookId == b.id }) continue
+            val there = b.collections.filter(exists)
+            AppLog.i(
+                "Sync",
+                "'${b.title}': " + when {
+                    b.collections.isEmpty() -> "in no collections in the library."
+                    there.isEmpty() -> "its collections aren't on the Kobo."
+                    else -> "already in ${there.joinToString()} on the Kobo."
+                },
+            )
+        }
         val missing = (plan.missingOnKobo + KoboSync.missingCollections(waiting, session.snapshot)).distinctBy { it.lowercase() }
         if (missing.isNotEmpty()) AppLog.i("Sync", "Not on the Kobo, so no books were put in them: ${missing.joinToString { "'$it'" }}.")
         var after = session
         if (records.isNotEmpty()) {
             AppLog.i("Sync", "Keeping the Kobo's record of ${records.size} book(s) sent again: their new size and cover pictures.")
         }
-        if (forKobo.isNotEmpty() || records.isNotEmpty()) {
+        if (forKobo.isNotEmpty() || records.isNotEmpty() || unseen.isNotEmpty() || misspelt.isNotEmpty()) {
             for (c in forKobo) {
                 AppLog.i(
                     "Sync",
@@ -101,6 +129,11 @@ class KoboSyncRunner(
                     if (c.details.isNotEmpty() && editor.updateBook(c.contentId, c.details)) n++
                 }
                 for ((contentId, p) in records) if (editor.updateBook(contentId, p.columns)) n++
+                for (contentId in unseen) n += editor.forgetEntriesOf(contentId)
+                if (editor.hasCollections) for ((wrong, entry) in misspelt) {
+                    entry.second.forEach { if (editor.addToCollection(it, entry.first)) n++ }
+                    n += editor.forgetEntriesOf(wrong)
+                }
                 n
             } ?: session
             pending.done(records.keys)
@@ -111,7 +144,7 @@ class KoboSyncRunner(
         library.applyKoboAgreement(forLibrary.map { Triple(it.bookId, it.libraryCollections, it.agreed) })
         Outcome(
             session = after,
-            collectionsOnKobo = forKobo.count { it.addOnKobo.isNotEmpty() || it.removeOnKobo.isNotEmpty() },
+            collectionsOnKobo = forKobo.count { it.addOnKobo.isNotEmpty() || it.removeOnKobo.isNotEmpty() } + misspelt.size,
             detailsOnKobo = forKobo.count { it.details.isNotEmpty() },
             collectionsInLibrary = plan.changes.count { it.libraryCollections != null },
             noLongerOnKobo = gone.size,

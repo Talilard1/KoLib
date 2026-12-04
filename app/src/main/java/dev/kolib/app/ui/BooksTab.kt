@@ -325,7 +325,7 @@ private fun KoboBookList(
         dev.kolib.app.ui.components.KeepsItsPlace(if (browse.grid) browse.gridState.shelfScroll() else browse.listState.shelfScroll(), selectedId) { id ->
             books.indexOfFirst { it.contentId == id }.takeIf { it >= 0 }?.plus(lead)
         }
-        if (browse.grid) ShelfGridBox(minCell = minCell, coverPadding = 8.dp, columns = perRow, mode = browse.mode) {
+        if (browse.grid) ShelfGridBox(minCell = minCell, coverPadding = 8.dp, columns = perRow, mode = browse.mode) { dev.kolib.app.ui.components.FastScrolled(browse.gridState) {
             LazyVerticalGrid(
                 columns = shelfCells(perRow, minCell),
                 state = browse.gridState,
@@ -357,7 +357,7 @@ private fun KoboBookList(
                     )
                 }
             }
-        } else {
+        } } else dev.kolib.app.ui.components.FastScrolled(browse.listState) {
             LazyColumn(state = browse.listState, contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
                 if (!browse.whereNoteSeen && !browse.selecting) item(key = "where") {
                     dev.kolib.app.ui.components.KoboWhereNote(onDismiss = { browse.whereNoteSeen = true }, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).widthIn(max = 720.dp))

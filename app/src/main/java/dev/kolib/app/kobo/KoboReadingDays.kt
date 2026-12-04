@@ -15,7 +15,7 @@ import java.time.ZoneId
  */
 object KoboReadingDays {
 
-    private const val FILE = "reading-days.json"
+    internal const val FILE = "reading-days.json"
 
     /** Days are kept for a little over a year. */
     private const val KEEP_DAYS = 400L
@@ -62,6 +62,31 @@ object KoboReadingDays {
             }
         } catch (e: Exception) {
             AppLog.w("Kobo", "The Kobo's reading by day couldn't be kept", e)
+        }
+    }
+
+    /**
+     * Takes the record in [theirs], from another device that saw the Kobo after this one did: what each book had been
+     * read for then is theirs, and each day's reading the more of the two (both may have counted the same reading).
+     */
+    fun takeFrom(folder: File, theirs: File) {
+        try {
+            val o = JSONObject(theirs.readText())
+            val days = o.optJSONObject("days") ?: JSONObject()
+            read(folder)?.optJSONObject("days")?.let { mine ->
+                mine.keys().asSequence().toList().forEach { k -> if (mine.optInt(k) > days.optInt(k)) days.put(k, mine.optInt(k)) }
+            }
+            o.put("days", days)
+            folder.mkdirs()
+            val tmp = File(folder, "$FILE.part")
+            tmp.writeText(o.toString())
+            val file = File(folder, FILE)
+            if (!tmp.renameTo(file)) {
+                file.delete()
+                tmp.renameTo(file)
+            }
+        } catch (e: Exception) {
+            AppLog.w("Kobo", "The Kobo's reading by day from another device couldn't be taken", e)
         }
     }
 

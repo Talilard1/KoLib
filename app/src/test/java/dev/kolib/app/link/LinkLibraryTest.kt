@@ -11,6 +11,11 @@ import dev.kolib.app.library.Library
 import dev.kolib.app.library.LibraryBook
 import dev.kolib.app.reader.ReaderStore
 import dev.kolib.app.reader.ReadingHereIndex
+import dev.kolib.app.reader.ReadingLog
+import dev.kolib.app.kobo.KoboDeviceInfo
+import dev.kolib.app.kobo.KoboSnapshot
+import dev.kolib.app.kobo.KoboVersionInfo
+import dev.kolib.app.kobo.LastSeenStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,6 +28,7 @@ import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +38,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Books going from one device's library to another's, with everything kept with them. */
 @RunWith(RobolectricTestRunner::class)
@@ -45,7 +52,7 @@ class LinkLibraryTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val links = ArrayList<LinkManager>()
 
-    private class Side(val library: Library, val here: ReadingHereIndex, val link: LinkManager) {
+    private class Side(val library: Library, val here: ReadingHereIndex, val link: LinkManager, val log: ReadingLog, val kobos: LastSeenStore, val koboTaken: AtomicInteger) {
         /** What it says (in the snackbar). */
         val messages: MutableList<String> = java.util.Collections.synchronizedList(ArrayList())
     }
@@ -54,11 +61,21 @@ class LinkLibraryTest {
         val library = Library(context, File(base, "$who-books"), "$name-$who.db")
         runBlocking { library.load() }
         val here = ReadingHereIndex()
-        val link = LinkManager(LinkStore(File(base, "$who-link")), AppLinkHost(context, library, here), { who }, scope, port = 0, discover = false)
+        val log = ReadingLog(File(base, "$who-reading-log.json")) { it.run() }.also { it.load() }
+        val kobos = LastSeenStore(File(base, "$who-kobo"))
+        val taken = AtomicInteger()
+        val host = AppLinkHost(context, library, here, log, kobos) { taken.incrementAndGet() }
+        val link = LinkManager(LinkStore(File(base, "$who-link")), host, { who }, scope, port = 0, discover = false)
         link.start()
         links += link
-        return Side(library, here, link).also { side -> scope.launch { link.messages.collect { side.messages += it } } }
+        return Side(library, here, link, log, kobos, taken).also { side -> scope.launch { link.messages.collect { side.messages += it } } }
     }
+
+    private fun kobo(at: Long) = LastSeenStore.LastSeen(
+        KoboDeviceInfo("Clara 2E", null, KoboVersionInfo("N506B1111111", "4.38.23171", "00000000-0000-0000-0000-000000000386"), "UUID-1111", null, 8_000_000_000L, 4_000_000_000L, false),
+        KoboSnapshot(170, emptyList(), emptyList(), emptyMap(), emptyList()),
+        at, 1000L, false,
+    )
 
     @After
     fun tearDown() {
@@ -227,6 +244,72 @@ class LinkLibraryTest {
         assertEquals(at, phone.library.epubFile(book.id).lastModified())
         assertEquals(record, phone.library.book(book.id))
         assertEquals(1, phone.library.books.value.size)
+    }
+
+    /**
+     * Syncing brings over what each device knows of the Kobo, and the reading done on each: whether a book's on the Kobo
+     * (sent from the tablet, then taken off it from the phone), the Kobo's copy where the other device saw it later
+     * (what's on it, its reading by day, and the covers the other hasn't got), and each device's reading stats.
+     */
+    @Test
+    fun syncBringsWhatsOnTheKoboAndTheReadingStats() {
+        val tablet = side("tablet")
+        val phone = side("phone")
+        val toPhone = pair(tablet, phone)
+        val toTablet = phone.link.paired.value.single()
+        val book = add(tablet)
+        runBlocking { tablet.link.sendBooks(toPhone, listOf(book.id)).join() }
+        assertNull(phone.library.book(book.id)!!.koboPath)
+
+        // Sent to the Kobo from the tablet, which keeps a copy of what's on the Kobo then; and read on both.
+        Thread.sleep(5)
+        runBlocking { tablet.library.markSent(book.id, "kobolib/The Histories.kepub.epub", afresh = true) }
+        val clara = kobo(1_000L)
+        tablet.kobos.save(clara)
+        val key = LastSeenStore.keyOf(clara.info)
+        val cover = jpeg()
+        File(tablet.kobos.coverDir(key), "thumbnail").apply { mkdirs() }.resolve("abc.jpg").writeBytes(cover)
+        tablet.log.record(book.id, "The Histories", 600, 12, 3000, session = true)
+        phone.log.record(book.id, "The Histories", 300, 5, 1500, session = true)
+
+        runBlocking { phone.link.sync(toTablet).join() }
+        val there = phone.library.book(book.id)!!
+        val sent = tablet.library.book(book.id)!!
+        assertEquals("kobolib/The Histories.kepub.epub", there.koboPath)
+        assertEquals(sent.sentAt, there.sentAt)
+        assertEquals(sent.koboAt, there.koboAt)
+        assertEquals(clara, phone.kobos.load(key))
+        assertArrayEquals(cover, File(phone.kobos.coverDir(key), "thumbnail/abc.jpg").readBytes())
+        assertEquals(1, phone.koboTaken.get())
+        assertEquals(0, tablet.koboTaken.get())
+        // Each has the other's reading, added to its own.
+        assertEquals(900L, tablet.log.books.value[book.id]!!.seconds)
+        assertEquals(900L, phone.log.books.value[book.id]!!.seconds)
+        waitFor("the message") { phone.messages.any { it == "Synced with tablet. 1 book updated here." } }
+
+        // The phone plugs the Kobo in later, and takes the book off it: the tablet learns of both at the next sync.
+        Thread.sleep(5)
+        val later = kobo(9_000L)
+        phone.kobos.save(later)
+        // (Its cover, which the tablet has, doesn't go again.)
+        File(phone.kobos.coverDir(key), "thumbnail/abc.jpg").writeBytes(byteArrayOf(1, 2, 3))
+        runBlocking { phone.library.forgetKoboPaths(listOf("kobolib/The Histories.kepub.epub")) }
+        phone.log.record(book.id, "The Histories", 60, 1, 0, session = false)
+        runBlocking { tablet.link.sync(toPhone).join() }
+        assertNull(tablet.library.book(book.id)!!.koboPath)
+        assertEquals(later, tablet.kobos.load(key))
+        assertArrayEquals(cover, File(tablet.kobos.coverDir(key), "thumbnail/abc.jpg").readBytes())
+        assertEquals(1, tablet.koboTaken.get())
+        // The phone's later reading counts once, as its own reading is taken in place of what it was.
+        assertEquals(960L, tablet.log.books.value[book.id]!!.seconds)
+        assertEquals(960L, phone.log.books.value[book.id]!!.seconds)
+
+        // Nothing new since: nothing goes either way.
+        runBlocking { phone.link.sync(toTablet).join() }
+        assertEquals(1, phone.koboTaken.get())
+        assertEquals(1, tablet.koboTaken.get())
+        assertEquals(960L, tablet.log.books.value[book.id]!!.seconds)
+        assertTrue("A sync didn't finish: ${tablet.messages + phone.messages}", (tablet.messages + phone.messages).none { "Couldn't" in it })
     }
 
     @Test

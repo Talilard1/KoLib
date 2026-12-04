@@ -171,6 +171,71 @@ class LastSeenStore(private val dir: File) {
         }.sortedByDescending { it.readAtMillis }
     }
 
+    // ---- the user's other devices ------------------------------------------------------------------------------
+
+    /** What's kept of a Kobo, for the user's other devices to see which of them saw it last: when, and its covers. */
+    data class Summary(val key: String, val savedAt: Long, val covers: Set<String>)
+
+    /** Every Kobo there's a copy of: when each copy was made, and the covers kept with it. */
+    @Synchronized
+    fun summaries(): List<Summary> {
+        moveOld()
+        return (devices.listFiles { f -> f.isDirectory } ?: emptyArray()).mapNotNull { f ->
+            val saved = savedAt(f.name) ?: return@mapNotNull null
+            Summary(f.name, saved, thumbnails(f.name).map { it.name }.toSet())
+        }
+    }
+
+    private fun savedAt(key: String): Long? = runCatching {
+        JSONObject(file(key).readText()).let { o -> o.optLong("savedAt").takeIf { it > 0 } ?: o.optLong("readAt") }
+    }.getOrNull()?.takeIf { it > 0 }
+
+    private fun thumbnails(key: String): List<File> =
+        File(coverDir(key), "thumbnail").listFiles { f -> f.isFile && f.name.endsWith(".jpg") }?.toList().orEmpty()
+
+    /**
+     * [key]'s copy, for another device: its files (what was on the Kobo, what it is, and its reading by day), and the
+     * covers kept with it that the other device hasn't got ([theirCovers]), each with the name it goes by. Read now,
+     * so a copy saved while they're being sent can't change them half way. None if there's no copy.
+     */
+    @Synchronized
+    fun filesOf(key: String, theirCovers: Set<String>): List<Pair<String, ByteArray>> {
+        moveOld()
+        if (!file(key).isFile) return emptyList()
+        val out = ArrayList<Pair<String, ByteArray>>()
+        for (name in COPY_FILES) File(folder(key), name).takeIf { it.isFile }?.let { f -> runCatching { f.readBytes() }.getOrNull()?.let { out += name to it } }
+        thumbnails(key).filter { it.name !in theirCovers }.forEach { f -> runCatching { f.readBytes() }.getOrNull()?.let { out += (COVER_PREFIX + f.name) to it } }
+        return out
+    }
+
+    /**
+     * Takes [key]'s copy from another device, its files in [dir] (named as [filesOf] names them): they take the place of
+     * what was here, and its covers are added to the ones kept.
+     */
+    @Synchronized
+    fun take(key: String, dir: File) {
+        moveOld()
+        require(key.matches(Regex("[A-Za-z0-9_-]{1,64}"))) { "Not a Kobo's key: $key" }
+        if (!File(dir, "last-seen.json").isFile) return
+        val folder = folder(key).apply { mkdirs() }
+        for (name in COPY_FILES) {
+            val f = File(dir, name).takeIf { it.isFile } ?: continue
+            if (name == KoboReadingDays.FILE) {
+                KoboReadingDays.takeFrom(folder, f)
+                continue
+            }
+            val target = File(folder, name)
+            if (!f.renameTo(target)) f.copyTo(target, overwrite = true)
+        }
+        val covers = File(coverDir(key), "thumbnail").apply { mkdirs() }
+        dir.listFiles()?.filter { it.isFile && it.name.startsWith(COVER_PREFIX) }?.forEach { f ->
+            val target = File(covers, f.name.removePrefix(COVER_PREFIX))
+            if (!f.renameTo(target)) f.copyTo(target, overwrite = true)
+        }
+        // (Read once, so the log hides its books' names.)
+        load(key)
+    }
+
     /** Forgets [key]'s copy (the Kobo itself isn't touched). */
     @Synchronized
     fun forget(key: String) {
@@ -194,6 +259,8 @@ class LastSeenStore(private val dir: File) {
     private fun toJson(s: LastSeen) = JSONObject().apply {
         put("version", 1)
         put("readAt", s.readAtMillis)
+        // When this copy was made, for the user's other devices to see which of them has the later one.
+        put("savedAt", System.currentTimeMillis())
         put("databaseBytes", s.databaseBytes)
         put("databaseHadWal", s.databaseHadWal)
         put("info", JSONObject().apply {
@@ -352,6 +419,12 @@ class LastSeenStore(private val dir: File) {
     private fun JSONArray.strings(): List<String> = List(length()) { getString(it) }
 
     companion object {
+        /** The files of a Kobo's copy that go to another device. */
+        private val COPY_FILES = listOf("last-seen.json", "about.json", KoboReadingDays.FILE)
+
+        /** A cover kept with a copy goes named with this before it. */
+        private const val COVER_PREFIX = "cover-"
+
         /** What a Kobo's copy is kept under: its serial number (or, failing that, its drive's number). */
         fun keyOf(info: KoboDeviceInfo): String =
             (info.version?.serial?.takeIf { it.isNotBlank() } ?: info.volumeUuid ?: "kobo").replace(Regex("[^A-Za-z0-9_-]"), "_").take(64).ifEmpty { "kobo" }

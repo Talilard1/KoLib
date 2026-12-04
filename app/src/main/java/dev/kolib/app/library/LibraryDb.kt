@@ -44,7 +44,8 @@ class LibraryDb(context: Context, name: String? = "library.db") : SQLiteOpenHelp
                 kobo_collections TEXT,
                 cover_as_is INTEGER NOT NULL DEFAULT 0,
                 source_format TEXT,
-                edited_at INTEGER
+                edited_at INTEGER,
+                kobo_at INTEGER
             )"""
         )
         db.execSQL("CREATE INDEX books_kobo_path ON books(kobo_path)")
@@ -67,6 +68,11 @@ class LibraryDb(context: Context, name: String? = "library.db") : SQLiteOpenHelp
         }
         if (oldVersion < 6) {
             db.execSQL("ALTER TABLE books ADD COLUMN edited_at INTEGER")
+        }
+        if (oldVersion < 7) {
+            db.execSQL("ALTER TABLE books ADD COLUMN kobo_at INTEGER")
+            // Books already on the Kobo: known since they were sent (or added).
+            db.execSQL("UPDATE books SET kobo_at = COALESCE(sent_at, added_at) WHERE kobo_path IS NOT NULL")
         }
     }
 
@@ -136,6 +142,7 @@ class LibraryDb(context: Context, name: String? = "library.db") : SQLiteOpenHelp
         put("cover_as_is", if (coverAsIs) 1 else 0)
         put("source_format", sourceFormat)
         put("edited_at", editedAt)
+        put("kobo_at", koboAt)
     }
 
     private fun Cursor.toBook(): LibraryBook {
@@ -182,10 +189,11 @@ class LibraryDb(context: Context, name: String? = "library.db") : SQLiteOpenHelp
             coverAsIs = (lng("cover_as_is") ?: 0) != 0L,
             sourceFormat = str("source_format"),
             editedAt = lng("edited_at"),
+            koboAt = lng("kobo_at"),
         )
     }
 
     private companion object {
-        const val VERSION = 6
+        const val VERSION = 7
     }
 }

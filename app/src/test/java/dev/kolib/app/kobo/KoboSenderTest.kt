@@ -138,7 +138,8 @@ class KoboSenderTest {
     private fun sentAndTakenIn(file: File, meta: BookMetadata, started: Boolean = true): Pair<SendOutcome.Sent, KoboSession> = runBlocking {
         val first = sender.send(reconnect(), meta.title, meta, null, file, SendFormat.KEPUB, CoverFitting.BLUR) as SendOutcome.Sent
         assertNull("a new book has no record to keep", first.keptRecord)
-        assertFalse(first.koboStartsAfresh)
+        // The Kobo has no record of it: its collections are compared afresh.
+        assertTrue(first.koboStartsAfresh)
         koboTakesIn(first.path, meta.title, started)
         first to reconnect()
     }

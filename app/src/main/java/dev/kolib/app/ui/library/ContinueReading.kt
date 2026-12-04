@@ -16,6 +16,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -29,8 +36,8 @@ import dev.kolib.app.ui.components.LibraryCover
 /** How much of a wide screen the place beside a shelf takes, for a book's details or a series. */
 internal const val SIDE_SHARE = 0.41f
 
-/** The books started but not finished in KoLib's reader, the last read first. */
-internal fun beingRead(books: List<LibraryBook>, here: (LibraryBook) -> ReadHere?, most: Int = 12): List<LibraryBook> =
+/** The books started but not finished in KoLib's reader, the last read first: every one, the row scrolls through them. */
+internal fun beingRead(books: List<LibraryBook>, here: (LibraryBook) -> ReadHere?, most: Int = Int.MAX_VALUE): List<LibraryBook> =
     books.mapNotNull { b -> here(b)?.takeIf { it.started && it.percent < 100 }?.let { b to it.at } }
         .sortedByDescending { it.second }
         .take(most)
@@ -61,7 +68,18 @@ internal fun ContinueReadingRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = sidePadding, top = 8.dp, bottom = 8.dp),
         )
-        LazyRow(contentPadding = PaddingValues(horizontal = sidePadding), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // A swipe along the row scrolls it, and stops at its ends: it never carries on into the tab beside this one. One
+        // with room for all its books doesn't scroll, and a swipe along it (all the way across) goes nowhere either.
+        val keepToRow = androidx.compose.runtime.remember { KeepSidewaysToRow() }
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = sidePadding),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .pointerInput(Unit) { detectHorizontalDragGestures { change, _ -> change.consume() } }
+                .nestedScroll(keepToRow)
+                .testTag("continue-row"),
+        ) {
             items(books, key = { it.id }) { book ->
                 Column(
                     Modifier
@@ -93,4 +111,11 @@ internal fun ContinueRowKeepsTop(shown: Boolean, grid: androidx.compose.foundati
         if (grid.firstVisibleItemIndex <= 1 && grid.firstVisibleItemScrollOffset == 0) grid.scrollToItem(0)
         if (list.firstVisibleItemIndex <= 1 && list.firstVisibleItemScrollOffset == 0) list.scrollToItem(0)
     }
+}
+
+/** Keeps sideways scrolling to the row it's on: what's left of a swipe or a fling at its ends goes no further. */
+private class KeepSidewaysToRow : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset = Offset(available.x, 0f)
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity = Velocity(available.x, 0f)
 }

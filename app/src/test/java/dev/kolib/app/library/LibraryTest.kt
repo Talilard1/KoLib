@@ -599,9 +599,24 @@ ${names.joinToString("\n") { "    <itemref idref=\"$it\"/>" }}
                 """INSERT INTO books (id, title, authors, tags, collections, file_size, has_cover, cover_version, added_at, modified_at, source, kobo_collections)
                    VALUES ('b1', 'Old Book', '["A. Author"]', '[]', '["Classics"]', 10, 0, 1, 1, 1, 'FILE', '["Classics"]')"""
             )
+            // On the Kobo: one sent, one found there.
+            db.execSQL(
+                """INSERT INTO books (id, title, authors, tags, collections, file_size, has_cover, cover_version, added_at, modified_at, source, kobo_path, sent_at)
+                   VALUES ('b2', 'Sent Book', '[]', '[]', '[]', 10, 0, 1, 2, 2, 'FILE', 'kobolib/Sent Book.kepub.epub', 7)"""
+            )
+            db.execSQL(
+                """INSERT INTO books (id, title, authors, tags, collections, file_size, has_cover, cover_version, added_at, modified_at, source, kobo_path)
+                   VALUES ('b3', 'Found Book', '[]', '[]', '[]', 10, 0, 1, 3, 3, 'KOBO', 'Found Book.epub')"""
+            )
             db.version = 3
         }
         val db = LibraryDb(context, dbName)
+        // When each book's place on the Kobo was learnt: when it was sent, or else when it came into the library.
+        val all = db.all().associateBy { it.id }
+        assertEquals(7L, all["b2"]!!.koboAt)
+        assertEquals(3L, all["b3"]!!.koboAt)
+        assertNull(all["b1"]!!.koboAt)
+        db.delete(all.keys - "b1")
         val old = db.all().single()
         assertEquals("Old Book", old.title)
         assertEquals(listOf("Classics"), old.collections)

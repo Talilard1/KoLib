@@ -337,7 +337,7 @@ fun DevicesContent(view: DevicesView, actions: DevicesActions, onEject: (() -> U
             SectionCard(tr("Settings"), Modifier.tourPlace("devices-settings")) {
                 SwitchLine(
                     tr("Sync automatically"),
-                    tr("Books on both devices get your latest place, bookmarks, highlights and edits."),
+                    tr("Books on both devices get your latest place, bookmarks, highlights and edits. Your reading stats and what's on your Kobo come across too."),
                     view.settings.keepPlacesInStep, actions.syncAutomatically,
                 )
                 Spacer(Modifier.height(10.dp))

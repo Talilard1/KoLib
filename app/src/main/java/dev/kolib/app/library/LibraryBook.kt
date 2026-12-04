@@ -47,8 +47,13 @@ data class LibraryBook(
      * out of date): its collections, a comic's series, or what was taken from the Kobo's collections. Null if never.
      */
     val editedAt: Long? = null,
+    /**
+     * When this device last learnt where the book is on the Kobo ([koboPath], [sentAt], [koboCollections]): sent, found
+     * gone, or its collections agreed with the Kobo. The user's devices take each other's later news of it.
+     */
+    val koboAt: Long? = null,
 ) {
-    /** When anything about the book that goes to the user's other devices last changed: its file, or its details. */
+    /** When the book or its details last changed, for the user's other devices: its file, or details kept beside it. */
     val syncVersion: Long get() = maxOf(modifiedAt, editedAt ?: 0L)
 
     /** Added as a PDF, which is kept to read and send as it is. */

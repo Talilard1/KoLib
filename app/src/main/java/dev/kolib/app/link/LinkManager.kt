@@ -63,6 +63,21 @@ interface LinkHost {
     /** Puts books (by this device's ids) at places put together with another device's. */
     suspend fun applyPlaces(places: List<BookPlace>)
 
+    /** The reading stats of this device ([me], called [name]) and what it has of the user's other devices'. */
+    suspend fun sharedReading(me: String, name: String): JSONObject = JSONObject()
+
+    /** Takes the reading stats another device shared (as [sharedReading] makes them): true if any were later. */
+    suspend fun takeReading(shared: JSONObject, me: String): Boolean = false
+
+    /** What's kept here of each Kobo: its key, when the copy was made ("at"), and the covers kept with it. */
+    suspend fun koboCopies(): JSONArray = JSONArray()
+
+    /** The copy kept of Kobo [key], to send: none without the covers in [theirCovers]. Null if there isn't one. */
+    suspend fun koboCopy(key: String, theirCovers: Set<String>): OutgoingRecord? = null
+
+    /** Takes a Kobo's copy from another device: [head] says which, and its files came into [files]. */
+    suspend fun takeKoboCopy(head: JSONObject, files: File) {}
+
     /** A folder for what's coming in, before it's taken in. */
     fun scratch(): File
 
@@ -71,10 +86,11 @@ interface LinkHost {
 }
 
 /**
- * When a book was last changed: [file], its file (its details, text or cover, which go in it); [any], anything about it
- * that goes to the user's other devices (its file, or details kept beside it, like its collections).
+ * When a book was last changed: [file], its file (its details, text or cover, which go in it); [any], it or its details
+ * (its file, or details kept beside it, like its collections); [kobo], when its device last learnt where it is on the
+ * Kobo (0 if never).
  */
-data class BookVersion(val file: Long, val any: Long)
+data class BookVersion(val file: Long, val any: Long, val kobo: Long = 0)
 
 /** What's done with a book another device offers (see [LinkHost.wantBook]). */
 enum class BookWanted { FILES, DETAILS, NOTHING }
@@ -82,12 +98,12 @@ enum class BookWanted { FILES, DETAILS, NOTHING }
 /** When each book was last changed, as two devices tell each other, and which of them has the later of each. */
 internal object BookVersions {
     fun toJson(v: Map<String, BookVersion>): JSONArray =
-        JSONArray().apply { v.forEach { (id, at) -> put(JSONObject().put("id", id).put("at", at.file).put("any", at.any)) } }
+        JSONArray().apply { v.forEach { (id, at) -> put(JSONObject().put("id", id).put("at", at.file).put("any", at.any).put("ko", at.kobo)) } }
 
     fun from(a: JSONArray?): Map<String, BookVersion> =
         (0 until (a?.length() ?: 0)).mapNotNull { a!!.optJSONObject(it) }.filter { it.optString("id").isNotEmpty() }.associate {
             val file = it.optLong("at")
-            it.getString("id") to BookVersion(file, maxOf(file, it.optLong("any")))
+            it.getString("id") to BookVersion(file, maxOf(file, it.optLong("any")), it.optLong("ko"))
         }
 
     fun strings(a: JSONArray?): List<String> = (0 until (a?.length() ?: 0)).mapNotNull { a!!.optString(it).takeIf { s -> s.isNotEmpty() } }
@@ -103,9 +119,29 @@ internal object BookVersions {
         val give = ArrayList<String>()
         for ((id, there) in theirs) {
             val here = mine[id] ?: continue
-            if (there.file > here.file || there.any > here.any) take += id
-            if (here.file > there.file || here.any > there.any) give += id
+            if (there.file > here.file || there.any > here.any || there.kobo > here.kobo) take += id
+            if (here.file > there.file || here.any > there.any || here.kobo > there.kobo) give += id
         }
+        return take to give
+    }
+}
+
+/** Something other than a book to send another device (a Kobo's copy): [head], and its files, each with its name. */
+class OutgoingRecord(val head: JSONObject, val files: List<Pair<String, ByteArray>>)
+
+/** The Kobo copies two devices have: by key, when each was made and the covers with it. */
+internal object KoboCopies {
+    data class Copy(val at: Long, val covers: Set<String>)
+
+    fun from(a: JSONArray?): Map<String, Copy> =
+        (0 until (a?.length() ?: 0)).mapNotNull { a!!.optJSONObject(it) }.filter { it.optString("key").isNotEmpty() }.associate { o ->
+            o.getString("key") to Copy(o.optLong("at"), BookVersions.strings(o.optJSONArray("covers")).toSet())
+        }
+
+    /** The keys of the copies made later on the other device (to take) and later on this one (to send). */
+    fun newer(mine: Map<String, Copy>, theirs: Map<String, Copy>): Pair<List<String>, List<String>> {
+        val take = theirs.filter { (k, c) -> c.at > (mine[k]?.at ?: 0L) }.keys.toList()
+        val give = mine.filter { (k, c) -> c.at > (theirs[k]?.at ?: 0L) }.keys.toList()
         return take to give
     }
 }
@@ -913,13 +949,32 @@ class LinkManager(
             val has = (asked.keys + theirs.map { it.id }).filter { it in versions } + BookPlace.matched(mine, theirs)
             reply.put("has", JSONArray(has.distinct()))
         }
+        // The reading stats, and what each device knows of the Kobo (KoLib 3.6.1 on): the later of each.
+        val extras = request.optBoolean("extras")
+        var copiesToGive = emptyList<String>()
+        var theirCopies = emptyMap<String, KoboCopies.Copy>()
+        if (extras) {
+            request.optJSONObject("logs")?.let { host.takeReading(it, identity.id) }
+            val myCopies = host.koboCopies()
+            theirCopies = KoboCopies.from(request.optJSONArray("kobos"))
+            val (take, give) = KoboCopies.newer(KoboCopies.from(myCopies), theirCopies)
+            copiesToGive = give
+            reply.put("extras", true).put("logs", host.sharedReading(identity.id, deviceName())).put("kobos", myCopies).put("koboWant", JSONArray(take))
+        }
         s.channel.sendJson(reply)
         val got = takeBooks(s, s.channel.receiveJson().optInt("count"))
         // Made now, after what came in: a book changed on both goes as it is with the other's changes taken.
         val outgoing = theyWant.mapNotNull { host.outgoingBook(it) }
         s.channel.sendJson(JSONObject().put("count", outgoing.size))
         val (sent, noSpace) = pushBooks(s, outgoing)
-        if (forMe.isNotEmpty() || anyBookChanged(got, sent)) _messages.tryEmit(syncMessage(s.peerName, got, sent, noSpace))
+        var copies = 0
+        if (extras) {
+            copies += takeRecords(s) { head, files -> host.takeKoboCopy(head, files) }
+            val records = copiesToGive.mapNotNull { host.koboCopy(it, theirCopies[it]?.covers.orEmpty()) }
+            pushRecords(s, records)
+            copies += records.size
+        }
+        if (forMe.isNotEmpty() || anyBookChanged(got, sent) || copies > 0) _messages.tryEmit(syncMessage(s.peerName, got, sent, noSpace))
     }
 
     // ---- sending ------------------------------------------------------------------------------------------
@@ -1010,6 +1065,43 @@ class LinkManager(
         return counts to noSpace
     }
 
+    /** Sends [records] to the other end of [s] (which takes them with [takeRecords]): how many, then each one's head and files. */
+    private fun pushRecords(s: LinkSession, records: List<OutgoingRecord>) {
+        s.channel.sendJson(JSONObject().put("count", records.size))
+        for (r in records) {
+            s.channel.sendJson(JSONObject(r.head.toString()).put("files", JSONArray().apply {
+                r.files.forEach { (name, bytes) -> put(JSONObject().put("name", name).put("size", bytes.size)) }
+            }))
+            r.files.forEach { (_, bytes) -> s.channel.sendStream(java.io.ByteArrayInputStream(bytes), bytes.size.toLong()) }
+        }
+    }
+
+    /** Takes what [pushRecords] sends, giving [take] each one's head and the folder its files came into. How many came. */
+    private suspend fun takeRecords(s: LinkSession, take: suspend (JSONObject, File) -> Unit): Int {
+        val count = s.channel.receiveJson().optInt("count")
+        var n = 0
+        repeat(count) {
+            val head = s.channel.receiveJson()
+            val files = head.optJSONArray("files") ?: JSONArray()
+            val dir = File(host.scratch(), "rec-" + System.nanoTime()).apply { mkdirs() }
+            try {
+                for (i in 0 until files.length()) {
+                    val f = files.getJSONObject(i)
+                    File(dir, safeName(f.getString("name"))).outputStream().buffered().use { out -> s.channel.receiveStream(out, f.getLong("size")) }
+                }
+                try {
+                    take(head, dir)
+                    n++
+                } catch (e: Exception) {
+                    AppLog.w("Link", "Couldn't take what came from ${s.peerName}", e)
+                }
+            } finally {
+                dir.deleteRecursively()
+            }
+        }
+        return n
+    }
+
     /**
      * Syncs the books this device and [device] both have: each goes to the later of the places it was left at (with
      * the bookmarks and highlights of both), and to its later version, details, text, cover and all, with what's kept
@@ -1026,6 +1118,24 @@ class LinkManager(
      */
     fun syncBook(id: String): Boolean = withPaired { device -> launchSend(device, syncing = true) { sync(device, quiet = false, only = listOf(id)) } }
 
+    /**
+     * Syncs, quietly, with the paired devices on the network now, when syncing by itself is on: after the Kobo has been
+     * worked with (books sent, reading synced), so they have what this device has just learnt.
+     */
+    fun syncNearby() {
+        if (!store.settings.value.keepPlacesInStep) return
+        val near = _nearby.value.map { it.id }.toSet()
+        for (d in paired.value.filter { it.id in near }) {
+            scope.launch(Dispatchers.IO) {
+                try {
+                    sync(d, quiet = true, orAfter = true)
+                } catch (e: Exception) {
+                    AppLog.w("Link", "Couldn't sync with ${d.name}", e)
+                }
+            }
+        }
+    }
+
     private fun withPaired(each: (PairedDevice) -> Unit): Boolean {
         val all = paired.value
         if (all.isEmpty()) return false
@@ -1037,10 +1147,13 @@ class LinkManager(
     /** Devices being synced with now (by their ids): a sync asked for while one runs (found, say, and asked) isn't run too. */
     private val syncingWith: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
 
-    /** [only]: just these books (by id); otherwise every book both have. */
-    private suspend fun sync(device: PairedDevice, quiet: Boolean, only: List<String>? = null) {
+    /** Devices to sync with again once the sync with them now is done: something's been learnt since it began. */
+    private val syncAgain: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
+
+    /** [only]: just these books (by id); otherwise every book both have. [orAfter]: while one runs, another after it. */
+    private suspend fun sync(device: PairedDevice, quiet: Boolean, only: List<String>? = null, orAfter: Boolean = false) {
         if (!syncingWith.add(device.id)) {
-            if (!quiet) _messages.tryEmit(tr("Already syncing with {0}.", device.name))
+            if (orAfter) syncAgain.add(device.id) else if (!quiet) _messages.tryEmit(tr("Already syncing with {0}.", device.name))
             return
         }
         try {
@@ -1048,15 +1161,20 @@ class LinkManager(
         } finally {
             syncingWith.remove(device.id)
         }
+        if (syncAgain.remove(device.id)) sync(device, quiet = true)
     }
 
     private suspend fun syncWith(device: PairedDevice, quiet: Boolean, only: List<String>?) {
         val placesOut = host.places().let { all -> if (only == null) all else all.filter { it.id in only } }
         val versions = host.versions().let { all -> if (only == null) all else all.filterKeys { it in only } }
+        // Syncing every book, the reading stats and what each knows of the Kobo go too.
+        val extras = only == null
+        val myCopies = if (extras) host.koboCopies() else JSONArray()
         val older = connect(device).use { s ->
             s.channel.sendJson(
                 request("sync").put("places", JSONArray().apply { placesOut.forEach { put(it.toJson()) } }).put("books", BookVersions.toJson(versions))
                     .apply { if (only != null) put("only", true) }
+                    .apply { if (extras) put("extras", true).put("logs", host.sharedReading(identity.id, deviceName())).put("kobos", myCopies) }
             )
             val reply = s.channel.receiveJson()
             // KoLib before 3.6.1 on the other device: it knows places only.
@@ -1064,15 +1182,26 @@ class LinkManager(
             check(reply)
             val back = reply.getJSONArray("places").let { a -> (0 until a.length()).mapNotNull { BookPlace.from(a.getJSONObject(it)) } }
             if (back.isNotEmpty()) host.applyPlaces(back)
+            // (A device with the first 3.6.1 doesn't send stats or copies: then neither does this.)
+            val theirExtras = extras && reply.optBoolean("extras")
+            if (theirExtras) reply.optJSONObject("logs")?.let { host.takeReading(it, identity.id) }
             val outgoing = BookVersions.strings(reply.optJSONArray("want")).filter { it in versions }.mapNotNull { host.outgoingBook(it) }
             s.channel.sendJson(JSONObject().put("count", outgoing.size))
             val (sent, noSpace) = pushBooks(s, outgoing)
             val got = takeBooks(s, s.channel.receiveJson().optInt("count"))
+            var copies = 0
+            if (theirExtras) {
+                val theirCopies = KoboCopies.from(reply.optJSONArray("kobos"))
+                val records = BookVersions.strings(reply.optJSONArray("koboWant")).mapNotNull { host.koboCopy(it, theirCopies[it]?.covers.orEmpty()) }
+                pushRecords(s, records)
+                copies += records.size
+                copies += takeRecords(s) { head, files -> host.takeKoboCopy(head, files) }
+            }
             // A book synced from its page that the other device hasn't got: it's sent from there, with To device.
             val missing = reply.optJSONArray("has")?.let { has -> only.orEmpty() - BookVersions.strings(has).toSet() }.orEmpty()
             when {
                 missing.size == 1 && only?.size == 1 -> _messages.tryEmit(tr("This book isn't on {0}. To send it, use Send to device.", device.name))
-                !quiet || back.isNotEmpty() || anyBookChanged(got, sent) -> _messages.tryEmit(syncMessage(device.name, got, sent, noSpace))
+                !quiet || back.isNotEmpty() || anyBookChanged(got, sent) || copies > 0 -> _messages.tryEmit(syncMessage(device.name, got, sent, noSpace))
             }
             false
         }

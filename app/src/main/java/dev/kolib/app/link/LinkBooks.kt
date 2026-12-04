@@ -26,11 +26,16 @@ internal object LinkBooks {
         .putOpt("koboCollections", b.koboCollections?.let { JSONArray(it) })
         .put("coverAsIs", b.coverAsIs)
         .putOpt("sourceFormat", b.sourceFormat)
-        // Always there (null if never), so the other device knows this one says when details changed (KoLib 3.6.1 on).
+        // Always there (null if never), so the other device knows this one says when details changed (KoLib 3.6.1 on),
+        // and when it learnt where the book is on the Kobo.
         .put("editedAt", b.editedAt ?: JSONObject.NULL)
+        .put("koboAt", b.koboAt ?: JSONObject.NULL)
 
     /** Whether a record came from KoLib that says when its details changed (3.6.1 on), see [toJson]. */
     fun saysWhenEdited(o: JSONObject): Boolean = o.has("editedAt")
+
+    /** Whether a record says when its device learnt where the book is on the Kobo, see [toJson]. */
+    fun saysWhenOnKobo(o: JSONObject): Boolean = o.has("koboAt")
 
     fun from(o: JSONObject): LibraryBook? = runCatching {
         val id = o.getString("id")
@@ -54,6 +59,7 @@ internal object LinkBooks {
             coverAsIs = o.optBoolean("coverAsIs"),
             sourceFormat = text(o, "sourceFormat"),
             editedAt = o.optLong("editedAt").takeIf { o.has("editedAt") && !o.isNull("editedAt") },
+            koboAt = o.optLong("koboAt").takeIf { o.has("koboAt") && !o.isNull("koboAt") },
         )
     }.getOrNull()
 

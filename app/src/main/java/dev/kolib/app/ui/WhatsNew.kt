@@ -16,6 +16,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Usb
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.EditNote
@@ -82,6 +84,14 @@ object WhatsNew {
                 tr("Syncing with your other devices now brings over your latest edits to a book's details, collections, text and cover, as well as where you were. The original text and cover, and a scan's pages, come too, so you can still go back to them."),
             ),
             Note(Icons.Outlined.Devices, tr("Sync one book"), tr("Tap a book in the library, then Sync, to sync just that book with your other devices.")),
+            Note(
+                Icons.Outlined.BarChart, tr("Your Kobo and reading stats too"),
+                tr("Sync also brings over which books are on your Kobo, what was on the Kobo when it was last plugged in, and your reading stats from every device, added together."),
+            ),
+            Note(
+                Icons.Outlined.Usb, tr("Syncs after you use your Kobo"),
+                tr("When you send books to your Kobo or plug it in, KoLib syncs with your other devices nearby. One that isn't nearby catches up the next time they sync, from whichever saw the Kobo last."),
+            ),
         )
         "3.6" -> listOf(
             Note(Icons.Outlined.Speed, tr("A quicker AI"), tr("Choose what runs it: the processor or the graphics chip. Test the speed in AI settings, and Automatic uses the quicker. Coming back to a chat, it picks up where it left off straight away.")),

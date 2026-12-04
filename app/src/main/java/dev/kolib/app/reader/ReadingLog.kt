@@ -56,39 +56,53 @@ data class BookReading(
     )
 }
 
+/** The reading done on one of the user's other devices, as it last sent it: what it's called, and when it last read. */
+data class DeviceReading(val name: String, val changedAt: Long, val books: Map<String, BookReading>)
+
 /**
  * The reading done in the app's own readers, book by book: how long, in how many sittings, how many pages and
  * words. Kept in one small file, and kept for a book after it's removed from the library, so the totals stay.
+ * The reading done on the user's other devices is kept beside it, each device's as it last sent it, and [books] adds
+ * them all up.
  */
 class ReadingLog(private val file: File, private val io: Executor = Executors.newSingleThreadExecutor()) {
+    /** This device's own reading. */
+    private val own = MutableStateFlow<Map<String, BookReading>>(emptyMap())
+    /** The other devices' reading, by device. */
+    @Volatile
+    private var others: Map<String, DeviceReading> = emptyMap()
+    private val othersFile get() = File(file.parentFile, file.name.removeSuffix(".json") + "-devices.json")
     private val _books = MutableStateFlow<Map<String, BookReading>>(emptyMap())
+
+    /** The reading done in KoLib on this device and the user's others, book by book. */
     val books: StateFlow<Map<String, BookReading>> = _books.asStateFlow()
+
+    /** When this device's own reading last changed. */
+    @Volatile
+    var changedAt: Long = 0
+        private set
 
     /** Reads what's been kept. */
     fun load() {
         try {
-            if (!file.exists()) return
-            val o = JSONObject(file.readText()).optJSONObject("books") ?: return
-            val found = HashMap<String, BookReading>()
-            for (id in o.keys()) {
-                val b = o.optJSONObject(id) ?: continue
-                val days = b.optJSONObject("days")
-                found[id] = BookReading(
-                    title = b.optString("title"),
-                    seconds = b.optLong("seconds"),
-                    sessions = b.optInt("sessions"),
-                    pages = b.optInt("pages"),
-                    words = b.optLong("words"),
-                    wordSeconds = b.optLong("wordSeconds"),
-                    days = days?.keys()?.asSequence()?.associateWith { days.optInt(it) }.orEmpty(),
-                    firstAt = b.optLong("firstAt"),
-                    lastAt = b.optLong("lastAt"),
-                )
+            if (file.exists()) {
+                val o = JSONObject(file.readText())
+                val found = booksFrom(o.optJSONObject("books"))
+                changedAt = o.optLong("changedAt").takeIf { it > 0 } ?: file.lastModified()
+                own.update { now -> found + now }
             }
-            _books.update { now -> found + now }
+            if (othersFile.exists()) others = devicesFrom(JSONObject(othersFile.readText()))
         } catch (e: Exception) {
             AppLog.w("Reader", "The reading stats couldn't be read", e)
         }
+        combine()
+    }
+
+    /** [books]: this device's reading, with the others' added. */
+    private fun combine() {
+        val all = HashMap(own.value)
+        for (d in others.values) for ((id, b) in d.books) all[id] = all[id]?.let { it + b } ?: b
+        _books.value = all
     }
 
     /**
@@ -99,7 +113,8 @@ class ReadingLog(private val file: File, private val io: Executor = Executors.ne
         if (seconds <= 0 && pages <= 0 && !session) return
         // (LocalDate.ofInstant is Android 14's; this works from 10, as KoLib does.)
         val day = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate().toString()
-        _books.update { all ->
+        changedAt = maxOf(now, changedAt + 1)
+        own.update { all ->
             val was = all[id] ?: BookReading(firstAt = now)
             var days = was.days + (day to (was.days[day] ?: 0) + seconds)
             if (days.size > DAYS_KEPT) days = days.toSortedMap().entries.toList().takeLast(DAYS_KEPT).associate { it.key to it.value }
@@ -115,6 +130,7 @@ class ReadingLog(private val file: File, private val io: Executor = Executors.ne
                 lastAt = now,
             ))
         }
+        combine()
     }
 
     /** Everything read, in every book, added up. */
@@ -125,38 +141,115 @@ class ReadingLog(private val file: File, private val io: Executor = Executors.ne
 
     /** Keeps the log, in the background. */
     fun save() {
-        val all = _books.value
-        io.execute { write(all) }
+        val all = own.value
+        val at = changedAt
+        io.execute { write(all, at) }
     }
 
     /** Keeps the log now. */
-    fun saveNow() = write(_books.value)
+    fun saveNow() = write(own.value, changedAt)
 
-    private fun write(all: Map<String, BookReading>) {
+    private fun write(all: Map<String, BookReading>, at: Long) {
         try {
-            val books = JSONObject()
-            for ((id, b) in all) {
-                books.put(id, JSONObject().apply {
-                    put("title", b.title)
-                    put("seconds", b.seconds)
-                    put("sessions", b.sessions)
-                    put("pages", b.pages)
-                    put("words", b.words)
-                    put("wordSeconds", b.wordSeconds)
-                    put("days", JSONObject().apply { b.days.forEach { (d, s) -> put(d, s) } })
-                    put("firstAt", b.firstAt)
-                    put("lastAt", b.lastAt)
-                })
-            }
-            file.parentFile?.mkdirs()
-            val tmp = File(file.path + ".part")
-            tmp.writeText(JSONObject().put("books", books).toString())
-            if (!tmp.renameTo(file)) {
-                file.delete()
-                tmp.renameTo(file)
-            }
+            replace(file, JSONObject().put("books", booksJson(all)).put("changedAt", at).toString())
         } catch (e: Exception) {
             AppLog.w("Reader", "The reading stats couldn't be saved", e)
+        }
+    }
+
+    // ---- the user's other devices --------------------------------------------------------------------------------
+
+    /**
+     * This device's reading and what it has of the user's other devices', for another device: by device id, each with
+     * what it's called, when it last changed, and its books. [me] and [name]: this device.
+     */
+    fun shared(me: String, name: String): JSONObject {
+        val o = JSONObject()
+        for ((id, d) in others) if (id != me) o.put(id, deviceJson(d))
+        o.put(me, deviceJson(DeviceReading(name, changedAt, own.value)))
+        return o
+    }
+
+    /**
+     * Takes the reading of the user's other devices from [o] (as [shared] makes it): each device's, where it's later
+     * than what's here. This device's own ([me]) is never taken. True if any was.
+     */
+    fun takeShared(o: JSONObject, me: String): Boolean {
+        val came = runCatching { devicesFrom(o) }.getOrElse {
+            AppLog.w("Reader", "The reading stats from another device couldn't be read", it)
+            return false
+        }
+        val newer = came.filter { (id, d) -> id != me && d.changedAt > (others[id]?.changedAt ?: 0L) }
+        if (newer.isEmpty()) return false
+        others = others + newer
+        combine()
+        val all = others
+        io.execute {
+            try {
+                replace(othersFile, JSONObject().apply { all.forEach { (id, d) -> put(id, deviceJson(d)) } }.toString())
+            } catch (e: Exception) {
+                AppLog.w("Reader", "The reading stats from other devices couldn't be saved", e)
+            }
+        }
+        return true
+    }
+
+    /** The other devices' reading, as last sent (for tests). */
+    internal fun othersNow(): Map<String, DeviceReading> = others
+
+    private fun deviceJson(d: DeviceReading) = JSONObject().put("name", d.name).put("changedAt", d.changedAt).put("books", booksJson(d.books))
+
+    private fun devicesFrom(o: JSONObject): Map<String, DeviceReading> = o.keys().asSequence().mapNotNull { id ->
+        val d = o.optJSONObject(id) ?: return@mapNotNull null
+        id to DeviceReading(d.optString("name"), d.optLong("changedAt"), booksFrom(d.optJSONObject("books")))
+    }.toMap()
+
+    private fun booksJson(all: Map<String, BookReading>): JSONObject {
+        val books = JSONObject()
+        for ((id, b) in all) {
+            books.put(id, JSONObject().apply {
+                put("title", b.title)
+                put("seconds", b.seconds)
+                put("sessions", b.sessions)
+                put("pages", b.pages)
+                put("words", b.words)
+                put("wordSeconds", b.wordSeconds)
+                put("days", JSONObject().apply { b.days.forEach { (d, s) -> put(d, s) } })
+                put("firstAt", b.firstAt)
+                put("lastAt", b.lastAt)
+            })
+        }
+        return books
+    }
+
+    private fun booksFrom(o: JSONObject?): Map<String, BookReading> {
+        if (o == null) return emptyMap()
+        val found = HashMap<String, BookReading>()
+        for (id in o.keys()) {
+            val b = o.optJSONObject(id) ?: continue
+            val days = b.optJSONObject("days")
+            found[id] = BookReading(
+                title = b.optString("title"),
+                seconds = b.optLong("seconds"),
+                sessions = b.optInt("sessions"),
+                pages = b.optInt("pages"),
+                words = b.optLong("words"),
+                wordSeconds = b.optLong("wordSeconds"),
+                days = days?.keys()?.asSequence()?.associateWith { days.optInt(it) }.orEmpty(),
+                firstAt = b.optLong("firstAt"),
+                lastAt = b.optLong("lastAt"),
+            )
+        }
+        return found
+    }
+
+    private fun replace(target: File, text: String) {
+        target.parentFile?.mkdirs()
+        val tmp = File(target.path + ".part")
+        tmp.writeText(text)
+        if (!tmp.renameTo(target)) {
+            target.delete()
+            tmp.renameTo(target)
         }
     }
 

@@ -214,6 +214,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
                     words = words,
                     // Taken from the Kobo, so both sides agree on them to start with.
                     koboCollections = if (koboPath != null) collections.distinctBy { it.lowercase() } else null,
+                    koboAt = if (koboPath != null) now else null,
                     sourceFormat = origin?.second,
                 )
                 db.upsert(book)
@@ -478,7 +479,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
      * scan's pages and what was recognised of them, sent as "ocr-" files). Where it was left reading isn't changed here.
      * Returns the book, and whether it was added (not updated).
      */
-    suspend fun takeFromDevice(incoming: LibraryBook, files: File): Pair<LibraryBook, Boolean> = withContext(Dispatchers.IO) {
+    suspend fun takeFromDevice(incoming: LibraryBook, files: File, saysWhenOnKobo: Boolean = false): Pair<LibraryBook, Boolean> = withContext(Dispatchers.IO) {
         val epub = File(files, "book.epub")
         if (!epub.isFile || epub.length() == 0L) throw IOException(tr("The book's file didn't arrive."))
         try {
@@ -518,6 +519,8 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
             if (!scanStandIn(incoming.id).exists()) ocrStore(incoming.id).applied = null
             // Collections changed here later than anything in the book that came are kept (it gets them in turn).
             val keepCollections = here != null && (here.editedAt ?: 0L) > incoming.syncVersion
+            // Where it is on the Kobo: whichever device learnt of it last (before 3.6.1, what either knew).
+            val theirKobo = here == null || (saysWhenOnKobo && (incoming.koboAt ?: 0L) > (here.koboAt ?: 0L))
             val book = incoming.copy(
                 fileSize = epubFile(incoming.id).length(),
                 hasCover = coverFile(incoming.id).exists(),
@@ -526,10 +529,22 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
                 collections = if (keepCollections) here!!.collections else incoming.collections.distinctBy { it.lowercase() },
                 editedAt = if (keepCollections) here!!.editedAt else incoming.editedAt,
                 addedAt = here?.addedAt ?: incoming.addedAt,
-                // Both devices send to the same Kobo: what this one knows of it is kept, and what the other knows added.
-                koboPath = here?.koboPath ?: incoming.koboPath,
-                sentAt = listOfNotNull(here?.sentAt, incoming.sentAt).maxOrNull(),
-                koboCollections = here?.koboCollections ?: incoming.koboCollections,
+                koboPath = when {
+                    theirKobo -> incoming.koboPath
+                    saysWhenOnKobo -> here!!.koboPath
+                    else -> here!!.koboPath ?: incoming.koboPath
+                },
+                sentAt = when {
+                    theirKobo -> incoming.sentAt
+                    saysWhenOnKobo -> here!!.sentAt
+                    else -> listOfNotNull(here!!.sentAt, incoming.sentAt).maxOrNull()
+                },
+                koboCollections = when {
+                    theirKobo -> incoming.koboCollections
+                    saysWhenOnKobo -> here!!.koboCollections
+                    else -> here!!.koboCollections ?: incoming.koboCollections
+                },
+                koboAt = if (theirKobo) incoming.koboAt else here!!.koboAt,
             )
             db.upsert(book)
             _books.update { list -> if (here != null) list.map { if (it.id == book.id) book else it } else list + book }
@@ -539,39 +554,48 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
     }
 
     /**
-     * Takes the details of a book sent from another device when its file is the same version as this one's (or older):
-     * details changed there later than anything here. [saysWhen]: the other device says when its details changed
-     * (KoLib 3.6.1 on); before that, the same version's collections are taken. Its file is only written to for details
-     * kept in it that changed without the file changing (a comic's series). True if anything changed.
+     * Takes what's newer in the record of a book sent from another device whose file is the same version as this one's
+     * (or older): details changed there later than anything here, and where it is on the Kobo, if that device learnt of
+     * it later. [saysWhen]: the other device says when its details changed (KoLib 3.6.1 on); before that, the same
+     * version's collections are taken. The file is only written to for details kept in it that changed without the
+     * file changing (a comic's series). True if anything changed.
      */
-    suspend fun takeDetailsFromDevice(incoming: LibraryBook, saysWhen: Boolean): Boolean = withContext(Dispatchers.IO) {
+    suspend fun takeRecordFromDevice(incoming: LibraryBook, saysWhen: Boolean): Boolean = withContext(Dispatchers.IO) {
         lock.withLock {
             val here = book(incoming.id) ?: return@withLock false
             val collections = incoming.collections.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
             val sameCollections = collections.map { it.lowercase() }.toSet() == here.collections.map { it.lowercase() }.toSet()
+            var updated = here
+            var changed = false
             if (!saysWhen) {
                 // (Not over collections changed here since the file last changed: those are later.)
-                if (incoming.modifiedAt != here.modifiedAt || sameCollections || (here.editedAt ?: 0L) > here.modifiedAt) return@withLock false
-                val updated = here.copy(collections = collections)
-                db.upsert(updated)
-                _books.update { list -> list.map { if (it.id == here.id) updated else it } }
-                AppLog.i("Library", "Took the collections of '${here.title}' from another device.")
-                return@withLock true
+                if (incoming.modifiedAt == here.modifiedAt && !sameCollections && (here.editedAt ?: 0L) <= here.modifiedAt) {
+                    updated = updated.copy(collections = collections)
+                    changed = true
+                }
+            } else if (incoming.syncVersion > here.syncVersion && incoming.modifiedAt <= here.modifiedAt) {
+                // The details kept in the file go with the later file: only taken when the files are the same version.
+                val newMeta = incoming.modifiedAt == here.modifiedAt && incoming.meta != here.meta
+                updated = updated.copy(collections = if (sameCollections) here.collections else collections, editedAt = incoming.syncVersion)
+                if (newMeta) {
+                    val file = epubFile(here.id)
+                    EpubEditor.writeMetadata(file, incoming.meta)
+                    val saved = EpubFile.open(file).use { it.opf.readMetadata() }
+                    updated = updated.copy(meta = saved, fileSize = file.length())
+                }
+                changed = newMeta || !sameCollections
             }
-            if (incoming.syncVersion <= here.syncVersion || incoming.modifiedAt > here.modifiedAt) return@withLock false
-            // The details kept in the file go with the later file: only taken when the files are the same version.
-            val newMeta = incoming.modifiedAt == here.modifiedAt && incoming.meta != here.meta
-            var updated = here.copy(collections = if (sameCollections) here.collections else collections, editedAt = incoming.syncVersion)
-            if (newMeta) {
-                val file = epubFile(here.id)
-                EpubEditor.writeMetadata(file, incoming.meta)
-                val saved = EpubFile.open(file).use { it.opf.readMetadata() }
-                updated = updated.copy(meta = saved, fileSize = file.length())
+            // Where it is on the Kobo: whichever device learnt of it last.
+            if ((incoming.koboAt ?: 0L) > (here.koboAt ?: 0L)) {
+                val kobo = updated.copy(koboPath = incoming.koboPath, sentAt = incoming.sentAt, koboCollections = incoming.koboCollections, koboAt = incoming.koboAt)
+                changed = changed || kobo.koboPath != here.koboPath || kobo.sentAt != here.sentAt || kobo.koboCollections != here.koboCollections
+                updated = kobo
             }
+            if (updated == here) return@withLock false
             db.upsert(updated)
             _books.update { list -> list.map { if (it.id == here.id) updated else it } }
-            if (newMeta || !sameCollections) AppLog.i("Library", "Took the details of '${updated.title}' from another device.")
-            newMeta || !sameCollections
+            if (changed) AppLog.i("Library", "Took the details of '${updated.title}' from another device.")
+            changed
         }
     }
 
@@ -897,10 +921,12 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
             val book = book(id) ?: return@withLock
             // In a new place (another format, or new chapters) it's a new book to the Kobo, in no collections there yet.
             val moved = !path.equals(book.koboPath, ignoreCase = true)
+            val now = System.currentTimeMillis()
             val updated = book.copy(
                 koboPath = path,
-                sentAt = System.currentTimeMillis(),
+                sentAt = now,
                 koboCollections = if (moved || afresh) null else book.koboCollections,
+                koboAt = now,
             )
             db.upsert(updated)
             _books.update { list -> list.map { if (it.id == id) updated else it } }
@@ -914,7 +940,8 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
     suspend fun forgetKoboAgreement(ids: Collection<String>) = withContext(Dispatchers.IO) {
         if (ids.isEmpty()) return@withContext
         lock.withLock {
-            val changed = _books.value.filter { it.id in ids && it.koboCollections != null }.map { it.copy(koboCollections = null) }
+            val now = System.currentTimeMillis()
+            val changed = _books.value.filter { it.id in ids && it.koboCollections != null }.map { it.copy(koboCollections = null, koboAt = now) }
             changed.forEach { db.upsert(it) }
             val byId = changed.associateBy { it.id }
             _books.update { list -> list.map { byId[it.id] ?: it } }
@@ -926,7 +953,8 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
         if (paths.isEmpty()) return@withContext
         val lower = paths.map { it.lowercase() }.toSet()
         lock.withLock {
-            val changed = _books.value.filter { it.koboPath?.lowercase() in lower }.map { it.copy(koboPath = null, sentAt = null, koboCollections = null) }
+            val now = System.currentTimeMillis()
+            val changed = _books.value.filter { it.koboPath?.lowercase() in lower }.map { it.copy(koboPath = null, sentAt = null, koboCollections = null, koboAt = now) }
             changed.forEach { db.upsert(it) }
             val byId = changed.associateBy { it.id }
             _books.update { list -> list.map { byId[it.id] ?: it } }
@@ -943,12 +971,15 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
             val byId = HashMap<String, LibraryBook>()
             for ((id, collections, agreed) in changes) {
                 val book = byId[id] ?: book(id) ?: continue
-                // Collections changed on the Kobo are a change for the user's other devices to have.
+                // Collections changed on the Kobo are a change for the user's other devices to have, and so is what's
+                // now agreed with it.
+                val now = System.currentTimeMillis()
                 val changed = collections != null && collections != book.collections
                 val updated = book.copy(
                     collections = collections ?: book.collections,
                     koboCollections = agreed,
-                    editedAt = if (changed) System.currentTimeMillis() else book.editedAt,
+                    editedAt = if (changed) now else book.editedAt,
+                    koboAt = if (agreed != book.koboCollections) now else book.koboAt,
                 )
                 db.upsert(updated)
                 byId[id] = updated

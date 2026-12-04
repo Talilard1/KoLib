@@ -79,8 +79,8 @@ fun SendDialog(
 ) {
     val context = LocalContext.current
     var format by remember { mutableStateOf(initialFormat) }
-    // Covers go as they are: the Kobo fits them to its screen itself.
-    val covers = CoverFitting.AS_IS
+    // Covers that aren't the screen's shape: as they are (the Kobo fits them itself), or stretched to fill it.
+    var covers by remember { mutableStateOf(initialCovers.takeIf { it in CoverFitting.offered } ?: CoverFitting.AS_IS) }
     var pdfs by remember { mutableStateOf(initialPdfs) }
     var syncReading by remember { mutableStateOf(initialSyncReading) }
     val onKobo = remember(books) { books.mapNotNull { b -> pathOnKobo(b)?.let { b to it } } }
@@ -167,6 +167,41 @@ fun SendDialog(
                         TextButton(onClick = { onMakeText(books.filter { it.isScan }) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
                             Text(if (scans == 1) tr("Convert it to text first…") else tr("Convert them to text first…"))
                         }
+                    }
+                }
+                // The covers of books going as EPUB or kepub (a PDF or a comic goes as it is).
+                if (books.any { !it.isComic && !it.goesAsPdf(pdfs) }) {
+                    Spacer(Modifier.height(16.dp))
+                    Text(tr("Covers that don't fit the Kobo's screen"), style = MaterialTheme.typography.titleSmall)
+                    Spacer(Modifier.height(8.dp))
+                    if (phone) {
+                        RadioChoices(CoverFitting.offered, covers, { it.label }) { covers = it }
+                    } else {
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("send-covers")) {
+                            CoverFitting.offered.forEachIndexed { i, c ->
+                                SegmentedButton(
+                                    selected = covers == c,
+                                    onClick = { covers = c },
+                                    shape = SegmentedButtonDefaults.itemShape(i, CoverFitting.offered.size),
+                                ) { FittedText(c.label, style = MaterialTheme.typography.labelLarge, smallest = 0.65f) }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(covers.explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // Covers set to Leave unchanged (in Change cover) are never stretched.
+                    val asIs = books.count { it.coverAsIs }
+                    if (covers != CoverFitting.AS_IS && asIs > 0) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            when {
+                                books.size == 1 -> tr("This book's cover will be sent unchanged.")
+                                asIs == 1 -> tr("1 book's cover will be sent unchanged.")
+                                else -> tr("{0} books' covers will be sent unchanged.", asIs)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
                 if (onSyncReading != null && books.any { !it.isComic }) {

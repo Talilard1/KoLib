@@ -22,10 +22,21 @@ enum class CoverFitting(val label: String, val explanation: String) {
         tr("Crop to fill"),
         tr("Fills the screen. Edges that don't fit are cropped."),
     ),
+    /** The whole cover, stretched to exactly the screen's size: it fills the screen, and nothing's cut off. */
+    STRETCH(
+        tr("Stretch to fill"),
+        tr("Fills the screen: the whole cover, stretched to the screen's shape."),
+    ),
     AS_IS(
         tr("Original size"),
-        tr("Original size"),
+        tr("The Kobo fits it to its screen."),
     ),
+    ;
+
+    companion object {
+        /** The choices offered when sending: the cover unchanged, or stretched to fill the screen. */
+        val offered: List<CoverFitting> get() = listOf(AS_IS, STRETCH)
+    }
 }
 
 /**
@@ -94,8 +105,13 @@ object KoboCovers {
         val shaped = isKoboShaped(decoded.width, decoded.height, screen)
         // A cover left unchanged that is the screen's shape anyway needs no change to get the app's pictures.
         if (fitting == CoverFitting.AS_IS && !shaped) return null
-        val fit = if (shaped || fitting == CoverFitting.FILL) CoverFit.FILL else CoverFit.FIT_BLUR
-        val out = CoverRendering.render(CoverRendering.prepare(decoded, "cover"), CoverCrop(fit = fit), screen.width, screen.height)
+        val out = if (fitting == CoverFitting.STRETCH && !shaped) {
+            // Stretched to the screen's size exactly: all of it shows, filling the screen.
+            scaled(decoded, screen.width, screen.height)
+        } else {
+            val fit = if (shaped || fitting == CoverFitting.FILL) CoverFit.FILL else CoverFit.FIT_BLUR
+            CoverRendering.render(CoverRendering.prepare(decoded, "cover"), CoverCrop(fit = fit), screen.width, screen.height)
+        }
         return ShapedCover(out, if (shaped) null else CoverRendering.toJpeg(out), decoded.width, decoded.height, own = decoded)
     }
 

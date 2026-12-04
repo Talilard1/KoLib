@@ -360,3 +360,113 @@
 3908|只同步一本书
 3909|在书库中点按一本书，然后点按“同步”，即可只将这本书与你的其他设备同步。
 3910|{0} 上没有这本书。要发送它，请使用“发送到设备”。
+
+@fr
+3911|Votre Kobo et vos statistiques de lecture aussi
+3912|La synchronisation transfère aussi la liste des livres présents sur votre Kobo, ce que contenait la Kobo lors de son dernier branchement, et vos statistiques de lecture de tous vos appareils, additionnées.
+3913|Synchronisation après l’usage de votre Kobo
+3914|Quand vous envoyez des livres sur votre Kobo ou que vous la branchez, KoLib se synchronise avec vos autres appareils à proximité. Un appareil qui n’est pas à proximité se met à jour à la prochaine synchronisation, depuis celui qui a vu la Kobo en dernier.
+3915|Les livres présents sur les deux appareils reçoivent votre dernière position, vos signets, surlignages et modifications. Vos statistiques de lecture et le contenu de votre Kobo sont transférés aussi.
+3916|Étirer pour remplir
+3917|Remplit l’écran : toute la couverture, étirée aux proportions de l’écran.
+3918|La Kobo l’adapte elle-même à son écran.
+
+@de
+3911|Auch dein Kobo und deine Lesestatistik
+3912|Beim Abgleichen kommt jetzt auch mit, welche Bücher auf deinem Kobo sind, was beim letzten Anschließen auf dem Kobo war, und deine Lesestatistik von allen Geräten, zusammengerechnet.
+3913|Abgleich, nachdem du den Kobo benutzt hast
+3914|Wenn du Bücher an deinen Kobo sendest oder ihn anschließt, gleicht KoLib mit deinen anderen Geräten in der Nähe ab. Ein Gerät, das nicht in der Nähe ist, holt beim nächsten Abgleich auf, von dem Gerät, das den Kobo zuletzt gesehen hat.
+3915|Bücher auf beiden Geräten bekommen deine letzte Leseposition, Lesezeichen, Markierungen und Änderungen. Deine Lesestatistik und was auf deinem Kobo ist, kommen auch mit.
+3916|Strecken und füllen
+3917|Füllt den Bildschirm: das ganze Cover, auf die Form des Bildschirms gestreckt.
+3918|Der Kobo passt es selbst an seinen Bildschirm an.
+
+@es
+3911|También tu Kobo y tus estadísticas de lectura
+3912|La sincronización también trae qué libros están en tu Kobo, lo que había en el Kobo la última vez que lo conectaste y tus estadísticas de lectura de todos tus dispositivos, sumadas.
+3913|Se sincroniza después de usar tu Kobo
+3914|Cuando envías libros a tu Kobo o lo conectas, KoLib se sincroniza con tus otros dispositivos cercanos. Uno que no esté cerca se pone al día la próxima vez que se sincronicen, a partir del que vio el Kobo por última vez.
+3915|Los libros que están en los dos dispositivos reciben tu última posición, tus marcadores, subrayados y cambios. También llegan tus estadísticas de lectura y lo que hay en tu Kobo.
+3916|Estirar para llenar
+3917|Llena la pantalla: la portada entera, estirada a la forma de la pantalla.
+3918|El Kobo la ajusta a su pantalla.
+
+@it
+3911|Anche il tuo Kobo e le statistiche di lettura
+3912|La sincronizzazione porta anche quali libri sono sul tuo Kobo, cosa c’era sul Kobo l’ultima volta che è stato collegato e le statistiche di lettura di tutti i dispositivi, sommate.
+3913|Si sincronizza dopo che usi il Kobo
+3914|Quando invii libri al tuo Kobo o lo colleghi, KoLib si sincronizza con gli altri dispositivi vicini. Uno che non è vicino si mette in pari alla sincronizzazione successiva, da quello che ha visto il Kobo per ultimo.
+3915|I libri presenti su entrambi i dispositivi ricevono l’ultima posizione, i segnalibri, le evidenziazioni e le modifiche. Arrivano anche le statistiche di lettura e cosa c’è sul tuo Kobo.
+3916|Allunga per riempire
+3917|Riempie lo schermo: la copertina intera, allungata alla forma dello schermo.
+3918|Il Kobo la adatta al suo schermo.
+
+@nl
+3911|Ook je Kobo en leesstatistieken
+3912|Synchroniseren neemt nu ook mee welke boeken op je Kobo staan, wat er op de Kobo stond toen hij voor het laatst was aangesloten, en je leesstatistieken van al je apparaten, bij elkaar opgeteld.
+3913|Synchroniseert nadat je je Kobo gebruikt
+3914|Als je boeken naar je Kobo stuurt of hem aansluit, synchroniseert KoLib met je andere apparaten in de buurt. Een apparaat dat niet in de buurt is, wordt bijgewerkt de volgende keer dat ze synchroniseren, vanaf het apparaat dat de Kobo het laatst zag.
+3915|Boeken op beide apparaten krijgen je laatste plek, bladwijzers, markeringen en wijzigingen. Je leesstatistieken en wat er op je Kobo staat, gaan ook mee.
+3916|Uitrekken om te vullen
+3917|Vult het scherm: de hele omslag, uitgerekt tot de vorm van het scherm.
+3918|De Kobo past hem zelf aan zijn scherm aan.
+
+@pt
+3911|Seu Kobo e suas estatísticas de leitura também
+3912|A sincronização também leva quais livros estão no seu Kobo, o que havia no Kobo da última vez que ele foi conectado e suas estatísticas de leitura de todos os dispositivos, somadas.
+3913|Sincroniza depois que você usa o Kobo
+3914|Quando você envia livros para o seu Kobo ou o conecta, o KoLib sincroniza com seus outros dispositivos por perto. Um que não estiver por perto se atualiza na próxima sincronização, a partir do que viu o Kobo por último.
+3915|Os livros que estão nos dois dispositivos recebem sua última posição, seus marcadores, destaques e alterações. Suas estatísticas de leitura e o que há no seu Kobo também vão junto.
+3916|Esticar para preencher
+3917|Preenche a tela: a capa inteira, esticada no formato da tela.
+3918|O Kobo a ajusta à tela dele.
+
+@ro
+3911|Și Kobo-ul tău, și statisticile de citire
+3912|Sincronizarea aduce acum și ce cărți sunt pe Kobo-ul tău, ce era pe Kobo când a fost conectat ultima dată și statisticile tale de citire de pe toate dispozitivele, adunate.
+3913|Se sincronizează după ce folosești Kobo-ul
+3914|Când trimiți cărți pe Kobo sau îl conectezi, KoLib se sincronizează cu celelalte dispozitive din apropiere. Unul care nu e în apropiere se pune la zi la următoarea sincronizare, de la cel care a văzut Kobo-ul ultimul.
+3915|Cărțile de pe ambele dispozitive primesc ultima poziție, semnele de carte, evidențierile și modificările tale. Vin și statisticile de citire și ce e pe Kobo-ul tău.
+3916|Întinde ca să umple
+3917|Umple ecranul: toată coperta, întinsă la forma ecranului.
+3918|Kobo-ul o potrivește singur la ecranul lui.
+
+@ru
+3911|А ещё ваш Kobo и статистика чтения
+3912|Синхронизация теперь переносит и то, какие книги есть на вашем Kobo, что было на Kobo при последнем подключении, и статистику чтения со всех ваших устройств, сложенную вместе.
+3913|Синхронизация после работы с Kobo
+3914|Когда вы отправляете книги на Kobo или подключаете его, KoLib синхронизируется с другими устройствами поблизости. Устройство, которого нет рядом, получит всё при следующей синхронизации — от того, которое видело Kobo последним.
+3915|Книги, которые есть на обоих устройствах, получают ваше последнее место чтения, закладки, выделения и изменения. Статистика чтения и то, что есть на вашем Kobo, тоже переносятся.
+3916|Растянуть по экрану
+3917|Заполняет экран: обложка целиком, растянутая по форме экрана.
+3918|Kobo сам подгоняет её под свой экран.
+
+@ja
+3911|Kobo と読書の記録も
+3912|同期で、どの本が Kobo に入っているか、最後に接続したときの Kobo の中身、そしてすべてのデバイスの読書の記録を合計したものも送られるようになりました。
+3913|Kobo を使ったあとに同期
+3914|Kobo に本を送ったり Kobo を接続したりすると、KoLib は近くにあるほかのデバイスと同期します。近くにないデバイスは、次に同期したときに、最後に Kobo を見たデバイスから最新の状態を受け取ります。
+3915|両方のデバイスにある本に、最新の読書位置、しおり、ハイライト、編集が反映されます。読書の記録と Kobo の中身も送られます。
+3916|引き伸ばして全面に
+3917|画面全体に表示します。表紙全体を画面の形に引き伸ばします。
+3918|Kobo が画面に合わせて表示します。
+
+@ko
+3911|Kobo와 읽기 통계도
+3912|이제 동기화하면 어떤 책이 Kobo에 있는지, 마지막으로 연결했을 때 Kobo에 있던 내용, 모든 기기의 읽기 통계를 합친 것도 옮겨져요.
+3913|Kobo를 쓰고 나면 동기화
+3914|Kobo로 책을 보내거나 Kobo를 연결하면 KoLib이 근처의 다른 기기와 동기화해요. 근처에 없는 기기는 다음에 동기화할 때 Kobo를 마지막으로 본 기기에서 최신 내용을 받아요.
+3915|두 기기에 모두 있는 책에 최신 읽던 위치, 책갈피, 하이라이트, 편집 내용이 반영돼요. 읽기 통계와 Kobo에 있는 내용도 옮겨져요.
+3916|늘려서 채우기
+3917|화면을 채워요. 표지 전체를 화면 모양에 맞게 늘려요.
+3918|Kobo가 화면에 맞춰 보여 줘요.
+
+@zh
+3911|还有你的 Kobo 和阅读统计
+3912|同步现在还会带上哪些书在你的 Kobo 上、Kobo 上次连接时上面有什么，以及你所有设备的阅读统计（合计）。
+3913|用过 Kobo 后自动同步
+3914|当你把书发送到 Kobo 或连接 Kobo 时，KoLib 会与附近的其他设备同步。不在附近的设备会在下次同步时，从最后见过 Kobo 的设备那里获取最新内容。
+3915|两台设备上都有的书会获得你最新的阅读位置、书签、标注和编辑。你的阅读统计和 Kobo 上的内容也会同步过去。
+3916|拉伸填满
+3917|填满屏幕：完整的封面，按屏幕的形状拉伸。
+3918|Kobo 会自行把它适配到屏幕。

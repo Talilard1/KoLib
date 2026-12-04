@@ -101,7 +101,11 @@ data class WriteCheckResult(val ok: Boolean, val message: String)
  * Everything to do with finding the Kobo, getting Android's permission to use it,
  * and reading it. Nothing here changes anything on the Kobo except the explicit write check.
  */
-class KoboRepository(private val context: Context) {
+class KoboRepository(
+    private val context: Context,
+    /** Told when the Kobo's copy is saved: it's been read, or written to. */
+    private val onSaved: () -> Unit = { (context.applicationContext as? dev.kolib.app.KoLibApp)?.koboWorkedWith() },
+) {
 
     private val resolver = context.contentResolver
     private val prefs = context.getSharedPreferences("kobo", Context.MODE_PRIVATE)
@@ -109,7 +113,8 @@ class KoboRepository(private val context: Context) {
     val backups = BackupManager(context)
 
     /** A copy of what was on the Kobo at the last connection, for browsing while it's unplugged. */
-    val lastSeen = LastSeenStore(File(context.filesDir, "kobo"))
+    // (The app's own, which the link to the user's other devices shares.)
+    val lastSeen: LastSeenStore = (context.applicationContext as? dev.kolib.app.KoLibApp)?.koboCopies ?: LastSeenStore(File(context.filesDir, "kobo"))
 
     /** Tags read from the Kobo's book files (its database doesn't keep them). */
     val bookTags = KoboTagStore(File(context.filesDir, "kobo/book-tags.json"))
@@ -151,9 +156,10 @@ class KoboRepository(private val context: Context) {
     /** The reading done on the Kobo described by [info], day by day, as worked out each time it's connected. */
     fun koboReadingDays(info: KoboDeviceInfo): Map<String, Int> = lastSeen.readingDays(LastSeenStore.keyOf(info))
 
-    fun saveLastSeen(session: KoboSession, snapshot: KoboSnapshot = session.snapshot) = lastSeen.save(
-        LastSeenStore.LastSeen(session.info, snapshot, session.connectedAtMillis, session.databaseBytes, session.databaseHadWal)
-    )
+    fun saveLastSeen(session: KoboSession, snapshot: KoboSnapshot = session.snapshot) {
+        lastSeen.save(LastSeenStore.LastSeen(session.info, snapshot, session.connectedAtMillis, session.databaseBytes, session.databaseHadWal))
+        onSaved()
+    }
 
     var knownKoboUuid: String?
         get() = prefs.getString(KEY_UUID, null)

@@ -27,6 +27,14 @@ class ContinueReadingTest {
         assertEquals(listOf("recent", "middle", "old"), beingRead(books, { here[it.id] }).map { it.id })
     }
 
+    /** Every book being read is in the row, however many: it scrolls through them all. */
+    @Test
+    fun everyBookBeingReadIsThere() {
+        val books = (1..40).map { book("b$it") }
+        val here = books.associate { it.id to ReadHere(0.5f, at = it.id.drop(1).toLong()) }
+        assertEquals(40, beingRead(books, { here[it.id] }).size)
+    }
+
     @Test
     fun atMostTheNumberAsked() {
         val books = (1..20).map { book("b$it") }

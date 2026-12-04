@@ -20,11 +20,20 @@ import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 
-/** What KoLib does with what's sent from another device, and finds to send: the library, the clipboard, Downloads. */
+/**
+ * What KoLib does with what's sent from another device, and finds to send: the library, the clipboard, Downloads, the
+ * reading stats and what's kept of the Kobo.
+ */
 class AppLinkHost(
     private val context: Context,
     private val library: Library,
     private val readingHere: ReadingHereIndex,
+    /** The reading stats, shared with the user's other devices. */
+    private val readingLog: dev.kolib.app.reader.ReadingLog? = null,
+    /** What's kept of each Kobo, shared likewise. */
+    private val koboStore: dev.kolib.app.kobo.LastSeenStore? = null,
+    /** Told when another device's later copy of a Kobo has been taken. */
+    private val onKoboTaken: () -> Unit = {},
 ) : LinkHost {
 
     override fun receiveText(text: String, from: String) {
@@ -81,7 +90,7 @@ class AppLinkHost(
 
     override suspend fun versions(): Map<String, BookVersion> = withContext(Dispatchers.IO) {
         ready()
-        library.books.value.associate { it.id to BookVersion(it.modifiedAt, it.syncVersion) }
+        library.books.value.associate { it.id to BookVersion(it.modifiedAt, it.syncVersion, it.koboAt ?: 0L) }
     }
 
     override suspend fun wantBook(record: JSONObject, reading: JSONObject): BookWanted = withContext(Dispatchers.IO) {
@@ -90,8 +99,8 @@ class AppLinkHost(
         val here = library.sameBookAs(incoming) ?: return@withContext BookWanted.FILES
         if (here.id == incoming.id && incoming.modifiedAt > here.modifiedAt) return@withContext BookWanted.FILES
         // Its file is the same version as this one's (or older): the files stay, but details changed there later (its
-        // collections, say, which change without the file) are taken.
-        val took = here.id == incoming.id && library.takeDetailsFromDevice(incoming, LinkBooks.saysWhenEdited(record))
+        // collections, say, which change without the file) are taken, and where it is on the Kobo if that's later news.
+        val took = here.id == incoming.id && library.takeRecordFromDevice(incoming, LinkBooks.saysWhenEdited(record))
         mergeReading(here.id, reading)
         if (took) BookWanted.DETAILS else BookWanted.NOTHING
     }
@@ -99,7 +108,7 @@ class AppLinkHost(
     override suspend fun receiveBook(record: JSONObject, reading: JSONObject, files: File): BookReceived {
         val incoming = LinkBooks.from(record) ?: throw IOException(tr("The book's details couldn't be read."))
         ready()
-        val (book, added) = library.takeFromDevice(incoming, files)
+        val (book, added) = library.takeFromDevice(incoming, files, LinkBooks.saysWhenOnKobo(record))
         withContext(Dispatchers.IO) { mergeReading(book.id, reading) }
         return if (added) BookReceived.ADDED else BookReceived.UPDATED
     }
@@ -128,6 +137,26 @@ class AppLinkHost(
             ReadingData.applyPlace(dir, p.state)
             refresh(p.id, dir)
         }
+    }
+
+    override suspend fun sharedReading(me: String, name: String): JSONObject = withContext(Dispatchers.IO) { readingLog?.shared(me, name) ?: JSONObject() }
+
+    override suspend fun takeReading(shared: JSONObject, me: String): Boolean = withContext(Dispatchers.IO) { readingLog?.takeShared(shared, me) ?: false }
+
+    override suspend fun koboCopies(): org.json.JSONArray = withContext(Dispatchers.IO) {
+        org.json.JSONArray().apply {
+            koboStore?.summaries()?.forEach { c -> put(JSONObject().put("key", c.key).put("at", c.savedAt).put("covers", org.json.JSONArray(c.covers.toList()))) }
+        }
+    }
+
+    override suspend fun koboCopy(key: String, theirCovers: Set<String>): OutgoingRecord? = withContext(Dispatchers.IO) {
+        koboStore?.filesOf(key, theirCovers)?.takeIf { it.isNotEmpty() }?.let { OutgoingRecord(JSONObject().put("key", key), it) }
+    }
+
+    override suspend fun takeKoboCopy(head: JSONObject, files: File) {
+        val store = koboStore ?: return
+        withContext(Dispatchers.IO) { store.take(head.getString("key"), files) }
+        onKoboTaken()
     }
 
     override fun scratch(): File = File(context.cacheDir, "link").apply { mkdirs() }

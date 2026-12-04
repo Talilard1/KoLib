@@ -3909,5 +3909,13 @@
 "Syncing with your other devices now brings over your latest edits to a book's details, collections, text and cover, as well as where you were. The original text and cover, and a scan's pages, come too, so you can still go back to them.",
 "Sync one book",
 "Tap a book in the library, then Sync, to sync just that book with your other devices.",
-"This book isn't on {0}. To send it, use Send to device."
+"This book isn't on {0}. To send it, use Send to device.",
+"Your Kobo and reading stats too",
+"Sync also brings over which books are on your Kobo, what was on the Kobo when it was last plugged in, and your reading stats from every device, added together.",
+"Syncs after you use your Kobo",
+"When you send books to your Kobo or plug it in, KoLib syncs with your other devices nearby. One that isn't nearby catches up the next time they sync, from whichever saw the Kobo last.",
+"Books on both devices get your latest place, bookmarks, highlights and edits. Your reading stats and what's on your Kobo come across too.",
+"Stretch to fill",
+"Fills the screen: the whole cover, stretched to the screen's shape.",
+"The Kobo fits it to its screen."
 ]

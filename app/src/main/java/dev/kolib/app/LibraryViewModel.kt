@@ -120,10 +120,13 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         get() = runCatching { SendFormat.valueOf(prefs.getString("send_format", null) ?: "") }.getOrDefault(SendFormat.KEPUB)
         set(value) = prefs.edit().putString("send_format", value.name).apply()
 
-    /** Covers always go as they are: the Kobo fits a cover to its screen itself, as its owner has it set. */
+    /**
+     * What's done with covers that aren't the shape of the Kobo's screen, as chosen last time: sent as they are (the
+     * Kobo fits them itself, as its owner has it set), or stretched to fill the screen.
+     */
     var coverFitting: CoverFitting
-        get() = CoverFitting.AS_IS
-        @Suppress("UNUSED_PARAMETER") set(value) {}
+        get() = runCatching { CoverFitting.valueOf(prefs.getString("send_cover_fit", null) ?: "") }.getOrNull()?.takeIf { it in CoverFitting.offered } ?: CoverFitting.AS_IS
+        set(value) = prefs.edit().putString("send_cover_fit", value.name).apply()
 
     /** Whether books added as PDFs go to the Kobo as the PDF, as chosen last time. */
     var sendPdfs: Boolean
@@ -661,6 +664,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                     sendQueue.clear()
                 }
                 if (!savingAsked) koboApp.koboSyncRequests.tryEmit(null)
+                // The user's other devices nearby learn what's on the Kobo now.
+                koboApp.koboWorkedWith()
             }
         }
     }

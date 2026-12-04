@@ -174,6 +174,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(koboTags = tags) }
         }
         viewModelScope.launch {
+            // Another device saw a Kobo after this one did: its copy is the one shown (while no Kobo's plugged in).
+            (app as KoLibApp).koboCopyTaken.collect {
+                refreshKnownKobos()
+                val c = _state.value.connection
+                if (c is Connection.Connected && !c.unplugged) return@collect
+                val seen = withContext(Dispatchers.IO) { repo.loadLastSeen() } ?: return@collect
+                _state.update { it.copy(lastSeen = seen) }
+                if (!dev.kolib.app.kobo.CoverScreen.fromKobo) {
+                    seen.info.screen?.let { dev.kolib.app.kobo.CoverScreen.remember(getApplication(), it) }
+                }
+            }
+        }
+        viewModelScope.launch {
             // Several requests close together (a send finishing, a quick edit) make one sync.
             (app as KoLibApp).koboSyncRequests
                 .onEach { done -> if (done != null) synchronized(syncWaiters) { syncWaiters += done } }

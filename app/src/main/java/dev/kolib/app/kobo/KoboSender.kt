@@ -115,7 +115,10 @@ sealed interface SendOutcome {
          * database is told the new file's size and cover pictures: see [PendingKoboRecords].
          */
         val keptRecord: KeptRecord? = null,
-        /** The Kobo will take this file in as a new book, forgetting what it had recorded about the old one. */
+        /**
+         * The Kobo will take this file in as a new book: it has no record of it, or forgets what it had recorded about
+         * the old one. Its collections are then compared afresh, as a book's never compared before.
+         */
         val koboStartsAfresh: Boolean = false,
         /** The book has a new cover, which the Kobo will show once it has been restarted. */
         val coverShowsAfterRestart: Boolean = false,
@@ -251,7 +254,9 @@ class KoboSender(private val context: Context) {
             SendOutcome.Sent(
                 title, target, format, replaced, oldPath, leftAlone, reshaped, picturesWritten,
                 keptRecord = kept,
-                koboStartsAfresh = sameRecord && !keep,
+                // (With no record of it there, what was last agreed of its collections no longer holds: had that been
+                // kept, the Kobo taking it in without them would look as if they'd been taken out there.)
+                koboStartsAfresh = record == null || (sameRecord && !keep),
                 coverShowsAfterRestart = keep && newCover,
             )
         } catch (e: IOException) {
@@ -408,7 +413,7 @@ class KoboSender(private val context: Context) {
             SendOutcome.Sent(
                 title, target, SendFormat.EPUB, replaced, oldPath, 0,
                 keptRecord = if (unchanged) SendOutcome.KeptRecord(contentId, pdf.length()) else null,
-                koboStartsAfresh = record != null && !unchanged,
+                koboStartsAfresh = !unchanged,
             )
         } catch (e: IOException) {
             AppLog.e("Send", "Sending '$title' failed", e)

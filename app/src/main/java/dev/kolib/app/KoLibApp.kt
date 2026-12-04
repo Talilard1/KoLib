@@ -11,6 +11,7 @@ import dev.kolib.app.ui.theme.ThemeSettings
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -28,6 +29,25 @@ class KoLibApp : Application() {
      * isn't finished until then.
      */
     val koboSyncRequests = MutableSharedFlow<CompletableDeferred<Unit>?>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /**
+     * What's kept of each Kobo (what was on it, its reading by day, its covers), for the Kobo screen and for the
+     * user's other devices: the later copy of each goes to the device with the earlier one.
+     */
+    val koboCopies: dev.kolib.app.kobo.LastSeenStore by lazy { dev.kolib.app.kobo.LastSeenStore(java.io.File(filesDir, "kobo")) }
+
+    /** Another device's later copy of a Kobo has come in: what's shown of the Kobo is read again. */
+    val koboCopyTaken = MutableSharedFlow<Unit>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    private val koboWorkedWith = MutableSharedFlow<Unit>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /**
+     * Something's been learnt from the Kobo or done to it (books sent, reading synced): the user's other devices on
+     * the network are synced with shortly, so they have it too.
+     */
+    fun koboWorkedWith() {
+        koboWorkedWith.tryEmit(Unit)
+    }
 
     /** Changes to the Kobo's records of books just sent again, for the next write of its database. */
     val pendingKoboRecords = PendingKoboRecords()
@@ -183,12 +203,14 @@ class KoLibApp : Application() {
     val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
 
     /** KoLib on the user's other devices (a phone and a tablet, say): pairing with them, and sending between them. */
-    val link: dev.kolib.app.link.LinkManager by lazy {
+    val link: dev.kolib.app.link.LinkManager get() = linkMade.value
+
+    private val linkMade = lazy {
         val wifi = applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
         var lock: android.net.wifi.WifiManager.MulticastLock? = null
         dev.kolib.app.link.LinkManager(
             store = dev.kolib.app.link.LinkStore(java.io.File(filesDir, "link")),
-            host = dev.kolib.app.link.AppLinkHost(this, library, readingHere),
+            host = dev.kolib.app.link.AppLinkHost(this, library, readingHere, readingLog, koboCopies) { koboCopyTaken.tryEmit(Unit) },
             deviceName = ::deviceName,
             scope = appScope,
             battery = { dev.kolib.app.link.batteryPercent(this) },
@@ -275,6 +297,12 @@ class KoLibApp : Application() {
                     listOfNotNull(b.title, b.originalName?.substringBeforeLast('.')?.removeSuffix(".kepub")) + b.meta.authors + listOfNotNull(b.meta.series)
                 })
             }
+        }
+        appScope.launch {
+            // Several close together (a send, then the Kobo's database written) make one sync.
+            @OptIn(kotlinx.coroutines.FlowPreview::class)
+            // (Nothing to sync with until the link's been made: it is when KoLib opens.)
+            koboWorkedWith.debounce(4_000).collect { if (linkMade.isInitialized()) link.syncNearby() }
         }
         lastExit()
         fonts

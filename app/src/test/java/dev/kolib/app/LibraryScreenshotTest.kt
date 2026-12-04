@@ -167,6 +167,8 @@ class LibraryScreenshotTest {
         transfers: List<dev.kolib.app.link.Transfer> = emptyList(),
         /** Drawn over the library (a dialog). */
         over: (@Composable () -> Unit)? = null,
+        /** Every book part-read in the app's reader, so Continue reading has more than fit across. */
+        readingMany: Boolean = false,
         act: (() -> Unit)? = null,
         configure: LibraryBrowseState.(Library) -> Unit = {},
     ) {
@@ -187,11 +189,15 @@ class LibraryScreenshotTest {
                     onKobo = if (empty) emptyMap() else koboBooks,
                     koboLive = true,
                     // Some books part-read in the app's reader.
-                    readingHere = if (empty) emptyMap() else mapOf(
-                        lib.titled("The Histories").id to ReadHere(0.42f, 1_794_400_000_000L),
-                        lib.titled("Dracula").id to ReadHere(0.08f, 1_794_300_000_000L),
-                        lib.titled("Meditations").id to ReadHere(1f, 1_794_200_000_000L, finished = true),
-                    ),
+                    readingHere = when {
+                        empty -> emptyMap()
+                        readingMany -> lib.books.value.withIndex().associate { (i, b) -> b.id to ReadHere(0.2f + i * 0.03f, 1_794_400_000_000L - i * 60_000L) }
+                        else -> mapOf(
+                            lib.titled("The Histories").id to ReadHere(0.42f, 1_794_400_000_000L),
+                            lib.titled("Dracula").id to ReadHere(0.08f, 1_794_300_000_000L),
+                            lib.titled("Meditations").id to ReadHere(1f, 1_794_200_000_000L, finished = true),
+                        )
+                    },
                     onContinueFromKobo = if (continueFromKobo) ({ _, _ -> }) else null,
                     koboNotice = koboNotice,
                     transfers = transfers,
@@ -304,13 +310,18 @@ class LibraryScreenshotTest {
         collectionBookId = it.titled("The Sign of the Four").id
     }
 
-    /** The tabs can be swiped between, as tabs elsewhere in the app can: from the books to the collections. */
+    /**
+     * The tabs can be swiped between, as tabs elsewhere in the app can: from the books to the collections. (Along the
+     * shelf: a swipe along the Continue reading row scrolls the row.)
+     */
     @Test
     @Config(qualifiers = LANDSCAPE)
     fun librarySwipedToCollections() {
         var browse: LibraryBrowseState? = null
         libraryScreen("21f_library_swiped_to_collections", act = {
-            compose.onRoot().performTouchInput { swipeLeft(startX = width * 0.85f, endX = width * 0.25f) }
+            compose.onRoot().performTouchInput {
+                swipe(androidx.compose.ui.geometry.Offset(width * 0.85f, height * 0.8f), androidx.compose.ui.geometry.Offset(width * 0.25f, height * 0.8f), 200)
+            }
             compose.mainClock.advanceTimeBy(2_000)
         }) { browse = this }
         assertEquals(1, browse!!.tab)
@@ -589,6 +600,47 @@ class LibraryScreenshotTest {
         assertTrue(compose.onAllNodesWithTag("book-sync").fetchSemanticsNodes().isEmpty())
     }
 
+    /** Swiped along, Continue reading scrolls through the books being read, and the tab stays the same. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun continueReadingScrollsSideways() {
+        var browse: LibraryBrowseState? = null
+        var lastTitle = ""
+        libraryScreen("36_phone_continue_scrolled", readingMany = true) { lib ->
+            browse = this
+            lastTitle = lib.books.value.last().title
+        }
+        compose.mainClock.autoAdvance = true
+        fun first() = compose.onAllNodesWithTag("continue-book").fetchSemanticsNodes().minBy { it.boundsInRoot.left }.let { it.boundsInRoot.left to it.config.toString() }
+        val before = first()
+        compose.onNodeWithTag("continue-reading").performTouchInput { swipeLeft(startX = right - 20f, endX = left + 20f) }
+        compose.waitForIdle()
+        assertEquals("still the Books tab", 0, browse!!.tab)
+        assertTrue("the row didn't move: $before", first() != before)
+        captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/36_phone_continue_scrolled.png")
+        // On to its end, and on past it, quickly and slowly: it stops there, and the tab stays.
+        repeat(8) { compose.onNodeWithTag("continue-reading").performTouchInput { swipeLeft(startX = right - 20f, endX = left + 20f, durationMillis = 120) } }
+        compose.onNodeWithTag("continue-reading").performTouchInput { swipeLeft(startX = right - 20f, endX = left + 20f, durationMillis = 900) }
+        compose.waitForIdle()
+        assertEquals("still the Books tab, at the row's end", 0, browse!!.tab)
+        // Every book being read is there to scroll to, the last read longest ago at its end.
+        val lastShown = compose.onAllNodesWithTag("continue-book").fetchSemanticsNodes().maxBy { it.boundsInRoot.left }
+        val oldest = lastShown.config.toString()
+        assertTrue("the row's end isn't its last book ($lastTitle): $oldest", lastTitle in oldest)
+    }
+
+    /** A row with room for all its books doesn't scroll, and a swipe along it doesn't change the tab either. */
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun aContinueRowThatFitsKeepsItsTab() {
+        var browse: LibraryBrowseState? = null
+        libraryScreen("36b_library_continue_fits") { browse = this }
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithTag("continue-reading").performTouchInput { swipeLeft(startX = right - 20f, endX = left + 20f) }
+        compose.waitForIdle()
+        assertEquals(0, browse!!.tab)
+    }
+
     @Test
     @Config(qualifiers = LANDSCAPE)
     fun searchingWithTags() = libraryScreen("35_library_search") {
@@ -820,6 +872,17 @@ class LibraryScreenshotTest {
         val books = listOf(lib.titled("The Histories"), lib.titled("Moby-Dick").copy(coverAsIs = true), lib.titled("Dracula"))
         shot("36_send_dialog") {
             SendDialog(books, connected = true, freeBytes = 9_800_000_000, initialFormat = SendFormat.KEPUB, onSend = { _, _, _ -> }, onConnect = {}, onDismiss = {})
+        }
+    }
+
+    /** Stretched to fill the Kobo's screen, chosen last time: a cover set to stay unchanged says so. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun sendDialogStretchingCovers() {
+        val (lib, _) = library()
+        val books = listOf(lib.titled("The Histories"), lib.titled("Moby-Dick").copy(coverAsIs = true))
+        shot("36b_send_dialog_stretch_phone") {
+            SendDialog(books, connected = true, freeBytes = 9_800_000_000, initialFormat = SendFormat.KEPUB, initialCovers = dev.kolib.app.kobo.CoverFitting.STRETCH, onSend = { _, _, _ -> }, onConnect = {}, onDismiss = {})
         }
     }
 

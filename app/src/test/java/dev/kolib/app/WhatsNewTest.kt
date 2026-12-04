@@ -97,7 +97,10 @@ class WhatsNewTest {
     @Test
     fun the361NotesAreOnlyItsOwn() {
         val notes = WhatsNew.notes("3.6.1")!!.map { it.title }
-        assertEquals(listOf(dev.kolib.app.tr("Sync brings your edits over"), dev.kolib.app.tr("Sync one book")), notes)
+        assertEquals(
+            listOf("Sync brings your edits over", "Sync one book", "Your Kobo and reading stats too", "Syncs after you use your Kobo").map { dev.kolib.app.tr(it) },
+            notes,
+        )
         assertTrue(notes.none { it in WhatsNew.notes("3.6")!!.map { n -> n.title } })
         assertEquals(null, WhatsNew.seenBefore("3.6.1"))
     }

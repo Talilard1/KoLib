@@ -48,8 +48,8 @@ class DevicesScreenshotTest {
     fun inLanguage() = TestLanguage.apply()
 
     private val actions = DevicesActions(
-        pair = {}, reach = { null }, sendBooks = {}, sendFiles = {}, sendClipboard = {}, syncPlaces = {}, forget = {},
-        keepPlacesInStep = {}, stayReachable = {},
+        pair = {}, reach = { null }, sendBooks = {}, sendFiles = {}, sendClipboard = {}, sync = {}, forget = {},
+        syncAutomatically = {}, stayReachable = {},
     )
 
     private val phone = PairedDevice("phone-1", "Phone", "", 0L)

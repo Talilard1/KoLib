@@ -34,8 +34,8 @@ object Tours {
         TourStop(listOf("library-menu"), tr("Select and sync"), tr("Choose several books at once, or sync your reading with the Kobo.")),
         TourStop(listOf("library-add"), tr("Add books"), tr("Add books and comics from this device, a folder or your Kobo. You can write a new book here too.")),
         TourStop(
-            listOf("library-sync"), tr("Sync reading with the Kobo"),
-            tr("Your place, bookmarks, highlights and notes, between KoLib and your Kobo. You choose which way each goes."),
+            listOf("library-sync"), tr("Sync"),
+            tr("With your other devices: books on both get your latest place in them and your edits. With the Kobo: your place, bookmarks, highlights and notes, and you choose which way each goes."),
         ),
         TourStop(listOf("nav-kobo"), tr("Your Kobo"), tr("Plug in your Kobo to see what's on it, send it books and back it up.")),
         TourStop(listOf("nav-devices"), tr("Your other devices"), tr("Send books to KoLib on your other phones and tablets over Wi-Fi, or to your Kobo without the cable.")),
@@ -97,12 +97,12 @@ object Tours {
 
     fun devices() = listOf(
         TourStop(listOf("devices-me"), tr("This device"), tr("Your other devices find this one on the same Wi-Fi, or when one is on the other's hotspot.")),
-        TourStop(listOf("devices-paired"), tr("Paired"), tr("Devices you've paired with. Choose books in your library and tap To device to send them.")),
+        TourStop(listOf("devices-paired"), tr("Paired"), tr("Devices you've paired with. Choose books in your library and tap To device to send them. Sync brings the books on both up to date.")),
         TourStop(listOf("devices-nearby"), tr("Nearby"), tr("Your other phones and tablets on the same network show here while this screen is open on them too. Tap Pair to link one.")),
         TourStop(listOf("devices-kobo-wifi"), tr("Your Kobo, over Wi-Fi"), tr("Send books to your Kobo without the cable, through its web browser.")),
         TourStop(
             listOf("devices-settings"), tr("Settings"),
-            tr("Choose whether your place in a book is shared with your other devices, whether KoLib looks for them all the time, and whether they can send while KoLib is closed."),
+            tr("Choose whether books sync with your other devices by themselves, whether KoLib looks for them all the time, and whether they can send while KoLib is closed."),
         ),
     )
 

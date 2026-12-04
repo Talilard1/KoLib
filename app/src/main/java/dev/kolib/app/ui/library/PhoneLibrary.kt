@@ -217,6 +217,8 @@ internal fun PhoneLibraryScreen(
     /** The library's comics (in the Comics tab, not with the books), and what can be done with them. */
     comics: List<LibraryBook> = emptyList(),
     comicActions: ComicActions = ComicActions(),
+    /** Syncing the books on this device and the user's other devices (null with none paired). */
+    onSyncDevices: (() -> Unit)? = null,
 ) {
     val notComics = remember(books, comics) { if (comics.isEmpty()) books else books.filterNot { it.isComic } }
     // The books of the collection open in the Collections tab (or with none open, all of them), for the tags to filter by.
@@ -386,6 +388,13 @@ internal fun PhoneLibraryScreen(
                             dev.kolib.app.ui.ai.LocalOpenAiChat.current?.takeIf { dev.kolib.app.ui.ai.aiButtonShown() }?.let { open ->
                                 IconButton(onClick = open, modifier = Modifier.size(40.dp).testTag("library-ai")) { dev.kolib.app.ui.ai.AiButtonIcon(tr("AI chat")) }
                             }
+                            // Sync: with the other devices, and the Kobo's reading (a menu asks which, when it's both).
+                            LibrarySyncButton(
+                                devices = onSyncDevices,
+                                kobo = onSyncAll?.takeIf { onBoth.isNotEmpty() },
+                                modifier = Modifier.tourPlace("library-sync"),
+                                buttonModifier = Modifier.size(40.dp),
+                            )
                             Box(Modifier.tourPlace("library-menu")) { PhoneListMenu(
                                 onSelect = { browse.selecting = true },
                                 more = listOfNotNull(

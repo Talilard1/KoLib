@@ -110,9 +110,11 @@ class DevicesActions(
     val sendBooks: (PairedDevice) -> Unit,
     val sendFiles: (PairedDevice) -> Unit,
     val sendClipboard: (PairedDevice) -> Unit,
-    val syncPlaces: (PairedDevice) -> Unit,
+    /** Syncs the books on both: where they were left, and their later details and edits. */
+    val sync: (PairedDevice) -> Unit,
     val forget: (PairedDevice) -> Unit,
-    val keepPlacesInStep: (Boolean) -> Unit,
+    /** Syncs with a paired device by itself whenever it's found. */
+    val syncAutomatically: (Boolean) -> Unit,
     val stayReachable: (Boolean) -> Unit,
     /** KoLib looks for devices the whole time it's open, or only while this screen is. */
     val lookAlways: (Boolean) -> Unit = {},
@@ -208,7 +210,7 @@ fun DevicesContent(view: DevicesView, actions: DevicesActions, onEject: (() -> U
                 Text(tr("Your devices"), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    tr("Send books, files and text between your phone and tablet, and sync your reading position."),
+                    tr("Send books, files and text between your phone and tablet, and keep the books on both in sync."),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -334,14 +336,14 @@ fun DevicesContent(view: DevicesView, actions: DevicesActions, onEject: (() -> U
 
             SectionCard(tr("Settings"), Modifier.tourPlace("devices-settings")) {
                 SwitchLine(
-                    tr("Sync reading position"),
-                    tr("Each book opens where you last read it on either device."),
-                    view.settings.keepPlacesInStep, actions.keepPlacesInStep,
+                    tr("Sync automatically"),
+                    tr("Books on both devices get your latest place, bookmarks, highlights and edits."),
+                    view.settings.keepPlacesInStep, actions.syncAutomatically,
                 )
                 Spacer(Modifier.height(10.dp))
                 SwitchLine(
                     tr("Always look for devices"),
-                    tr("While KoLib is open, so reading positions sync by themselves. When this is off, KoLib only looks while this screen is open."),
+                    tr("While KoLib is open, so books sync by themselves. When this is off, KoLib only looks while this screen is open."),
                     view.settings.lookAlways, actions.lookAlways,
                 )
                 Spacer(Modifier.height(10.dp))
@@ -420,7 +422,7 @@ private fun PairedRow(d: PairedDevice, here: Boolean, actions: DevicesActions, b
             LinkButton(Icons.AutoMirrored.Outlined.SendToMobile, tr("Send books")) { actions.sendBooks(d) }
             LinkButton(Icons.Outlined.UploadFile, tr("Send files")) { actions.sendFiles(d) }
             LinkButton(Icons.Outlined.ContentPaste, tr("Send clipboard")) { actions.sendClipboard(d) }
-            LinkButton(Icons.Outlined.Sync, tr("Sync positions now")) { actions.syncPlaces(d) }
+            LinkButton(Icons.Outlined.Sync, tr("Sync")) { actions.sync(d) }
         }
     }
 }

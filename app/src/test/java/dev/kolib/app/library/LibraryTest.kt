@@ -607,8 +607,13 @@ ${names.joinToString("\n") { "    <itemref idref=\"$it\"/>" }}
         assertEquals(listOf("Classics"), old.collections)
         assertEquals(listOf("Classics"), old.koboCollections)
         assertFalse(old.coverAsIs)
-        db.upsert(old.copy(coverAsIs = true))
+        // Never edited without its file changing: it syncs by its file's version.
+        assertNull(old.editedAt)
+        assertEquals(1L, old.syncVersion)
+        db.upsert(old.copy(coverAsIs = true, editedAt = 5L))
         assertTrue(db.all().single().coverAsIs)
+        assertEquals(5L, db.all().single().editedAt)
+        assertEquals(5L, db.all().single().syncVersion)
         db.close()
     }
 

@@ -26,6 +26,11 @@ internal object LinkBooks {
         .putOpt("koboCollections", b.koboCollections?.let { JSONArray(it) })
         .put("coverAsIs", b.coverAsIs)
         .putOpt("sourceFormat", b.sourceFormat)
+        // Always there (null if never), so the other device knows this one says when details changed (KoLib 3.6.1 on).
+        .put("editedAt", b.editedAt ?: JSONObject.NULL)
+
+    /** Whether a record came from KoLib that says when its details changed (3.6.1 on), see [toJson]. */
+    fun saysWhenEdited(o: JSONObject): Boolean = o.has("editedAt")
 
     fun from(o: JSONObject): LibraryBook? = runCatching {
         val id = o.getString("id")
@@ -48,6 +53,7 @@ internal object LinkBooks {
             koboCollections = o.optJSONArray("koboCollections")?.let { strings(it) },
             coverAsIs = o.optBoolean("coverAsIs"),
             sourceFormat = text(o, "sourceFormat"),
+            editedAt = o.optLong("editedAt").takeIf { o.has("editedAt") && !o.isNull("editedAt") },
         )
     }.getOrNull()
 
@@ -90,12 +96,24 @@ internal object LinkBooks {
 
     /**
      * Whether a file in a book's folder goes with the book: the book and its cover, the file it was added as and the
-     * ones kept to go back to, and how it's read (but not where it was left: that goes with the record, to put together
-     * with the other device's), nor what this device works out for itself.
+     * ones kept to go back to (the original text and cover, and a scanned book's pages), and how it's read (but not
+     * where it was left: that goes with the record, to put together with the other device's), nor what this device
+     * works out for itself.
      */
     fun sendable(name: String): Boolean =
-        name == "book.epub" || name == "cover.jpg" || name == "original.epub" ||
+        name == "book.epub" || name == "cover.jpg" || name == "original.epub" || name == "scan.epub" ||
             name == "look.json" || name == dev.kolib.app.reader.LOOK_PORTRAIT || name == dev.kolib.app.reader.LOOK_LANDSCAPE ||
             name == "pictures.json" || name == "comic.json" ||
             (name.startsWith("source.") && name.length > 7) || (name.startsWith("original-cover.") && name.length > 15)
+
+    /** The folder of what's been recognised of a scanned book's pages (see dev.kolib.app.ocr.OcrStore). */
+    const val OCR_DIR = "ocr"
+
+    /** Its files go named with this before them, and are put back in the folder at the other end. */
+    const val OCR_PREFIX = "ocr-"
+
+    /** Whether a file in that folder goes: how the pages were read, which was made into the book, and each page. */
+    fun ocrSendable(name: String): Boolean = name == "settings.json" || name == "applied.json" || OCR_PAGE.matches(name)
+
+    private val OCR_PAGE = Regex("p\\d{5,6}\\.json")
 }

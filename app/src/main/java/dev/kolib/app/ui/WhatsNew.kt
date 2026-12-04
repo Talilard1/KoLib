@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.TravelExplore
@@ -64,6 +65,7 @@ object WhatsNew {
      */
     fun seenBefore(version: String): String? = when (version.substringBefore('-').substringBefore(' ').trim()) {
         "3.5.1" -> tr("These came in 3.5. If you're updating from 3.5 and have seen them already, you can skip this.")
+        "3.6.1" -> tr("The first is new in 3.6.1. The rest came in 3.6: if you're updating from 3.6 and have seen them already, you can skip them.")
         else -> null
     }
 
@@ -75,6 +77,13 @@ object WhatsNew {
 
     /** The notes for KoLib [version] (its name, as "3.5"); null for a version that has none. */
     fun notes(version: String): List<Note>? = when (version.substringBefore('-').substringBefore(' ').trim()) {
+        // 3.6.1's own, then 3.6's: someone updating to it from before 3.6 hasn't seen them.
+        "3.6.1" -> listOf(
+            Note(
+                Icons.Outlined.Sync, tr("Sync with your other devices"),
+                tr("Sync now brings over your latest edits to a book's details, collections, text and cover, as well as where you were. The original text and cover, and a scan's pages, come too, so you can still go back to them. The library has a Sync button now."),
+            ),
+        ) + notes("3.6").orEmpty()
         "3.6" -> listOf(
             Note(Icons.Outlined.Speed, tr("A quicker AI"), tr("Choose what runs it: the processor or the graphics chip. Test the speed in AI settings, and Automatic uses the quicker. Coming back to a chat, it picks up where it left off straight away.")),
             Note(Icons.Outlined.TravelExplore, tr("It can look things up online"), tr("Turn it on and the AI can search the web and read pages, when you ask it to or when a question needs it. Off, it can't reach the internet at all.")),

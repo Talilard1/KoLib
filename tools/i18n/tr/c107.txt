@@ -1,0 +1,285 @@
+@fr
+3882|La première est nouvelle dans la 3.6.1. Les autres sont arrivées avec la 3.6 : si vous passez de la 3.6 et les avez déjà vues, vous pouvez les passer.
+3883|Synchronisation avec vos autres appareils
+3884|La synchronisation transfère désormais vos dernières modifications des détails, des collections, du texte et de la couverture d’un livre, en plus de l’endroit où vous en étiez. Le texte et la couverture d’origine, et les pages d’un scan, suivent aussi, pour que vous puissiez toujours y revenir. La bibliothèque a maintenant un bouton Synchroniser.
+3885|Synchroniser avec vos appareils
+3886|Avec vos appareils
+3887|La lecture avec la Kobo
+3888|Envoyez des livres, des fichiers et du texte entre votre téléphone et votre tablette, et gardez synchronisés les livres présents sur les deux.
+3889|Synchroniser automatiquement
+3890|Les livres présents sur les deux appareils reçoivent votre dernière position, vos signets, surlignages et modifications.
+3891|Tant que KoLib est ouvert, pour que les livres se synchronisent tout seuls. Désactivé, KoLib ne cherche que lorsque cet écran est ouvert.
+3892|Avec vos autres appareils : les livres présents sur les deux reçoivent votre dernière position et vos modifications. Avec la Kobo : votre position, vos signets, surlignages et notes, et vous choisissez dans quel sens chacun va.
+3893|Les appareils associés. Choisissez des livres dans votre bibliothèque et touchez Appareil pour les envoyer. Synchroniser met à jour les livres présents sur les deux.
+3894|Choisissez si les livres se synchronisent tout seuls avec vos autres appareils, si KoLib les cherche tout le temps, et s’ils peuvent envoyer quand KoLib est fermé.
+3895|Synchronisation avec {0} déjà en cours.
+3896|Positions de lecture synchronisées avec {0}. Pour synchroniser aussi les détails et les modifications des livres, mettez à jour KoLib sur cet appareil.
+3897|Synchronisé avec {0}.
+3898|1 livre mis à jour ici.
+3899|{0} livres mis à jour ici.
+3900|1 livre mis à jour sur {0}.
+3901|{0} livres mis à jour sur {1}.
+3902|1 livre n’a pas pu être synchronisé.
+3903|{0} livres n’ont pas pu être synchronisés.
+3904|Synchronisation avec {0} impossible : {1}
+3905|Synchronisation…
+
+@de
+3882|Die erste ist neu in 3.6.1. Der Rest kam mit 3.6: Wenn du von 3.6 aktualisierst und sie schon gesehen hast, kannst du sie überspringen.
+3883|Abgleich mit deinen anderen Geräten
+3884|Beim Abgleichen kommen jetzt auch deine letzten Änderungen an Details, Sammlungen, Text und Cover eines Buchs mit, nicht nur deine Leseposition. Der ursprüngliche Text, das ursprüngliche Cover und die Seiten eines Scans kommen auch mit, damit du weiter zu ihnen zurückkannst. Die Bibliothek hat jetzt eine Schaltfläche zum Abgleichen.
+3885|Mit deinen Geräten abgleichen
+3886|Mit deinen Geräten
+3887|Lesestand mit dem Kobo
+3888|Sende Bücher, Dateien und Text zwischen Handy und Tablet und halte die Bücher auf beiden auf dem gleichen Stand.
+3889|Automatisch abgleichen
+3890|Bücher auf beiden Geräten bekommen deine letzte Leseposition, Lesezeichen, Markierungen und Änderungen.
+3891|Solange KoLib geöffnet ist, damit sich Bücher von selbst abgleichen. Wenn das aus ist, sucht KoLib nur, solange dieser Bildschirm offen ist.
+3892|Mit deinen anderen Geräten: Bücher auf beiden bekommen deine letzte Leseposition und deine Änderungen. Mit dem Kobo: deine Leseposition, Lesezeichen, Markierungen und Notizen, und du wählst, in welche Richtung jedes geht.
+3893|Geräte, mit denen du gekoppelt hast. Wähle Bücher in deiner Bibliothek und tippe auf An Gerät, um sie zu senden. Abgleichen bringt die Bücher auf beiden auf den neuesten Stand.
+3894|Wähle, ob sich Bücher von selbst mit deinen anderen Geräten abgleichen, ob KoLib die ganze Zeit nach ihnen sucht und ob sie senden können, während KoLib geschlossen ist.
+3895|Der Abgleich mit {0} läuft schon.
+3896|Lesepositionen mit {0} abgeglichen. Um auch Buchdetails und Änderungen abzugleichen, aktualisiere KoLib dort.
+3897|Mit {0} abgeglichen.
+3898|1 Buch hier aktualisiert.
+3899|{0} Bücher hier aktualisiert.
+3900|1 Buch auf {0} aktualisiert.
+3901|{0} Bücher auf {1} aktualisiert.
+3902|1 Buch konnte nicht abgeglichen werden.
+3903|{0} Bücher konnten nicht abgeglichen werden.
+3904|Abgleich mit {0} nicht möglich: {1}
+3905|Wird abgeglichen…
+
+@es
+3882|La primera es nueva en la 3.6.1. Las demás llegaron con la 3.6: si actualizas desde la 3.6 y ya las has visto, puedes saltártelas.
+3883|Sincronización con tus otros dispositivos
+3884|Ahora, al sincronizar, también llegan tus últimos cambios en los detalles, las colecciones, el texto y la portada de un libro, además de por dónde ibas. El texto y la portada originales, y las páginas de un escaneo, también llegan, así que puedes seguir volviendo a ellos. La biblioteca tiene ahora un botón Sincronizar.
+3885|Sincronizar con tus dispositivos
+3886|Con tus dispositivos
+3887|La lectura con el Kobo
+3888|Envía libros, archivos y texto entre tu teléfono y tu tableta, y mantén sincronizados los libros que tienes en los dos.
+3889|Sincronizar automáticamente
+3890|Los libros que están en los dos dispositivos reciben tu última posición, tus marcadores, subrayados y cambios.
+3891|Mientras KoLib está abierto, para que los libros se sincronicen solos. Si está desactivado, KoLib solo busca con esta pantalla abierta.
+3892|Con tus otros dispositivos: los libros que están en los dos reciben tu última posición y tus cambios. Con el Kobo: por dónde vas, tus marcadores, subrayados y notas, y tú eliges en qué sentido va cada uno.
+3893|Los dispositivos que has vinculado. Elige libros en tu biblioteca y toca Dispositivo para enviarlos. Sincronizar pone al día los libros que están en los dos.
+3894|Elige si los libros se sincronizan solos con tus otros dispositivos, si KoLib los busca todo el tiempo y si pueden enviar con KoLib cerrado.
+3895|Ya se está sincronizando con {0}.
+3896|Posiciones de lectura sincronizadas con {0}. Para sincronizar también los detalles y los cambios de los libros, actualiza KoLib en ese dispositivo.
+3897|Sincronizado con {0}.
+3898|1 libro actualizado aquí.
+3899|{0} libros actualizados aquí.
+3900|1 libro actualizado en {0}.
+3901|{0} libros actualizados en {1}.
+3902|No se ha podido sincronizar 1 libro.
+3903|No se han podido sincronizar {0} libros.
+3904|No se ha podido sincronizar con {0}: {1}
+3905|Sincronizando…
+
+@it
+3882|La prima è nuova nella 3.6.1. Le altre sono arrivate con la 3.6: se aggiorni dalla 3.6 e le hai già viste, puoi saltarle.
+3883|Sincronizzazione con gli altri dispositivi
+3884|Ora la sincronizzazione porta anche le ultime modifiche a dettagli, raccolte, testo e copertina di un libro, oltre al punto in cui eri. Arrivano anche il testo e la copertina originali e le pagine di una scansione, così puoi sempre tornarci. La libreria ora ha un pulsante Sincronizza.
+3885|Sincronizza con i tuoi dispositivi
+3886|Con i tuoi dispositivi
+3887|La lettura con il Kobo
+3888|Invia libri, file e testo tra telefono e tablet e tieni sincronizzati i libri che hai su entrambi.
+3889|Sincronizza automaticamente
+3890|I libri presenti su entrambi i dispositivi ricevono l’ultima posizione, i segnalibri, le evidenziazioni e le modifiche.
+3891|Finché KoLib è aperto, così i libri si sincronizzano da soli. Se è disattivato, KoLib cerca solo quando questa schermata è aperta.
+3892|Con gli altri dispositivi: i libri presenti su entrambi ricevono l’ultima posizione e le tue modifiche. Con il Kobo: il punto in cui sei, i segnalibri, le evidenziazioni e le note, e scegli tu in che direzione va ciascuno.
+3893|I dispositivi che hai associato. Scegli i libri nella libreria e tocca Dispositivo per inviarli. Sincronizza aggiorna i libri presenti su entrambi.
+3894|Scegli se i libri si sincronizzano da soli con gli altri dispositivi, se KoLib li cerca sempre, e se possono inviare quando KoLib è chiuso.
+3895|Sincronizzazione con {0} già in corso.
+3896|Posizioni di lettura sincronizzate con {0}. Per sincronizzare anche dettagli e modifiche dei libri, aggiorna KoLib su quel dispositivo.
+3897|Sincronizzato con {0}.
+3898|1 libro aggiornato qui.
+3899|{0} libri aggiornati qui.
+3900|1 libro aggiornato su {0}.
+3901|{0} libri aggiornati su {1}.
+3902|Impossibile sincronizzare 1 libro.
+3903|Impossibile sincronizzare {0} libri.
+3904|Impossibile sincronizzare con {0}: {1}
+3905|Sincronizzazione…
+
+@nl
+3882|De eerste is nieuw in 3.6.1. De rest kwam met 3.6: als je bijwerkt vanaf 3.6 en ze al gezien hebt, kun je ze overslaan.
+3883|Synchroniseren met je andere apparaten
+3884|Synchroniseren neemt nu ook je laatste wijzigingen aan de gegevens, collecties, tekst en omslag van een boek mee, naast waar je was. De oorspronkelijke tekst en omslag, en de pagina's van een scan, gaan ook mee, zodat je er nog steeds naar terug kunt. De bibliotheek heeft nu een knop Synchroniseren.
+3885|Synchroniseren met je apparaten
+3886|Met je apparaten
+3887|Lezen met de Kobo
+3888|Stuur boeken, bestanden en tekst tussen je telefoon en tablet, en houd de boeken op allebei gesynchroniseerd.
+3889|Automatisch synchroniseren
+3890|Boeken op beide apparaten krijgen je laatste plek, bladwijzers, markeringen en wijzigingen.
+3891|Zolang KoLib open is, zodat boeken vanzelf synchroniseren. Staat dit uit, dan zoekt KoLib alleen als dit scherm open is.
+3892|Met je andere apparaten: boeken op allebei krijgen je laatste plek erin en je wijzigingen. Met de Kobo: waar je bent, je bladwijzers, markeringen en notities, en jij kiest welke kant elk op gaat.
+3893|Apparaten waarmee je hebt gekoppeld. Kies boeken in je bibliotheek en tik op Naar apparaat om ze te sturen. Synchroniseren werkt de boeken op allebei bij.
+3894|Kies of boeken vanzelf synchroniseren met je andere apparaten, of KoLib er de hele tijd naar zoekt, en of ze kunnen sturen terwijl KoLib dicht is.
+3895|Al bezig met synchroniseren met {0}.
+3896|Leesposities gesynchroniseerd met {0}. Werk KoLib daarop bij om ook boekgegevens en wijzigingen te synchroniseren.
+3897|Gesynchroniseerd met {0}.
+3898|1 boek hier bijgewerkt.
+3899|{0} boeken hier bijgewerkt.
+3900|1 boek bijgewerkt op {0}.
+3901|{0} boeken bijgewerkt op {1}.
+3902|1 boek kon niet worden gesynchroniseerd.
+3903|{0} boeken konden niet worden gesynchroniseerd.
+3904|Synchroniseren met {0} lukte niet: {1}
+3905|Synchroniseren…
+
+@pt
+3882|A primeira é nova na 3.6.1. As outras chegaram na 3.6: se você está atualizando da 3.6 e já as viu, pode pular.
+3883|Sincronização com seus outros dispositivos
+3884|Agora a sincronização também leva suas últimas alterações nos detalhes, nas coleções, no texto e na capa de um livro, além de onde você parou. O texto e a capa originais, e as páginas de uma digitalização, também vão, para você ainda poder voltar a eles. A biblioteca agora tem um botão Sincronizar.
+3885|Sincronizar com seus dispositivos
+3886|Com seus dispositivos
+3887|A leitura com o Kobo
+3888|Envie livros, arquivos e texto entre seu celular e seu tablet, e mantenha sincronizados os livros que estão nos dois.
+3889|Sincronizar automaticamente
+3890|Os livros que estão nos dois dispositivos recebem sua última posição, seus marcadores, destaques e alterações.
+3891|Enquanto o KoLib está aberto, para que os livros se sincronizem sozinhos. Desativado, o KoLib só procura com esta tela aberta.
+3892|Com seus outros dispositivos: os livros que estão nos dois recebem sua última posição e suas alterações. Com o Kobo: onde você parou, seus marcadores, destaques e notas, e você escolhe para que lado cada um vai.
+3893|Dispositivos que você pareou. Escolha livros na biblioteca e toque em Dispositivo para enviá-los. Sincronizar atualiza os livros que estão nos dois.
+3894|Escolha se os livros se sincronizam sozinhos com seus outros dispositivos, se o KoLib os procura o tempo todo e se eles podem enviar com o KoLib fechado.
+3895|Já sincronizando com {0}.
+3896|Posições de leitura sincronizadas com {0}. Para sincronizar também os detalhes e as alterações dos livros, atualize o KoLib nesse dispositivo.
+3897|Sincronizado com {0}.
+3898|1 livro atualizado aqui.
+3899|{0} livros atualizados aqui.
+3900|1 livro atualizado em {0}.
+3901|{0} livros atualizados em {1}.
+3902|Não foi possível sincronizar 1 livro.
+3903|Não foi possível sincronizar {0} livros.
+3904|Não foi possível sincronizar com {0}: {1}
+3905|Sincronizando…
+
+@ro
+3882|Prima e nouă în 3.6.1. Restul au venit în 3.6: dacă actualizezi de la 3.6 și le-ai văzut deja, poți sări peste ele.
+3883|Sincronizarea cu celelalte dispozitive
+3884|Sincronizarea aduce acum și ultimele tale modificări la detaliile, colecțiile, textul și coperta unei cărți, pe lângă locul unde ai ajuns. Textul și coperta originale, și paginile unei scanări, vin și ele, ca să poți reveni oricând la ele. Biblioteca are acum un buton Sincronizează.
+3885|Sincronizează cu dispozitivele tale
+3886|Cu dispozitivele tale
+3887|Citirea cu Kobo
+3888|Trimite cărți, fișiere și text între telefon și tabletă și ține sincronizate cărțile de pe amândouă.
+3889|Sincronizează automat
+3890|Cărțile de pe ambele dispozitive primesc ultima poziție, semnele de carte, evidențierile și modificările tale.
+3891|Cât timp KoLib e deschis, ca să se sincronizeze cărțile singure. Când e dezactivat, KoLib caută doar cât acest ecran e deschis.
+3892|Cu celelalte dispozitive: cărțile de pe amândouă primesc ultima poziție și modificările tale. Cu Kobo: unde ai ajuns, semnele de carte, evidențierile și notele, iar tu alegi în ce direcție merge fiecare.
+3893|Dispozitivele cu care te-ai asociat. Alege cărți din bibliotecă și atinge Pe dispozitiv ca să le trimiți. Sincronizează aduce la zi cărțile de pe amândouă.
+3894|Alege dacă se sincronizează cărțile singure cu celelalte dispozitive, dacă KoLib le caută tot timpul și dacă pot trimite când KoLib e închis.
+3895|Sincronizarea cu {0} e deja în curs.
+3896|Pozițiile de citire au fost sincronizate cu {0}. Ca să sincronizezi și detaliile și modificările cărților, actualizează KoLib pe acel dispozitiv.
+3897|Sincronizat cu {0}.
+3898|O carte actualizată aici.
+3899|{0} {0:carte actualizată|cărți actualizate|de cărți actualizate} aici.
+3900|O carte actualizată pe {0}.
+3901|{0} {0:carte actualizată|cărți actualizate|de cărți actualizate} pe {1}.
+3902|O carte nu a putut fi sincronizată.
+3903|{0} {0:carte nu a putut fi sincronizată|cărți nu au putut fi sincronizate|de cărți nu au putut fi sincronizate}.
+3904|Nu s-a putut sincroniza cu {0}: {1}
+3905|Se sincronizează…
+
+@ru
+3882|Первая — новая в 3.6.1. Остальные появились в 3.6: если вы обновляетесь с 3.6 и уже видели их, их можно пропустить.
+3883|Синхронизация с другими устройствами
+3884|Теперь синхронизация переносит не только место чтения, но и ваши последние изменения сведений, коллекций, текста и обложки книги. Исходные текст и обложка и страницы скана тоже переносятся, так что к ним всегда можно вернуться. В библиотеке теперь есть кнопка «Синхронизировать».
+3885|Синхронизировать с вашими устройствами
+3886|С вашими устройствами
+3887|Чтение с Kobo
+3888|Отправляйте книги, файлы и текст между телефоном и планшетом и держите книги на обоих синхронизированными.
+3889|Синхронизировать автоматически
+3890|Книги, которые есть на обоих устройствах, получают ваше последнее место чтения, закладки, выделения и изменения.
+3891|Пока KoLib открыт, чтобы книги синхронизировались сами. Если выключено, KoLib ищет устройства, только пока открыт этот экран.
+3892|С другими устройствами: книги, которые есть на обоих, получают ваше последнее место чтения и изменения. С Kobo: место, где вы остановились, закладки, выделения и заметки, и вы выбираете, в какую сторону синхронизируется каждое.
+3893|Устройства, с которыми вы выполнили сопряжение. Выберите книги в библиотеке и нажмите «На устройство», чтобы отправить их. «Синхронизировать» обновляет книги, которые есть на обоих.
+3894|Выберите, синхронизировать ли книги с другими вашими устройствами автоматически, искать ли их всё время и могут ли они отправлять, когда KoLib закрыт.
+3895|Синхронизация с {0} уже идёт.
+3896|Места чтения синхронизированы с {0}. Чтобы синхронизировать и сведения о книгах, и изменения, обновите на нём KoLib.
+3897|Синхронизировано с {0}.
+3898|Здесь обновлена 1 книга.
+3899|Здесь {0:обновлена|обновлены|обновлено} {0} {0:книга|книги|книг}.
+3900|На {0} обновлена 1 книга.
+3901|На {1} {0:обновлена|обновлены|обновлено} {0} {0:книга|книги|книг}.
+3902|1 книгу не удалось синхронизировать.
+3903|Не удалось синхронизировать {0} {0:книгу|книги|книг}.
+3904|Не удалось синхронизировать с {0}: {1}
+3905|Синхронизация…
+
+@ja
+3882|最初の項目は3.6.1の新機能です。残りは3.6で追加されたものです。3.6から更新していて、すでにご覧になった場合はスキップしてかまいません。
+3883|ほかのデバイスとの同期
+3884|同期で、読んでいた位置に加えて、本の情報、コレクション、テキスト、表紙の最新の編集も送られるようになりました。元のテキストと表紙、スキャンのページも一緒に送られるので、いつでも元に戻せます。ライブラリに同期ボタンが付きました。
+3885|ほかのデバイスと同期
+3886|ほかのデバイスと同期
+3887|Kobo と読書を同期
+3888|スマートフォンとタブレットの間で本、ファイル、テキストを送り、両方にある本を同期します。
+3889|自動で同期
+3890|両方のデバイスにある本に、最新の読書位置、しおり、ハイライト、編集が反映されます。
+3891|KoLib を開いている間ずっと探すので、本が自動で同期されます。オフにすると、この画面を開いている間だけ探します。
+3892|ほかのデバイスとは、両方にある本に最新の読書位置と編集が反映されます。Kobo とは、読んでいる位置、しおり、ハイライト、メモを同期し、それぞれをどちら向きにするか選べます。
+3893|ペアリングしたデバイスです。ライブラリで本を選んで「デバイスへ」をタップすると送れます。「同期」で両方にある本を最新にします。
+3894|本をほかのデバイスと自動で同期するか、KoLib が常にデバイスを探すか、KoLib を閉じているときにも受け取るかを選べます。
+3895|{0} とはすでに同期中です。
+3896|{0} と読書位置を同期しました。本の情報や編集も同期するには、そのデバイスの KoLib を更新してください。
+3897|{0} と同期しました。
+3898|このデバイスで 1 冊を更新しました。
+3899|このデバイスで {0} 冊を更新しました。
+3900|{0} で 1 冊を更新しました。
+3901|{1} で {0} 冊を更新しました。
+3902|1 冊を同期できませんでした。
+3903|{0} 冊を同期できませんでした。
+3904|{0} と同期できませんでした: {1}
+3905|同期中…
+
+@ko
+3882|첫 번째는 3.6.1에서 새로 추가됐어요. 나머지는 3.6에서 추가됐어요. 3.6에서 업데이트하면서 이미 보셨다면 건너뛰어도 돼요.
+3883|다른 기기와 동기화
+3884|이제 동기화하면 읽던 위치와 함께 책의 세부 정보, 컬렉션, 텍스트, 표지의 최신 편집 내용도 옮겨져요. 원래 텍스트와 표지, 스캔한 페이지도 함께 옮겨져서 언제든 되돌릴 수 있어요. 서재에 동기화 버튼이 생겼어요.
+3885|내 기기와 동기화
+3886|내 기기와 동기화
+3887|Kobo와 읽기 동기화
+3888|휴대전화와 태블릿 사이에서 책, 파일, 텍스트를 보내고 양쪽에 있는 책을 동기화하세요.
+3889|자동으로 동기화
+3890|두 기기에 모두 있는 책에 최신 읽던 위치, 책갈피, 하이라이트, 편집 내용이 반영돼요.
+3891|KoLib이 열려 있는 동안 계속 찾아서 책이 저절로 동기화돼요. 끄면 이 화면이 열려 있을 때만 찾아요.
+3892|다른 기기와는 양쪽에 있는 책에 최신 읽던 위치와 편집 내용이 반영돼요. Kobo와는 읽던 위치, 책갈피, 하이라이트, 메모를 맞추고, 각각 어느 쪽으로 보낼지 골라요.
+3893|페어링한 기기예요. 서재에서 책을 고르고 기기로를 탭하면 보낼 수 있어요. 동기화하면 양쪽에 있는 책이 최신 상태가 돼요.
+3894|책을 다른 기기와 저절로 동기화할지, KoLib이 항상 기기를 찾을지, KoLib이 닫혀 있을 때도 보낼 수 있게 할지 골라요.
+3895|{0}와(과) 이미 동기화하고 있어요.
+3896|{0}와(과) 읽던 위치를 동기화했어요. 책 정보와 편집 내용도 동기화하려면 그 기기의 KoLib을 업데이트하세요.
+3897|{0}와(과) 동기화했어요.
+3898|이 기기에서 책 1권이 업데이트됐어요.
+3899|이 기기에서 책 {0}권이 업데이트됐어요.
+3900|{0}에서 책 1권이 업데이트됐어요.
+3901|{1}에서 책 {0}권이 업데이트됐어요.
+3902|책 1권을 동기화하지 못했어요.
+3903|책 {0}권을 동기화하지 못했어요.
+3904|{0}와(과) 동기화하지 못했어요: {1}
+3905|동기화하는 중…
+
+@zh
+3882|第一项是 3.6.1 新增的。其余是 3.6 版带来的：如果你是从 3.6 更新而来、已经看过了，可以跳过。
+3883|与其他设备同步
+3884|现在同步时，除了阅读位置，还会带上你对书籍详情、书单、文本和封面的最新编辑。原始文本和封面，以及扫描的页面也会一起同步，你随时可以恢复。书库现在有了“同步”按钮。
+3885|与你的设备同步
+3886|与你的设备同步
+3887|与 Kobo 同步阅读
+3888|在手机和平板之间发送书籍、文件和文本，并让两边都有的书保持同步。
+3889|自动同步
+3890|两台设备上都有的书会获得你最新的阅读位置、书签、标注和编辑。
+3891|在 KoLib 打开期间一直查找，书籍会自动同步。关闭后，KoLib 只在此页面打开时查找。
+3892|与其他设备：两边都有的书会获得你最新的阅读位置和编辑。与 Kobo：同步阅读进度、书签、标注和笔记，你可以选择每一项往哪个方向同步。
+3893|已配对的设备。在书库中选择书籍，然后点按“到设备”即可发送。“同步”会让两边都有的书保持最新。
+3894|选择书籍是否与你的其他设备自动同步、KoLib 是否一直查找它们，以及 KoLib 关闭时它们能否发送。
+3895|已在与 {0} 同步。
+3896|已与 {0} 同步阅读位置。要同时同步书籍详情和编辑，请更新该设备上的 KoLib。
+3897|已与 {0} 同步。
+3898|此设备上已更新 1 本书。
+3899|此设备上已更新 {0} 本书。
+3900|{0} 上已更新 1 本书。
+3901|{1} 上已更新 {0} 本书。
+3902|1 本书无法同步。
+3903|{0} 本书无法同步。
+3904|无法与 {0} 同步：{1}
+3905|正在同步…

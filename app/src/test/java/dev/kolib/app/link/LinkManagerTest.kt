@@ -64,13 +64,17 @@ class LinkManagerTest {
             return OutgoingBook(record.getJSONObject("meta").getString("title"), record, JSONObject().put("reader", JSONObject().put("from", id)), list)
         }
 
-        override suspend fun wantBook(record: JSONObject, reading: JSONObject): Boolean {
+        override suspend fun wantBook(record: JSONObject, reading: JSONObject): BookWanted {
             val id = record.getString("id")
-            if (books.containsKey(id)) {
-                merged += reading
-                return false
+            val here = books[id] ?: return BookWanted.FILES
+            if (record.optLong("modifiedAt") > here.optLong("modifiedAt")) return BookWanted.FILES
+            merged += reading
+            // Its details changed there later than anything here: they're taken from the record.
+            if (record.optLong("editedAt") > maxOf(here.optLong("modifiedAt"), here.optLong("editedAt"))) {
+                books[id] = JSONObject(here.toString()).put("collections", record.optJSONArray("collections")).put("editedAt", record.getLong("editedAt"))
+                return BookWanted.DETAILS
             }
-            return true
+            return BookWanted.NOTHING
         }
 
         override suspend fun receiveBook(record: JSONObject, reading: JSONObject, files: File): BookReceived {
@@ -82,6 +86,10 @@ class LinkManagerTest {
         }
 
         override suspend fun places(): List<BookPlace> = placeList
+
+        override suspend fun versions(): Map<String, BookVersion> = synchronized(books) {
+            books.mapValues { (_, r) -> BookVersion(r.optLong("modifiedAt"), maxOf(r.optLong("modifiedAt"), r.optLong("editedAt"))) }
+        }
 
         override suspend fun applyPlaces(places: List<BookPlace>) {
             applied += places
@@ -331,12 +339,68 @@ class LinkManagerTest {
         fun text(at: Long, book: Double) = JSONObject().put("text", JSONObject().put("path", "c1.xhtml").put("progress", 0.5).put("book", book).put("at", at))
         tablet.host.placeList = listOf(BookPlace(id, "The Histories", "Herodotus", text(1000, 0.2)), BookPlace(other, "Odyssey", "Homer", JSONObject().put("finished", 5000L)))
         phone.host.placeList = listOf(BookPlace(id, "The Histories", "Herodotus", text(2000, 0.4)), BookPlace("phone-odyssey", "Odyssey", "Homer", JSONObject()))
-        runBlocking { tablet.link.syncPlaces(tablet.record(phone)).join() }
+        runBlocking { tablet.link.sync(tablet.record(phone)).join() }
         // The tablet takes the phone's later place in the first; the phone takes the tablet's finishing the second (found by title).
         assertEquals(listOf(id), tablet.host.applied.map { it.id })
         assertEquals(2000L, tablet.host.applied.single().state.getJSONObject("text").getLong("at"))
         assertEquals(listOf("phone-odyssey"), phone.host.applied.map { it.id })
         assertEquals(5000L, phone.host.applied.single().state.getLong("finished"))
+    }
+
+    /**
+     * Syncing: each book both have goes to the later version of it, whichever way that is, with its files (a later file)
+     * or just its details (collections changed later, without the file). A book only one has stays where it is.
+     */
+    @Test
+    fun syncTakesTheLaterOfEachBookBothWays() {
+        val tablet = device("Tablet")
+        val phone = device("Phone")
+        pair(phone, tablet)
+        fun record(id: String, title: String, at: Long, collections: List<String> = emptyList(), edited: Long? = null) =
+            JSONObject().put("id", id).put("meta", JSONObject().put("title", title)).put("modifiedAt", at)
+                .put("collections", org.json.JSONArray(collections)).apply { if (edited != null) put("editedAt", edited) }
+        fun title(d: Device, id: String) = d.host.books[id]!!.getJSONObject("meta").getString("title")
+        // Edited on the tablet.
+        val a = UUID.randomUUID().toString()
+        tablet.host.books[a] = record(a, "Anabasis (edited)", 2000)
+        tablet.host.bookFiles[a] = mapOf("book.epub" to byteArrayOf(2))
+        phone.host.books[a] = record(a, "Anabasis", 1000)
+        phone.host.bookFiles[a] = mapOf("book.epub" to byteArrayOf(1))
+        // Edited on the phone, with its original kept to go back to.
+        val b = UUID.randomUUID().toString()
+        tablet.host.books[b] = record(b, "Bacchae", 1000)
+        tablet.host.bookFiles[b] = mapOf("book.epub" to byteArrayOf(1))
+        phone.host.books[b] = record(b, "Bacchae (edited)", 3000)
+        phone.host.bookFiles[b] = mapOf("book.epub" to byteArrayOf(3), "original.epub" to byteArrayOf(1))
+        // Put in another collection on the phone: the book itself is the same.
+        val c = UUID.randomUUID().toString()
+        tablet.host.books[c] = record(c, "Clouds", 1000, listOf("Plays"))
+        tablet.host.bookFiles[c] = mapOf("book.epub" to byteArrayOf(4))
+        phone.host.books[c] = record(c, "Clouds", 1000, listOf("Plays", "Comedy"), edited = 4000)
+        phone.host.bookFiles[c] = mapOf("book.epub" to byteArrayOf(4))
+        // Only on the tablet.
+        val only = UUID.randomUUID().toString()
+        tablet.host.books[only] = record(only, "Odes", 1000)
+        tablet.host.bookFiles[only] = mapOf("book.epub" to byteArrayOf(9))
+
+        runBlocking { tablet.link.sync(tablet.record(phone)).join() }
+        assertEquals("Anabasis (edited)", title(phone, a))
+        assertArrayEquals(byteArrayOf(2), phone.host.bookFiles[a]!!["book.epub"])
+        assertEquals("Bacchae (edited)", title(tablet, b))
+        assertArrayEquals(byteArrayOf(3), tablet.host.bookFiles[b]!!["book.epub"])
+        assertArrayEquals(byteArrayOf(1), tablet.host.bookFiles[b]!!["original.epub"])
+        assertEquals(2, tablet.host.books[c]!!.getJSONArray("collections").length())
+        assertArrayEquals(byteArrayOf(4), tablet.host.bookFiles[c]!!["book.epub"])
+        assertFalse(phone.host.books.containsKey(only))
+        waitFor("the message") { tablet.messages.any { it == "Synced with Phone. 2 books updated here. 1 book updated on Phone." } }
+        waitFor("the message") { phone.messages.any { it == "Synced with Tablet. 1 book updated here. 2 books updated on Tablet." } }
+        assertTrue(tablet.link.transfers.value.isEmpty())
+
+        // Again: both the same now, so nothing goes either way.
+        val took = tablet.host.merged.size to phone.host.merged.size
+        runBlocking { tablet.link.sync(tablet.record(phone)).join() }
+        assertEquals(took, tablet.host.merged.size to phone.host.merged.size)
+        waitFor("the message") { tablet.messages.count { it == "Synced with Phone." } == 1 }
     }
 
     /**

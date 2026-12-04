@@ -74,22 +74,26 @@ class AppLinkHost(
         val dir = library.bookDir(id)
         val files = dir.listFiles()?.filter { it.isFile && LinkBooks.sendable(it.name) }?.sortedBy { if (it.name == "book.epub") 0 else 1 }.orEmpty()
         if (files.none { it.name == "book.epub" }) return@withContext null
-        OutgoingBook(book.title, LinkBooks.toJson(book), ReadingData.readingOf(dir), files)
+        // What's been recognised of a scanned book's pages goes too, so it can be compared and gone back from there.
+        val ocr = File(dir, LinkBooks.OCR_DIR).listFiles()?.filter { it.isFile && LinkBooks.ocrSendable(it.name) }?.sortedBy { it.name }.orEmpty()
+        OutgoingBook(book.title, LinkBooks.toJson(book), ReadingData.readingOf(dir), files + ocr, files.map { it.name } + ocr.map { LinkBooks.OCR_PREFIX + it.name })
     }
 
-    override suspend fun wantBook(record: JSONObject, reading: JSONObject): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun versions(): Map<String, BookVersion> = withContext(Dispatchers.IO) {
+        ready()
+        library.books.value.associate { it.id to BookVersion(it.modifiedAt, it.syncVersion) }
+    }
+
+    override suspend fun wantBook(record: JSONObject, reading: JSONObject): BookWanted = withContext(Dispatchers.IO) {
         ready()
         val incoming = LinkBooks.from(record) ?: throw IOException(tr("The book's details couldn't be read."))
-        val here = library.sameBookAs(incoming) ?: return@withContext true
-        if (here.id == incoming.id && incoming.modifiedAt > here.modifiedAt) return@withContext true
-        // The same version (or this one's newer): the files stay, but the collections it was sent in are taken,
-        // as they're changed without changing the book.
-        val collections = incoming.collections.distinctBy { it.lowercase() }
-        if (here.id == incoming.id && incoming.modifiedAt == here.modifiedAt && collections.map { it.lowercase() }.toSet() != here.collections.map { it.lowercase() }.toSet()) {
-            library.updateDetails(here.id, here.meta, collections)
-        }
+        val here = library.sameBookAs(incoming) ?: return@withContext BookWanted.FILES
+        if (here.id == incoming.id && incoming.modifiedAt > here.modifiedAt) return@withContext BookWanted.FILES
+        // Its file is the same version as this one's (or older): the files stay, but details changed there later (its
+        // collections, say, which change without the file) are taken.
+        val took = here.id == incoming.id && library.takeDetailsFromDevice(incoming, LinkBooks.saysWhenEdited(record))
         mergeReading(here.id, reading)
-        false
+        if (took) BookWanted.DETAILS else BookWanted.NOTHING
     }
 
     override suspend fun receiveBook(record: JSONObject, reading: JSONObject, files: File): BookReceived {

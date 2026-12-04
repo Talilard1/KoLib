@@ -249,6 +249,8 @@ fun LibraryScreen(
     koboNotice: KoboNotice? = null,
     /** What's being sent to or taken in from the user's other devices, for its progress bars. */
     transfers: List<dev.kolib.app.link.Transfer> = emptyList(),
+    /** Syncing the books on this device and the user's other devices (null with none paired). */
+    onSyncDevices: (() -> Unit)? = null,
     /** Putting comics in one series, of the name given; and taking them out of theirs. */
     onGroupComics: (List<String>, String) -> Unit = { _, _ -> },
     onTakeOutOfSeries: (List<String>) -> Unit = {},
@@ -302,7 +304,7 @@ fun LibraryScreen(
             onNewBook = onNewBook, onNewComic = onNewComic, onMerge = onMerge, onSplit = onSplit, onExport = onExport, onDuplicate = onDuplicate,
             onAbout = onAbout, onStats = onStats, onEject = onEject, onAddSamples = onAddSamples, onTheme = onTheme, onMarkFinished = onMarkFinished, onMarkUnread = onMarkUnread,
             onContinueFromKobo = onContinueFromKobo, onSyncReading = askSync, onSyncAll = askSyncAll, koboNotice = koboNotice, transfers = transfers,
-            comics = comics, comicActions = comicActions,
+            comics = comics, comicActions = comicActions, onSyncDevices = onSyncDevices,
         )
         return
     }
@@ -321,10 +323,13 @@ fun LibraryScreen(
         dev.kolib.app.ui.ai.LocalOpenAiChat.current?.takeIf { dev.kolib.app.ui.ai.aiButtonShown() }?.let { open ->
             IconButton(onClick = open, modifier = Modifier.testTag("library-ai")) { dev.kolib.app.ui.ai.AiButtonIcon(tr("AI chat")) }
         }
+        // Sync: with the other devices, and the Kobo's reading (a menu asks which, when it's both).
         val onBoth = books.filter { it.koboPath != null && it.canReadFromKoboPlace }
-        if (askSyncAll != null && onBoth.isNotEmpty()) {
-            IconButton(onClick = askSyncAll, modifier = Modifier.testTag("library-sync-reading").tourPlace("library-sync")) { Icon(Icons.Outlined.Sync, tr("Sync reading with the Kobo")) }
-        }
+        LibrarySyncButton(
+            devices = onSyncDevices?.takeIf { books.isNotEmpty() },
+            kobo = askSyncAll?.takeIf { onBoth.isNotEmpty() },
+            modifier = Modifier.tourPlace("library-sync"),
+        )
         Box {
             // On a short screen, where the tabs share the row, just its sign.
             if (short) FilledIconButton(onClick = { addMenu = true }, modifier = Modifier.tourPlace("library-add")) {

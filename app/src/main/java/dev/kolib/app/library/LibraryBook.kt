@@ -42,7 +42,15 @@ data class LibraryBook(
      * scanned pages, which only reads and goes to the Kobo as the PDF.
      */
     val sourceFormat: String? = null,
+    /**
+     * When its details were last changed without its file changing ([modifiedAt] stays, so a copy on the Kobo isn't
+     * out of date): its collections, a comic's series, or what was taken from the Kobo's collections. Null if never.
+     */
+    val editedAt: Long? = null,
 ) {
+    /** When anything about the book that goes to the user's other devices last changed: its file, or its details. */
+    val syncVersion: Long get() = maxOf(modifiedAt, editedAt ?: 0L)
+
     /** Added as a PDF, which is kept to read and send as it is. */
     val isPdf: Boolean get() = sourceFormat == "PDF" || sourceFormat == BookFormats.PDF_OCR || isScan
 

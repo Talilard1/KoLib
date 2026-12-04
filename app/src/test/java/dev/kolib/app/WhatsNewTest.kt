@@ -93,6 +93,16 @@ class WhatsNewTest {
         assertEquals(null, WhatsNew.setupSeenBefore("3.5"))
     }
 
+    /** 3.6.1's note comes first, then 3.6's (someone updating from before 3.6 hasn't seen them), and it says so. */
+    @Test
+    fun the361NotesComeBefore36s() {
+        val notes = WhatsNew.notes("3.6.1")!!.map { it.title }
+        assertEquals(dev.kolib.app.tr("Sync with your other devices"), notes.first())
+        assertEquals(WhatsNew.notes("3.6")!!.map { it.title }, notes.drop(1))
+        assertTrue(WhatsNew.seenBefore("3.6.1") != null)
+        assertEquals(null, WhatsNew.seenBefore("3.6"))
+    }
+
     /** The first thing it says is that the layout's been reworked. */
     @Test
     fun theReworkedLayoutComesFirst() {

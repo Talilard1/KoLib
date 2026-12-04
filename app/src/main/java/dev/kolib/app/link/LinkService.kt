@@ -170,13 +170,9 @@ class LinkService : Service() {
         }
     }
 
-    /** Reading positions brought into step with the paired devices on the network (or, with none found, all of them). */
+    /** Syncs with the paired devices on the network (or, with none found, all of them). */
     private fun syncAll() {
-        val paired = link.paired.value
-        if (paired.isEmpty()) return
-        val near = link.nearby.value.map { it.id }.toSet()
-        say(tr("Syncing reading positions…"))
-        paired.filter { it.id in near }.ifEmpty { paired }.forEach { link.syncPlaces(it) }
+        if (link.syncAll()) say(tr("Syncing…"))
     }
 
     private fun finish() {

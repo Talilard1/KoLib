@@ -44,17 +44,21 @@ interface LinkHost {
     suspend fun outgoingBook(id: String): OutgoingBook?
 
     /**
-     * Another device offers a book ([record], and [reading], where it was left and its bookmarks and highlights): true
-     * to have its files sent (it's new here, or a newer version of one here); false if it's here already, when its
-     * reading data is put together with this device's now.
+     * Another device offers a book ([record], and [reading], where it was left and its bookmarks and highlights):
+     * [BookWanted.FILES] to have its files sent (it's new here, or its file is a later version of this one's).
+     * Otherwise it's here already: details changed there later than here are taken from the record now
+     * ([BookWanted.DETAILS]; [BookWanted.NOTHING] if there were none), and its reading data put together with this device's.
      */
-    suspend fun wantBook(record: JSONObject, reading: JSONObject): Boolean
+    suspend fun wantBook(record: JSONObject, reading: JSONObject): BookWanted
 
     /** Takes in a book whose files came into [files]; its reading data is put together with this device's. */
     suspend fun receiveBook(record: JSONObject, reading: JSONObject, files: File): BookReceived
 
     /** Where every library book was left reading here (an empty place for one that wasn't). */
     suspend fun places(): List<BookPlace>
+
+    /** When each library book here was last changed, by its id: its file (details, text or cover), and anything to sync. */
+    suspend fun versions(): Map<String, BookVersion>
 
     /** Puts books (by this device's ids) at places put together with another device's. */
     suspend fun applyPlaces(places: List<BookPlace>)
@@ -66,8 +70,48 @@ interface LinkHost {
     fun freeSpace(): Long
 }
 
-/** A book to send: what it's called, its library record, where it was left reading, and its files. */
-class OutgoingBook(val title: String, val record: JSONObject, val reading: JSONObject, val files: List<File>)
+/**
+ * When a book was last changed: [file], its file (its details, text or cover, which go in it); [any], anything about it
+ * that goes to the user's other devices (its file, or details kept beside it, like its collections).
+ */
+data class BookVersion(val file: Long, val any: Long)
+
+/** What's done with a book another device offers (see [LinkHost.wantBook]). */
+enum class BookWanted { FILES, DETAILS, NOTHING }
+
+/** When each book was last changed, as two devices tell each other, and which of them has the later of each. */
+internal object BookVersions {
+    fun toJson(v: Map<String, BookVersion>): JSONArray =
+        JSONArray().apply { v.forEach { (id, at) -> put(JSONObject().put("id", id).put("at", at.file).put("any", at.any)) } }
+
+    fun from(a: JSONArray?): Map<String, BookVersion> =
+        (0 until (a?.length() ?: 0)).mapNotNull { a!!.optJSONObject(it) }.filter { it.optString("id").isNotEmpty() }.associate {
+            val file = it.optLong("at")
+            it.getString("id") to BookVersion(file, maxOf(file, it.optLong("any")))
+        }
+
+    fun strings(a: JSONArray?): List<String> = (0 until (a?.length() ?: 0)).mapNotNull { a!!.optString(it).takeIf { s -> s.isNotEmpty() } }
+
+    /**
+     * Of the books both have (the same id), those to take in from the other device (its file, or something else about
+     * it, changed later there) and those to send it (changed later here). A book can be both: its text edited on one,
+     * say, and its collections later on the other; each then takes what's later. One changed at the same time on both
+     * is the same on both, and stays.
+     */
+    fun newer(mine: Map<String, BookVersion>, theirs: Map<String, BookVersion>): Pair<List<String>, List<String>> {
+        val take = ArrayList<String>()
+        val give = ArrayList<String>()
+        for ((id, there) in theirs) {
+            val here = mine[id] ?: continue
+            if (there.file > here.file || there.any > here.any) take += id
+            if (here.file > there.file || here.any > there.any) give += id
+        }
+        return take to give
+    }
+}
+
+/** A book to send: what it's called, its library record, where it was left reading, and its files (sent as [names]). */
+class OutgoingBook(val title: String, val record: JSONObject, val reading: JSONObject, val files: List<File>, val names: List<String> = files.map { it.name })
 
 /** How a book sent from another device was taken in. */
 enum class BookReceived { ADDED, UPDATED, ALREADY_THERE, FAILED }
@@ -150,8 +194,9 @@ data class Pairing(val name: String, val code: String?, val incoming: Boolean, v
 
 /**
  * KoLib on one device talking to KoLib on the others: finding them on the network, pairing, sending books (with their
- * details, covers, collections, places, bookmarks and highlights), files and text between them, and keeping places in
- * books in step. Every connection is encrypted, and a device that isn't paired can do nothing but ask to pair.
+ * details, covers, collections, places, bookmarks and highlights), files and text between them, and syncing the books
+ * both have: where they were left, and the later version of each (its details, text and cover, and what's kept to go
+ * back to). Every connection is encrypted, and a device that isn't paired can do nothing but ask to pair.
  */
 class LinkManager(
     private val store: LinkStore,
@@ -329,7 +374,7 @@ class LinkManager(
 
     /**
      * A device is here, at [address]: it's kept in the list until [until] (or it's heard again). Returns whether it's
-     * newly found. A paired device newly found has its places in books brought into step (by one of the two).
+     * newly found. A paired device newly found is synced with (by one of the two).
      */
     private fun found(id: String, name: String, address: String, port: Int, until: Long, battery: Int? = null): Boolean {
         val me = identity.id
@@ -344,9 +389,9 @@ class LinkManager(
         if (!wasHere && me < id && store.settings.value.keepPlacesInStep) {
             scope.launch(Dispatchers.IO) {
                 try {
-                    syncPlaces(paired, quiet = true)
+                    sync(paired, quiet = true)
                 } catch (e: Exception) {
-                    AppLog.w("Link", "Couldn't bring places into step with ${paired.name}", e)
+                    AppLog.w("Link", "Couldn't sync with ${paired.name}", e)
                 }
             }
         }
@@ -728,6 +773,7 @@ class LinkManager(
                             "files" -> serveFiles(s, request)
                             "books" -> serveBooks(s, request)
                             "places" -> servePlaces(s, request)
+                            "sync" -> serveSync(s, request)
                             else -> s.channel.sendJson(JSONObject().put("ok", false).put("error", "unknown"))
                         }
                     }
@@ -763,7 +809,16 @@ class LinkManager(
     }
 
     private suspend fun serveBooks(s: LinkSession, request: JSONObject) {
-        val count = request.getInt("count")
+        val counts = takeBooks(s, request.getInt("count"))
+        _messages.tryEmit(booksMessage(s.peerName, counts, incoming = true))
+    }
+
+    /**
+     * Takes in [count] books from the other end of [s], as [pushBooks] sends them: each it doesn't have (or has an
+     * older version of) has its files sent; one it has has its reading put together with this device's. Gives how
+     * many were added, updated, already there and failed.
+     */
+    private suspend fun takeBooks(s: LinkSession, count: Int): IntArray {
         val counts = IntArray(BookReceived.entries.size)
         var key = 0L
         try {
@@ -783,14 +838,16 @@ class LinkManager(
                 counts[BookReceived.FAILED.ordinal]++
                 continue
             }
-            if (want && host.freeSpace() < total + SPACE_TO_SPARE) {
+            if (want == BookWanted.FILES && host.freeSpace() < total + SPACE_TO_SPARE) {
                 s.channel.sendJson(JSONObject().put("want", false).put("result", BookReceived.FAILED.name).put("error", "space"))
                 counts[BookReceived.FAILED.ordinal]++
                 continue
             }
-            if (!want) {
-                s.channel.sendJson(JSONObject().put("want", false).put("result", BookReceived.ALREADY_THERE.name))
-                counts[BookReceived.ALREADY_THERE.ordinal]++
+            if (want != BookWanted.FILES) {
+                // Here already: its details may have been taken from the record, without its files.
+                val result = if (want == BookWanted.DETAILS) BookReceived.UPDATED else BookReceived.ALREADY_THERE
+                s.channel.sendJson(JSONObject().put("want", false).put("result", result.name))
+                counts[result.ordinal]++
                 continue
             }
             s.channel.sendJson(JSONObject().put("want", true))
@@ -820,7 +877,7 @@ class LinkManager(
         } finally {
             if (key != 0L) end(key)
         }
-        _messages.tryEmit(booksMessage(s.peerName, counts, incoming = true))
+        return counts
     }
 
     private suspend fun servePlaces(s: LinkSession, request: JSONObject) {
@@ -829,6 +886,24 @@ class LinkManager(
         if (forMe.isNotEmpty()) host.applyPlaces(forMe)
         s.channel.sendJson(JSONObject().put("ok", true).put("places", JSONArray().apply { forThem.forEach { put(it.toJson()) } }))
         if (forMe.isNotEmpty()) _messages.tryEmit(tr("Reading positions synced with {0}.", s.peerName))
+    }
+
+    /**
+     * The other end of [sync]: places put together as [servePlaces] does; then, of the books both have, those changed
+     * later there are taken in from it, and those changed later here are sent to it.
+     */
+    private suspend fun serveSync(s: LinkSession, request: JSONObject) {
+        val theirs = request.optJSONArray("places")?.let { a -> (0 until a.length()).mapNotNull { BookPlace.from(a.getJSONObject(it)) } }.orEmpty()
+        val (forMe, forThem) = BookPlace.sync(host.places(), theirs)
+        if (forMe.isNotEmpty()) host.applyPlaces(forMe)
+        val (iWant, theyWant) = BookVersions.newer(host.versions(), BookVersions.from(request.optJSONArray("books")))
+        s.channel.sendJson(JSONObject().put("ok", true).put("places", JSONArray().apply { forThem.forEach { put(it.toJson()) } }).put("want", JSONArray(iWant)))
+        val got = takeBooks(s, s.channel.receiveJson().optInt("count"))
+        // Made now, after what came in: a book changed on both goes as it is with the other's changes taken.
+        val outgoing = theyWant.mapNotNull { host.outgoingBook(it) }
+        s.channel.sendJson(JSONObject().put("count", outgoing.size))
+        val (sent, noSpace) = pushBooks(s, outgoing)
+        if (forMe.isNotEmpty() || anyBookChanged(got, sent)) _messages.tryEmit(syncMessage(s.peerName, got, sent, noSpace))
     }
 
     // ---- sending ------------------------------------------------------------------------------------------
@@ -872,16 +947,28 @@ class LinkManager(
         if (books.isEmpty()) return@launchSend
         connect(device).use { s ->
             s.channel.sendJson(request("books").put("count", books.size))
-            val counts = IntArray(BookReceived.entries.size)
-            var noSpace = false
-            val key = begin(device.name, books[0].title, outgoing = true, total = 0, items = books.size)
-            try {
+            val (counts, noSpace) = pushBooks(s, books)
+            _messages.tryEmit(booksMessage(device.name, counts, incoming = false) + if (noSpace) " " + tr("{0} is out of space.", device.name) else "")
+        }
+    }
+
+    /**
+     * Sends [books] to the other end of [s], which takes them with [takeBooks]: each one's record and reading first, then
+     * its files if they're wanted. Gives how many were added, updated, already there and failed there, and whether it
+     * ran out of space.
+     */
+    private suspend fun pushBooks(s: LinkSession, books: List<OutgoingBook>): Pair<IntArray, Boolean> {
+        val counts = IntArray(BookReceived.entries.size)
+        var noSpace = false
+        if (books.isEmpty()) return counts to false
+        val key = begin(s.peerName, books[0].title, outgoing = true, total = 0, items = books.size)
+        try {
             books.forEachIndexed { n, b ->
                 val sizes = b.files.map { it.length() }
                 step(key, n + 1, b.title, sizes.sum())
                 s.channel.sendJson(
                     JSONObject().put("book", b.record).put("reading", b.reading).put("files", JSONArray().apply {
-                        b.files.forEachIndexed { i, f -> put(JSONObject().put("name", f.name).put("size", sizes[i])) }
+                        b.files.forEachIndexed { i, _ -> put(JSONObject().put("name", b.names[i]).put("size", sizes[i])) }
                     })
                 )
                 val reply = s.channel.receiveJson()
@@ -896,35 +983,107 @@ class LinkManager(
                     f.inputStream().buffered().use { input -> s.channel.sendStream(input, sizes[i]) { done -> progress(key, before + done) } }
                     before += sizes[i]
                 }
-                val r = BookReceived.entries.firstOrNull { it.name == s.channel.receiveJson().optString("result") } ?: BookReceived.FAILED
+                // (Read once: read in the lookup, it was read again for each kind of result it wasn't.)
+                val done = s.channel.receiveJson().optString("result")
+                val r = BookReceived.entries.firstOrNull { it.name == done } ?: BookReceived.FAILED
                 counts[r.ordinal]++
             }
-            } finally {
-                end(key)
-            }
-            _messages.tryEmit(booksMessage(device.name, counts, incoming = false) + if (noSpace) " " + tr("{0} is out of space.", device.name) else "")
+        } finally {
+            end(key)
+        }
+        return counts to noSpace
+    }
+
+    /**
+     * Syncs the books this device and [device] both have: each goes to the later of the places it was left at (with
+     * the bookmarks and highlights of both), and to its later version, details, text, cover and all, with what's kept
+     * to go back to (the original text and cover, and a scan's pages).
+     */
+    fun sync(device: PairedDevice): Job = launchSend(device, syncing = true) { sync(device, quiet = false) }
+
+    /** Syncs with the paired devices on the network (or, with none found, all of them). False if none is paired. */
+    fun syncAll(): Boolean {
+        val all = paired.value
+        if (all.isEmpty()) return false
+        val near = _nearby.value.map { it.id }.toSet()
+        all.filter { it.id in near }.ifEmpty { all }.forEach { sync(it) }
+        return true
+    }
+
+    /** Devices being synced with now (by their ids): a sync asked for while one runs (found, say, and asked) isn't run too. */
+    private val syncingWith: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
+
+    private suspend fun sync(device: PairedDevice, quiet: Boolean) {
+        if (!syncingWith.add(device.id)) {
+            if (!quiet) _messages.tryEmit(tr("Already syncing with {0}.", device.name))
+            return
+        }
+        try {
+            syncWith(device, quiet)
+        } finally {
+            syncingWith.remove(device.id)
         }
     }
 
-    /** Brings places in books into step with [device]: each book goes to the later of the places it was left at. */
-    fun syncPlaces(device: PairedDevice): Job = launchSend(device) { syncPlaces(device, quiet = false) }
+    private suspend fun syncWith(device: PairedDevice, quiet: Boolean) {
+        val placesOut = host.places()
+        val versions = host.versions()
+        val older = connect(device).use { s ->
+            s.channel.sendJson(request("sync").put("places", JSONArray().apply { placesOut.forEach { put(it.toJson()) } }).put("books", BookVersions.toJson(versions)))
+            val reply = s.channel.receiveJson()
+            // KoLib before 3.6.1 on the other device: it knows places only.
+            if (!reply.optBoolean("ok") && reply.optString("error") == "unknown") return@use true
+            check(reply)
+            val back = reply.getJSONArray("places").let { a -> (0 until a.length()).mapNotNull { BookPlace.from(a.getJSONObject(it)) } }
+            if (back.isNotEmpty()) host.applyPlaces(back)
+            val outgoing = BookVersions.strings(reply.optJSONArray("want")).filter { it in versions }.mapNotNull { host.outgoingBook(it) }
+            s.channel.sendJson(JSONObject().put("count", outgoing.size))
+            val (sent, noSpace) = pushBooks(s, outgoing)
+            val got = takeBooks(s, s.channel.receiveJson().optInt("count"))
+            if (!quiet || back.isNotEmpty() || anyBookChanged(got, sent)) _messages.tryEmit(syncMessage(device.name, got, sent, noSpace))
+            false
+        }
+        if (older) syncPlaces(device, quiet)
+    }
 
+    /** Places only, for a device with KoLib before 3.6.1. */
     private suspend fun syncPlaces(device: PairedDevice, quiet: Boolean) {
         connect(device).use { s ->
             s.channel.sendJson(request("places").put("places", JSONArray().apply { host.places().forEach { put(it.toJson()) } }))
             val reply = check(s.channel.receiveJson())
             val back = reply.getJSONArray("places").let { a -> (0 until a.length()).mapNotNull { BookPlace.from(a.getJSONObject(it)) } }
             if (back.isNotEmpty()) host.applyPlaces(back)
-            if (!quiet || back.isNotEmpty()) _messages.tryEmit(tr("Reading positions synced with {0}.", device.name))
+            // Asked for, it says why only places were synced.
+            if (!quiet) _messages.tryEmit(tr("Reading positions synced with {0}. To sync book details and edits too, update KoLib on it.", device.name))
+            else if (back.isNotEmpty()) _messages.tryEmit(tr("Reading positions synced with {0}.", device.name))
         }
     }
 
-    private fun launchSend(device: PairedDevice, work: suspend () -> Unit): Job = scope.launch(Dispatchers.IO) {
+    /** Whether any book was taken in ([got]) or sent ([sent]), going by what [takeBooks] and [pushBooks] say. */
+    private fun anyBookChanged(got: IntArray, sent: IntArray): Boolean =
+        got[BookReceived.ADDED.ordinal] + got[BookReceived.UPDATED.ordinal] + sent[BookReceived.ADDED.ordinal] + sent[BookReceived.UPDATED.ordinal] > 0
+
+    /** What came of a sync with [device]: books brought up to date here and there, and any that couldn't be. */
+    private fun syncMessage(device: String, got: IntArray, sent: IntArray, noSpace: Boolean): String {
+        val here = got[BookReceived.ADDED.ordinal] + got[BookReceived.UPDATED.ordinal]
+        val there = sent[BookReceived.ADDED.ordinal] + sent[BookReceived.UPDATED.ordinal]
+        val failed = got[BookReceived.FAILED.ordinal] + sent[BookReceived.FAILED.ordinal]
+        return listOfNotNull(
+            tr("Synced with {0}.", device),
+            here.takeIf { it > 0 }?.let { if (it == 1) tr("1 book updated here.") else tr("{0} books updated here.", it) },
+            there.takeIf { it > 0 }?.let { if (it == 1) tr("1 book updated on {0}.", device) else tr("{0} books updated on {1}.", it, device) },
+            failed.takeIf { it > 0 }?.let { if (it == 1) tr("1 book couldn't be synced.") else tr("{0} books couldn't be synced.", it) },
+            if (noSpace) tr("{0} is out of space.", device) else null,
+        ).joinToString(" ")
+    }
+
+    private fun launchSend(device: PairedDevice, syncing: Boolean = false, work: suspend () -> Unit): Job = scope.launch(Dispatchers.IO) {
         try {
             work()
         } catch (e: Exception) {
-            AppLog.w("Link", "Sending to ${device.name} didn't work", e)
-            _messages.tryEmit((e as? LinkException)?.message ?: tr("Couldn't send to {0}: {1}", device.name, e.message ?: e.javaClass.simpleName))
+            AppLog.w("Link", "${if (syncing) "Syncing with" else "Sending to"} ${device.name} didn't work", e)
+            val why = e.message ?: e.javaClass.simpleName
+            _messages.tryEmit((e as? LinkException)?.message ?: if (syncing) tr("Couldn't sync with {0}: {1}", device.name, why) else tr("Couldn't send to {0}: {1}", device.name, why))
         }
     }
 

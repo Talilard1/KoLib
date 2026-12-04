@@ -29,6 +29,8 @@ import androidx.compose.ui.test.performScrollTo
 import dev.kolib.app.ui.AppRoot
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.onAllNodesWithTag
 import dev.kolib.app.ui.library.DuplicatesDialog
 import dev.kolib.app.ui.library.ExportDialog
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -163,6 +165,8 @@ class LibraryScreenshotTest {
         linked: Boolean = false,
         koboNotice: dev.kolib.app.ui.KoboNotice? = null,
         transfers: List<dev.kolib.app.link.Transfer> = emptyList(),
+        /** Reading can be synced with the Kobo (its button shows, as it does with the Kobo plugged in). */
+        koboSync: Boolean = false,
         /** Drawn over the library (a dialog). */
         over: (@Composable () -> Unit)? = null,
         act: (() -> Unit)? = null,
@@ -193,6 +197,8 @@ class LibraryScreenshotTest {
                     onContinueFromKobo = if (continueFromKobo) ({ _, _ -> }) else null,
                     koboNotice = koboNotice,
                     transfers = transfers,
+                    onSyncDevices = if (linked) ({}) else null,
+                    onSyncReading = if (koboSync) ({ _ -> }) else null,
                 )
                 }
             }
@@ -551,6 +557,44 @@ class LibraryScreenshotTest {
     @Test
     @Config(qualifiers = PHONE)
     fun aBookOnAPhoneWithADevicePaired() = libraryScreen("34e_phone_book_linked", linked = true) { selectedId = it.titled("The Histories").id }
+
+    /** A device paired: the library's Sync button syncs with it. */
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun theSyncButtonWithADevicePaired() = libraryScreen("34f_library_sync_linked", linked = true, act = {
+        compose.onNodeWithTag("library-sync").assertIsDisplayed()
+    })
+
+    /** A device paired and the Kobo plugged in: Sync asks which. */
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun syncAsksWhichWithADeviceAndTheKobo() {
+        libraryScreen("34g_library_sync_both", linked = true, koboSync = true)
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithTag("library-sync").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("library-sync-devices").assertExists()
+        compose.onNodeWithTag("library-sync-kobo").assertExists()
+        captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/34g_library_sync_which.png")
+    }
+
+    /** Neither: no Sync button. */
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun noSyncButtonWithNothingToSyncWith() = libraryScreen("34h_library_no_sync", act = {
+        assertTrue(compose.onAllNodesWithTag("library-sync").fetchSemanticsNodes().isEmpty())
+    })
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun theSyncButtonOnAPhoneWithADevicePaired() {
+        libraryScreen("34i_phone_sync_linked", linked = true, koboSync = true)
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithTag("library-sync").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("library-sync-devices").assertExists()
+        captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/34j_phone_sync_which.png")
+    }
 
     @Test
     @Config(qualifiers = LANDSCAPE)

@@ -140,9 +140,9 @@ See what a word means without leaving the page: the AI says what it means, and w
 - Convert Word, PDF, MOBI, FB2, text and comic files to EPUB, and turn scanned PDFs into text, all on
   your device.
 - Edit a book's text: find and replace, chapter tools, clean-ups, and splitting or combining books.
-- Keep your phone and tablet in sync over Wi-Fi, including where you're up to in each book and your
-  bookmarks, highlights and notes. Pair them by scanning a QR code, and send what you've copied from
-  one to the other.
+- Keep your phone and tablet in sync over Wi-Fi: where you're up to in each book, your bookmarks,
+  highlights and notes, and your edits to books' details, text and covers. Pair them by scanning a QR
+  code, and send what you've copied from one to the other.
 - Reading stats, with what you read in KoLib and on your Kobo kept apart. Your Kobo's reading is shown
   day by day.
 

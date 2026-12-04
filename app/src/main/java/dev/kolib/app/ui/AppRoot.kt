@@ -421,9 +421,9 @@ fun AppRoot(
                     dev.kolib.app.link.DeviceShortcuts.used(appContext, d)
                 }
             },
-            syncPlaces = { d -> link.syncPlaces(d) },
+            sync = { d -> link.sync(d) },
             forget = { d -> link.forget(d.id) },
-            keepPlacesInStep = { on -> link.changeSettings { it.copy(keepPlacesInStep = on) } },
+            syncAutomatically = { on -> link.changeSettings { it.copy(keepPlacesInStep = on) } },
             lookAlways = { on -> link.changeSettings { it.copy(lookAlways = on) } },
             stayReachable = { on ->
                 link.changeSettings { it.copy(stayReachable = on) }
@@ -881,6 +881,7 @@ fun AppRoot(
                         onSyncReading = { ids -> vm.syncReading(ids) },
                         koboNotice = noticeForLibrary,
                         transfers = linkTransfers,
+                        onSyncDevices = if (paired.isNotEmpty()) ({ link.syncAll() }) else null,
                         onGroupComics = { ids, name -> libraryVm.groupComics(ids, name) },
                         onTakeOutOfSeries = { ids -> libraryVm.takeComicsOutOfSeries(ids) },
                     ) }

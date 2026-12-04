@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -44,7 +45,10 @@ class LinkLibraryTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val links = ArrayList<LinkManager>()
 
-    private class Side(val library: Library, val here: ReadingHereIndex, val link: LinkManager)
+    private class Side(val library: Library, val here: ReadingHereIndex, val link: LinkManager) {
+        /** What it says (in the snackbar). */
+        val messages: MutableList<String> = java.util.Collections.synchronizedList(ArrayList())
+    }
 
     private fun side(who: String): Side {
         val library = Library(context, File(base, "$who-books"), "$name-$who.db")
@@ -53,7 +57,7 @@ class LinkLibraryTest {
         val link = LinkManager(LinkStore(File(base, "$who-link")), AppLinkHost(context, library, here), { who }, scope, port = 0, discover = false)
         link.start()
         links += link
-        return Side(library, here, link)
+        return Side(library, here, link).also { side -> scope.launch { link.messages.collect { side.messages += it } } }
     }
 
     @After
@@ -82,9 +86,9 @@ class LinkLibraryTest {
         return a.link.paired.value.single()
     }
 
-    private fun jpeg(): ByteArray {
+    private fun jpeg(colour: Int = 0xFF2C4A6E.toInt()): ByteArray {
         val bmp = Bitmap.createBitmap(300, 450, Bitmap.Config.ARGB_8888)
-        Canvas(bmp).drawColor(0xFF2C4A6E.toInt())
+        Canvas(bmp).drawColor(colour)
         return ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
     }
 
@@ -130,6 +134,9 @@ class LinkLibraryTest {
         )
         val edited = runBlocking { tablet.library.updateDetails(book.id, book.meta.copy(title = "The Histories (Penguin)"), listOf("Classics", "Greek")) }
         runBlocking { tablet.link.sendBooks(toPhone, listOf(book.id)).join() }
+        // (Before 3.6.1, the answer was misread here, and it said it couldn't send.)
+        waitFor("the message") { tablet.messages.any { it == "To phone: 1 book updated." } }
+        assertTrue(tablet.messages.none { "Couldn't" in it })
         val updated = phone.library.book(book.id)!!
         assertEquals("The Histories (Penguin)", updated.title)
         assertEquals(edited.modifiedAt, updated.modifiedAt)
@@ -144,11 +151,82 @@ class LinkLibraryTest {
         assertEquals(listOf("Greek"), phone.library.book(book.id)!!.collections)
 
         // Places: the phone's later place goes back to the tablet.
-        runBlocking { tablet.link.syncPlaces(toPhone).join() }
+        runBlocking { tablet.link.sync(toPhone).join() }
         assertEquals(0.8f, ReaderStore.readHereOf(tablet.library.bookDir(book.id))!!.progress, 0.001f)
         assertEquals(0.8f, tablet.here.books.value[book.id]!!.progress, 0.001f)
         // The highlight is still there.
         assertEquals(1, JSONObject(File(tablet.library.bookDir(book.id), "reader.json").readText()).getJSONArray("annotations").length())
+    }
+
+    /**
+     * Syncing brings a book both have up to date both ways: a new cover (with the old one kept to go back to), new
+     * details, and a scan's text (with the scan and what was recognised in it). Edited on both, each gets the other's
+     * later change: the text from one, the collections from the other. Once both are the same, nothing goes.
+     */
+    @Test
+    fun syncBringsEditsAcrossBothWays() {
+        val tablet = side("tablet")
+        val phone = side("phone")
+        val toPhone = pair(tablet, phone)
+        val toTablet = phone.link.paired.value.single()
+        val book = add(tablet)
+        runBlocking { tablet.link.sendBooks(toPhone, listOf(book.id)).join() }
+        assertNotNull(phone.library.book(book.id))
+
+        // A new cover on the tablet.
+        runBlocking { tablet.library.updateCover(book.id, jpeg(0xFF8A2C2C.toInt()), "image/jpeg", 300, 450) }
+        runBlocking { tablet.link.sync(toPhone).join() }
+        assertArrayEquals(tablet.library.epubFile(book.id).readBytes(), phone.library.epubFile(book.id).readBytes())
+        assertArrayEquals(tablet.library.coverFile(book.id).readBytes(), phone.library.coverFile(book.id).readBytes())
+        assertNotNull("The old cover wasn't kept to go back to", runBlocking { phone.library.savedOriginalCover(book.id) })
+        assertEquals(tablet.library.book(book.id)!!.modifiedAt, phone.library.book(book.id)!!.modifiedAt)
+
+        // New details on the phone, synced from there.
+        val renamed = runBlocking { phone.library.updateDetails(book.id, phone.library.book(book.id)!!.meta.copy(title = "The Histories (Penguin)"), listOf("Classics")) }
+        runBlocking { phone.link.sync(toTablet).join() }
+        assertEquals("The Histories (Penguin)", tablet.library.book(book.id)!!.title)
+        assertEquals(renamed.modifiedAt, tablet.library.book(book.id)!!.modifiedAt)
+
+        // Changed on both: the book on the tablet, then (later) its collections on the phone.
+        runBlocking { tablet.library.updateDetails(book.id, tablet.library.book(book.id)!!.meta.copy(title = "Histories"), listOf("Classics")) }
+        Thread.sleep(5)
+        runBlocking { phone.library.updateDetails(book.id, phone.library.book(book.id)!!.meta, listOf("Classics", "Greek")) }
+        val phoneFile = phone.library.epubFile(book.id).readBytes()
+        runBlocking { tablet.link.sync(toPhone).join() }
+        for (side in listOf(tablet, phone)) {
+            val b = side.library.book(book.id)!!
+            assertEquals("Histories", b.title)
+            assertEquals(listOf("Classics", "Greek"), b.collections)
+        }
+        assertTrue("The tablet's edit didn't reach the phone", !phoneFile.contentEquals(phone.library.epubFile(book.id).readBytes()))
+        assertEquals(tablet.library.book(book.id)!!.syncVersion, phone.library.book(book.id)!!.syncVersion)
+        assertEquals(tablet.library.book(book.id)!!.modifiedAt, phone.library.book(book.id)!!.modifiedAt)
+
+        // A scan's text, made on the tablet: what's kept to go back to the scan goes with it.
+        val dir = tablet.library.bookDir(book.id)
+        tablet.library.epubFile(book.id).copyTo(File(dir, "scan.epub"))
+        val ocr = tablet.library.ocrStore(book.id)
+        ocr.begin(dev.kolib.app.ocr.OcrStore.Settings(listOf("eng"), 300, 1))
+        File(dir, "ocr/p00001.json").writeText("{\"text\":\"Herodotus\"}")
+        ocr.applied = dev.kolib.app.ocr.OcrStore.Applied("SCAN", listOf("eng"), 7L)
+        runBlocking { tablet.library.updateDetails(book.id, tablet.library.book(book.id)!!.meta.copy(title = "Histories (from the scan)"), listOf("Classics", "Greek")) }
+        runBlocking { tablet.link.sync(toPhone).join() }
+        assertEquals("Histories (from the scan)", phone.library.book(book.id)!!.title)
+        assertTrue("The scan didn't come", phone.library.canGoBackToScan(book.id))
+        assertEquals(listOf("eng"), phone.library.ocrStore(book.id).applied!!.languages)
+        assertEquals("{\"text\":\"Herodotus\"}", File(phone.library.bookDir(book.id), "ocr/p00001.json").readText())
+
+        assertTrue("A sync didn't finish: ${tablet.messages + phone.messages}", (tablet.messages + phone.messages).none { "Couldn't" in it })
+
+        // Nothing changed since: nothing goes.
+        val at = phone.library.epubFile(book.id).lastModified()
+        val record = phone.library.book(book.id)
+        Thread.sleep(20)
+        runBlocking { tablet.link.sync(toPhone).join() }
+        runBlocking { phone.link.sync(toTablet).join() }
+        assertEquals(at, phone.library.epubFile(book.id).lastModified())
+        assertEquals(record, phone.library.book(book.id))
+        assertEquals(1, phone.library.books.value.size)
     }
 
     @Test

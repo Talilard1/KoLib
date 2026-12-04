@@ -40,7 +40,10 @@ data class PairedDevice(
 
 /** How the links behave. */
 data class LinkSettings(
-    /** Places in books are brought into step with a paired device whenever it's found. */
+    /**
+     * The books both have are synced with a paired device whenever it's found: where they were left, and their later
+     * details and edits. (Saved under its old name, from when it was only places.)
+     */
     val keepPlacesInStep: Boolean = true,
     /** KoLib stays reachable from paired devices when it isn't open (with a notification saying so). */
     val stayReachable: Boolean = false,

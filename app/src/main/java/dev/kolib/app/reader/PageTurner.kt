@@ -212,16 +212,27 @@ class ReaderFrame(context: Context, val controller: ReaderController) : FrameLay
      * How far a chapter's pull goes before its ring starts to fill, and how much further it fills over (half as far again,
      * at an end the page got to fast: see [PULL_SETTLE_MS]).
      */
-    // Full a little past an eighth of a phone's height: further than a flick, not so far it's hard to get to.
-    private val pullDead = 16 * density
-    private val pullSpan = 120 * density
+    // Full at about an eighth of a phone's height: further than a flick, not so far it's hard to get to.
+    private val pullDead = 14 * density
+    private val pullSpan = 100 * density
     /** How near the edge a swipe in has to start, as for Android's own back swipe. */
     private val sideZone = 24 * density
     /** How much of each edge Android's back swipe is kept off: more than [sideZone], to cover however wide it's set. */
     private val exclusionWidth = (48 * density).toInt()
 
+    /**
+     * Whether Android's back swipe is kept off the sides while they're the reader's: not with the menu showing, when
+     * Android's bar is there and its back swipe closes the book at the first go.
+     */
+    var keepsEdges = true
+        set(v) {
+            if (field == v) return
+            field = v
+            excludeEdges()
+        }
+
     private fun excludeEdges() {
-        systemGestureExclusionRects = if (!sideSwipes || width == 0 || height == 0) emptyList()
+        systemGestureExclusionRects = if (!sideSwipes || !keepsEdges || width == 0 || height == 0) emptyList()
         else listOf(Rect(0, 0, exclusionWidth, height), Rect(width - exclusionWidth, 0, width, height))
     }
 

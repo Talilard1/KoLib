@@ -52,7 +52,10 @@ class LinkLibraryTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val links = ArrayList<LinkManager>()
 
-    private class Side(val library: Library, val here: ReadingHereIndex, val link: LinkManager, val log: ReadingLog, val kobos: LastSeenStore, val koboTaken: AtomicInteger) {
+    private class Side(
+        val library: Library, val here: ReadingHereIndex, val link: LinkManager, val log: ReadingLog, val kobos: LastSeenStore, val koboTaken: AtomicInteger,
+        val copied: dev.kolib.app.library.CopiedSections,
+    ) {
         /** What it says (in the snackbar). */
         val messages: MutableList<String> = java.util.Collections.synchronizedList(ArrayList())
     }
@@ -64,11 +67,12 @@ class LinkLibraryTest {
         val log = ReadingLog(File(base, "$who-reading-log.json")) { it.run() }.also { it.load() }
         val kobos = LastSeenStore(File(base, "$who-kobo"))
         val taken = AtomicInteger()
-        val host = AppLinkHost(context, library, here, log, kobos) { taken.incrementAndGet() }
+        val copied = dev.kolib.app.library.CopiedSections(File(base, "$who-copied"))
+        val host = AppLinkHost(context, library, here, log, kobos, onKoboTaken = { taken.incrementAndGet() }, copied = copied)
         val link = LinkManager(LinkStore(File(base, "$who-link")), host, { who }, scope, port = 0, discover = false)
         link.start()
         links += link
-        return Side(library, here, link, log, kobos, taken).also { side -> scope.launch { link.messages.collect { side.messages += it } } }
+        return Side(library, here, link, log, kobos, taken, copied).also { side -> scope.launch { link.messages.collect { side.messages += it } } }
     }
 
     private fun kobo(at: Long) = LastSeenStore.LastSeen(
@@ -309,6 +313,37 @@ class LinkLibraryTest {
         assertEquals(1, phone.koboTaken.get())
         assertEquals(1, tablet.koboTaken.get())
         assertEquals(960L, tablet.log.books.value[book.id]!!.seconds)
+        assertTrue("A sync didn't finish: ${tablet.messages + phone.messages}", (tablet.messages + phone.messages).none { "Couldn't" in it })
+    }
+
+    /** The sections copied in the text editor go with a sync, both ways; one deleted on either goes from both. */
+    @Test
+    fun copiedSectionsGoWithASync() {
+        val tablet = side("tablet")
+        val phone = side("phone")
+        val toPhone = pair(tablet, phone)
+        val toTablet = phone.link.paired.value.single()
+        fun page(title: String) = dev.kolib.app.epub.ChapterOps.CopiedPage(
+            title, "OEBPS/$title.xhtml", "<html><body><h1>$title</h1><img src=\"pic.png\"/></body></html>",
+            listOf(dev.kolib.app.epub.ChapterOps.CopiedFile("OEBPS/pic.png", "image/png", byteArrayOf(1, 2, 3))), emptyMap(), false,
+        )
+        val one = tablet.copied.add(page("One"), "The Histories")
+        Thread.sleep(5)
+        val two = phone.copied.add(page("Two"), "Moby-Dick")
+        runBlocking { phone.link.sync(toTablet).join() }
+        assertEquals(setOf(one.id, two.id), tablet.copied.items.value.map { it.id }.toSet())
+        assertEquals(setOf(one.id, two.id), phone.copied.items.value.map { it.id }.toSet())
+        val came = phone.copied.load(one.id)!!
+        assertEquals("One", came.title)
+        assertArrayEquals(byteArrayOf(1, 2, 3), came.files.single().bytes)
+        assertEquals("Moby-Dick", tablet.copied.items.value.first { it.id == two.id }.fromBook)
+        // Deleted on the tablet: at the next sync it goes from the phone too, and isn't sent back.
+        tablet.copied.delete(one.id)
+        runBlocking { tablet.link.sync(toPhone).join() }
+        assertEquals(listOf(two.id), phone.copied.items.value.map { it.id })
+        assertEquals(listOf(two.id), tablet.copied.items.value.map { it.id })
+        runBlocking { phone.link.sync(toTablet).join() }
+        assertEquals(listOf(two.id), tablet.copied.items.value.map { it.id })
         assertTrue("A sync didn't finish: ${tablet.messages + phone.messages}", (tablet.messages + phone.messages).none { "Couldn't" in it })
     }
 

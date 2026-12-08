@@ -100,18 +100,34 @@ fun DisplayButton(
     modifier: Modifier = Modifier,
     tag: String = "display-button",
     extras: ShelfExtras? = null,
+    /**
+     * Whether its sheet's open and on which tab, kept outside it: for a button that moves when the top's look is changed
+     * in the sheet, so the sheet stays open on the Display tab as it does.
+     */
+    sheet: DisplaySheetState? = null,
 ) {
-    var open by rememberSaveable { mutableStateOf(false) }
+    var ownOpen by rememberSaveable { mutableStateOf(false) }
     // The tab last looked at, for the next time it's opened.
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    IconButton(onClick = { open = true }, modifier = modifier.testTag(tag)) {
+    var ownTab by rememberSaveable { mutableIntStateOf(0) }
+    val open = sheet?.open ?: ownOpen
+    val setOpen: (Boolean) -> Unit = { v -> if (sheet != null) sheet.open = v else ownOpen = v }
+    val tab = sheet?.tab ?: ownTab
+    val setTab: (Int) -> Unit = { v -> if (sheet != null) sheet.tab = v else ownTab = v }
+    IconButton(onClick = { setOpen(true) }, modifier = modifier.testTag(tag)) {
         Icon(
             Icons.Filled.FilterList,
             if (extras?.filtered == true) tr("Filter, sort and display (filtered)") else if (extras != null) tr("Filter, sort and display") else tr("Display"),
             tint = if (extras?.filtered == true) MaterialTheme.colorScheme.primary else LocalContentColor.current,
         )
     }
-    if (open) ShelfDisplaySheet(mode, onMode, extras = extras, tab = tab, onTab = { tab = it }) { open = false }
+    if (open) ShelfDisplaySheet(mode, onMode, extras = extras, tab = tab, onTab = setTab) { setOpen(false) }
+}
+
+/** Whether a shelf's sheet is open, and the tab it was last on (see [DisplayButton]). */
+@androidx.compose.runtime.Stable
+class DisplaySheetState {
+    var open by mutableStateOf(false)
+    var tab by mutableIntStateOf(0)
 }
 
 /** The app's look and the way to change it, for the end of the Display tab (as in Settings). */
@@ -139,6 +155,7 @@ fun ShelfDisplaySheet(
     val display: @Composable ColumnScope.() -> Unit = {
         DisplayChoices(mode, onMode, marks = extras?.marks ?: false)
         extras?.display?.invoke(this)
+        TopBarChoices()
         LookChoices()
     }
     val parts = buildList {

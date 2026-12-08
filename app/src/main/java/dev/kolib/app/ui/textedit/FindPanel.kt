@@ -191,6 +191,7 @@ fun FindPanel(find: FindState, modifier: Modifier = Modifier, onClose: () -> Uni
             }
         }
         HorizontalDivider(Modifier.padding(top = 4.dp))
+        dev.kolib.app.ui.components.FastScrolled(listState) {
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 6.dp)) {
             items(visible, key = { it.id }) { e ->
                 FindEntryRow(
@@ -201,6 +202,7 @@ fun FindPanel(find: FindState, modifier: Modifier = Modifier, onClose: () -> Uni
                     modifier = Modifier.animateItem(),
                 )
             }
+        }
         }
     }
 }

@@ -397,14 +397,15 @@ internal fun ReaderScreen(
     val scope = rememberCoroutineScope()
 
     // Full screen while reading, unless the status bar is to stay; it comes back with the controls. The navigation bar
-    // stays hidden while the book is open (a swipe up from the bottom shows it for a moment): while it's hidden,
-    // Android lets the reader have the whole of each side edge, for the swipes in from them.
+    // is hidden while reading (a swipe up from the bottom shows it for a moment): while it's hidden, Android lets the
+    // reader have the whole of each side edge, for the swipes in from them. With the controls showing, it's there too,
+    // so Android's back, home and recent apps work at the first go.
     val statusOverPage = !s.fullscreen && !controller.controlsVisible
     DisposableEffect(controller.controlsVisible, s.fullscreen, s.theme.dark) {
         val window = (context as? Activity)?.window
         val insets = window?.let { WindowCompat.getInsetsController(it, view) }
         insets?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        insets?.hide(WindowInsetsCompat.Type.navigationBars())
+        if (controller.controlsVisible) insets?.show(WindowInsetsCompat.Type.navigationBars()) else insets?.hide(WindowInsetsCompat.Type.navigationBars())
         if (controller.controlsVisible || !s.fullscreen) insets?.show(WindowInsetsCompat.Type.statusBars()) else insets?.hide(WindowInsetsCompat.Type.statusBars())
         // The status bar over the page, not the controls: its icons dark on a light page and light on a dark one.
         val before = insets?.isAppearanceLightStatusBars
@@ -504,8 +505,7 @@ internal fun ReaderScreen(
             controller.note != null -> controller.note = null
             controller.browsing != null -> controller.browsing = null
             controller.image != null -> controller.image = null
-            // Then the menu, before the book itself.
-            controller.controlsVisible -> controller.controlsVisible = false
+            // With the menu showing, the book closes straight away, as Android's back does elsewhere.
             else -> guide?.onBack?.let { it() } ?: onClose()
         }
     }
@@ -538,6 +538,10 @@ internal fun ReaderScreen(
     val sidesThePages = !s.edgeBack && !s.edgeOpens && pageClear() && panelsAllowed
     // (Nor while the line in the contents is being set: a swipe to close them from the very edge is part of that.)
     val backSwipe = !sidesOpenPanels && !sidesThePages && !controller.selecting && lineSetup == null
+    // With the menu showing over the page, the sides are Android's, as its bar is there: its back swipe closes the book at
+    // the first go, as its back button does. Otherwise they're kept for the swipes in (with its bar hidden, Android's own
+    // swipe in from a side would only show it).
+    val sidesKept = !(controller.controlsVisible && pageClear())
     // The screen round the page: the page's colour, or black where a camera is hidden in a strip of its own.
     val stripColor = if (below && camera) Color.Black else pageColor
     CompositionLocalProvider(LocalTourPlaces provides tourPlaces.takeIf { touring }) {
@@ -584,6 +588,7 @@ internal fun ReaderScreen(
                     // panel follows the finger, and opens when let go past half way or thrown in (else it goes back).
                     // With something over the page (or the sides set to go back), it's KoLib's back swipe instead.
                     frame.sideSwipes = sidesOpenPanels
+                    frame.keepsEdges = sidesKept
                     frame.onSideSwipe = { side ->
                         pulling = 0f
                         panel = if (side < 0) Panel.CONTENTS else Panel.LOOK
@@ -767,6 +772,8 @@ internal fun ReaderScreen(
                     controller, wide, s.tabSwipeLine,
                     onPicked = { panel = Panel.NONE; controller.controlsVisible = false }, onClose = dismiss,
                     setup = lineSetup, onLineKept = { lineSet(null) }, onLine = { lineSet(it) },
+                    // (In the reading setup, the book's the setup's own: no way out of it here.)
+                    onLeave = if (guide == null) onClose else null,
                 )
                 Panel.SEARCH -> SearchPanel(controller, wide, onPicked = { panel = Panel.NONE; controller.controlsVisible = false }, onClose = dismiss)
                 Panel.LOOK -> LookPanel(
@@ -854,12 +861,14 @@ internal fun ReaderScreen(
             )
         }
 
-        // The sides are kept from Android's own swipes throughout: they're for the swipes in for the side panels and
-        // KoLib's back swipe, which goes back a step at a time as Android's would (a group of the settings, then the
-        // panel, the menu, the book). (With the bars hidden, Android would show them for a swipe in from a side.)
-        // KoLib's back swipe arrow shows over everything.
-        Box(Modifier.align(Alignment.CenterStart).width(48.dp).fillMaxHeight().systemGestureExclusion().testTag("edge-kept-left"))
-        Box(Modifier.align(Alignment.CenterEnd).width(48.dp).fillMaxHeight().systemGestureExclusion().testTag("edge-kept-right"))
+        // The sides are kept from Android's own swipes but with the menu showing over the page ([sidesKept]): they're for
+        // the swipes in for the side panels and KoLib's back swipe, which goes back a step at a time as Android's would
+        // (a group of the settings, then the panel, the book). (With the bars hidden, Android would show them for a
+        // swipe in from a side.) KoLib's back swipe arrow shows over everything.
+        if (sidesKept) {
+            Box(Modifier.align(Alignment.CenterStart).width(48.dp).fillMaxHeight().systemGestureExclusion().testTag("edge-kept-left"))
+            Box(Modifier.align(Alignment.CenterEnd).width(48.dp).fillMaxHeight().systemGestureExclusion().testTag("edge-kept-right"))
+        }
         EdgeBackIndicator(edgeBack)
         if (touring) {
             val stops = remember { dev.kolib.app.ui.tour.Tours.bookReader() }
@@ -1098,11 +1107,21 @@ internal fun ReaderPanel(
  * over the page's.)
  */
 @Composable
-internal fun DrawerHeader(title: String, subtitle: String? = null) {
-    Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 16.dp, bottom = 6.dp)) {
-        Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        subtitle?.let {
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+internal fun DrawerHeader(title: String, subtitle: String? = null, onLeave: (() -> Unit)? = null) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = if (onLeave != null) 8.dp else 24.dp, end = 16.dp, top = if (onLeave != null) 10.dp else 16.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Out of the book, from its contents.
+        if (onLeave != null) {
+            IconButton(onClick = onLeave, modifier = Modifier.testTag("contents-leave")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Close the book")) }
+            Spacer(Modifier.width(4.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            subtitle?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }
@@ -1158,6 +1177,8 @@ private fun ContentsPanel(
     setup: TabLineSetup? = null,
     onLineKept: () -> Unit = {},
     onLine: (Float) -> Unit = {},
+    /** Out of the book (the button at the top left). */
+    onLeave: (() -> Unit)? = null,
 ) {
     val pager = rememberPagerState(initialPage = controller.contentsTab.coerceIn(0, 3)) { 4 }
     // The book's pictures are looked for once the panel's open (the tab shows how many once they're found).
@@ -1182,7 +1203,13 @@ private fun ContentsPanel(
             DrawerHeader(
                 controller.bookTitle,
                 subtitle = controller.bookAuthor?.takeIf { it.isNotBlank() } ?: tr("{0}% read", (controller.bookProgress * 100).roundToInt()),
+                onLeave = onLeave,
             )
+        } else if (onLeave != null) {
+            // Beside the page, the book's name is over it already: just the way out.
+            IconButton(onClick = onLeave, modifier = Modifier.padding(start = 8.dp, top = 6.dp).testTag("contents-leave")) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Close the book"))
+            }
         }
         // Four tabs, each an icon over its name (with how many it holds), so they fit side by side on any screen.
         DrawerTabs(
@@ -1212,10 +1239,13 @@ private fun ContentsPanel(
  * A swipe across the top part of this ([zone] of it, from the top) moves [pager] to the next tab or back, following the
  * finger; one that starts lower down is left alone (for the panel to be dragged shut). What's in it hears of a drag
  * first, so a list scrolled up or down keeps it.
+ *
+ * Each swipe goes one tab at most, on from the tab the last one went to even while it's still on its way there, so swipes
+ * one after another, however quick, go a tab each. A quick flick goes, and so does a slower one past a third of the way.
  */
 internal fun Modifier.swipesTabs(pager: PagerState, zone: Float = ReaderSettings.TAB_LINE): Modifier = composed {
     val scope = rememberCoroutineScope()
-    val flick = with(LocalDensity.current) { 400.dp.toPx() }
+    val flick = with(LocalDensity.current) { 300.dp.toPx() }
     val zoneNow by rememberUpdatedState(zone)
     pointerInput(pager) {
         awaitEachGesture {
@@ -1223,24 +1253,56 @@ internal fun Modifier.swipesTabs(pager: PagerState, zone: Float = ReaderSettings
             if (down.position.y > size.height * zoneNow) return@awaitEachGesture
             val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
             tracker.addPosition(down.uptimeMillis, down.position)
-            val from = pager.settledPage
+            // The tab this swipe goes on from: where the last one's going, if it isn't there yet.
+            val from = pager.targetPage.coerceIn(0, pager.pageCount - 1)
+            val lowest = (from - 1).coerceAtLeast(0).toFloat()
+            val highest = (from + 1).coerceAtMost(pager.pageCount - 1).toFloat()
+            // Where the pager is, in tabs (known here, not read back, as the scroll catches up a moment later).
+            var at = Float.NaN
+            var moves: kotlinx.coroutines.channels.Channel<Float>? = null
+            var scrolling: kotlinx.coroutines.Job? = null
+            fun move(dx: Float) {
+                val width = (pager.layoutInfo.pageSize + pager.layoutInfo.pageSpacing).toFloat()
+                if (width <= 0f) return
+                if (moves == null) {
+                    // The swipe takes the pager over, from a tab on its way too: the finger has it now.
+                    at = pager.currentPage + pager.currentPageOffsetFraction
+                    val channel = kotlinx.coroutines.channels.Channel<Float>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+                    moves = channel
+                    scrolling = scope.launch {
+                        runCatching { pager.scroll(androidx.compose.foundation.MutatePriority.UserInput) { for (px in channel) scrollBy(px) } }
+                    }
+                }
+                val to = (at - dx / width).coerceIn(lowest, highest)
+                val px = (to - at) * width
+                at = to
+                if (px != 0f) moves?.trySend(px)
+            }
             val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, over ->
                 change.consume()
-                pager.dispatchRawDelta(-over)
+                move(over)
             } ?: return@awaitEachGesture
             tracker.addPosition(drag.uptimeMillis, drag.position)
             horizontalDrag(drag.id) { change ->
                 tracker.addPosition(change.uptimeMillis, change.position)
-                pager.dispatchRawDelta(-change.positionChange().x)
+                move(change.positionChange().x)
                 change.consume()
             }
+            moves?.close()
             val speed = tracker.calculateVelocity().x
+            val moved = if (at.isNaN()) 0f else at - from
             val to = when {
                 speed < -flick -> from + 1
                 speed > flick -> from - 1
-                else -> pager.currentPage
+                moved > 0.33f -> from + 1
+                moved < -0.33f -> from - 1
+                else -> from
             }.coerceIn(0, pager.pageCount - 1)
-            scope.launch { pager.animateScrollToPage(to) }
+            val held = scrolling
+            scope.launch {
+                held?.join()
+                pager.animateScrollToPage(to)
+            }
         }
     }
 }
@@ -1660,7 +1722,9 @@ private fun BookLookNote(look: BookLook, scrolling: Boolean) {
 @Composable
 private fun SwipedTabs(pager: PagerState, tab: Int, onTab: (Int) -> Unit) {
     LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { onTab(it) } }
-    LaunchedEffect(tab) { if (tab != pager.currentPage && !pager.isScrollInProgress) pager.scrollToPage(tab.coerceIn(0, pager.pageCount - 1)) }
+    LaunchedEffect(tab) {
+        if (tab != pager.currentPage && tab != pager.targetPage && !pager.isScrollInProgress) pager.scrollToPage(tab.coerceIn(0, pager.pageCount - 1))
+    }
 }
 
 @Composable
@@ -2152,12 +2216,28 @@ private fun PictureBrowser(controller: ReaderController, browse: ReaderControlle
         }
         val current = pictures[pager.currentPage.coerceIn(0, pictures.lastIndex)]
         ViewerButtons(controller, current.path, onClose)
-        TextButton(
-            onClick = { onGoTo(current) },
-            colors = ButtonDefaults.textButtonColors(containerColor = Color.Black.copy(alpha = 0.5f), contentColor = Color.White),
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp),
+        Column(
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(tr("Go to its page"))
+            // Which of the pictures shown this is, and how many there are.
+            Text(
+                tr("{0} of {1}", pager.currentPage + 1, pictures.size),
+                style = MaterialTheme.typography.labelLarge,
+                color = Color.White,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.Black.copy(alpha = 0.5f))
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                    .testTag("picture-count"),
+            )
+            Spacer(Modifier.height(8.dp))
+            TextButton(
+                onClick = { onGoTo(current) },
+                colors = ButtonDefaults.textButtonColors(containerColor = Color.Black.copy(alpha = 0.5f), contentColor = Color.White),
+            ) {
+                Text(tr("Go to its page"))
+            }
         }
     }
 }

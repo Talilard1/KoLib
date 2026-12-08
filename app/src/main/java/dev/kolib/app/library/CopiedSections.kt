@@ -107,13 +107,91 @@ class CopiedSections(private val dir: File) {
 
     @Synchronized
     fun delete(id: String) {
-        if (id.isEmpty() || id.contains('/') || id.contains("..")) return
+        if (!isId(id)) return
         File(dir, id).deleteRecursively()
+        // Remembered, so a sync doesn't bring it back from another device, and takes it off that one too.
+        saveGone(gone() + (id to System.currentTimeMillis()))
         refresh()
     }
+
+    // ---- with the user's other devices (Sync) -------------------------------------------------------------------
+
+    /** What's here (by id, with when it was copied), and what was deleted here or on another device (by id, with when). */
+    @Synchronized
+    fun summary(): JSONObject = JSONObject()
+        .put("have", JSONArray().apply { _items.value.forEach { put(JSONObject().put("id", it.id).put("at", it.copiedAt)) } })
+        .put("gone", JSONArray().apply { gone().forEach { (id, at) -> put(JSONObject().put("id", id).put("at", at)) } })
+
+    /** Ones deleted on another device ([deleted]: by id, with when): they go here too. How many there were here. */
+    @Synchronized
+    fun forget(deleted: Map<String, Long>): Int {
+        val known = gone()
+        val fresh = deleted.filterKeys { isId(it) && it !in known }
+        if (fresh.isEmpty()) return 0
+        val here = _items.value.map { it.id }.toSet()
+        var n = 0
+        for (id in fresh.keys) {
+            File(dir, id).deleteRecursively()
+            if (id in here) n++
+        }
+        saveGone(known + fresh)
+        refresh()
+        if (n > 0) AppLog.i("Copied", "$n copied section(s) deleted on another device were deleted here too.")
+        return n
+    }
+
+    /** The files of the section kept as [id] (by name), to send another device; null if it isn't here. */
+    fun filesOf(id: String): List<Pair<String, ByteArray>>? {
+        if (!isId(id)) return null
+        val folder = File(dir, id)
+        val files = folder.listFiles()?.filter { it.isFile }?.takeIf { list -> list.any { it.name == SECTION } && list.any { it.name == PAGE } } ?: return null
+        return files.map { it.name to it.readBytes() }
+    }
+
+    /**
+     * A section sent from another device, its files in [files], kept as [id]: unless it's here already or was deleted here.
+     * Returns whether it was kept.
+     */
+    @Synchronized
+    fun take(id: String, files: File): Boolean {
+        if (!isId(id) || id in gone() || File(dir, id).exists()) return false
+        val sent = files.listFiles()?.filter { it.isFile }.orEmpty()
+        if (sent.none { it.name == SECTION } || sent.none { it.name == PAGE }) return false
+        runCatching { JSONObject(File(files, SECTION).readText()) }.getOrNull() ?: return false
+        dir.mkdirs()
+        val part = File(dir, "$id.part")
+        part.deleteRecursively()
+        part.mkdirs()
+        sent.forEach { it.copyTo(File(part, it.name), overwrite = true) }
+        if (!part.renameTo(File(dir, id))) {
+            part.deleteRecursively()
+            return false
+        }
+        refresh()
+        AppLog.i("Copied", "Took a copied section from another device.")
+        return true
+    }
+
+    /** Deleted ones, by id, with when; kept for a year, which is plenty for every device to have synced since. */
+    private fun gone(): Map<String, Long> = runCatching {
+        val o = JSONObject(File(dir, GONE).readText())
+        val since = System.currentTimeMillis() - 365L * 24 * 60 * 60 * 1000
+        o.keys().asSequence().associateWith { o.getLong(it) }.filterValues { it > since }
+    }.getOrDefault(emptyMap())
+
+    private fun saveGone(gone: Map<String, Long>) {
+        dir.mkdirs()
+        File(dir, GONE).writeText(JSONObject().apply { gone.forEach { (id, at) -> put(id, at) } }.toString())
+    }
+
+    /** A name of a section's folder: one this keeps, not a way out of its folder. */
+    private fun isId(id: String): Boolean =
+        id.isNotEmpty() && !id.contains('/') && !id.contains('\\') && !id.contains("..") && !id.endsWith(".part") && id != GONE
 
     private companion object {
         const val SECTION = "section.json"
         const val PAGE = "page.xhtml"
+        /** The deleted ones, beside the sections' folders. */
+        const val GONE = "deleted.json"
     }
 }

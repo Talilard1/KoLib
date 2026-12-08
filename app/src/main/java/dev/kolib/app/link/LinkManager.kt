@@ -78,6 +78,18 @@ interface LinkHost {
     /** Takes a Kobo's copy from another device: [head] says which, and its files came into [files]. */
     suspend fun takeKoboCopy(head: JSONObject, files: File) {}
 
+    /** The sections copied in the text editor here, and those deleted (KoLib 3.6.2 on): see CopiedSections.summary. */
+    suspend fun copiedSections(): JSONObject? = null
+
+    /** Deletes the copied sections deleted on the other device ([gone]: by id, with when). */
+    suspend fun forgetCopied(gone: Map<String, Long>) {}
+
+    /** A copied section, to send the other device. */
+    suspend fun copiedSection(id: String): OutgoingRecord? = null
+
+    /** A copied section the other device sent: [head] says which, and its files are in [files]. */
+    suspend fun takeCopied(head: JSONObject, files: File) {}
+
     /** A folder for what's coming in, before it's taken in. */
     fun scratch(): File
 
@@ -142,6 +154,26 @@ internal object KoboCopies {
     fun newer(mine: Map<String, Copy>, theirs: Map<String, Copy>): Pair<List<String>, List<String>> {
         val take = theirs.filter { (k, c) -> c.at > (mine[k]?.at ?: 0L) }.keys.toList()
         val give = mine.filter { (k, c) -> c.at > (theirs[k]?.at ?: 0L) }.keys.toList()
+        return take to give
+    }
+}
+
+/**
+ * The sections copied in the text editor on two devices: each keeps what it has (by id, with when it was copied) and what's
+ * been deleted (by id, with when). One deleted on either goes from both; one either has that the other hasn't, it's sent.
+ */
+internal object CopiedSync {
+    class Summary(val have: Map<String, Long>, val gone: Map<String, Long>)
+
+    private fun map(a: JSONArray?): Map<String, Long> =
+        (0 until (a?.length() ?: 0)).mapNotNull { a!!.optJSONObject(it) }.filter { it.optString("id").isNotEmpty() }.associate { it.getString("id") to it.optLong("at") }
+
+    fun from(o: JSONObject?): Summary = Summary(map(o?.optJSONArray("have")), map(o?.optJSONArray("gone")))
+
+    /** Of the other device's, those to take (not here, nor deleted here); of these, those to send (not there, nor deleted there). */
+    fun newer(mine: Summary, theirs: Summary): Pair<List<String>, List<String>> {
+        val take = theirs.have.keys.filter { it !in mine.have && it !in mine.gone && it !in theirs.gone }
+        val give = mine.have.keys.filter { it !in theirs.have && it !in theirs.gone && it !in mine.gone }
         return take to give
     }
 }
@@ -953,6 +985,9 @@ class LinkManager(
         val extras = request.optBoolean("extras")
         var copiesToGive = emptyList<String>()
         var theirCopies = emptyMap<String, KoboCopies.Copy>()
+        // And the sections copied in the editor, where both have them (KoLib 3.6.2 on).
+        var copiedToGive = emptyList<String>()
+        var copiedBoth = false
         if (extras) {
             request.optJSONObject("logs")?.let { host.takeReading(it, identity.id) }
             val myCopies = host.koboCopies()
@@ -960,6 +995,16 @@ class LinkManager(
             val (take, give) = KoboCopies.newer(KoboCopies.from(myCopies), theirCopies)
             copiesToGive = give
             reply.put("extras", true).put("logs", host.sharedReading(identity.id, deviceName())).put("kobos", myCopies).put("koboWant", JSONArray(take))
+            val theirCopied = request.optJSONObject("copied")
+            if (theirCopied != null && host.copiedSections() != null) {
+                val theirs = CopiedSync.from(theirCopied)
+                host.forgetCopied(theirs.gone)
+                val myCopied = host.copiedSections() ?: JSONObject()
+                val (takeCopied, giveCopied) = CopiedSync.newer(CopiedSync.from(myCopied), theirs)
+                copiedToGive = giveCopied
+                copiedBoth = true
+                reply.put("copied", myCopied).put("copiedWant", JSONArray(takeCopied))
+            }
         }
         s.channel.sendJson(reply)
         val got = takeBooks(s, s.channel.receiveJson().optInt("count"))
@@ -971,6 +1016,12 @@ class LinkManager(
         if (extras) {
             copies += takeRecords(s) { head, files -> host.takeKoboCopy(head, files) }
             val records = copiesToGive.mapNotNull { host.koboCopy(it, theirCopies[it]?.covers.orEmpty()) }
+            pushRecords(s, records)
+            copies += records.size
+        }
+        if (copiedBoth) {
+            copies += takeRecords(s) { head, files -> host.takeCopied(head, files) }
+            val records = copiedToGive.mapNotNull { host.copiedSection(it) }
             pushRecords(s, records)
             copies += records.size
         }
@@ -1170,11 +1221,13 @@ class LinkManager(
         // Syncing every book, the reading stats and what each knows of the Kobo go too.
         val extras = only == null
         val myCopies = if (extras) host.koboCopies() else JSONArray()
+        val myCopied = if (extras) host.copiedSections() else null
         val older = connect(device).use { s ->
             s.channel.sendJson(
                 request("sync").put("places", JSONArray().apply { placesOut.forEach { put(it.toJson()) } }).put("books", BookVersions.toJson(versions))
                     .apply { if (only != null) put("only", true) }
                     .apply { if (extras) put("extras", true).put("logs", host.sharedReading(identity.id, deviceName())).put("kobos", myCopies) }
+                    .apply { if (myCopied != null) put("copied", myCopied) }
             )
             val reply = s.channel.receiveJson()
             // KoLib before 3.6.1 on the other device: it knows places only.
@@ -1196,6 +1249,15 @@ class LinkManager(
                 pushRecords(s, records)
                 copies += records.size
                 copies += takeRecords(s) { head, files -> host.takeKoboCopy(head, files) }
+            }
+            // The sections copied in the editor: those deleted there go here too, and each side gets what it hasn't got.
+            val theirCopied = if (theirExtras && myCopied != null) reply.optJSONObject("copied") else null
+            if (theirCopied != null) {
+                host.forgetCopied(CopiedSync.from(theirCopied).gone)
+                val records = BookVersions.strings(reply.optJSONArray("copiedWant")).mapNotNull { host.copiedSection(it) }
+                pushRecords(s, records)
+                copies += records.size
+                copies += takeRecords(s) { head, files -> host.takeCopied(head, files) }
             }
             // A book synced from its page that the other device hasn't got: it's sent from there, with To device.
             val missing = reply.optJSONArray("has")?.let { has -> only.orEmpty() - BookVersions.strings(has).toSet() }.orEmpty()

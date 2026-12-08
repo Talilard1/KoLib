@@ -34,6 +34,8 @@ class AppLinkHost(
     private val koboStore: dev.kolib.app.kobo.LastSeenStore? = null,
     /** Told when another device's later copy of a Kobo has been taken. */
     private val onKoboTaken: () -> Unit = {},
+    /** The sections copied in the text editor, shared likewise. */
+    private val copied: dev.kolib.app.library.CopiedSections? = null,
 ) : LinkHost {
 
     override fun receiveText(text: String, from: String) {
@@ -157,6 +159,20 @@ class AppLinkHost(
         val store = koboStore ?: return
         withContext(Dispatchers.IO) { store.take(head.getString("key"), files) }
         onKoboTaken()
+    }
+
+    override suspend fun copiedSections(): JSONObject? = withContext(Dispatchers.IO) { copied?.summary() }
+
+    override suspend fun forgetCopied(gone: Map<String, Long>) {
+        withContext(Dispatchers.IO) { copied?.forget(gone) }
+    }
+
+    override suspend fun copiedSection(id: String): OutgoingRecord? = withContext(Dispatchers.IO) {
+        copied?.filesOf(id)?.let { OutgoingRecord(JSONObject().put("id", id), it) }
+    }
+
+    override suspend fun takeCopied(head: JSONObject, files: File) {
+        withContext(Dispatchers.IO) { copied?.take(head.getString("id"), files) }
     }
 
     override fun scratch(): File = File(context.cacheDir, "link").apply { mkdirs() }

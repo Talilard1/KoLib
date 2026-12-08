@@ -354,8 +354,8 @@ fun PdfBookReader(
         val window = (context as? Activity)?.window
         val insets = window?.let { WindowCompat.getInsetsController(it, view) }
         insets?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        insets?.hide(WindowInsetsCompat.Type.navigationBars())
-        if (controls) insets?.show(WindowInsetsCompat.Type.statusBars()) else insets?.hide(WindowInsetsCompat.Type.statusBars())
+        // With the controls showing, Android's bars are there too, so its back, home and recent apps work at the first go.
+        if (controls) insets?.show(WindowInsetsCompat.Type.systemBars()) else insets?.hide(WindowInsetsCompat.Type.systemBars())
         onDispose { }
     }
     DisposableEffect(Unit) {
@@ -430,10 +430,10 @@ internal fun PdfPagesView(
     }
     // Back: the contents first, then the bars, then out of the book. KoLib's back swipe has the sides throughout (there's
     // no panel to pull out of them here), and goes back as Android's back would.
+    // Back closes the contents if they're open, else the book, with the controls showing or not.
     val goBack = {
         when {
             showContents -> showContents = false
-            controls -> setControls(false)
             else -> onClose()
         }
     }

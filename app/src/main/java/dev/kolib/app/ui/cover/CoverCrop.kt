@@ -13,8 +13,14 @@ enum class CoverFit(val label: String, val explanation: String) {
     FIT_BLUR(tr("Blur the gaps"), tr("Whole picture, with a blurred copy filling the gaps.")),
     /** Shows the whole picture on white. */
     FIT_WHITE(tr("White gaps"), tr("Whole picture, with white filling the gaps.")),
-    /** The picture itself, untouched: not cropped, resized or redrawn, here or when it's sent. */
+    /** The picture itself, untouched: not cropped, resized or redrawn here (sending may stretch it, as chosen there). */
     AS_IS(tr("Original size"), tr("No cropping or resizing.")),
+    /** The whole picture, stretched to the frame's shape: nothing cut off, nothing round it. */
+    STRETCH(tr("Stretch to fill"), tr("Fills the screen: the whole cover, stretched to the screen's shape.")),
+    ;
+
+    /** Where the picture goes is set by the fit itself: it can't be moved or zoomed. */
+    val fixed: Boolean get() = this == AS_IS || this == STRETCH
 }
 
 /**
@@ -35,6 +41,7 @@ data class CoverCrop(
 
     /** Where the picture is drawn in a frame of the given size, kept within the allowed range. */
     fun place(frameW: Float, frameH: Float, imageW: Int, imageH: Int): Placement {
+        if (fit == CoverFit.STRETCH) return Placement(0f, 0f, frameW, frameH)
         if (fit == CoverFit.AS_IS) {
             // Shown whole and in the middle; it can't be moved or zoomed, since it's left unchanged.
             val s = baseScale(frameW, frameH, imageW, imageH)
@@ -69,7 +76,7 @@ data class CoverCrop(
         imageW: Int,
         imageH: Int,
     ): CoverCrop {
-        if (fit == CoverFit.AS_IS) return this
+        if (fit.fixed) return this
         val before = place(frameW, frameH, imageW, imageH)
         val newZoom = (zoom * zoomBy).coerceIn(MIN_ZOOM, MAX_ZOOM)
         val factor = newZoom / zoom

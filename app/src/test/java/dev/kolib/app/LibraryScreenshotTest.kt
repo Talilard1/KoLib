@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
@@ -24,6 +25,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.swipe
@@ -171,6 +173,8 @@ class LibraryScreenshotTest {
         over: (@Composable () -> Unit)? = null,
         /** Every book part-read in the app's reader, so Continue reading has more than fit across. */
         readingMany: Boolean = false,
+        /** How the top looks (Modern unless said). */
+        top: dev.kolib.app.ui.components.TopBarLook = dev.kolib.app.ui.components.TopBarLook(),
         act: (() -> Unit)? = null,
         configure: LibraryBrowseState.(Library) -> Unit = {},
     ) {
@@ -180,6 +184,7 @@ class LibraryScreenshotTest {
             AppFrame(Section.LIBRARY, {}, koboConnected = true, onNarrow = {}) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     dev.kolib.app.ui.link.LocalLinkActions provides if (linked) dev.kolib.app.ui.link.LinkActions(syncBook = { synced += it }) {} else null,
+                    dev.kolib.app.ui.components.LocalTopBarLook provides top,
                 ) {
                 LibraryScreen(
                     books = if (empty) emptyList() else lib.books.value,
@@ -668,6 +673,83 @@ class LibraryScreenshotTest {
         compose.mainClock.autoAdvance = true
     }
 
+    /**
+     * The modern top: no search box till its button's tapped, then the box takes the name's place (there isn't room for
+     * both on a phone), with a way back that closes it and drops the search. The top stays put as the books scroll.
+     */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun theModernTopOpensItsSearchFromAButton() {
+        var browse: LibraryBrowseState? = null
+        libraryScreen("37c_phone_modern_top", readingMany = true) { browse = this }
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithText(tr("Search library")).assertDoesNotExist()
+        compose.onNodeWithTag("library-where").assertExists()
+        val top = compose.onNodeWithTag("library-where").fetchSemanticsNode().boundsInRoot.top
+        compose.onRoot().performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.4f, durationMillis = 300) }
+        compose.waitForIdle()
+        assertTrue("the shelf scrolled", browse!!.gridState.firstVisibleItemIndex > 0 || browse!!.gridState.firstVisibleItemScrollOffset > 0)
+        assertEquals("the top stays put", top, compose.onNodeWithTag("library-where").fetchSemanticsNode().boundsInRoot.top, 0.5f)
+        compose.onNodeWithTag("top-search").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("top-search-field").assertExists()
+        compose.onNodeWithTag("library-where").assertDoesNotExist()
+        compose.onNodeWithTag("top-search").assertDoesNotExist()
+        compose.onNodeWithTag("top-search-field").performTextInput("austen")
+        compose.waitForIdle()
+        assertEquals("austen", browse!!.query)
+        captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/37c_phone_modern_top_search.png")
+        compose.onNodeWithTag("top-search-close").performClick()
+        compose.waitForIdle()
+        assertEquals("", browse!!.query)
+        assertFalse(browse!!.searchShown)
+        compose.onNodeWithTag("library-where").assertExists()
+    }
+
+    /** The classic top: the search box under the name, always there; it slides away as the books scroll, unless that's off. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun theClassicTopHasItsSearchBox() {
+        val look = dev.kolib.app.ui.components.TopBarLook(modern = false, hides = false)
+        var browse: LibraryBrowseState? = null
+        libraryScreen("37d_phone_classic_top", readingMany = true, top = look) { browse = this }
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithText(tr("Search library")).assertExists()
+        compose.onNodeWithTag("top-search").assertDoesNotExist()
+        val top = compose.onNodeWithTag("library-where").fetchSemanticsNode().boundsInRoot.top
+        compose.onRoot().performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.4f, durationMillis = 300) }
+        compose.waitForIdle()
+        assertEquals("kept put", top, compose.onNodeWithTag("library-where").fetchSemanticsNode().boundsInRoot.top, 0.5f)
+        // Set to slide away: it goes up as the books are scrolled down.
+        look.hides = true
+        compose.waitForIdle()
+        compose.onRoot().performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.4f, durationMillis = 300) }
+        compose.waitForIdle()
+        val moved = compose.onAllNodesWithTag("library-where").fetchSemanticsNodes().firstOrNull()?.positionInRoot?.y
+        assertTrue("it slid away ($moved, was $top)", moved == null || moved < top - 10f)
+    }
+
+    /** The choice is in the Display tab: Modern or Classic, and in Classic, whether it slides away. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun theTopIsChosenInTheDisplayTab() {
+        val look = dev.kolib.app.ui.components.TopBarLook()
+        libraryScreen("37e_phone_top_choice", top = look)
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithTag("display-button").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("display-tab-display").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("top-bar-classic", useUnmergedTree = true).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertFalse(look.modern)
+        compose.onNodeWithTag("top-bar-hides", useUnmergedTree = true).performScrollTo().assertExists()
+        captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/37e_phone_top_choice.png")
+        compose.onNodeWithTag("top-bar-hides").performClick()
+        compose.waitForIdle()
+        assertFalse(look.hides)
+    }
+
     /** On a tablet, in the Bookcase look: the thumb in the look's colour, at the shelf's edge beside a book's details. */
     @Test
     @Config(qualifiers = LANDSCAPE)
@@ -928,7 +1010,7 @@ class LibraryScreenshotTest {
         }
     }
 
-    /** Stretched to fill the Kobo's screen, chosen last time: a cover set to stay unchanged says so. */
+    /** Stretched to fill the Kobo's screen, chosen last time: every cover's stretched, one saved at its own size too. */
     @Test
     @Config(qualifiers = PHONE)
     fun sendDialogStretchingCovers() {
@@ -937,6 +1019,38 @@ class LibraryScreenshotTest {
         shot("36b_send_dialog_stretch_phone") {
             SendDialog(books, connected = true, freeBytes = 9_800_000_000, initialFormat = SendFormat.KEPUB, initialCovers = dev.kolib.app.kobo.CoverFitting.STRETCH, onSend = { _, _, _ -> }, onConnect = {}, onDismiss = {})
         }
+        compose.onAllNodesWithText("sent unchanged", substring = true).assertCountEquals(0)
+    }
+
+    /** In Change cover, the picture can be stretched to the Kobo's screen: saved at the screen's size, all of it there. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun aCoverCanBeStretchedToTheScreen() {
+        val (lib, _) = library()
+        val book = lib.titled("The Histories")
+        val picture = runBlocking { lib.originalCover(book.id) }!!
+            .let { CoverRendering.decode(it)!! }
+            .let { CoverRendering.prepare(it, tr("The book's cover")) }
+        var saved: dev.kolib.app.ui.cover.SavedCover? = null
+        compose.setContent {
+            AppSurface(ThemeChoice.SYSTEM) {
+                CoverEditorScreen(book, loadOriginal = { null }, saving = false, onSave = { saved = it }, onClose = {}, initialPicture = picture)
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("cover-fit-stretch").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(tr("Fills the screen: the whole cover, stretched to the screen's shape.")).assertExists()
+        compose.onNodeWithText(tr("Save cover")).performClick()
+        compose.waitUntil(10_000) { saved != null }
+        val cover = saved!!
+        assertFalse("not kept as it was", cover.asIs)
+        val screen = dev.kolib.app.kobo.CoverScreen.current
+        assertEquals(screen.width, cover.width)
+        assertEquals(screen.height, cover.height)
+        val bitmap = CoverRendering.decode(cover.bytes)!!
+        assertEquals(screen.width, bitmap.width)
+        assertEquals(screen.height, bitmap.height)
     }
 
     @Test

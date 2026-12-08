@@ -260,8 +260,11 @@ ${chapters.joinToString("\n") { (id, t) -> """<li><a href="text/$id.xhtml">$t</a
             compose.onRoot().performTouchInput { if (left) swipeLeft(startX = width * 0.85f, endX = width * 0.15f) else swipeRight(startX = width * 0.15f, endX = width * 0.85f) }
             repeat(6) { compose.waitForIdle(); Thread.sleep(30) }
         }
+        // Which of them it is, and how many, over Go to its page.
+        compose.onNodeWithText("2 of ${all.size}").assertExists()
         swipe(left = true)
         assertEquals("the next", 2, c.browsedTo)
+        compose.onNodeWithText("3 of ${all.size}").assertExists()
         swipe(left = true)
         assertEquals(3, c.browsedTo)
         swipe(left = false)

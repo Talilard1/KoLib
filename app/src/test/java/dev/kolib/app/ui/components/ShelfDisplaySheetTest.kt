@@ -61,7 +61,8 @@ class ShelfDisplaySheetTest {
         compose.onNodeWithTag("display-tab-display").performClick()
         compose.waitForIdle()
         assertEquals(2, tab)
-        compose.onNodeWithTag("look-DARK").performScrollTo().performClick()
+        // On the tree as laid out: the sheet takes in what's in it, so its scroll would be the pager's.
+        compose.onNodeWithTag("look-DARK", useUnmergedTree = true).performScrollTo().performClick()
         assertEquals(ThemeChoice.DARK, picked)
     }
 

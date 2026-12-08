@@ -48,6 +48,19 @@ enum class KoboSort(val label: String, val startsDescending: Boolean, val ascend
 /** Book list settings and scroll positions, kept while switching tabs. */
 class BrowseState {
     var query by mutableStateOf("")
+    /** The modern top's search box is open (it is, too, while there's a search). */
+    var searchOpen by mutableStateOf(false)
+    /** The search was just opened from its button, so its box takes the typing. */
+    var searchFocus by mutableStateOf(false)
+    /** The sheet of the books' Filter, sort and display button (it moves with the top's look, the sheet staying open). */
+    val displaySheet = dev.kolib.app.ui.components.DisplaySheetState()
+
+    /** The modern top's search button: the search box opens, ready to type in. */
+    fun openSearch() {
+        searchOpen = true
+        searchFocus = true
+    }
+    val searchShown: Boolean get() = searchOpen || query.isNotEmpty()
     var source by mutableStateOf(SourceFilter.ALL)
     var status by mutableStateOf<StatusFilter?>(null)
     var inLibrary by mutableStateOf<InLibraryFilter?>(null)

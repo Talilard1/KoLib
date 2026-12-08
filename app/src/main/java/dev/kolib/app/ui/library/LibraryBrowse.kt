@@ -57,6 +57,28 @@ enum class ComicSelecting { SERIES, ISSUES }
 /** Library list settings and scroll positions, kept while moving around the app. */
 class LibraryBrowseState {
     var query by mutableStateOf("")
+    /** The modern top's search box is open (it is, too, while there's a search, of books or comics). */
+    var searchOpen by mutableStateOf(false)
+    /** The search was just opened from its button, so its box takes the typing. */
+    var searchFocus by mutableStateOf(false)
+    /** The sheet of the books' Filter, sort and display button (it moves with the top's look, the sheet staying open). */
+    val displaySheet = dev.kolib.app.ui.components.DisplaySheetState()
+    /** The comics' one. */
+    val comicDisplaySheet = dev.kolib.app.ui.components.DisplaySheetState()
+
+    /** The modern top's search button: the search box opens, ready to type in. */
+    fun openSearch() {
+        searchOpen = true
+        searchFocus = true
+    }
+    val searchShown: Boolean get() = searchOpen || query.isNotEmpty() || comicQuery.isNotEmpty()
+
+    /** The modern top's search closed: what was searched for goes. */
+    fun closeSearch() {
+        searchOpen = false
+        query = ""
+        comicQuery = ""
+    }
     var filter by mutableStateOf(LibraryFilter.ALL)
     var collection by mutableStateOf<String?>(null)
     var tags by mutableStateOf<Set<String>>(emptySet())

@@ -12,6 +12,9 @@ import org.junit.Assert.assertEquals
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
@@ -138,6 +141,29 @@ class ScreenshotTest {
                 initialCollectionKey = collection,
             )
         }
+    }
+
+    /**
+     * The Kobo on a phone, with the modern top: the search opens in the bar from its button, with the room the Kobo's
+     * name and Refresh had; closed, the search goes.
+     */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-port-mdpi")
+    fun koboSearchOpensInTheBar() {
+        var browse: BrowseState? = null
+        deviceScreen("05k_kobo_phone_search", configure = { browse = this })
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithTag("top-search").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("top-search-field").performTextInput("homer")
+        compose.waitForIdle()
+        assertEquals("homer", browse!!.query)
+        compose.onAllNodesWithContentDescription(tr("Refresh")).assertCountEquals(0)
+        com.github.takahirom.roborazzi.captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/05k_kobo_phone_search.png")
+        compose.onNodeWithTag("top-search-close").performClick()
+        compose.waitForIdle()
+        assertEquals("", browse!!.query)
+        compose.onAllNodesWithContentDescription(tr("Refresh")).assertCountEquals(1)
     }
 
     @Test

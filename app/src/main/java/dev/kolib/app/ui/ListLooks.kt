@@ -14,8 +14,15 @@ object ListLooks {
     private fun prefs(context: Context) = context.getSharedPreferences("lists", Context.MODE_PRIVATE)
 
     /** Puts [library] (and [kobo]) back the way they were last left. */
-    fun restore(context: Context, library: LibraryBrowseState? = null, kobo: BrowseState? = null, covers: CoversPerRow? = null) {
+    fun restore(
+        context: Context, library: LibraryBrowseState? = null, kobo: BrowseState? = null, covers: CoversPerRow? = null,
+        top: dev.kolib.app.ui.components.TopBarLook? = null,
+    ) {
         val p = prefs(context)
+        top?.let { t ->
+            t.modern = p.getBoolean("top_modern", true)
+            t.hides = p.getBoolean("top_hides", true)
+        }
         covers?.let { c ->
             c.portrait = p.getInt("covers_portrait", 0).coerceIn(0, CoversPerRow.MOST)
             c.landscape = p.getInt("covers_landscape", 0).coerceIn(0, CoversPerRow.MOST)
@@ -57,13 +64,15 @@ object ListLooks {
         val coversPortrait: Int = 0, val coversLandscape: Int = 0,
         val coversWhere: Boolean = true, val coversProgress: Boolean = true, val continueRow: Boolean = true,
         val whereNoteSeen: Boolean = false,
+        val topModern: Boolean = true, val topHides: Boolean = true,
     ) {
-        constructor(library: LibraryBrowseState, kobo: BrowseState, covers: CoversPerRow? = null) : this(
+        constructor(library: LibraryBrowseState, kobo: BrowseState, covers: CoversPerRow? = null, top: dev.kolib.app.ui.components.TopBarLook? = null) : this(
             library.sort, library.descending, library.mode, kobo.sort, kobo.descending, kobo.mode,
             library.comicsTab, library.seriesInPlace, library.seriesMode, library.comicMode,
             covers?.portrait ?: 0, covers?.landscape ?: 0,
             covers?.showWhere ?: true, covers?.showProgress ?: true, covers?.showContinue ?: true,
             kobo.whereNoteSeen,
+            top?.modern ?: true, top?.hides ?: true,
         )
     }
 
@@ -85,6 +94,8 @@ object ListLooks {
             .putBoolean("covers_progress", now.coversProgress)
             .putBoolean("continue_row", now.continueRow)
             .putBoolean("kobo_where_seen", now.whereNoteSeen)
+            .putBoolean("top_modern", now.topModern)
+            .putBoolean("top_hides", now.topHides)
             .apply()
     }
 }

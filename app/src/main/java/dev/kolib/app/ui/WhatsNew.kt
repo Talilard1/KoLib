@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.TravelExplore
@@ -78,6 +79,21 @@ object WhatsNew {
 
     /** The notes for KoLib [version] (its name, as "3.5"); null for a version that has none. */
     fun notes(version: String): List<Note>? = when (version.substringBefore('-').substringBefore(' ').trim()) {
+        "3.6.2" -> listOf(
+            Note(
+                Icons.Outlined.Search, tr("A new top bar"),
+                tr("More room for your books: search from the button by the AI's, and the tabs sit higher. Prefer the old one? Choose Classic in the Display tab or in Settings."),
+            ),
+            Note(
+                Icons.Outlined.Image, tr("Covers that fill the screen"),
+                tr("Change cover has Stretch to fill. And when sending, Stretch to fill now stretches covers you've changed too."),
+            ),
+            Note(
+                Icons.AutoMirrored.Outlined.MenuBook, tr("Leaving a book"),
+                tr("With the menu up, Android's back closes the book, and home and recent apps work first time. The contents have a back button too."),
+            ),
+            Note(Icons.Outlined.Sync, tr("Copied sections sync"), tr("Sections you copy in the text editor go to your other devices when you sync.")),
+        )
         "3.6.1" -> listOf(
             Note(
                 Icons.Outlined.Sync, tr("Sync brings your edits over"),

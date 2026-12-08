@@ -145,7 +145,7 @@ internal fun PhoneKoboBrowser(
                     onCancel = { browse.stopSelecting() },
                     hint = if (!live) tr("Connect your Kobo to add or delete books") else null,
                 )
-            } else {
+            } else if (!dev.kolib.app.ui.components.LocalTopBarLook.current.modern) {
                 // Choosing several books is in the menu at the top, with the Kobo's own items; how the books show, beside the search.
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     PhoneSearchField(
@@ -156,11 +156,20 @@ internal fun PhoneKoboBrowser(
                         modifier = Modifier.weight(1f),
                     )
                     // Filter, Sort and Display, all from the one button, as Mihon's.
-                    DisplayButton(browse.mode, { browse.mode = it }, Modifier.tourPlace("kobo-display"), extras = koboShelfExtras(snapshot, extras, browse))
+                    DisplayButton(browse.mode, { browse.mode = it }, Modifier.tourPlace("kobo-display"), extras = koboShelfExtras(snapshot, extras, browse), sheet = browse.displaySheet)
                 }
             }
-            // Where the filters' chips were: what's showing and in what order (they're chosen with the button at the top).
-            ShelfLine(
+            // Where the filters' chips were: what's showing and in what order (they're chosen with the button at the top). In
+            // the modern look, where the search is in the bar, the button's at the end of this line.
+            if (dev.kolib.app.ui.components.LocalTopBarLook.current.modern && !browse.selecting) {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ShelfLine(
+                        books.size, snapshot.books.size, browse.narrowed, browse.filterWords(), tr("sorted by {0}", browse.sortDescription),
+                        onClear = { browse.clearFilters() }, modifier = Modifier.weight(1f),
+                    )
+                    DisplayButton(browse.mode, { browse.mode = it }, Modifier.tourPlace("kobo-display"), extras = koboShelfExtras(snapshot, extras, browse), sheet = browse.displaySheet)
+                }
+            } else ShelfLine(
                 books.size, snapshot.books.size, browse.narrowed, browse.filterWords(), tr("sorted by {0}", browse.sortDescription),
                 onClear = { browse.clearFilters() }, modifier = Modifier.padding(start = 16.dp, end = 8.dp),
             )

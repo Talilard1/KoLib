@@ -619,8 +619,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                         // The book may have been edited since it was chosen.
                         val current = library.book(next.id) ?: return@report Step.Failed(title, tr("It's no longer in the library."))
                         val place = placeOnKobo(current, next.session.snapshot, next.format)
-                        // A cover set to "Leave unchanged" is never fitted to the screen.
-                        val covers = if (current.coverAsIs) CoverFitting.AS_IS else next.covers
+                        // Every cover goes as the send window says (one saved at its own size is stretched too, if that's chosen).
+                        val covers = next.covers
                         // A PDF goes as it is when asked; scanned pages always do, having no text to convert, and so do comics.
                         val pdf = if (current.goesAsPdf(next.pdfs) || current.isComic) library.sourceFile(current.id) else null
                         val outcome = sender.send(
@@ -705,8 +705,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                     val b = library.book(w.id) ?: throw java.io.IOException(tr("It's no longer in the library."))
                     // A PDF goes as it is when asked; scanned pages always do, and so do comics.
                     val asIs = if (b.goesAsPdf(pdfs) || b.isComic) library.sourceFile(b.id) else null
-                    // A cover set to "Leave unchanged" is never fitted to the screen.
-                    val fitting = if (b.coverAsIs) CoverFitting.AS_IS else covers
+                    val fitting = covers
                     sender.fileForDownload(b.title, library.epubFile(b.id), asIs, format, fitting, dir, b.id, w.name)
                 }
             },
@@ -836,7 +835,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             _saving.value = true
             val ok = try {
                 library.updateCover(id, cover.bytes, cover.mediaType, cover.width, cover.height, cover.asIs)
-                _message.value = if (cover.asIs) tr("Cover saved. It will be sent to the Kobo unchanged.") else tr("Cover saved.")
+                _message.value = tr("Cover saved.")
                 true
             } catch (e: Exception) {
                 AppLog.e("Library", "Saving the cover failed", e)

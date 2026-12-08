@@ -246,7 +246,11 @@ private fun BookBrowser(
     var confirmDelete by remember { mutableStateOf<List<KoboBook>?>(null) }
     Column(modifier.fillMaxHeight()) {
         // On a short screen, the search and filters slide away as the books are scrolled, once the bar and tabs have.
-        HidingTop(top = { BrowserControls(browse, books.size, view.snapshot, extras, readingTags) }, modifier = Modifier.weight(1f).fillMaxWidth()) {
+        HidingTop(
+            top = { BrowserControls(browse, books.size, view.snapshot, extras, readingTags) },
+            hides = dev.kolib.app.ui.components.topSlidesAway(shortScreen()),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        ) {
             // The books, and while some are being chosen, the bar for them along the foot of the screen, its whole width.
             Box(Modifier.fillMaxSize()) { KoboBookList(view, browse, books, selectedId, extras, inLibrary) }
         }
@@ -476,7 +480,7 @@ private fun BrowserControls(browse: BrowseState, shown: Int, snapshot: KoboSnaps
                 }
             }
             // Filter, Sort and Display, all from the one button over the shelf, as Mihon's.
-            DisplayButton(browse.mode, { browse.mode = it }, Modifier.tourPlace("kobo-display"), extras = koboShelfExtras(snapshot, extras, browse))
+            DisplayButton(browse.mode, { browse.mode = it }, Modifier.tourPlace("kobo-display"), extras = koboShelfExtras(snapshot, extras, browse), sheet = browse.displaySheet)
     }
     val line: @Composable (Modifier) -> Unit = { m ->
         ShelfLine(
@@ -485,7 +489,13 @@ private fun BrowserControls(browse: BrowseState, shown: Int, snapshot: KoboSnaps
             extra = readingTags?.let { (done, all) -> tr("reading tags from book files: {0} of {1}", done, all) },
         )
     }
-    if (compact) {
+    if (dev.kolib.app.ui.components.LocalTopBarLook.current.modern) {
+        // The modern look: the search is in the bar at the top, so here just the line and the buttons, on one row.
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = if (compact) 2.dp else 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            line(Modifier.weight(1f))
+            buttons()
+        }
+    } else if (compact) {
         // A short screen (a phone held sideways): the search and the buttons on one row, the line under them.
         Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 2.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

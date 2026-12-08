@@ -189,20 +189,6 @@ fun SendDialog(
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(covers.explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    // Covers set to Leave unchanged (in Change cover) are never stretched.
-                    val asIs = books.count { it.coverAsIs }
-                    if (covers != CoverFitting.AS_IS && asIs > 0) {
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            when {
-                                books.size == 1 -> tr("This book's cover will be sent unchanged.")
-                                asIs == 1 -> tr("1 book's cover will be sent unchanged.")
-                                else -> tr("{0} books' covers will be sent unchanged.", asIs)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                 }
                 if (onSyncReading != null && books.any { !it.isComic }) {
                     Spacer(Modifier.height(12.dp))

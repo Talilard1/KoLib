@@ -1,5 +1,6 @@
 package dev.kolib.app.ui
 
+import dev.kolib.app.ui.components.TopBarChoices
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.ui.semantics.heading
@@ -241,8 +242,9 @@ fun AppRoot(
     val browse = remember { BrowseState().also { ListLooks.restore(listContext, kobo = it) } }
     val libraryBrowse = remember { LibraryBrowseState().also { ListLooks.restore(listContext, library = it) } }
     val coversPerRow = remember { dev.kolib.app.ui.components.CoversPerRow().also { ListLooks.restore(listContext, covers = it) } }
+    val topBarLook = remember { dev.kolib.app.ui.components.TopBarLook().also { ListLooks.restore(listContext, top = it) } }
     LaunchedEffect(Unit) {
-        androidx.compose.runtime.snapshotFlow { ListLooks.Now(libraryBrowse, browse, coversPerRow) }.collect { ListLooks.save(listContext, it) }
+        androidx.compose.runtime.snapshotFlow { ListLooks.Now(libraryBrowse, browse, coversPerRow, topBarLook) }.collect { ListLooks.save(listContext, it) }
     }
     var localMessage by remember { mutableStateOf<String?>(null) }
 
@@ -609,6 +611,7 @@ fun AppRoot(
         dev.kolib.app.ui.ai.LocalAiHost provides aiHost,
         dev.kolib.app.ui.components.LocalCoversPerRow provides coversPerRow,
         dev.kolib.app.ui.components.LocalLook provides lookChoosing,
+        dev.kolib.app.ui.components.LocalTopBarLook provides topBarLook,
     ) {
     Box(
         Modifier
@@ -980,7 +983,7 @@ fun AppRoot(
             androidx.compose.runtime.key(name) {
                 val stops = remember(name) {
                     when (name) {
-                        Tours.LIBRARY -> Tours.library()
+                        Tours.LIBRARY -> Tours.library(modern = topBarLook.modern)
                         Tours.BOOK_DETAILS -> Tours.bookDetails()
                         Tours.COMICS -> Tours.comics()
                         Tours.COMIC_SERIES -> Tours.comicSeries()
@@ -1601,6 +1604,12 @@ fun LookDialog(
             val library: (@Composable ColumnScope.() -> Unit)? = if (comicsTab == null) null else ({
                 Column {
                     SwitchLine(tr("Comics tab"), tr("Comics get a tab of their own, with each series as one entry. When this is off, they're with your books."), comicsTab, onComicsTab)
+                    // The top of the library and the Kobo: Modern or Classic (as in the Display tab over a shelf).
+                    Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
+                        Text(tr("Top bar"), style = MaterialTheme.typography.titleSmall)
+                        Spacer(Modifier.height(8.dp))
+                        TopBarChoices(heading = false)
+                    }
                 }
             })
             val look: @Composable ColumnScope.() -> Unit = {

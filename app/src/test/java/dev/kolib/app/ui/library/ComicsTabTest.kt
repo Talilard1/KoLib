@@ -81,7 +81,10 @@ class ComicsTabTest {
             onDelete = { deleted += it },
         )
         compose.setContent {
-            AppSurface { LibraryComicsTab(comics, covers, browse, koboConnected = false, here = { here[it.id] }, actions = actions) { _, _, _ -> } }
+            // The classic look, with the tab's own search box (in the modern one, it's in the library's bar).
+            androidx.compose.runtime.CompositionLocalProvider(dev.kolib.app.ui.components.LocalTopBarLook provides dev.kolib.app.ui.components.TopBarLook(modern = false)) {
+                AppSurface { LibraryComicsTab(comics, covers, browse, koboConnected = false, here = { here[it.id] }, actions = actions) { _, _, _ -> } }
+            }
         }
         compose.waitForIdle()
     }

@@ -23,10 +23,15 @@ object Tours {
     /** The first time a series of comics is opened. */
     const val COMIC_SERIES = "comic-series"
 
-    fun library() = listOf(
+    /** [modern]: the top's search is a button that opens it (see TopBarLook), not a box that's always there. */
+    fun library(modern: Boolean = true) = listOf(
         TourStop(listOf("library-shelf"), tr("Your library"), tr("Tap a book to see it, read it or send it to your Kobo. Hold one to choose several at once.")),
         TourStop(listOf("library-tabs"), tr("Books, collections and comics"), tr("Switch between your books, your collections and your comics. You can swipe between them too.")),
-        TourStop(listOf("library-search"), tr("Find a book"), tr("Search titles, authors, series and tags. Tap ? to see all the ways you can search.")),
+        TourStop(
+            listOf("library-search"), tr("Find a book"),
+            if (modern) tr("Tap here to search titles, authors, series and tags. In the search, tap ? to see all the ways you can search.")
+            else tr("Search titles, authors, series and tags. Tap ? to see all the ways you can search."),
+        ),
         TourStop(
             listOf("library-display"), tr("Filter, sort and display"),
             tr("Choose which books show, their order, and how they look: covers or a list, and how many in a row."),

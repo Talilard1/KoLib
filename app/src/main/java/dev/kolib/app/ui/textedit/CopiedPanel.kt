@@ -64,8 +64,11 @@ fun CopiedPanel(state: TextEditState, items: List<CopiedSections.Item>, modifier
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        dev.kolib.app.ui.components.FastScrolled(listState) {
         LazyColumn(
             Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 80.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -77,6 +80,7 @@ fun CopiedPanel(state: TextEditState, items: List<CopiedSections.Item>, modifier
                     onDelete = { deleting = item },
                 )
             }
+        }
         }
     }
 

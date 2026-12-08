@@ -312,8 +312,8 @@ private fun ComicShelf(
             }
             // What Select all and Invert go over: the series, or the comics in the row.
             val pickable = if (pickingReading) continuing.map { it.id } else shown.map { it.key }
-            // On a short screen, the search slides away as the shelf is scrolled, once the bar and tabs have.
-            dev.kolib.app.ui.components.HidingTop(top = {
+            // On a short screen, the search slides away as the shelf is scrolled, once the bar and tabs have (in the classic look).
+            dev.kolib.app.ui.components.HidingTop(hides = dev.kolib.app.ui.components.topSlidesAway(dev.kolib.app.ui.components.shortScreen()), top = {
             if ((choosing || pickingReading) && phone) {
                 ComicChoosingHeader(title, onSelectAll = { pickable.forEach { browse.comicPicked[it] = true } }, onDeselectAll = { browse.comicPicked.clear() },
                     anySelected = browse.comicPicked.isNotEmpty(), onCancel = done,
@@ -660,6 +660,18 @@ private fun ComicChoosingHeader(
 /** On a tablet: the search, how many there are, and the order. */
 @Composable
 private fun ComicSearchRow(browse: LibraryBrowseState, series: Int, comics: Int, wide: Boolean) {
+    if (dev.kolib.app.ui.components.LocalTopBarLook.current.modern) {
+        // The modern look: the search is in the bar at the top, so here the line and the button, on one row.
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            ComicLine(browse, series, comics, Modifier.weight(1f))
+            dev.kolib.app.ui.components.DisplayButton(
+                browse.comicMode, { browse.comicMode = it }, tag = "comic-display",
+                extras = dev.kolib.app.ui.comicShelfExtras(browse, wide),
+                sheet = browse.comicDisplaySheet,
+            )
+        }
+        return
+    }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
@@ -677,6 +689,7 @@ private fun ComicSearchRow(browse: LibraryBrowseState, series: Int, comics: Int,
             dev.kolib.app.ui.components.DisplayButton(
                 browse.comicMode, { browse.comicMode = it }, tag = "comic-display",
                 extras = dev.kolib.app.ui.comicShelfExtras(browse, wide),
+                sheet = browse.comicDisplaySheet,
             )
         }
         ComicLine(browse, series, comics, Modifier.padding(top = 4.dp))

@@ -105,6 +105,18 @@ class WhatsNewTest {
         assertEquals(null, WhatsNew.seenBefore("3.6.1"))
     }
 
+    /** 3.6.2's notes: the top bar, covers, leaving a book, and copied sections. */
+    @Test
+    fun the362NotesAreItsOwn() {
+        val notes = WhatsNew.notes("3.6.2")!!.map { it.title }
+        assertEquals(
+            listOf("A new top bar", "Covers that fill the screen", "Leaving a book", "Copied sections sync").map { dev.kolib.app.tr(it) },
+            notes,
+        )
+        assertTrue(notes.none { it in WhatsNew.notes("3.6.1")!!.map { n -> n.title } })
+        assertEquals(null, WhatsNew.seenBefore("3.6.2"))
+    }
+
     /** The first thing it says is that the layout's been reworked. */
     @Test
     fun theReworkedLayoutComesFirst() {

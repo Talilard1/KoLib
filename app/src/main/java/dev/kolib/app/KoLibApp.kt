@@ -210,7 +210,7 @@ class KoLibApp : Application() {
         var lock: android.net.wifi.WifiManager.MulticastLock? = null
         dev.kolib.app.link.LinkManager(
             store = dev.kolib.app.link.LinkStore(java.io.File(filesDir, "link")),
-            host = dev.kolib.app.link.AppLinkHost(this, library, readingHere, readingLog, koboCopies) { koboCopyTaken.tryEmit(Unit) },
+            host = dev.kolib.app.link.AppLinkHost(this, library, readingHere, readingLog, koboCopies, onKoboTaken = { koboCopyTaken.tryEmit(Unit) }, copied = copiedSections),
             deviceName = ::deviceName,
             scope = appScope,
             battery = { dev.kolib.app.link.batteryPercent(this) },

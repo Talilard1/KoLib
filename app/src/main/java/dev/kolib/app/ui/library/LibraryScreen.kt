@@ -310,9 +310,44 @@ fun LibraryScreen(
     }
     var addMenu by remember { mutableStateOf(false) }
     // On a short screen (a phone held sideways), the bar, the tabs and the search slide away as the books are
-    // scrolled, and come back as they're scrolled back.
+    // scrolled, and come back as they're scrolled back (in the classic look).
     val short = shortScreen()
+    // The modern look: a search button by the AI's, opening the search in the bar, for the tab showing (from Collections,
+    // the books are searched, in the Books tab).
+    val modern = dev.kolib.app.ui.components.LocalTopBarLook.current.modern
+    var searchHelp by remember { mutableStateOf(false) }
+    if (searchHelp) SearchHelpDialog(onPick = { browse.query = it; browse.tab = 0; searchHelp = false }, onDismiss = { searchHelp = false })
+    val barTitle: @Composable () -> Unit = {
+        val onComics = browse.tab == 2
+        dev.kolib.app.ui.components.TitleWithSearch(
+            open = modern && browse.searchShown,
+            onClose = { browse.closeSearch() },
+            titleText = tr("Library"),
+            title = {
+                Column {
+                    Text(tr("Library"))
+                    Text(
+                        tr("{0} on {1}", Fmt.plural(books.size, "book"), dev.kolib.app.ui.components.thisDevice()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            field = { m ->
+                dev.kolib.app.ui.components.PhoneSearchField(
+                    query = if (onComics) browse.comicQuery else browse.query,
+                    onQuery = { if (onComics) browse.comicQuery = it else { browse.query = it; if (it.isNotEmpty()) browse.tab = 0 } },
+                    placeholder = if (onComics) tr("Search comics") else tr("Search titles, authors, tags…"),
+                    onHelp = { searchHelp = true },
+                    modifier = m,
+                )
+            },
+            focusNow = browse.searchFocus,
+            onFocused = { browse.searchFocus = false },
+        )
+    }
     val actions: @Composable RowScope.() -> Unit = {
+        if (modern && !browse.searchShown) dev.kolib.app.ui.components.SearchButton(onClick = { browse.openSearch() }, modifier = Modifier.tourPlace("library-search"))
         onEject?.let { eject ->
             TextButton(onClick = eject, modifier = Modifier.testTag("library-eject")) {
                 Icon(Icons.Outlined.Eject, null)
@@ -378,16 +413,7 @@ fun LibraryScreen(
     }
     val topBar: @Composable (WindowInsets) -> Unit = { insets ->
         TopAppBar(
-            title = {
-                Column {
-                    Text(tr("Library"))
-                    Text(
-                        tr("{0} on {1}", Fmt.plural(books.size, "book"), dev.kolib.app.ui.components.thisDevice()),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
+            title = barTitle,
             actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             windowInsets = insets,
@@ -428,7 +454,7 @@ fun LibraryScreen(
             LaunchedEffect(browse.selecting) { if (browse.selecting) browse.tab = 0 }
             val goTo = rememberTabTap(pager)
             HidingTop(
-                hides = short,
+                hides = dev.kolib.app.ui.components.topSlidesAway(short),
                 top = {
                     val tabs: @Composable (Modifier) -> Unit = { m ->
                         PrimaryTabRow(selectedTabIndex = pager.currentPage.coerceAtMost(tabCount - 1), containerColor = Color.Transparent, modifier = m.tourPlace("library-tabs")) {
@@ -438,7 +464,11 @@ fun LibraryScreen(
                         }
                     }
                     Column {
-                        if (short) ShortTopRow(tr("Library"), tabs = { tabs(Modifier) }, actions = actions)
+                        // (Searching on a short screen, the search box has the row's middle, where the tabs were.)
+                        if (short) {
+                            if (modern && browse.searchShown) ShortTopRow(title = {}, tabs = barTitle, actions = actions)
+                            else ShortTopRow(tr("Library"), tabs = { tabs(Modifier) }, actions = actions)
+                        }
                         notices()
                         if (!short) tabs(Modifier)
                     }
@@ -652,7 +682,11 @@ private fun LibraryBrowser(
     val onHold: (LibraryBook) -> Unit = { b -> browse.holdPick(b.id, books.map { it.id }) }
     Column(modifier.fillMaxHeight()) {
         // On a short screen, the search and filters slide away as the books are scrolled, once the bar and tabs have.
-        HidingTop(top = { Box(Modifier.tourPlace("library-search")) { LibraryControls(all, browse, books.size) } }, modifier = Modifier.weight(1f).fillMaxWidth()) {
+        HidingTop(
+            top = { Box(if (dev.kolib.app.ui.components.LocalTopBarLook.current.modern) Modifier else Modifier.tourPlace("library-search")) { LibraryControls(all, browse, books.size) } },
+            hides = dev.kolib.app.ui.components.topSlidesAway(shortScreen()),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        ) {
         // The books, and while some are being chosen, the bar for them along the foot of the screen, its whole width.
         Column(Modifier.fillMaxSize().tourPlace("library-shelf")) {
             if (books.isEmpty()) {
@@ -916,7 +950,7 @@ private fun LibraryControls(all: List<LibraryBook>, browse: LibraryBrowseState, 
                 }
             }
             // Filter, Sort and Display, all from the one button over the shelf, as Mihon's.
-            DisplayButton(browse.mode, { browse.mode = it }, Modifier.tourPlace("library-display"), extras = dev.kolib.app.ui.libraryShelfExtras(all, browse))
+            DisplayButton(browse.mode, { browse.mode = it }, Modifier.tourPlace("library-display"), extras = dev.kolib.app.ui.libraryShelfExtras(all, browse), sheet = browse.displaySheet)
     }
     val line: @Composable (Modifier) -> Unit = { m ->
         dev.kolib.app.ui.ShelfLine(
@@ -924,7 +958,13 @@ private fun LibraryControls(all: List<LibraryBook>, browse: LibraryBrowseState, 
             onClear = { browse.clearFilters() }, modifier = m,
         )
     }
-    if (compact) {
+    if (dev.kolib.app.ui.components.LocalTopBarLook.current.modern) {
+        // The modern look: the search is in the bar at the top, so here just the line and the buttons, on one row.
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = if (compact) 2.dp else 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            line(Modifier.weight(1f))
+            buttons()
+        }
+    } else if (compact) {
         // A short screen (a phone held sideways): the search and the buttons on one row, the line under them.
         Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 2.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

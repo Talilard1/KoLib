@@ -24,6 +24,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.ui.platform.testTag
+import dev.kolib.app.ui.components.FittedText
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -403,7 +408,7 @@ private fun CoverFrame(
                 .background(Color.White)
                 .pointerInput(shown) {
                     val pic = shown?.picture ?: return@pointerInput
-                    if (currentCrop.fit == CoverFit.AS_IS) return@pointerInput
+                    if (currentCrop.fit.fixed) return@pointerInput
                     detectTransformGestures { centroid, pan, zoom, _ ->
                         onCrop(
                             currentCrop.transformed(
@@ -415,7 +420,7 @@ private fun CoverFrame(
                 }
                 .pointerInput(shown) {
                     val pic = shown?.picture ?: return@pointerInput
-                    if (currentCrop.fit == CoverFit.AS_IS) return@pointerInput
+                    if (currentCrop.fit.fixed) return@pointerInput
                     detectTapGestures(onDoubleTap = { pos ->
                         val c = currentCrop
                         val target = if (c.zoom < 1.9f) 2f else 1f
@@ -564,6 +569,21 @@ private fun CoverControls(
         }
         problem?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
 
+        // As it is, or stretched to the Kobo's screen: the whole picture either way.
+        if (shown != null) {
+            val fits = listOf(CoverFit.AS_IS, CoverFit.STRETCH)
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("cover-fit")) {
+                fits.forEachIndexed { i, f ->
+                    SegmentedButton(
+                        selected = (if (crop.fit in fits) crop.fit else CoverFit.AS_IS) == f,
+                        onClick = { onCrop(CoverCrop(fit = f)) },
+                        shape = SegmentedButtonDefaults.itemShape(i, fits.size),
+                        modifier = Modifier.testTag("cover-fit-${f.name.lowercase()}"),
+                    ) { FittedText(f.label, style = MaterialTheme.typography.labelLarge, smallest = 0.7f) }
+                }
+            }
+            Text(crop.fit.explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
 
         HorizontalDivider(Modifier.padding(vertical = 6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {

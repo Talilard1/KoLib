@@ -663,6 +663,74 @@ class ReaderEditorScreenshotTest {
         compose.onNodeWithTag("reader-panel").assertDoesNotExist()
     }
 
+    /**
+     * Swipes in the contents go a tab each: two quick ones straight after each other go two tabs (the second from the tab the
+     * first is on its way to), and a long slow one, further than a tab's width, goes one.
+     */
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun contentsSwipesGoATabEach() {
+        val (files, structure) = garden()
+        val c = ReaderController(files, structure, "The Garden", "en", null, ReaderSettings(theme = ReaderTheme.PAPER), context.assets)
+        c.showForPreview(1, 3, 12)
+        c.controlsVisible = true
+        compose.mainClock.autoAdvance = true
+        compose.setContent { AppSurface(ThemeChoice.SYSTEM) { ReaderScreen(c, onSettings = {}, onClose = {}, onEdit = {}, pagePreview = { FakePage(ReaderTheme.PAPER, 2) }, initialPanel = Panel.CONTENTS) } }
+        compose.waitForIdle()
+        assertEquals(0, c.contentsTab)
+        compose.onRoot().performTouchInput {
+            swipe(androidx.compose.ui.geometry.Offset(380f, 150f), androidx.compose.ui.geometry.Offset(200f, 150f), 60)
+            swipe(androidx.compose.ui.geometry.Offset(380f, 150f), androidx.compose.ui.geometry.Offset(200f, 150f), 60)
+        }
+        compose.waitForIdle()
+        assertEquals("two quick swipes, two tabs on", 2, c.contentsTab)
+        // Dragged on slowly, well past the panel's side: one tab back, not two. (Started clear of the edge, where a swipe in is
+        // KoLib's back swipe.)
+        compose.onRoot().performTouchInput { swipe(androidx.compose.ui.geometry.Offset(70f, 150f), androidx.compose.ui.geometry.Offset(1250f, 150f), 1500) }
+        compose.waitForIdle()
+        assertEquals("one back", 1, c.contentsTab)
+    }
+
+    /** With the menu showing, Android's back closes the book at once; and the contents have a way out at their top left. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun backWithTheMenuShowingClosesTheBook() {
+        val (files, structure) = garden()
+        val c = ReaderController(files, structure, "The Garden", "en", null, ReaderSettings(theme = ReaderTheme.PAPER), context.assets)
+        c.showForPreview(1, 3, 12)
+        c.controlsVisible = true
+        compose.mainClock.autoAdvance = true
+        var closed = 0
+        val panel = androidx.compose.runtime.mutableStateOf(Panel.NONE)
+        var back: androidx.activity.OnBackPressedDispatcher? = null
+        compose.setContent {
+            back = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            AppSurface(ThemeChoice.SYSTEM) {
+                androidx.compose.runtime.key(panel.value) {
+                    ReaderScreen(c, onSettings = {}, onClose = { closed++ }, onEdit = {}, pagePreview = { FakePage(ReaderTheme.PAPER, 2) }, initialPanel = panel.value)
+                }
+            }
+        }
+        compose.waitForIdle()
+        // The sides are Android's while the menu's showing, for its back swipe.
+        compose.onNodeWithTag("edge-kept-left").assertDoesNotExist()
+        compose.onNodeWithTag("edge-kept-right").assertDoesNotExist()
+        compose.runOnIdle { back!!.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals("closed at the first back", 1, closed)
+        // From the contents, their arrow at the top left closes the book; Android's back closes them first.
+        panel.value = Panel.CONTENTS
+        compose.waitForIdle()
+        compose.onNodeWithTag("edge-kept-left").assertExists()
+        compose.onNodeWithTag("contents-leave").performClick()
+        compose.waitForIdle()
+        assertEquals(2, closed)
+        compose.runOnIdle { back!!.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals("the contents closed, not the book", 2, closed)
+        compose.onNodeWithTag("reader-panel").assertDoesNotExist()
+    }
+
     @Test
     @Config(qualifiers = LANDSCAPE)
     fun readerMarginSettings() {

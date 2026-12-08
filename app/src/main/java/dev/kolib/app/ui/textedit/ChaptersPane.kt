@@ -498,6 +498,8 @@ fun ChaptersPane(
                 (i - 1 downTo 0).map { moves.from[it] }.firstOrNull { it !in moves.moved }
             }, { it.value })
         }
+        // A thumb to drag down the side, as the library's shelves have.
+        dev.kolib.app.ui.components.FastScrolled(listState) {
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
             itemsIndexed(order, key = { _, p -> p }) { index, path ->
                 val c = byPath[path] ?: return@itemsIndexed
@@ -551,6 +553,7 @@ fun ChaptersPane(
                         .semantics { onLongClick(tr("Select")) { hold(path); true } },
                 )
             }
+        }
         }
     }
 

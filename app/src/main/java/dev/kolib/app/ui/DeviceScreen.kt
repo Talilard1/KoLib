@@ -72,6 +72,7 @@ import dev.kolib.app.kobo.KoboView
 import dev.kolib.app.UiState
 import dev.kolib.app.UsbKobo
 import dev.kolib.app.ui.components.Fmt
+import dev.kolib.app.ui.library.SearchHelpDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.automirrored.filled.ViewList
@@ -220,14 +221,44 @@ fun DeviceScreen(
             }
         }
     }
+    // The modern look: the search opens in the bar, from its button, for the books (from Collections too, showing them in
+    // Books); the classic one has a search box over the books.
+    val modern = dev.kolib.app.ui.components.LocalTopBarLook.current.modern
+    val searchHere = modern && tab != 2
+    var searchHelp by remember { mutableStateOf(false) }
+    if (searchHelp) SearchHelpDialog(onPick = { browse.query = it; searchHelp = false }, onDismiss = { searchHelp = false }, forKobo = true)
+    val barTitle: @Composable () -> Unit = {
+        dev.kolib.app.ui.components.TitleWithSearch(
+            open = searchHere && browse.searchShown,
+            onClose = { browse.searchOpen = false; browse.query = "" },
+            titleText = view.info.displayName,
+            title = title,
+            field = { m ->
+                dev.kolib.app.ui.components.PhoneSearchField(
+                    query = browse.query,
+                    onQuery = { browse.query = it; if (it.isNotEmpty() && tab != 0) tab = 0 },
+                    placeholder = tr("Search {0}", Fmt.plural(snapshot.books.size, "book")),
+                    onHelp = { searchHelp = true },
+                    modifier = m,
+                )
+            },
+            focusNow = browse.searchFocus,
+            onFocused = { browse.searchFocus = false },
+        )
+    }
     val actions: @Composable RowScope.() -> Unit = {
+        if (searchHere && !browse.searchShown) dev.kolib.app.ui.components.SearchButton(onClick = { browse.openSearch() }, modifier = Modifier.tourPlace("kobo-search"))
+        // Searching on a phone, the search box has the room: Eject is just its sign, and Refresh waits.
+        val roomy = !(phone && searchHere && browse.searchShown)
         if (live) {
-            TextButton(onClick = { if (onEject != null) onEject() else showEject = true }, modifier = Modifier.tourPlace("kobo-eject")) {
+            if (roomy) TextButton(onClick = { if (onEject != null) onEject() else showEject = true }, modifier = Modifier.tourPlace("kobo-eject")) {
                 Icon(Icons.Outlined.Eject, null)
                 Spacer(Modifier.width(6.dp))
                 Text(tr("Eject"))
+            } else IconButton(onClick = { if (onEject != null) onEject() else showEject = true }, modifier = Modifier.tourPlace("kobo-eject")) {
+                Icon(Icons.Outlined.Eject, tr("Eject"))
             }
-            IconButton(onClick = onReconnect) { Icon(Icons.Filled.Refresh, tr("Refresh")) }
+            if (roomy) IconButton(onClick = onReconnect) { Icon(Icons.Filled.Refresh, tr("Refresh")) }
         } else if (!view.live) {
             TextButton(onClick = onHowToConnect) {
                 Icon(Icons.Outlined.Usb, null)
@@ -277,7 +308,7 @@ fun DeviceScreen(
         contentWindowInsets = if (choosing) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
         topBar = {
             if (!choosing && !short) TopAppBar(
-                title = title,
+                title = if (modern) barTitle else title,
                 actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
@@ -299,10 +330,14 @@ fun DeviceScreen(
                 }
             }
         HidingTop(
-            hides = short,
+            hides = dev.kolib.app.ui.components.topSlidesAway(short),
             top = {
                 Column {
-                    if (!choosing && short) ShortTopRow(title = title, tabs = tabs, actions = actions)
+                    // (Searching on a short screen, the search box has the row's middle, where the tabs were.)
+                    if (!choosing && short) {
+                        if (searchHere && browse.searchShown) ShortTopRow(title = {}, tabs = barTitle, actions = actions)
+                        else ShortTopRow(title = title, tabs = tabs, actions = actions)
+                    }
                     if (!choosing) {
                         val notOpen = !view.live || unplugged
                         when {

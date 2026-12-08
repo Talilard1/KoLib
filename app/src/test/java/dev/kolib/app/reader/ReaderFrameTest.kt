@@ -67,6 +67,11 @@ class ReaderFrameTest {
         assertEquals(0, rects[0].left)
         assertEquals(800, rects[0].height())
         assertEquals(1280, rects[1].right)
+        // With the menu showing, they're Android's (its bar is there, and its back swipe closes the book at once).
+        frame.keepsEdges = false
+        assertTrue(frame.systemGestureExclusionRects.isEmpty())
+        frame.keepsEdges = true
+        assertEquals(2, frame.systemGestureExclusionRects.size)
 
         frame.drag(4f, 400f, 120f, 405f)
         assertEquals("from the left edge: the contents", listOf(-1), sides)
@@ -210,8 +215,8 @@ class ReaderFrameTest {
         frame.canScroll = { d -> if (d > 0) !atFoot else true }
         val t = SystemClock.uptimeMillis() - 5000
         frame.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 640f, 750f, 0))
-        // 40 px a frame, with the page going with it till it's at the foot, then 160 px on past it.
-        for (i in 1..8) {
+        // 40 px a frame, with the page going with it till it's at the foot, then 120 px on past it.
+        for (i in 1..7) {
             if (i == 4) atFoot = true
             if (i <= 4) frame.scrolled(40, t + i * 16L)
             frame.dispatchTouchEvent(MotionEvent.obtain(t, t + i * 16L, MotionEvent.ACTION_MOVE, 640f, 750f - i * 40f, 0))
@@ -219,14 +224,14 @@ class ReaderFrameTest {
         assertTrue("pulled on in that touch: $pulls", pulls.isNotEmpty() && pulls.all { it.first == 1 })
         // Far enough to fill the ring as ever, but not this time.
         assertTrue("not full yet: ${pulls.last()}", pulls.last().second in 0.5f..0.95f)
-        frame.dispatchTouchEvent(MotionEvent.obtain(t, t + 9 * 16L, MotionEvent.ACTION_UP, 640f, 430f, 0))
+        frame.dispatchTouchEvent(MotionEvent.obtain(t, t + 8 * 16L, MotionEvent.ACTION_UP, 640f, 470f, 0))
         assertEquals(listOf(1 to false), letGo)
         // The very next swipe, straight after: still a little more.
         letGo.clear()
-        val t2 = t + 9 * 16L + 120
+        val t2 = t + 8 * 16L + 120
         frame.dispatchTouchEvent(MotionEvent.obtain(t2, t2, MotionEvent.ACTION_DOWN, 640f, 700f, 0))
-        for (i in 1..8) frame.dispatchTouchEvent(MotionEvent.obtain(t2, t2 + i * 16L, MotionEvent.ACTION_MOVE, 640f, 700f - i * 21f, 0))
-        frame.dispatchTouchEvent(MotionEvent.obtain(t2, t2 + 9 * 16L, MotionEvent.ACTION_UP, 640f, 532f, 0))
+        for (i in 1..8) frame.dispatchTouchEvent(MotionEvent.obtain(t2, t2 + i * 16L, MotionEvent.ACTION_MOVE, 640f, 700f - i * 17f, 0))
+        frame.dispatchTouchEvent(MotionEvent.obtain(t2, t2 + 9 * 16L, MotionEvent.ACTION_UP, 640f, 564f, 0))
         assertEquals(listOf(1 to false), letGo)
         // The one after that, as ever.
         letGo.clear()

@@ -365,6 +365,72 @@ internal fun PhoneLibraryScreen(
                         }
 
                     }
+                } else if (dev.kolib.app.ui.components.LocalTopBarLook.current.modern) {
+                    // Modern: the library's name and its buttons on one line, the search opening in it from its button, and
+                    // the tabs straight under it, staying put.
+                    val onComics = browse.tab == 2
+                    val open = browse.searchShown
+                    Column(Modifier.windowInsetsPadding(TopInsets)) {
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = if (open) 4.dp else 20.dp, end = 4.dp, top = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            dev.kolib.app.ui.components.TitleWithSearch(
+                                open = open,
+                                onClose = { browse.closeSearch() },
+                                titleText = tr("Library"),
+                                title = {
+                                    Column(Modifier.testTag("library-where")) {
+                                        Text(tr("Library"), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                                        Text(
+                                            tr("{0} on {1}", Fmt.plural(books.size, "book"), dev.kolib.app.ui.components.thisDevice()),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                },
+                                field = { m ->
+                                    PhoneSearchField(
+                                        query = if (onComics) browse.comicQuery else browse.query,
+                                        onQuery = { if (onComics) browse.comicQuery = it else { browse.query = it; if (it.isNotEmpty()) browse.tab = 0 } },
+                                        placeholder = if (onComics) tr("Search comics") else tr("Search library"),
+                                        onHelp = { showHelp = true },
+                                        modifier = m,
+                                    )
+                                },
+                                modifier = Modifier.weight(1f),
+                                focusNow = browse.searchFocus,
+                                onFocused = { browse.searchFocus = false },
+                            )
+                            onEject?.let { eject ->
+                                IconButton(onClick = eject, modifier = Modifier.size(40.dp).testTag("library-eject")) { Icon(Icons.Outlined.Eject, tr("Eject the Kobo")) }
+                            }
+                            if (!open) dev.kolib.app.ui.components.SearchButton(onClick = { browse.openSearch() }, modifier = Modifier.size(40.dp).tourPlace("library-search"))
+                            dev.kolib.app.ui.ai.LocalOpenAiChat.current?.takeIf { dev.kolib.app.ui.ai.aiButtonShown() }?.let { ai ->
+                                IconButton(onClick = ai, modifier = Modifier.size(40.dp).testTag("library-ai")) { dev.kolib.app.ui.ai.AiButtonIcon(tr("AI chat")) }
+                            }
+                            // Filter, Sort and Display, as in the classic look.
+                            DisplayButton(
+                                if (browse.tab == 2) browse.comicMode else browse.mode,
+                                { if (browse.tab == 2) browse.comicMode = it else browse.mode = it },
+                                Modifier.size(40.dp).tourPlace("library-display"),
+                                extras = when (browse.tab) {
+                                    0 -> dev.kolib.app.ui.libraryShelfExtras(notComics, browse)
+                                    2 -> dev.kolib.app.ui.comicShelfExtras(browse, wide = false)
+                                    else -> dev.kolib.app.ui.libraryCollectionShelfExtras(collectionBooks, browse)
+                                },
+                                sheet = browse.displaySheet,
+                            )
+                            Box(Modifier.tourPlace("library-menu")) { PhoneListMenu(
+                                onSelect = { browse.selecting = true },
+                                more = listOfNotNull(
+                                    onSyncAll?.takeIf { onBoth.isNotEmpty() }?.let { MenuEntry(tr("Sync reading with the Kobo"), Icons.Outlined.Sync, it) },
+                                ),
+                            ) }
+                        }
+                    }
                 } else {
                     // Where you are, as the Kobo's screen says it: the library, and how many books it has on this phone;
                     // then the search, and the button for filtering, sorting and how the books show.
@@ -421,6 +487,7 @@ internal fun PhoneLibraryScreen(
                                     2 -> dev.kolib.app.ui.comicShelfExtras(browse, wide = false)
                                     else -> dev.kolib.app.ui.libraryCollectionShelfExtras(collectionBooks, browse)
                                 },
+                                sheet = browse.displaySheet,
                             )
                         }
                     }
@@ -450,7 +517,7 @@ internal fun PhoneLibraryScreen(
             // shrink), so the books have the screen; the tabs stay, so it's always clear where you are.
             HidingTop(
                 top = { Column { header() } },
-                hides = !browse.selecting && browse.comicSelecting == null,
+                hides = dev.kolib.app.ui.components.topSlidesAway(!browse.selecting && browse.comicSelecting == null),
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             ) {
                 Column(Modifier.fillMaxSize()) {

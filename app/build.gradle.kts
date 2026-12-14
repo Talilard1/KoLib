@@ -13,6 +13,12 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+// Preview builds: a separate app (dev.kolib.app.preview, "KoLib Preview") that installs beside KoLib and keeps its own
+// library, so a preview can be tried without touching the KoLib that's installed. Signed with keystore-preview/ when
+// it's there (the preview workflow keeps one), otherwise with the debug key.
+val previewNumber = 1
+val previewKey = rootProject.file("keystore-preview/preview.jks")
+
 android {
     namespace = "dev.kolib.app"
     compileSdk = 36
@@ -29,8 +35,8 @@ android {
         minSdk = 29
         // Keep at 36: from 37, Android drops the opt-out in the manifest that lets the readers turn a tablet's screen.
         targetSdk = 36
-        versionCode = 115
-        versionName = "3.6.2"
+        versionCode = 120
+        versionName = "4.0"
     }
 
     // An APK for each kind of processor, a little smaller, and a universal one that runs on any of them.
@@ -44,6 +50,14 @@ android {
     }
 
     signingConfigs {
+        if (previewKey.exists()) {
+            create("preview") {
+                storeFile = previewKey
+                storePassword = System.getenv("KOLIB_PREVIEW_KEY_PASSWORD") ?: "kolib-preview"
+                keyAlias = "kolib-preview"
+                keyPassword = System.getenv("KOLIB_PREVIEW_KEY_PASSWORD") ?: "kolib-preview"
+            }
+        }
         if (keystoreProps.isNotEmpty()) {
             create("release") {
                 storeFile = rootProject.file("keystore/" + keystoreProps.getProperty("storeFile"))
@@ -63,6 +77,13 @@ android {
                 "proguard-rules.pro"
             )
             signingConfig = signingConfigs.findByName("release")
+        }
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview-$previewNumber"
+            matchingFallbacks += "release"
+            signingConfig = signingConfigs.findByName("preview") ?: signingConfigs.getByName("debug")
         }
     }
 

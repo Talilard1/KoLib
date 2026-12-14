@@ -1,6 +1,7 @@
 # The signing key and its passwords. Never put these in git: anyone who has them
 # can make APKs that install over KoLib as if they were updates.
 /keystore/
+/keystore-preview/
 *.jks
 *.keystore
 keystore.properties

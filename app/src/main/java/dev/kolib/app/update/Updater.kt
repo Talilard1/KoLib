@@ -40,7 +40,7 @@ class Updater(
     private val verify: (File) -> String? = { verifyApk(context, it) },
     private val install: (File) -> Unit = { installApk(context, it) },
     /** Whether looking by itself is allowed here at all (not where tests run). */
-    private val canLookAlone: Boolean = Build.FINGERPRINT != "robolectric",
+    private val canLookAlone: Boolean = Build.FINGERPRINT != "robolectric" && dev.kolib.app.BuildConfig.BUILD_TYPE != "preview",
 ) {
     sealed interface State {
         data object Idle : State

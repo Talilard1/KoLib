@@ -13,9 +13,9 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
-// Preview builds: a separate app (dev.kolib.app.preview, "KoLib Preview") that installs beside KoLib and keeps its own
-// library, so a preview can be tried without touching the KoLib that's installed. Signed with keystore-preview/ when
-// it's there (the preview workflow keeps one), otherwise with the debug key.
+// Preview builds install over KoLib, with the same version code as the release before them, so that release's APK
+// installs straight back over a preview. Signed with keystore/ when it's there; otherwise with keystore-preview/
+// (the preview workflow keeps one, for testing: such a build can't update an installed KoLib), or not at all.
 val previewNumber = 1
 val previewKey = rootProject.file("keystore-preview/preview.jks")
 
@@ -35,7 +35,8 @@ android {
         minSdk = 29
         // Keep at 36: from 37, Android drops the opt-out in the manifest that lets the readers turn a tablet's screen.
         targetSdk = 36
-        versionCode = 120
+        // 115 is 3.6.2's: previews of 4.0 keep it, so 3.6.2 can go back on over them. Raise it for the 4.0 release.
+        versionCode = 115
         versionName = "4.0"
     }
 
@@ -80,10 +81,9 @@ android {
         }
         create("preview") {
             initWith(getByName("release"))
-            applicationIdSuffix = ".preview"
             versionNameSuffix = "-preview-$previewNumber"
             matchingFallbacks += "release"
-            signingConfig = signingConfigs.findByName("preview") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.findByName("preview")
         }
     }
 

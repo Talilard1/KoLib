@@ -12,9 +12,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -71,7 +77,17 @@ internal fun ContinueReadingRow(
         // A swipe along the row scrolls it, and stops at its ends: it never carries on into the tab beside this one. One
         // with room for all its books doesn't scroll, and a swipe along it (all the way across) goes nowhere either.
         val keepToRow = androidx.compose.runtime.remember { KeepSidewaysToRow() }
+        // A book that comes to the front (one just opened, or read again) is shown there: the row goes back to its start,
+        // rather than staying with the books it was on and leaving the new one out of sight to the left.
+        val row = rememberLazyListState()
+        val front = books.firstOrNull()?.id
+        var frontBefore by rememberSaveable { mutableStateOf(front) }
+        LaunchedEffect(front) {
+            if (front != null && front != frontBefore) row.scrollToItem(0)
+            frontBefore = front
+        }
         LazyRow(
+            state = row,
             contentPadding = PaddingValues(horizontal = sidePadding),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier

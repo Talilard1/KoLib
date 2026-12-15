@@ -215,8 +215,7 @@ internal fun BookBottomBars(
             } else {
                 val details = if (dragging) tr("Go to {0}%", (value * 100).roundToInt()) else listOfNotNull(
                     controller.chapterTitle.ifBlank { null },
-                    controller.bookPage?.let { tr("{0} of {1}", controller.pagesLabel(it, controller.bookPageLast), book?.total) }
-                        ?: if (controller.chapterPages > 1) tr("{0} of {1} in chapter", controller.pagesLabel(controller.firstShown + 1, controller.lastShown + 1), controller.chapterPages) else null,
+                    controller.bookPage?.let { tr("{0} of {1}", controller.pagesLabel(it, controller.bookPageLast), book?.total) },
                     // The book's page numbers show once every chapter is counted, so they never change; till then, a guess.
                     if (controller.countingPages && book == null) {
                         controller.pagesEstimate?.let { tr("About {0} pages, still counting", "%,d".format(it)) }

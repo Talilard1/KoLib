@@ -346,17 +346,19 @@ class ReaderController(
         readPastFront = position?.pastFront == true
         scope.launch {
             val stamp = java.util.zip.CRC32()
-            val counted = withContext(Dispatchers.IO) {
-                chapters.map { c ->
+            // Read and counted away from the screen: a long book's words take a moment to count.
+            val (words, lengths) = withContext(Dispatchers.IO) {
+                val counted = chapters.map { c ->
                     val text = runCatching { files.text(c.path) }.getOrNull()
                     stamp.update((c.path + "\u0000" + text.orEmpty()).toByteArray())
                     text?.let { runCatching { EpubText.plainText(it) }.getOrNull() }.orEmpty()
                 }
+                counted.map { EpubText.countWords(it) }.toIntArray() to counted.map { maxOf(1f, it.length.toFloat()) }.toFloatArray()
             }
             textStamp = stamp.value.toString(16)
-            chapterWords = counted.map { EpubText.countWords(it) }.toIntArray()
+            chapterWords = words
             wordsCounted = true
-            weights = counted.map { maxOf(1f, it.length.toFloat()) }.toFloatArray()
+            weights = lengths
             val kobo = runCatching { dev.kolib.app.kobo.KoboPlaces.shares(chapters, koboSpans, weights) }.getOrNull()
             if (kobo != null) AppLog.i("Reader", "Counting how far through the book as the Kobo does, from its ${koboSpans.size} chapters.")
             else if (koboSpans.isNotEmpty()) AppLog.i("Reader", "The Kobo's chapters don't match this copy of the book; counting how far through it from its text.")

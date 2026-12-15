@@ -345,7 +345,9 @@ class ChatSession(
                 screen?.describe?.takeIf { it.isNotBlank() },
                 open?.let { "The book open on the screen is “" + it.meta.title + "”" + (it.meta.authors.takeIf { a -> a.isNotEmpty() }?.let { a -> " by " + a.joinToString(", ") } ?: "") + "." },
             ).joinToString(" ")
-            books.map { shelved(it, place.reading[it.id]) } to describe
+            // The next to read in each series begun, by what's been finished here.
+            val next = dev.kolib.app.ui.library.UpNext.ids(books) { place.reading[it.id]?.finished == true }
+            books.map { shelved(it, place.reading[it.id], it.id in next) } to describe
         }
     }
 
@@ -486,7 +488,7 @@ class ChatSession(
     private val TAGS = Regex("<[^>]*>")
     private val SPACES = Regex("\\s+")
 
-    private fun shelved(b: LibraryBook, here: ReadHere?): LibraryAi.Shelved = LibraryAi.Shelved(
+    private fun shelved(b: LibraryBook, here: ReadHere?, upNext: Boolean = false): LibraryAi.Shelved = LibraryAi.Shelved(
         title = b.meta.title,
         authors = b.meta.authors.joinToString(", "),
         series = b.meta.series?.let { s -> b.meta.seriesIndex?.let { n -> "$s #" + (if (n % 1.0 == 0.0) n.toInt().toString() else n.toString()) } ?: s },
@@ -515,6 +517,7 @@ class ChatSession(
         },
         lastRead = here?.at ?: 0,
         added = b.addedAt,
+        upNext = upNext,
     )
 }
 

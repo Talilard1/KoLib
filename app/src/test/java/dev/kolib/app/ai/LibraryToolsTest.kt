@@ -16,6 +16,7 @@ class LibraryToolsTest {
         LibraryAi.Shelved("Emma", "Jane Austen", null, emptyList(), "finished", lastRead = 200, added = 3),
         LibraryAi.Shelved("Persuasion", "Jane Austen", null, emptyList(), null, added = 2),
         LibraryAi.Shelved("Dune Messiah", "Frank Herbert", "Dune #2", listOf("sci-fi"), "10% read", lastRead = 400, added = 4),
+        LibraryAi.Shelved("Children of Dune", "Frank Herbert", "Dune #3", listOf("sci-fi"), null, upNext = true),
     )
 
     private val engine = object : AiEngine {
@@ -46,6 +47,13 @@ class LibraryToolsTest {
         assertTrue(notStarted.contains("Persuasion") && !notStarted.contains("Emma"))
         assertTrue(find("""{"order":"recently added"}""").trim().startsWith("- Dune Messiah"))
         assertTrue(find("""{"state":"finished","words":"Herbert"}""").startsWith("No books in the library match"))
+    }
+
+    @Test
+    fun theNextInASeriesBegun() {
+        val next = find("""{"state":"next in series"}""")
+        assertTrue(next, next.contains("Children of Dune"))
+        assertFalse(next.contains("Messiah") || next.contains("Emma"))
     }
 
     @Test

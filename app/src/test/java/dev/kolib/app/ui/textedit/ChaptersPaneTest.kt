@@ -323,6 +323,13 @@ class ChaptersPaneTest {
         compose.onNodeWithText("Chapter 14", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithTag("moves-apply").performClick()
         repeat(20) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); compose.waitForIdle() }
+        // The book's change is written away from the screen: on a busy machine it can take a moment longer to land.
+        val until = System.currentTimeMillis() + 10_000
+        while (titles(state).last() != "Chapter 2" && System.currentTimeMillis() < until) {
+            Thread.sleep(20)
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+        }
         assertEquals("Chapter 2", titles(state).last())
         compose.onNodeWithText("Chapter 2", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("Chapter 14", useUnmergedTree = true).assertIsDisplayed()

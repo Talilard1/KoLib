@@ -89,6 +89,8 @@ object LibraryAi {
         /** When it was last read on this device, and added to the library (0: not known). */
         val lastRead: Long = 0,
         val added: Long = 0,
+        /** The next to read in a series they've begun. */
+        val upNext: Boolean = false,
     ) {
         val finished: Boolean get() = state == "finished"
         val reading: Boolean get() = state?.endsWith("% read") == true
@@ -189,13 +191,14 @@ object LibraryAi {
     fun findBooks(books: List<Shelved>, engine: AiEngine): AiTool = AiTool(
         "find_books",
         "Looks through the reader's library (their own books). With words, finds the books whose title, author, series or tags have " +
-            "them; without, gives the whole list, as much of it as fits. It can keep to books being read, finished or not started, and " +
+            "them; without, gives the whole list, as much of it as fits. It can keep to books being read, finished, not started or next in " +
+            "a series they've begun, and " +
             "put the most recently read or added first. Use it for any question about the reader's own books.",
         org.json.JSONObject().put("type", "object").put(
             "properties",
             org.json.JSONObject()
                 .put("words", org.json.JSONObject().put("type", "string").put("description", "A title, author, series or tag to look for. Leave it out for the whole list."))
-                .put("state", org.json.JSONObject().put("type", "string").put("enum", org.json.JSONArray(listOf(READING, FINISHED, NOT_STARTED)))
+                .put("state", org.json.JSONObject().put("type", "string").put("enum", org.json.JSONArray(listOf(READING, FINISHED, NOT_STARTED, NEXT_IN_SERIES)))
                     .put("description", "Only books in this state, on this device. Leave it out for any."))
                 .put("order", org.json.JSONObject().put("type", "string").put("enum", org.json.JSONArray(listOf(RECENTLY_READ, RECENTLY_ADDED)))
                     .put("description", "Put these first. Leave it out for the library's own order.")),
@@ -209,6 +212,7 @@ object LibraryAi {
                 READING -> books.filter { it.reading }
                 FINISHED -> books.filter { it.finished }
                 NOT_STARTED -> books.filter { !it.reading && !it.finished }
+                NEXT_IN_SERIES -> books.filter { it.upNext }
                 else -> books
             }
             picked = when (order) {
@@ -216,7 +220,7 @@ object LibraryAi {
                 RECENTLY_ADDED -> picked.sortedByDescending { it.added }
                 else -> picked
             }
-            val which = listOfNotNull(state.takeIf { it in setOf(READING, FINISHED, NOT_STARTED) }, words.takeIf { it.isNotEmpty() }?.let { "“$it”" }).joinToString(", ")
+            val which = listOfNotNull(state.takeIf { it in setOf(READING, FINISHED, NOT_STARTED, NEXT_IN_SERIES) }, words.takeIf { it.isNotEmpty() }?.let { "“$it”" }).joinToString(", ")
             if (words.isEmpty()) {
                 val (list, left) = shelf(picked, room(engine), engine::countTokens)
                 if (list.isBlank()) (if (which.isEmpty()) "The library is empty." else "No books in the library are $which.")
@@ -265,6 +269,7 @@ object LibraryAi {
     private const val READING = "reading"
     private const val FINISHED = "finished"
     private const val NOT_STARTED = "not started"
+    private const val NEXT_IN_SERIES = "next in series"
     private const val RECENTLY_READ = "recently read"
     private const val RECENTLY_ADDED = "recently added"
 

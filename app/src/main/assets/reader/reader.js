@@ -2340,9 +2340,11 @@
         try { applyAnnotations(st.annotations || []); } catch (e) { log(e); }
         goTo(startTarget, false);
         root.classList.add('kl-ready');
-        var h = here();
+        // Only how far through: the rest of where the reader is comes with the first report.
+        if (scrolled) countPages();
+        var progress = scrolled ? scrolledProgress() : pages > 1 ? page / (pages - 1) : 0;
         try {
-          KL.ready(JSON.stringify({ pages: pages, page: page, spread: perScreen === 2, progress: h.progress, scrolled: scrolled, columns: columns,
+          KL.ready(JSON.stringify({ pages: pages, page: page, spread: perScreen === 2, progress: progress, scrolled: scrolled, columns: columns,
             blank: blankBefore, display: displayPage, picture: picturePage, spreadPicture: spreadPicture }));
         } catch (e) { log(e); }
         if (st.auto) setAuto(st.auto, true);

@@ -117,6 +117,16 @@ class WhatsNewTest {
         assertEquals(null, WhatsNew.seenBefore("3.6.2"))
     }
 
+    /** 4.0's notes are its own. */
+    @Test
+    fun the40NotesAreItsOwn() {
+        val notes = WhatsNew.notes("4.0")!!.map { it.title }
+        assertTrue(notes.isNotEmpty())
+        assertEquals(notes, WhatsNew.notes("4.0-preview-1")!!.map { it.title })
+        assertTrue(notes.none { it in WhatsNew.notes("3.6.2")!!.map { n -> n.title } })
+        assertEquals(null, WhatsNew.seenBefore("4.0"))
+    }
+
     /** The first thing it says is that the layout's been reworked. */
     @Test
     fun theReworkedLayoutComesFirst() {

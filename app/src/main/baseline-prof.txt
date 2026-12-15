@@ -1,0 +1,23 @@
+# Code that Android compiles ahead of time when KoLib is installed, instead of while it runs: what starting up,
+# the library, sending to the Kobo and the reader use, so they don't wait on it. (The libraries KoLib uses bring
+# their own.)
+HSPLdev/kolib/app/*;->**(**)**
+Ldev/kolib/app/*;
+HSPLdev/kolib/app/library/**->**(**)**
+Ldev/kolib/app/library/**;
+HSPLdev/kolib/app/ui/*;->**(**)**
+Ldev/kolib/app/ui/*;
+HSPLdev/kolib/app/ui/library/**->**(**)**
+Ldev/kolib/app/ui/library/**;
+HSPLdev/kolib/app/ui/components/**->**(**)**
+Ldev/kolib/app/ui/components/**;
+HSPLdev/kolib/app/ui/theme/**->**(**)**
+Ldev/kolib/app/ui/theme/**;
+HSPLdev/kolib/app/ui/reader/**->**(**)**
+Ldev/kolib/app/ui/reader/**;
+HSPLdev/kolib/app/reader/**->**(**)**
+Ldev/kolib/app/reader/**;
+HSPLdev/kolib/app/epub/**->**(**)**
+Ldev/kolib/app/epub/**;
+HSPLdev/kolib/app/kobo/**->**(**)**
+Ldev/kolib/app/kobo/**;

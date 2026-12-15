@@ -291,6 +291,7 @@ class AiHub(
 
     /** How many tokens the model on this device is opened to hold: more where there's the memory for it. */
     private fun contextFor(): Int = when {
+        memory >= 10_500_000_000L -> 12288
         memory >= 7_000_000_000L -> 8192
         memory >= 5_000_000_000L -> 6144
         else -> 4096
@@ -367,7 +368,8 @@ class AiHub(
     /** Lets go of the model if nothing's asked of it for a while, unless it's kept open: after work, and as KoLib goes out of sight. */
     fun settle(mine: Long = uses) {
         scope.launch {
-            delay(IDLE_MS)
+            // With memory to spare, it's kept a while longer: opening it again is the slowest part of an answer.
+            delay(if (memory >= 7_000_000_000L) IDLE_MS * 2 else IDLE_MS)
             withContext(worker) { if (uses == mine && !keepOpen()) closeNow() }
         }
     }

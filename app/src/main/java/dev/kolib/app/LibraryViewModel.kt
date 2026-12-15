@@ -722,9 +722,35 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun sendTitle(n: Int) = if (n == 1) tr("Sending to the Kobo") else tr("Sending {0} books to the Kobo", n)
 
-    /** Places on the Kobo (as [KoboPaths.stem]s) that library books other than [book] are linked to. */
-    private fun takenBesides(book: LibraryBook): Set<String> =
-        library.books.value.filter { it.id != book.id }.mapNotNullTo(HashSet()) { it.koboPath?.let(KoboPaths::stem) }
+    /**
+     * Places on the Kobo (as [KoboPaths.stem]s) that library books are linked to, and how many are linked to each: made
+     * once for each change to the library, so finding where many books go doesn't go through the whole library for each.
+     */
+    private class Places(val books: List<LibraryBook>) {
+        private val counts = HashMap<String, Int>()
+        private val stemOf = HashMap<String, String>()
+
+        init {
+            for (b in books) b.koboPath?.let { path ->
+                val stem = KoboPaths.stem(path)
+                counts.merge(stem, 1, Int::plus)
+                stemOf[b.id] = stem
+            }
+        }
+
+        /** Whether a library book other than the one with [id] is linked to [stem]. */
+        fun takenBesides(id: String, stem: String): Boolean {
+            val n = counts[stem] ?: return false
+            return n > if (stemOf[id] == stem) 1 else 0
+        }
+    }
+
+    @Volatile private var places: Places? = null
+
+    private fun places(): Places {
+        val now = library.books.value
+        return places?.takeIf { it.books === now } ?: Places(now).also { places = it }
+    }
 
     /**
      * Where [book] is on the Kobo: where it was sent, or a copy the Kobo has that is evidently this book
@@ -734,21 +760,23 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     fun pathOnKobo(book: LibraryBook, snapshot: KoboSnapshot?): String? {
         book.koboPath?.let { return it }
         snapshot ?: return null
-        val taken = takenBesides(book)
-        return KoboSender.findOnKobo(snapshot, book.meta) { KoboPaths.stem(it) in taken }?.relativePath
+        val places = places()
+        return KoboSender.findOnKobo(snapshot, book.meta) { places.takenBesides(book.id, KoboPaths.stem(it)) }?.relativePath
     }
 
     /** Where [book] goes when it's sent: where it is already, or a new place no other book has. */
     private fun placeOnKobo(book: LibraryBook, snapshot: KoboSnapshot, format: SendFormat): String =
-        pathOnKobo(book, snapshot) ?: takenBesides(book).let { taken -> KoboPaths.freeFor(book.meta, format) { it in taken } }
+        pathOnKobo(book, snapshot) ?: places().let { places -> KoboPaths.freeFor(book.meta, format) { places.takenBesides(book.id, it) } }
 
     /**
      * A new place for [book], away from where it is now ([besides]) and from every other book, in the
      * library or on the Kobo: for a book that has to go to the Kobo as a new one.
      */
     private fun freshPlaceOnKobo(book: LibraryBook, snapshot: KoboSnapshot, format: SendFormat, besides: String): String {
-        val taken = takenBesides(book) + snapshot.books.mapNotNull { b -> b.relativePath?.let(KoboPaths::stem) } + KoboPaths.stem(besides)
-        return KoboPaths.freeFor(book.meta, format) { it in taken }
+        val places = places()
+        val onKobo = snapshot.books.mapNotNullTo(HashSet()) { b -> b.relativePath?.let(KoboPaths::stem) }
+        val here = KoboPaths.stem(besides)
+        return KoboPaths.freeFor(book.meta, format) { it == here || it in onKobo || places.takenBesides(book.id, it) }
     }
 
     private fun ImportOutcome.toStep(): Step = when (this) {

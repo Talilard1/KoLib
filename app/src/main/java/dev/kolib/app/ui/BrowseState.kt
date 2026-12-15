@@ -318,8 +318,13 @@ object BookSorting {
         /** For ties: the series and number in it (by author or series), then the title, or the id when sorting by title. */
         val tieSeries: String,
         val tieNumber: Double,
-        val tieLast: String,
-    )
+        private val byId: Boolean,
+    ) {
+        private var last: String? = null
+
+        /** The title (or the id), worked out the first time two books tie that far: sorted by date, they seldom do. */
+        val tieLast: String get() = last ?: (if (byId) book.contentId else BookSorting.titleKey(book.title)).also { last = it }
+    }
 
     /**
      * [books] in [comparator]'s order. Each book's values are worked out once rather than at every comparison (an
@@ -335,7 +340,7 @@ object BookSorting {
                 main = primaryKey(order, b, extras) as Comparable<Any>,
                 tieSeries = if (bySeries) (b.series?.lowercase() ?: "\uFFFF") else "",
                 tieNumber = if (bySeries) seriesNumber(b) else 0.0,
-                tieLast = if (order == KoboSort.TITLE) b.contentId else titleKey(b.title),
+                byId = order == KoboSort.TITLE,
             )
         }
         // (A stable sort, as sortedWith is: books that compare the same stay in the order they came in.)

@@ -79,6 +79,16 @@ object WhatsNew {
 
     /** The notes for KoLib [version] (its name, as "3.5"); null for a version that has none. */
     fun notes(version: String): List<Note>? = when (version.substringBefore('-').substringBefore(' ').trim()) {
+        "4.0" -> listOf(
+            Note(
+                Icons.Outlined.Speed, tr("Quicker all round"),
+                tr("Searching, sorting and opening a big library are quicker, and so is choosing lots of books to send to your Kobo."),
+            ),
+            Note(
+                Icons.AutoMirrored.Outlined.ManageSearch, tr("A quicker, smarter AI"),
+                tr("Chats answer sooner, as the AI rereads less each time. Models on your own server can search the book and look things up too."),
+            ),
+        )
         "3.6.2" -> listOf(
             Note(
                 Icons.Outlined.Search, tr("A new top bar"),

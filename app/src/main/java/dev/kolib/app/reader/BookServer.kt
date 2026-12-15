@@ -5,6 +5,7 @@ import android.webkit.WebResourceResponse
 import dev.kolib.app.epub.BookFiles
 import dev.kolib.app.epub.EpubFile
 import dev.kolib.app.epub.HtmlEntities
+import dev.kolib.app.epub.XDocument
 import dev.kolib.app.epub.Xml
 import dev.kolib.app.epub.XmlCheck
 import dev.kolib.app.epub.XmlException
@@ -140,18 +141,20 @@ class BookServer(private val assets: AssetManager, @Volatile var files: BookFile
          */
         fun prepare(source: String, inject: String): Pair<String, String> {
             // Only XHTML proper: elements outside the XHTML namespace aren't HTML to an XML reader.
-            val strict = XmlCheck.check(source, htmlEntities = true) == null &&
-                runCatching { Xml.parse(source).root.namespaceUri() == XHTML_NS }.getOrDefault(false)
-            var text = if (strict) HtmlEntities.toNumeric(source) else source
-            if (!strict) {
-                // Without a doctype a browser lays the page out in "quirks mode".
-                text = text.replaceFirst(Regex("^\\uFEFF?\\s*<\\?xml[^>]*\\?>\\s*"), "")
-                    .replaceFirst(Regex("^\\s*<!DOCTYPE[^>\\[]*(\\[[^\\]]*\\])?\\s*>\\s*", RegexOption.IGNORE_CASE), "")
-                text = "<!DOCTYPE html>\n$text"
+            val doc = if (XmlCheck.check(source, htmlEntities = true) == null) runCatching { Xml.parse(source) }.getOrNull() else null
+            if (doc != null && runCatching { doc.root.namespaceUri() == XHTML_NS }.getOrDefault(false)) {
+                // Read once: [inject] goes in where that reading found the head, and the named characters around it
+                // become numbers.
+                return "application/xhtml+xml" to injectHead(source, doc, inject, HtmlEntities::toNumeric)
             }
-            text = injectHead(text, inject)
-            return (if (strict) "application/xhtml+xml" else "text/html") to text
+            // Without a doctype a browser lays the page out in "quirks mode".
+            var text = source.replaceFirst(XML_DECLARATION, "").replaceFirst(DOCTYPE, "")
+            text = "<!DOCTYPE html>\n$text"
+            return "text/html" to injectHead(text, inject)
         }
+
+        private val XML_DECLARATION = Regex("^\\uFEFF?\\s*<\\?xml[^>]*\\?>\\s*")
+        private val DOCTYPE = Regex("^\\s*<!DOCTYPE[^>\\[]*(\\[[^\\]]*\\])?\\s*>\\s*", RegexOption.IGNORE_CASE)
 
         fun injectHead(text: String, inject: String): String {
             val doc = try {
@@ -159,13 +162,18 @@ class BookServer(private val assets: AssetManager, @Volatile var files: BookFile
             } catch (e: XmlException) {
                 null
             }
+            return injectHead(text, doc, inject) { it }
+        }
+
+        /** [text], read as [doc], with [inject] at the end of its head; the rest of it as [convert] makes it. */
+        private fun injectHead(text: String, doc: XDocument?, inject: String, convert: (String) -> String): String {
             val head = doc?.root?.descendants()?.firstOrNull { it.localName.equals("head", true) }
             return when {
-                head != null && !head.selfClosing -> text.substring(0, head.endTagStart) + inject + text.substring(head.endTagStart)
-                head != null -> text.substring(0, head.start) + "<head>" + inject + "</head>" + text.substring(head.end)
+                head != null && !head.selfClosing -> convert(text.substring(0, head.endTagStart)) + inject + convert(text.substring(head.endTagStart))
+                head != null -> convert(text.substring(0, head.start)) + "<head>" + inject + "</head>" + convert(text.substring(head.end))
                 doc != null && doc.root.localName.equals("html", true) ->
-                    text.substring(0, doc.root.startTagEnd) + "<head>" + inject + "</head>" + text.substring(doc.root.startTagEnd)
-                else -> inject + text
+                    convert(text.substring(0, doc.root.startTagEnd)) + "<head>" + inject + "</head>" + convert(text.substring(doc.root.startTagEnd))
+                else -> inject + convert(text)
             }
         }
     }

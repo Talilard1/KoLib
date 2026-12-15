@@ -125,4 +125,55 @@ class ServerEngineTest {
     fun aServerSaysWhichModelsItHas() {
         assertEquals(listOf("gemma3:4b", "qwen3:8b"), ServerEngine.models(address, ""))
     }
+
+    /** A model's call of a tool, sent as most servers send it: its name, then its arguments in pieces. */
+    private fun toolCall(name: String, vararg args: String, before: String = ""): String {
+        fun event(delta: JSONObject, finish: String? = null) = "data: " + JSONObject().put("choices", org.json.JSONArray().put(
+            JSONObject().put("delta", delta).apply { if (finish != null) put("finish_reason", finish) },
+        )) + "\n\n"
+        fun piece(f: JSONObject, id: String? = null) = JSONObject().put("tool_calls", org.json.JSONArray().put(
+            JSONObject().put("index", 0).put("type", "function").put("function", f).apply { if (id != null) put("id", id) },
+        ))
+        return (if (before.isNotEmpty()) event(JSONObject().put("content", before)) else "") +
+            event(piece(JSONObject().put("name", name).put("arguments", ""), id = "call_1")) +
+            args.joinToString("") { event(piece(JSONObject().put("arguments", it))) } +
+            event(JSONObject(), "tool_calls") + "data: [DONE]\n\n"
+    }
+
+    @Test
+    fun aServersModelUsesTools() {
+        answer = { body ->
+            val last = body.getJSONArray("messages").let { it.getJSONObject(it.length() - 1) }
+            if (last.optString("role") == "tool") 200 to events("You have ", last.getString("content"), ".")
+            else 200 to toolCall("find_books", "{\"words\":", "\"Dune\"}", before = "Let me look. ")
+        }
+        val engine = ServerEngine(address, "", "qwen3:8b")
+        assertTrue(engine.canUseTools)
+        val tool = AiTool("find_books", "Looks through the library", JSONObject().put("type", "object"), { "Looking…" }) { args -> "Dune, by Frank Herbert (${args.getString("words")})" }
+        val said = StringBuilder()
+        val end = ToolChat.answer(engine, listOf(AiMessage.user("Do I have Dune?")), listOf(tool), 200, 0.5f, {}, {}, { said.clear() }) { said.append(it) }
+        assertEquals(AiEnd.DONE, end)
+        assertEquals("You have Dune, by Frank Herbert (Dune).", said.toString())
+        // The tools went with the question, and the call and its result with the next.
+        assertEquals("find_books", bodies[0].getJSONArray("tools").getJSONObject(0).getJSONObject("function").getString("name"))
+        val second = bodies[1].getJSONArray("messages")
+        val call = second.getJSONObject(1).getJSONArray("tool_calls").getJSONObject(0)
+        assertEquals("call_1", call.getString("id"))
+        assertEquals("{\"words\":\"Dune\"}", call.getJSONObject("function").getString("arguments"))
+        assertEquals("call_1", second.getJSONObject(2).getString("tool_call_id"))
+    }
+
+    @Test
+    fun aModelThatCantUseToolsIsAskedWithoutThem() {
+        answer = { body ->
+            if (body.has("tools")) 400 to """{"error":{"message":"gemma2:2b does not support tools"}}""" else 200 to events("No tools here.")
+        }
+        val engine = ServerEngine(address, "", "gemma2:2b")
+        val tool = AiTool("find_books", "Looks", JSONObject().put("type", "object"), { "" }) { "" }
+        val said = StringBuilder()
+        assertEquals(AiEnd.DONE, ToolChat.answer(engine, listOf(AiMessage.user("?")), listOf(tool), 50, 0.5f, {}, {}, {}) { said.append(it) })
+        assertEquals("No tools here.", said.toString())
+        assertEquals(false, engine.canUseTools)
+        assertEquals(listOf(true, false), bodies.map { it.has("tools") })
+    }
 }

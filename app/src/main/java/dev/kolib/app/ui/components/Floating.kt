@@ -115,6 +115,16 @@ fun StreamingText(text: String, writing: Boolean, modifier: Modifier = Modifier,
         Text(text, modifier, color = color, style = style)
         return
     }
+    StreamingText(androidx.compose.ui.text.AnnotatedString(text), true, modifier, style, color)
+}
+
+/** The same for text with some of it styled (bold, say). */
+@Composable
+fun StreamingText(text: androidx.compose.ui.text.AnnotatedString, writing: Boolean, modifier: Modifier = Modifier, style: TextStyle = LocalTextStyle.current, color: Color = Color.Unspecified) {
+    if (!writing) {
+        Text(text, modifier, color = color, style = style)
+        return
+    }
     val blink by rememberInfiniteTransition(label = "cursor").animateFloat(
         1f, 0.15f, infiniteRepeatable(tween(520, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "cursor",
     )

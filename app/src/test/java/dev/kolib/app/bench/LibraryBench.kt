@@ -3,9 +3,15 @@ package dev.kolib.app.bench
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import dev.kolib.app.epub.BookMetadata
+import dev.kolib.app.kobo.BookKind
+import dev.kolib.app.kobo.KoboBook
+import dev.kolib.app.kobo.KoboSender
+import dev.kolib.app.kobo.KoboSnapshot
+import dev.kolib.app.kobo.ReadStatus
 import dev.kolib.app.library.BookSource
 import dev.kolib.app.library.ComicSeries
 import dev.kolib.app.library.Library
+import dev.kolib.app.reader.BookServer
 import dev.kolib.app.library.LibraryBook
 import dev.kolib.app.library.LibraryDb
 import dev.kolib.app.ui.library.LibraryFilter
@@ -98,6 +104,50 @@ class LibraryBench {
         time("look up ${paths.size} books by Kobo path") { paths.forEach { lib.byKoboPath(it.uppercase()) } }
         assertEquals(books.first { it.koboPath != null }.id, lib.byKoboPath(paths.first().uppercase())?.id)
         root.deleteRecursively()
+    }
+
+    @Test
+    fun findOnKobo() {
+        // Before sending, each book not yet linked to one on the Kobo is looked for there (the send window does it for
+        // every book chosen).
+        val books = library(5000).map { it.copy(koboPath = null) }
+        val kobo = KoboSnapshot(
+            dbVersion = 170,
+            allBooks = books.take(3000).mapIndexed { i, b ->
+                val path = "Books/${b.meta.authors.first()}/${b.meta.title} $i.kepub.epub"
+                KoboBook(
+                    contentId = "file:///mnt/onboard/$path", title = b.meta.title, author = b.meta.authors.joinToString(" & "),
+                    subtitle = null, series = null, seriesNumber = null, description = null, publisher = null, language = "en",
+                    isbn = null, mimeType = "application/x-kobo-epub+zip", format = "kepub", imageId = "img$i",
+                    kind = BookKind.SIDELOADED, isDownloaded = true, isExpired = false, readStatus = ReadStatus.UNREAD,
+                    percentRead = 0, lastReadMillis = null, addedMillis = null, fileSize = 1000L, relativePath = path,
+                )
+            },
+            collections = emptyList(),
+            collectionsByBook = emptyMap(),
+            warnings = emptyList(),
+        )
+        val taken = HashSet<String>()
+        var found = 0
+        time("find 1,000 books among 3,000 on the Kobo", runs = 5) {
+            found = books.take(1000).count { KoboSender.findOnKobo(kobo, it.meta) { p -> p in taken } != null }
+        }
+        assertTrue(found > 0)
+    }
+
+    @Test
+    fun chapterForTheReader() {
+        // A long chapter (about 300 KB), as the reader gets it ready each time it's opened.
+        val paragraphs = (1..1500).joinToString("\n") { i ->
+            "<p class=\"para\">Paragraph $i of the chapter,&nbsp;with <i>some words in italics</i> and a <a href=\"#n$i\">note</a> " +
+                "that runs on for a while &mdash; as a novel&rsquo;s paragraphs do, more or less.</p>"
+        }
+        val chapter = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!DOCTYPE html>\n" +
+            "<html xmlns=\"http://www.w3.org/1999/xhtml\"><head><title>Chapter</title><link rel=\"stylesheet\" href=\"style.css\"/></head>" +
+            "<body><h1>Chapter One</h1>\n$paragraphs\n</body></html>"
+        var type = ""
+        time("get a 300 KB chapter ready for the reader") { type = BookServer.prepare(chapter, BookServer.READER_HEAD).first }
+        assertEquals("application/xhtml+xml", type)
     }
 
     // ---- the library -----------------------------------------------------------------------------------------

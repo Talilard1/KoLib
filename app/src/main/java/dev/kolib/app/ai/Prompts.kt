@@ -4,6 +4,7 @@ import java.util.Locale
 
 /** What the model is told and asked, for each thing KoLib uses it for. Written in English; the answers come in the reader's language. */
 object Prompts {
+    private val SPACES = Regex("\\s+")
 
     /** A language's English name, from its code: "fr" → "French". */
     fun languageName(code: String?): String {
@@ -328,10 +329,14 @@ object Prompts {
         notes: String = "", before: String = "", screen: String = "", online: Boolean = false,
     ): AiMessage = AiMessage.system(
         buildString {
+            // What stays the same for longest comes first (the instructions, the book, the notes on earlier chapters),
+            // and where the reader is after it: the model keeps what it has read up to the first change, so turning a
+            // page only has it read the pages again, not the notes.
             append(instructions(custom)).append("\n\n")
-            append("The reader is reading ${book(title, author)} and is $percent% of the way through").append(if (chapter.isBlank()) "" else ", in “$chapter”").append(". ")
-            about?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.length > 40 }?.let { append("Its description: ").append(if (it.length > 900) it.take(900) + "…" else it).append(" ") }
+            append("The reader is reading ${book(title, author)}.")
+            about?.replace(SPACES, " ")?.trim()?.takeIf { it.length > 40 }?.let { append(" Its description: ").append(if (it.length > 900) it.take(900) + "…" else it) }
             if (notes.isNotBlank()) append("\n\nYour notes on the chapters before this one:\n").append(notes.trim())
+            append("\n\nThe reader is now $percent% of the way through").append(if (chapter.isBlank()) "" else ", in “$chapter”").append(".")
             if (screen.isNotBlank()) {
                 if (before.isNotBlank()) append("\n\nWhat the reader read just before this page:\n").append(before.trim())
                 append("\n\nThe page on the reader's screen now:\n").append(screen.trim())

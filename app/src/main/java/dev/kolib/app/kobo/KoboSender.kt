@@ -492,11 +492,27 @@ class KoboSender(private val context: Context) {
             val title = matchKey(meta.title)
             if (title.isEmpty()) return null
             val authors = meta.authors.map(::matchKey).filter { it.isNotEmpty() }
-            return snapshot.books.firstOrNull { b ->
-                b.isSideloaded && b.relativePath != null && !taken(b.relativePath) && matchKey(b.title) == title && run {
-                    val onKobo = matchKey(b.author.orEmpty())
-                    if (authors.isEmpty()) onKobo.isEmpty() else authors.all { onKobo.contains(it) }
+            return Matches.of(snapshot).byTitle[title]?.firstOrNull { (b, onKobo) ->
+                !taken(b.relativePath!!) && if (authors.isEmpty()) onKobo.isEmpty() else authors.all { onKobo.contains(it) }
+            }?.first
+        }
+
+        /**
+         * The Kobo's books that came from files, by their titles' [matchKey]s (in the Kobo's order), each with its
+         * authors' key: made once for a snapshot, so finding many books on the Kobo doesn't go through every book there
+         * for each.
+         */
+        private class Matches(val snapshot: KoboSnapshot) {
+            val byTitle: Map<String, List<Pair<KoboBook, String>>> = HashMap<String, MutableList<Pair<KoboBook, String>>>().also { map ->
+                for (b in snapshot.books) {
+                    if (b.isSideloaded && b.relativePath != null) map.getOrPut(matchKey(b.title)) { ArrayList(1) } += b to matchKey(b.author.orEmpty())
                 }
+            }
+
+            companion object {
+                @Volatile private var last: Matches? = null
+
+                fun of(snapshot: KoboSnapshot): Matches = last?.takeIf { it.snapshot === snapshot } ?: Matches(snapshot).also { last = it }
             }
         }
 

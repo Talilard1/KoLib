@@ -21,6 +21,44 @@ enum class LibraryFilter(val label: String) {
     ON_KOBO(tr("On Kobo")),
     NOT_ON_KOBO(tr("Not on Kobo")),
     CHANGED(tr("Changed since sent")),
+    READING(tr("Reading")),
+    NOT_STARTED(tr("Not started")),
+    FINISHED(tr("Finished")),
+    DUPLICATES(tr("Possible duplicates")),
+}
+
+/** Where a library book is up to, here or on the Kobo, whichever is further on. */
+internal object ReadingState {
+    fun finished(reading: KoboBook?, here: ReadHere?): Boolean =
+        here?.finished == true || reading?.readStatus == dev.kolib.app.kobo.ReadStatus.FINISHED
+
+    fun reading(reading: KoboBook?, here: ReadHere?): Boolean =
+        !finished(reading, here) && (here?.started == true || reading?.readStatus == dev.kolib.app.kobo.ReadStatus.READING)
+
+    fun notStarted(reading: KoboBook?, here: ReadHere?): Boolean = !finished(reading, here) && !reading(reading, here)
+}
+
+/**
+ * Books that look like the same book added more than once: the same title (ignoring case, spacing, punctuation
+ * and a leading "The"), by the same author however their name's written ("Herbert, Frank" is Frank Herbert).
+ */
+object Duplicates {
+    private val notWord = Regex("[^\\p{L}\\p{N}]+")
+
+    private fun words(s: String): List<String> = s.lowercase().split(notWord).filter { it.isNotEmpty() }
+
+    fun keyOf(title: String, authors: List<String>): String {
+        val t = words(BookSorting.titleKey(title)).joinToString(" ")
+        val a = authors.firstOrNull { it.isNotBlank() }?.let { words(it).sorted().joinToString(" ") }.orEmpty()
+        return "$t|$a"
+    }
+
+    /** The ids of [books] that share their title and author with another of them. */
+    fun ids(books: List<LibraryBook>): Set<String> =
+        books.filter { it.title.isNotBlank() }
+            .groupBy { keyOf(it.title, it.meta.authors) }
+            .values.filter { it.size > 1 }
+            .flatMapTo(HashSet()) { group -> group.map { it.id } }
 }
 
 /** Sort orders, each with the direction it starts in and how its two directions read. */
@@ -272,8 +310,13 @@ object LibrarySorting {
         /** For ties: the series and number in it (by author or series), then the title, or the id when sorting by title. */
         val tieSeries: String,
         val tieNumber: Double,
-        val tieLast: String,
-    )
+        private val byId: Boolean,
+    ) {
+        private var last: String? = null
+
+        /** The title (or the id), worked out the first time two books tie that far: sorted by date, they seldom do. */
+        val tieLast: String get() = last ?: (if (byId) book.id else BookSorting.titleKey(book.meta.title)).also { last = it }
+    }
 
     /**
      * [books] in [comparator]'s order. Each book's values are worked out once rather than at every comparison (a title's
@@ -296,7 +339,7 @@ object LibrarySorting {
                 main = main,
                 tieSeries = if (bySeries) (b.meta.series?.lowercase() ?: "\uFFFF") else "",
                 tieNumber = if (bySeries) seriesNumber(b) else 0.0,
-                tieLast = if (sort == LibrarySort.TITLE) b.id else BookSorting.titleKey(b.meta.title),
+                byId = sort == LibrarySort.TITLE,
             )
         }
         // (A stable sort, as sortedWith is: books that compare the same stay in the order they came in.)
@@ -324,6 +367,7 @@ object LibrarySorting {
     ): List<LibraryBook> {
         val node = LibraryQuery.parse(query)
         val wantedTags = tags.map { it.lowercase() }.toSet()
+        val twice = if (filter == LibraryFilter.DUPLICATES) Duplicates.ids(books) else emptySet()
         return books.asSequence()
             .filter {
                 when (filter) {
@@ -331,6 +375,10 @@ object LibrarySorting {
                     LibraryFilter.ON_KOBO -> it.koboPath != null
                     LibraryFilter.NOT_ON_KOBO -> it.koboPath == null
                     LibraryFilter.CHANGED -> it.changedSinceOnKobo
+                    LibraryFilter.READING -> ReadingState.reading(reading(it), here(it))
+                    LibraryFilter.NOT_STARTED -> ReadingState.notStarted(reading(it), here(it))
+                    LibraryFilter.FINISHED -> ReadingState.finished(reading(it), here(it))
+                    LibraryFilter.DUPLICATES -> it.id in twice
                 }
             }
             .filter { b -> collection == null || b.collections.any { it.equals(collection, ignoreCase = true) } }
@@ -356,6 +404,10 @@ fun libraryOnScreen(browse: LibraryBrowseState, visible: List<dev.kolib.app.libr
         LibraryFilter.ON_KOBO -> "books that are on the Kobo"
         LibraryFilter.NOT_ON_KOBO -> "books that aren't on the Kobo"
         LibraryFilter.CHANGED -> "books changed since they were sent to the Kobo"
+        LibraryFilter.READING -> "books being read"
+        LibraryFilter.NOT_STARTED -> "books not started yet"
+        LibraryFilter.FINISHED -> "finished books"
+        LibraryFilter.DUPLICATES -> "books that may have been added more than once"
     }
     val order = when (browse.sort) {
         LibrarySort.TITLE -> "title"

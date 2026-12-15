@@ -1029,6 +1029,7 @@ private fun PhoneBooksPage(
                     sort = browse.sort, reading = reading(book), here = here(book),
                     onTap = { onTap(book) }, onHold = { onHold(book) },
                     padding = 6.dp,
+                    modifier = if (bookcase) Modifier else Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
                 )
             }
         }
@@ -1042,6 +1043,7 @@ private fun PhoneBooksPage(
                     highlighted = false,
                     sort = browse.sort, reading = reading(book), here = here(book),
                     onTap = { onTap(book) }, onHold = { onHold(book) }, onToggle = { browse.togglePicked(book.id) },
+                    modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
                 )
             }
         }

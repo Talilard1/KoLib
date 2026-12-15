@@ -722,6 +722,8 @@ private fun LibraryBrowser(
                             highlighted = book.id == selectedId,
                             sort = browse.sort, reading = reading(book), here = here(book),
                             onTap = { onTap(book) }, onHold = { onHold(book) },
+                            // Covers glide to their new places when the order changes; on shelves they stay put, as the shelves do.
+                            modifier = if (LocalBookcase.current) Modifier else Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
                         )
                     }
                 }
@@ -735,6 +737,7 @@ private fun LibraryBrowser(
                             highlighted = book.id == selectedId,
                             sort = browse.sort, reading = reading(book), here = here(book),
                             onTap = { onTap(book) }, onHold = { onHold(book) }, onToggle = { browse.togglePicked(book.id) },
+                            modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
                         )
                     }
                 }
@@ -815,9 +818,10 @@ internal fun LibraryGridItem(
     onTap: () -> Unit,
     onHold: () -> Unit,
     padding: androidx.compose.ui.unit.Dp = 8.dp,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        Modifier
+        modifier
             .shelfUnderCover(coverTop = padding, index = index, count = count)
             .clip(RoundedCornerShape(12.dp))
             .then(
@@ -857,6 +861,7 @@ internal fun LibraryListItem(
     onTap: () -> Unit,
     onHold: () -> Unit,
     onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
                     ListItem(
                         headlineContent = { Text(book.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -891,7 +896,7 @@ internal fun LibraryListItem(
                         colors = ListItemDefaults.colors(
                             containerColor = if (picked == true || (highlighted && picked == null)) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
                         ),
-                        modifier = Modifier.combinedClickable(onClick = onTap, onLongClick = onHold),
+                        modifier = modifier.combinedClickable(onClick = onTap, onLongClick = onHold),
                     )
 }
 

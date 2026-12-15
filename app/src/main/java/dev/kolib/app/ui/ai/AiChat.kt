@@ -102,7 +102,6 @@ import dev.kolib.app.tr
 import dev.kolib.app.ui.components.Button
 import dev.kolib.app.ui.components.Fmt
 import dev.kolib.app.ui.components.FloatingWindow
-import dev.kolib.app.ui.components.StreamingText
 import dev.kolib.app.ui.components.grows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -576,68 +575,72 @@ fun ColumnScope.ChatPane(session: ChatSession, place: ChatPlace, hub: AiHub, onS
         }
         var lastWhere: String? = null
         session.turns.forEachIndexed { i, turn ->
-            val answer by turn.answer.collectAsState()
-            val failed by turn.failed.collectAsState()
-            val sources by turn.sources.collectAsState()
-            val places by turn.places.collectAsState()
-            val last = i == session.turns.size - 1
-            // Where it was asked, when that's somewhere else than the one before.
-            if (turn.where != lastWhere && (lastWhere != null || turn.where != place.where)) {
-                Text(
-                    turn.where.ifEmpty { tr("Library") }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, start = 8.dp, end = 8.dp),
-                )
-            }
+            val before = lastWhere
             lastWhere = turn.where
-            turn.picture?.let { pic ->
-                val shown = remember(pic) { pic.asImageBitmap() }
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp, end = 8.dp), horizontalArrangement = Arrangement.End) {
-                    androidx.compose.foundation.Image(
-                        shown, tr("The picture asked about"),
-                        modifier = Modifier.heightIn(max = 140.dp).widthIn(max = 220.dp).clip(RoundedCornerShape(12.dp)).testTag("chat-question-picture"),
-                    )
-                }
-            }
-            turn.picked?.let { words ->
-                Text(
-                    "“" + words.replace(Regex("\\s+"), " ") + "”", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 10.dp, start = 48.dp, end = 8.dp),
-                )
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
-                // Held, a question can be copied, or changed and asked again: the chat carries on from there.
-                HeldMenu(turn.question, "chat-question-$i", onEdit = if (asking) null else ({ session.editing = i; question = turn.question })) { held ->
+            val last = i == session.turns.size - 1
+            // Each turn on its own, so that an answer being written redraws only its own turn, not the whole chat.
+            OnItsOwn {
+                val answer by turn.answer.collectAsState()
+                val failed by turn.failed.collectAsState()
+                val sources by turn.sources.collectAsState()
+                val places by turn.places.collectAsState()
+                // Where it was asked, when that's somewhere else than the one before.
+                if (turn.where != before && (before != null || turn.where != place.where)) {
                     Text(
-                        turn.question, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier
-                            .widthIn(max = 400.dp)
-                            .background(if (session.editing == i) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(18.dp))
-                            .then(held)
-                            .padding(horizontal = 14.dp, vertical = 9.dp),
+                        turn.where.ifEmpty { tr("Library") }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 12.dp, start = 8.dp, end = 8.dp),
                     )
                 }
-            }
-            Column(Modifier.fillMaxWidth().padding(top = 8.dp, start = 8.dp, end = 24.dp)) {
-                if (answer.isNotBlank()) SelectionContainer {
-                    StreamingText(cleanAnswer(answer).replace("**", ""), last && asking, Modifier.testTag("companion-answer"), style = MaterialTheme.typography.bodyLarge)
+                turn.picture?.let { pic ->
+                    val shown = remember(pic) { pic.asImageBitmap() }
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp, end = 8.dp), horizontalArrangement = Arrangement.End) {
+                        androidx.compose.foundation.Image(
+                            shown, tr("The picture asked about"),
+                            modifier = Modifier.heightIn(max = 140.dp).widthIn(max = 220.dp).clip(RoundedCornerShape(12.dp)).testTag("chat-question-picture"),
+                        )
+                    }
                 }
-                else if (last && asking && failed == null) {
-                    val r = reading
+                turn.picked?.let { words ->
                     Text(
-                        when {
-                            busy == AiHub.State.OPENING -> if (testing) hub.readying() else tr("Getting {0} ready…", hub.name())
-                            doing != null -> doing.orEmpty()
-                            inBook && session.readBook -> tr("Reading the book…")
-                            else -> tr("Thinking…")
-                        },
-                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        "“" + words.replace(Regex("\\s+"), " ") + "”", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 10.dp, start = 48.dp, end = 8.dp),
                     )
-                    if (r != null && r > 0f && r < 1f) LinearProgressIndicator(progress = { r }, modifier = Modifier.width(180.dp).padding(top = 6.dp))
-                    else LinearProgressIndicator(Modifier.width(180.dp).padding(top = 6.dp))
                 }
-                failed?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
-                if (places.isNotEmpty() && !(last && asking) && place is ChatPlace.Book) FoundInBook(places, place.controller, onGoTo)
-                if (sources.isNotEmpty() && !(last && asking)) Sources(sources)
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
+                    // Held, a question can be copied, or changed and asked again: the chat carries on from there.
+                    HeldMenu(turn.question, "chat-question-$i", onEdit = if (asking) null else ({ session.editing = i; question = turn.question })) { held ->
+                        Text(
+                            turn.question, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier
+                                .widthIn(max = 400.dp)
+                                .background(if (session.editing == i) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(18.dp))
+                                .then(held)
+                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                        )
+                    }
+                }
+                Column(Modifier.fillMaxWidth().padding(top = 8.dp, start = 8.dp, end = 24.dp)) {
+                    if (answer.isNotBlank()) SelectionContainer {
+                        AnswerText(cleanAnswer(answer), last && asking, Modifier.testTag("companion-answer"), style = MaterialTheme.typography.bodyLarge)
+                    }
+                    else if (last && asking && failed == null) {
+                        val r = reading
+                        Text(
+                            when {
+                                busy == AiHub.State.OPENING -> if (testing) hub.readying() else tr("Getting {0} ready…", hub.name())
+                                doing != null -> doing.orEmpty()
+                                inBook && session.readBook -> tr("Reading the book…")
+                                else -> tr("Thinking…")
+                            },
+                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (r != null && r > 0f && r < 1f) LinearProgressIndicator(progress = { r }, modifier = Modifier.width(180.dp).padding(top = 6.dp))
+                        else LinearProgressIndicator(Modifier.width(180.dp).padding(top = 6.dp))
+                    }
+                    failed?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
+                    if (places.isNotEmpty() && !(last && asking) && place is ChatPlace.Book) FoundInBook(places, place.controller, onGoTo)
+                    if (sources.isNotEmpty() && !(last && asking)) Sources(sources)
+                }
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -1020,3 +1023,7 @@ fun forTheAi(bytes: ByteArray): android.graphics.Bitmap? {
     while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1024) sample *= 2
     return android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
 }
+
+/** [content] in a part of the screen of its own: what it reads changing redraws it alone, not what it's in. */
+@Composable
+private fun OnItsOwn(content: @Composable () -> Unit) = content()

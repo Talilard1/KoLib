@@ -78,10 +78,36 @@ class ToolChatTest {
         val said = StringBuilder()
         val end = ToolChat.answer(engine, listOf(AiMessage.user("?")), listOf(tool("find_books") { runs++; "a book" }), 200, 0.5f, {}, {}, {}) { said.append(it) }
         assertEquals(AiEnd.DONE, end)
-        assertEquals(ToolChat.ROUNDS - 1, runs)
-        // The last time, it's offered no tools.
-        assertEquals(0, engine.offered.last())
+        assertEquals(ToolChat.ROUNDS, runs)
+        // After its last look it's told to answer, with the tools still offered (so the conversation reads the same);
+        // asking for one even so, it's told again, and the time after it's offered none.
+        assertEquals(List(ToolChat.ROUNDS + 1) { 1 } + 0, engine.offered)
+        val toldLast = engine.conversations[ToolChat.ROUNDS].let { c -> c.getJSONObject(c.length() - 1) }
+        assertTrue(toldLast.getString("content").endsWith(ToolChat.ENOUGH))
         assertTrue(said.startsWith("From what I found"))
+    }
+
+    @Test
+    fun aModelToldToAnswerAnswersWithItsToolsStillOffered() {
+        // A model that does as it's told: it answers once it's been told to.
+        val engine = object : AiEngine by Caller(emptyList()) {
+            val offered = ArrayList<Int>()
+            override fun chat(messages: JSONArray, tools: JSONArray, maxTokens: Int, temperature: Float, onProgress: (Float) -> Unit, onText: (String) -> Unit): Pair<AiEnd, JSONObject?> {
+                offered += tools.length()
+                val told = messages.getJSONObject(messages.length() - 1).optString("content").endsWith(ToolChat.ENOUGH)
+                if (!told) {
+                    val call = JSONObject().put("type", "function").put("function", JSONObject().put("name", "find_books").put("arguments", "{}"))
+                    return AiEnd.DONE to JSONObject().put("role", "assistant").put("content", "").put("tool_calls", JSONArray().put(call))
+                }
+                onText("Here's what I found.")
+                return AiEnd.DONE to JSONObject().put("role", "assistant").put("content", "Here's what I found.")
+            }
+        }
+        val said = StringBuilder()
+        val end = ToolChat.answer(engine, listOf(AiMessage.user("?")), listOf(tool("find_books") { "a book" }), 200, 0.5f, {}, {}, {}) { said.append(it) }
+        assertEquals(AiEnd.DONE, end)
+        assertEquals("Here's what I found.", said.toString())
+        assertEquals(List(ToolChat.ROUNDS + 1) { 1 }, engine.offered)
     }
 
     @Test

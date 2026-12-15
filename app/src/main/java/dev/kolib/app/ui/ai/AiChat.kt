@@ -478,6 +478,9 @@ class ChatSession(
         job?.cancel()
     }
 
+    private val TAGS = Regex("<[^>]*>")
+    private val SPACES = Regex("\\s+")
+
     private fun shelved(b: LibraryBook, here: ReadHere?): LibraryAi.Shelved = LibraryAi.Shelved(
         title = b.meta.title,
         authors = b.meta.authors.joinToString(", "),
@@ -489,6 +492,24 @@ class ChatSession(
             here.started -> "${here.percent}% read"
             else -> "not started"
         },
+        about = {
+            val day = java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.ENGLISH)
+            listOfNotNull(
+                b.collections.takeIf { it.isNotEmpty() }?.let { "Collections: " + it.joinToString(", ") },
+                b.meta.tags.takeIf { it.size > 3 }?.let { "Tags: " + it.joinToString(", ") },
+                b.meta.rating?.takeIf { it > 0 }?.let { "Rated $it out of 5." },
+                b.pages?.let { "About $it pages." },
+                b.meta.published?.takeIf { it.isNotBlank() }?.let { "Published: " + it.take(10) },
+                b.meta.publisher?.takeIf { it.isNotBlank() }?.let { "Publisher: $it" },
+                if (b.koboPath != null) "On their Kobo." else "Not on their Kobo.",
+                "Added to the library: " + day.format(java.util.Date(b.addedAt)) + ".",
+                here?.takeIf { it.at > 0 }?.let { "Last read here: " + day.format(java.util.Date(it.at)) + "." },
+                b.meta.description?.let { d -> d.replace(TAGS, " ").replace(SPACES, " ").trim().takeIf { it.isNotEmpty() } }
+                    ?.let { "Description: " + if (it.length > 700) it.take(700).substringBeforeLast(' ') + "…" else it },
+            ).joinToString("\n")
+        },
+        lastRead = here?.at ?: 0,
+        added = b.addedAt,
     )
 }
 

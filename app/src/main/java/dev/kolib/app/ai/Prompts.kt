@@ -363,7 +363,7 @@ object Prompts {
             append("The reader is in their library, which has $books ").append(if (books == 1) "book" else "books").append(". ")
             if (!listed) {
                 append("Each book has a title, author, series, tags, and how far they've read where that's known. ")
-                if (canLook) append("You haven't been shown the list: use the find_books tool to look through it whenever a question is about their books, and never guess what they have.")
+                if (canLook) append("You haven't been shown the list: use the find_books tool to look through it whenever a question is about their books, and never guess what they have. For more about one of them (its description, collections, rating, length), use book_details.")
                 else append("You haven't been shown the list: the books a question names are given with it. Don't guess at the rest.")
             } else {
                 append("The list below has each book's title, ")

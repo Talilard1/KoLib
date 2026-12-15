@@ -82,7 +82,17 @@ class ChatStore(private val dir: File) {
 /** Questions about the library itself, answered with the list of what's in it. */
 object LibraryAi {
     /** A book as the model is told of it. */
-    data class Shelved(val title: String, val authors: String, val series: String?, val tags: List<String>, val state: String?)
+    data class Shelved(
+        val title: String, val authors: String, val series: String?, val tags: List<String>, val state: String?,
+        /** The rest of what's known of it, line by line (its description, collections, rating...), for book_details: worked out only when asked for. */
+        val about: (() -> String?)? = null,
+        /** When it was last read on this device, and added to the library (0: not known). */
+        val lastRead: Long = 0,
+        val added: Long = 0,
+    ) {
+        val finished: Boolean get() = state == "finished"
+        val reading: Boolean get() = state?.endsWith("% read") == true
+    }
 
     private const val ANSWER = 420
     private const val AHEAD_ROOM = 300
@@ -156,7 +166,7 @@ object LibraryAi {
         val online = web.isNotEmpty() && engine.canUseTools
         val (system, listed) = if (listAll) context(engine, books, screen, answerIn, instructions, online)
         else Prompts.librarySystem(books.size, answerIn, instructions, screen, listed = false, canLook = look, online = online) to 0
-        val tools = (if (look) listOf(findBooks(books, engine)) else emptyList()) + (if (online) web else emptyList())
+        val tools = (if (look) listOf(findBooks(books, engine), bookDetails(books)) else emptyList()) + (if (online) web else emptyList())
         return Triple(system, listed, tools)
     }
 
@@ -179,22 +189,84 @@ object LibraryAi {
     fun findBooks(books: List<Shelved>, engine: AiEngine): AiTool = AiTool(
         "find_books",
         "Looks through the reader's library (their own books). With words, finds the books whose title, author, series or tags have " +
-            "them; without, gives the whole list, as much of it as fits. Use it for any question about the reader's own books.",
+            "them; without, gives the whole list, as much of it as fits. It can keep to books being read, finished or not started, and " +
+            "put the most recently read or added first. Use it for any question about the reader's own books.",
         org.json.JSONObject().put("type", "object").put(
             "properties",
-            org.json.JSONObject().put("words", org.json.JSONObject().put("type", "string").put("description", "A title, author, series or tag to look for. Leave it out for the whole list.")),
+            org.json.JSONObject()
+                .put("words", org.json.JSONObject().put("type", "string").put("description", "A title, author, series or tag to look for. Leave it out for the whole list."))
+                .put("state", org.json.JSONObject().put("type", "string").put("enum", org.json.JSONArray(listOf(READING, FINISHED, NOT_STARTED)))
+                    .put("description", "Only books in this state, on this device. Leave it out for any."))
+                .put("order", org.json.JSONObject().put("type", "string").put("enum", org.json.JSONArray(listOf(RECENTLY_READ, RECENTLY_ADDED)))
+                    .put("description", "Put these first. Leave it out for the library's own order.")),
         ),
         doing = { tr("Looking through your books…") },
         run = { args ->
             val words = args.optString("words").trim()
+            val state = args.optString("state").trim().lowercase()
+            val order = args.optString("order").trim().lowercase()
+            var picked = when (state) {
+                READING -> books.filter { it.reading }
+                FINISHED -> books.filter { it.finished }
+                NOT_STARTED -> books.filter { !it.reading && !it.finished }
+                else -> books
+            }
+            picked = when (order) {
+                RECENTLY_READ -> picked.filter { it.lastRead > 0 }.sortedByDescending { it.lastRead }
+                RECENTLY_ADDED -> picked.sortedByDescending { it.added }
+                else -> picked
+            }
+            val which = listOfNotNull(state.takeIf { it in setOf(READING, FINISHED, NOT_STARTED) }, words.takeIf { it.isNotEmpty() }?.let { "“$it”" }).joinToString(", ")
             if (words.isEmpty()) {
-                val (list, left) = shelf(books, room(engine), engine::countTokens)
-                if (list.isBlank()) "The library is empty." else list + (if (left > 0) "(and $left more not listed)" else "")
+                val (list, left) = shelf(picked, room(engine), engine::countTokens)
+                if (list.isBlank()) (if (which.isEmpty()) "The library is empty." else "No books in the library are $which.")
+                else list + (if (left > 0) "(and $left more not listed)" else "")
             } else {
-                matching(books, 0, words, room(engine), engine::countTokens).ifBlank { "No books in the library match “$words”." }
+                matching(picked, 0, words, room(engine), engine::countTokens).ifBlank { "No books in the library match $which." }
             }
         },
     )
+
+    /** The model's way of reading all that's known of a book in the library: its description, collections and the rest. */
+    fun bookDetails(books: List<Shelved>): AiTool = AiTool(
+        "book_details",
+        "Gives everything known about one of the reader's books: its description, series, tags, collections, rating, length, where " +
+            "they are in it and when it was added. Use it when a question needs more than the book's title and author.",
+        org.json.JSONObject().put("type", "object").put(
+            "properties",
+            org.json.JSONObject().put("title", org.json.JSONObject().put("type", "string").put("description", "The book's title, or as much of it as you know.")),
+        ).put("required", org.json.JSONArray(listOf("title"))),
+        doing = { args -> args.optString("title").trim().takeIf { it.isNotEmpty() }?.let { tr("Looking at “{0}”…", it) } ?: tr("Looking through your books…") },
+        run = { args ->
+            val asked = args.optString("title").trim()
+            val found = findTitle(books, asked)
+            if (found.isEmpty()) "No book in the library is called “$asked”. Use find_books to look for it."
+            else found.joinToString("\n\n") { b ->
+                buildString {
+                    append(line(b).removePrefix("- "))
+                    b.about?.invoke()?.takeIf { it.isNotBlank() }?.let { append('\n').append(it.trim()) }
+                }
+            }
+        },
+    )
+
+    /** The books called [asked]: the one with just that title, else those whose titles have it, else those sharing most of its words (two at most). */
+    internal fun findTitle(books: List<Shelved>, asked: String): List<Shelved> {
+        fun fold(s: String) = s.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+        val want = fold(asked)
+        if (want.isEmpty()) return emptyList()
+        val wanted = want.joinToString(" ")
+        books.filter { fold(it.title).joinToString(" ") == wanted }.takeIf { it.isNotEmpty() }?.let { return it.take(2) }
+        books.filter { fold(it.title).joinToString(" ").contains(wanted) }.takeIf { it.isNotEmpty() }?.let { return it.take(2) }
+        val scored = books.map { b -> b to fold(b.title).toSet().let { t -> want.count { it in t } } }.filter { it.second * 2 > want.size }
+        return scored.sortedByDescending { it.second }.take(2).map { it.first }
+    }
+
+    private const val READING = "reading"
+    private const val FINISHED = "finished"
+    private const val NOT_STARTED = "not started"
+    private const val RECENTLY_READ = "recently read"
+    private const val RECENTLY_ADDED = "recently added"
 
     /**
      * Answers [question] about the reader's library, whose [books] are given with the ones on the [screen] first:

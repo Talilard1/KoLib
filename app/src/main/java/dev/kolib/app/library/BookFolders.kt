@@ -76,3 +76,32 @@ object BookFolders {
         return out
     }
 }
+
+/**
+ * A book's folder names as tags and collections, for books added from a folder: one in "Fantasy/Epic" gets
+ * Fantasy and Epic. Folders named after the book itself (its author, its title, Calibre's "Title (12)") aren't
+ * taken, so a Calibre library's folders don't turn into tags.
+ */
+object FolderTags {
+    private val calibreBook = Regex("""\s\(\d+\)$""")
+
+    /** The names of the folders in [folder] ("Fantasy/Epic"), apart from ones named after the book. */
+    fun names(folder: String?, title: String = "", authors: List<String> = emptyList()): List<String> {
+        if (folder == null) return emptyList()
+        val book = (authors + title).map(::words).filter { it.isNotEmpty() }.toSet()
+        return folder.split('/').map { it.trim() }
+            .filter { it.isNotEmpty() && !calibreBook.containsMatchIn(it) && words(it) !in book }
+            .distinctBy { it.lowercase() }
+    }
+
+    /** [have], with those of [names] it doesn't have (in any capitals) added at the end. */
+    fun add(have: List<String>, names: List<String>): List<String> {
+        val known = have.mapTo(HashSet()) { it.lowercase() }
+        val extra = names.filter { known.add(it.lowercase()) }
+        return if (extra.isEmpty()) have else have + extra
+    }
+
+    /** A name's words in any order and capitals, so "Sanderson, Brandon" is "Brandon Sanderson". */
+    private fun words(name: String): String =
+        name.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }.sorted().joinToString(" ")
+}

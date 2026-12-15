@@ -3090,5 +3090,10 @@
 "Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "Cercare, ordinare e aprire una libreria grande è più veloce, e scegliere i libri da inviare al tuo Kobo è molto più veloce. Girare pagina non aspetta mai che venga salvato il punto in cui sei.",
 "Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "Mostra i libri che stai leggendo, che non hai iniziato o che hai finito, il prossimo libro di ogni serie che hai iniziato, o i libri che forse hai aggiunto due volte.",
 "Smoother": "Più fluido",
-"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "La chat della libreria può guardare i dettagli di qualsiasi libro e trovare cosa stai leggendo, cosa hai finito e cosa hai aggiunto di recente."
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "La chat della libreria può guardare i dettagli di qualsiasi libro e trovare cosa stai leggendo, cosa hai finito e cosa hai aggiunto di recente.",
+"About {0} pages, still counting": "Circa {0} pagine, conteggio in corso",
+"Adding a folder can put its books in collections named after the folders they're in, with those tags too. Switch it on as you add the folder.": "Aggiungendo una cartella, i suoi libri possono finire in raccolte con il nome delle cartelle in cui si trovano, con anche questi tag. Attivalo quando aggiungi la cartella.",
+"Books in Fantasy/Epic go in the collections Fantasy and Epic, with those tags too.": "I libri in Fantasy/Epic vanno nelle raccolte Fantasy ed Epic, e ricevono anche questi tag.",
+"Folder names as collections": "Nomi delle cartelle come raccolte",
+"Use folder names as tags and collections": "Usa i nomi delle cartelle come tag e raccolte"
 }

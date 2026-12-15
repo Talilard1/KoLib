@@ -3948,5 +3948,10 @@
 "Not started",
 "Next in series",
 "Possible duplicates",
-"Tap here to search titles, authors, series and tags. In the search, tap ? to see all the ways you can search."
+"Tap here to search titles, authors, series and tags. In the search, tap ? to see all the ways you can search.",
+"Use folder names as tags and collections",
+"Books in Fantasy/Epic go in the collections Fantasy and Epic, with those tags too.",
+"About {0} pages, still counting",
+"Folder names as collections",
+"Adding a folder can put its books in collections named after the folders they're in, with those tags too. Switch it on as you add the folder."
 ]

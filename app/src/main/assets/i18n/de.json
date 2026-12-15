@@ -3083,5 +3083,10 @@
 "Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "Suchen, Sortieren und das Öffnen einer großen Bibliothek gehen schneller, und Bücher zum Senden an deinen Kobo auszuwählen ist um ein Vielfaches schneller. Beim Umblättern wartest du nie darauf, dass deine Stelle gespeichert wird.",
 "Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "Zeig die Bücher, die du gerade liest, noch nicht angefangen oder schon gelesen hast, das nächste Buch jeder begonnenen Reihe oder Bücher, die du vielleicht doppelt hinzugefügt hast.",
 "Smoother": "Flüssiger",
-"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "Der Chat der Bibliothek kann die Details jedes Buches nachsehen und finden, was du gerade liest, was du gelesen hast und was du zuletzt hinzugefügt hast."
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "Der Chat der Bibliothek kann die Details jedes Buches nachsehen und finden, was du gerade liest, was du gelesen hast und was du zuletzt hinzugefügt hast.",
+"About {0} pages, still counting": "Etwa {0} Seiten, wird noch gezählt",
+"Adding a folder can put its books in collections named after the folders they're in, with those tags too. Switch it on as you add the folder.": "Beim Hinzufügen eines Ordners können seine Bücher in Sammlungen kommen, die wie ihre Ordner heißen, mit diesen Schlagwörtern dazu. Schalte es beim Hinzufügen des Ordners ein.",
+"Books in Fantasy/Epic go in the collections Fantasy and Epic, with those tags too.": "Bücher in Fantasy/Epic kommen in die Sammlungen Fantasy und Epic und bekommen diese Schlagwörter.",
+"Folder names as collections": "Ordnernamen als Sammlungen",
+"Use folder names as tags and collections": "Ordnernamen als Schlagwörter und Sammlungen verwenden"
 }

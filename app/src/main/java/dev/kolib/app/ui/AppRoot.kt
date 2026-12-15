@@ -1298,12 +1298,16 @@ fun AppRoot(
         )
         // A folder chosen from Add books: what's in it, to add (the introduction shows this itself).
         folderScan?.takeIf { introSeen && it !is dev.kolib.app.library.FolderScan.Adding }?.let { scan ->
+            // Starts as it was left last time.
+            var folderNames by remember { mutableStateOf(libraryVm.folderNames) }
             dev.kolib.app.ui.library.FolderScanDialog(
                 scan = scan,
                 onAdd = {
-                    libraryVm.addFoundBooks()
+                    libraryVm.addFoundBooks(folderNames)
                     libraryVm.forgetFolderScan()
                 },
+                folderNames = folderNames,
+                onFolderNames = { folderNames = it; libraryVm.folderNames = it },
                 onChooseAnother = addFolder,
                 onDismiss = libraryVm::forgetFolderScan,
             )

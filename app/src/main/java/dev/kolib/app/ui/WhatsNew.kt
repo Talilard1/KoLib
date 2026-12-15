@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.LocalLibrary
 import androidx.compose.material.icons.outlined.Animation
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -98,6 +99,10 @@ object WhatsNew {
             Note(
                 Icons.Outlined.LocalLibrary, tr("Ask about your library"),
                 tr("The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately."),
+            ),
+            Note(
+                Icons.Outlined.FolderOpen, tr("Folder names as collections"),
+                tr("Adding a folder can put its books in collections named after the folders they're in, with those tags too. Switch it on as you add the folder."),
             ),
             Note(Icons.Outlined.Animation, tr("Smoother"), tr("Covers glide to their new places when you sort or filter, and tabs fade from one to the next.")),
         )

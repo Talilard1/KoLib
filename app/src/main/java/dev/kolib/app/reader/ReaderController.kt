@@ -13,6 +13,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -402,6 +403,27 @@ class ReaderController(
             })
         }
 
+    /**
+     * While the pages are being counted, about how many the book has: the chapters counted so far as they were
+     * counted, the rest from how much text they have. Rounded, as it's only a guess; null with nothing to go on yet.
+     */
+    val pagesEstimate: Int?
+        get() {
+            if (!countingPages || chapters.isEmpty() || !lengthsKnown || exactPages() != null) return null
+            val perPage = textPerPage() ?: return null
+            val done = countedSoFar?.takeIf { it.size == chapters.size }
+            val upTo = if (done != null) countedUpTo.coerceAtMost(chapters.size) else 0
+            var total = 0
+            for (i in chapters.indices) {
+                total += when {
+                    done != null && i < upTo -> done[i]
+                    isKnownJoined(i) -> 0
+                    else -> laidOutPages[i] ?: ceil(textWithOpening(i) / perPage).toInt().coerceAtLeast(1)
+                }
+            }
+            return roughly(total)
+        }
+
     /** Each chapter's pages as counted, for the layout on screen; null if they're not all counted for it. */
     private fun exactPages(): IntArray? = counted?.takeIf { countedKey == layoutKey && it.size == chapters.size }
 
@@ -534,6 +556,9 @@ class ReaderController(
     /** Every chapter's pages are being counted. */
     var countingPages by mutableStateOf(false)
         private set
+    /** While they're counted, each chapter's pages: those before [countedUpTo] are counted. */
+    private var countedSoFar: IntArray? = null
+    private var countedUpTo by mutableIntStateOf(0)
     private var countJob: Job? = null
     private var countToken: Any? = null
     /** A stamp of the book's text, so counts kept from before are used only for the book as it is. */
@@ -556,6 +581,8 @@ class ReaderController(
         countedKey = key
         counted = null
         countFailed = false
+        countedSoFar = null
+        countedUpTo = 0
         val c = counter ?: return
         countingPages = true
         // This count, as against one given up on for a new layout (which mustn't undo this one as it ends).
@@ -578,8 +605,12 @@ class ReaderController(
                 // Let the chapter being opened settle before counting the rest.
                 delay(400)
                 val result = IntArray(chapters.size)
+                countedSoFar = result
                 for (i in chapters.indices) {
-                    if (withContext(Dispatchers.IO) { isOpening(i) || isPairedLeft(i) || isPiece(i) }) continue
+                    if (withContext(Dispatchers.IO) { isOpening(i) || isPairedLeft(i) || isPiece(i) }) {
+                        countedUpTo = i + 1
+                        continue
+                    }
                     // As the reader opens it (where a page of its own kind goes changes how it's laid out).
                     val start = JSONObject()
                         .put("settings", JSONObject(settingsJs(settings)))
@@ -605,6 +636,7 @@ class ReaderController(
                         return@launch
                     }
                     result[i] = got.columns
+                    countedUpTo = i + 1
                 }
                 counted = result
                 withContext(Dispatchers.IO) { store?.savePageCounts(stored, result) }
@@ -612,6 +644,8 @@ class ReaderController(
             } finally {
                 if (countToken === token) {
                     countingPages = false
+                    countedSoFar = null
+                    countedUpTo = 0
                     c.close()
                 }
             }
@@ -2139,6 +2173,13 @@ class ReaderController(
         const val WORDS_PER_MINUTE = 250f
         /** The most words one turn of the page reads: two full pages side by side, and some. */
         const val MOST_WORDS_A_TURN = 1800f
+
+        /** [pages] as a guess is given: exact under 100, to the nearest 10 under 1,000, then to the nearest 100. */
+        internal fun roughly(pages: Int): Int = when {
+            pages < 100 -> pages
+            pages < 1000 -> (pages + 5) / 10 * 10
+            else -> (pages + 50) / 100 * 100
+        }
 
         /** The names of a book's chapters, and of what's read like one (a prologue, a foreword): never pages round it. */
         internal val CONTENT_TITLE = Regex(

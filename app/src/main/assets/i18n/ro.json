@@ -3083,5 +3083,10 @@
 "Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "Căutarea, sortarea și deschiderea unei biblioteci mari merg mai repede, iar alegerea cărților de trimis pe Kobo e de multe ori mai rapidă. Întoarcerea paginii nu mai așteaptă salvarea locului unde ai ajuns.",
 "Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "Arată cărțile pe care le citești, pe care nu le-ai început sau le-ai terminat, următoarea carte din fiecare serie începută sau cărțile pe care poate le-ai adăugat de două ori.",
 "Smoother": "Mai fluid",
-"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "Conversația bibliotecii poate vedea detaliile oricărei cărți și poate găsi ce citești, ce ai terminat și ce ai adăugat recent."
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "Conversația bibliotecii poate vedea detaliile oricărei cărți și poate găsi ce citești, ce ai terminat și ce ai adăugat recent.",
+"About {0} pages, still counting": "Aproximativ {0} {0:pagină|pagini|de pagini}, încă se numără",
+"Adding a folder can put its books in collections named after the folders they're in, with those tags too. Switch it on as you add the folder.": "Când adaugi un dosar, cărțile lui pot intra în colecții numite după dosarele în care se află, primind și aceste etichete. Activează asta când adaugi dosarul.",
+"Books in Fantasy/Epic go in the collections Fantasy and Epic, with those tags too.": "Cărțile din Fantasy/Epic intră în colecțiile Fantasy și Epic și primesc și aceste etichete.",
+"Folder names as collections": "Numele dosarelor ca colecții",
+"Use folder names as tags and collections": "Folosește numele dosarelor ca etichete și colecții"
 }

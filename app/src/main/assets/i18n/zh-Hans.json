@@ -3129,5 +3129,10 @@
 "Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "大书库的搜索、排序和打开都更快了，挑选要发送到 Kobo 的书更是快了许多倍。翻页时再也不用等阅读位置保存。",
 "Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "显示你在读、还没开始或已读完的书，你开始读的每个系列的下一本，或可能添加了两次的书。",
 "Smoother": "更流畅",
-"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "书库的聊天可以查看任何一本书的详情，还能找出你在读的、已读完的和最近添加的书。"
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "书库的聊天可以查看任何一本书的详情，还能找出你在读的、已读完的和最近添加的书。",
+"About {0} pages, still counting": "约 {0} 页，仍在计算",
+"Adding a folder can put its books in collections named after the folders they're in, with those tags too. Switch it on as you add the folder.": "添加文件夹时，可以把书放进以所在文件夹命名的书单，并加上这些标签。添加文件夹时打开即可。",
+"Books in Fantasy/Epic go in the collections Fantasy and Epic, with those tags too.": "Fantasy/Epic 中的书会放进 Fantasy 和 Epic 书单，并加上这些标签。",
+"Folder names as collections": "用文件夹名称作书单",
+"Use folder names as tags and collections": "将文件夹名称用作标签和书单"
 }

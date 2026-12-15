@@ -3074,5 +3074,10 @@
 "Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "Rechercher, trier et ouvrir une grande bibliothèque vont plus vite, et choisir des livres à envoyer sur la Kobo est bien plus rapide. Tourner les pages n’attend jamais l’enregistrement de votre position.",
 "Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "Affichez les livres en cours, pas commencés ou terminés, le livre suivant de chaque série commencée, ou les livres que vous avez peut-être ajoutés deux fois.",
 "Smoother": "Plus fluide",
-"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "La discussion de la bibliothèque peut consulter les détails de n’importe quel livre, et trouver ce que vous lisez, ce que vous avez terminé et ce que vous avez ajouté récemment."
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "La discussion de la bibliothèque peut consulter les détails de n’importe quel livre, et trouver ce que vous lisez, ce que vous avez terminé et ce que vous avez ajouté récemment.",
+"About {0} pages, still counting": "Environ {0} pages, comptage en cours",
+"Adding a folder can put its books in collections named after the folders they're in, with those tags too. Switch it on as you add the folder.": "Ajouter un dossier peut ranger ses livres dans des collections portant le nom des dossiers où ils se trouvent, avec ces étiquettes en plus. Activez-le en ajoutant le dossier.",
+"Books in Fantasy/Epic go in the collections Fantasy and Epic, with those tags too.": "Les livres de Fantasy/Epic vont dans les collections Fantasy et Epic, avec ces étiquettes en plus.",
+"Folder names as collections": "Les noms de dossier comme collections",
+"Use folder names as tags and collections": "Utiliser les noms de dossier comme étiquettes et collections"
 }

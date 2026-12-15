@@ -3128,5 +3128,10 @@
 "Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "큰 서재의 검색, 정렬, 열기가 빨라졌고, Kobo로 보낼 책을 고르는 건 훨씬 빨라졌어요. 페이지를 넘길 때 읽던 위치가 저장되기를 기다리지 않아요.",
 "Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "읽는 중인 책, 시작하지 않은 책, 다 읽은 책, 시작한 시리즈마다 다음 책, 두 번 추가했을 수 있는 책을 볼 수 있어요.",
 "Smoother": "더 부드럽게",
-"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "서재 채팅에서 어떤 책이든 세부 정보를 볼 수 있고, 읽는 중인 책, 다 읽은 책, 최근에 추가한 책을 찾을 수 있어요."
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "서재 채팅에서 어떤 책이든 세부 정보를 볼 수 있고, 읽는 중인 책, 다 읽은 책, 최근에 추가한 책을 찾을 수 있어요.",
+"About {0} pages, still counting": "약 {0}페이지, 아직 세는 중",
+"Adding a folder can put its books in collections named after the folders they're in, with those tags too. Switch it on as you add the folder.": "폴더를 추가할 때 책을 그 책이 있는 폴더 이름의 컬렉션에 넣고, 같은 태그도 붙일 수 있어요. 폴더를 추가할 때 켜세요.",
+"Books in Fantasy/Epic go in the collections Fantasy and Epic, with those tags too.": "Fantasy/Epic에 있는 책은 Fantasy와 Epic 컬렉션에 들어가고, 같은 태그도 붙어요.",
+"Folder names as collections": "폴더 이름을 컬렉션으로",
+"Use folder names as tags and collections": "폴더 이름을 태그와 컬렉션으로 사용"
 }

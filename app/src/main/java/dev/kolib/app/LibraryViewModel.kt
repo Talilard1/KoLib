@@ -21,6 +21,7 @@ import dev.kolib.app.kobo.SendOutcome
 import dev.kolib.app.ui.cover.SavedCover
 import dev.kolib.app.library.BookSource
 import dev.kolib.app.library.ComicSeries
+import dev.kolib.app.library.FolderTags
 import dev.kolib.app.library.ImportOutcome
 import dev.kolib.app.library.Library
 import dev.kolib.app.library.LibraryBook
@@ -303,8 +304,20 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Adds the books found in the folder. Those the library has already are left as they are. */
-    fun addFoundBooks() {
+    /**
+     * Books added from a folder go in collections named after the folders they're in, with those names as tags too
+     * ("Fantasy/Epic": Fantasy and Epic). Off to start with.
+     */
+    var folderNames: Boolean
+        get() = prefs.getBoolean("use_folder_names", false)
+        set(value) = prefs.edit().putBoolean("use_folder_names", value).apply()
+
+    /**
+     * Adds the books found in the folder. Those the library has already aren't added again; with [useFolderNames],
+     * every book (not comic) found in a folder inside the one chosen gets those folders' names as tags and
+     * collections, the ones there already too.
+     */
+    fun addFoundBooks(useFolderNames: Boolean = folderNames) {
         val scan = _folderScan.value as? dev.kolib.app.library.FolderScan.Found ?: return
         if (scan.books.isEmpty()) return
         if (runningJob?.isActive == true) {
@@ -315,6 +328,8 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         val resolver = getApplication<Application>().contentResolver
         startJob(JobKind.ADD_FILES, if (scan.books.size == 1) tr("Adding a book") else tr("Adding {0} books", scan.books.size), scan.books.size) { report ->
             val comics = ArrayList<Pair<String, String?>>()
+            // Each book (new or there already) and the folders it was in, for their names as tags and collections.
+            val tagged = ArrayList<Pair<String, String>>()
             for (b in scan.books) {
                 if (!isActive) break
                 report(b.name) { _ ->
@@ -324,11 +339,36 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                         source = BookSource.FILE,
                     )
                     if (outcome is ImportOutcome.Added && outcome.book.isComic) comics += outcome.book.id to b.folder
+                    if (useFolderNames && b.folder != null) {
+                        val book = (outcome as? ImportOutcome.Added)?.book ?: (outcome as? ImportOutcome.AlreadyThere)?.existing
+                        if (book != null && !book.isComic) tagged += book.id to b.folder
+                    }
                     outcome.toStep()
                 }
             }
             seriesForAdded(comics, rootFolder = scan.folder)
+            if (tagged.isNotEmpty()) useFolderNames(tagged)
         }
+    }
+
+    /** Puts each book of [tagged] (by id) in collections named after the folders it was in, with those names as tags. */
+    private suspend fun useFolderNames(tagged: List<Pair<String, String>>) {
+        var done = 0
+        for ((id, folder) in tagged) {
+            val b = library.book(id) ?: continue
+            val names = FolderTags.names(folder, b.meta.title, b.meta.authors)
+            val tags = FolderTags.add(b.meta.tags, names)
+            val collections = FolderTags.add(b.collections, names)
+            if (tags == b.meta.tags && collections == b.collections) continue
+            try {
+                // Not a change that makes the copy on the Kobo out of date: collections go over to it on their own.
+                library.updateDetails(id, b.meta.copy(tags = tags), collections, unchanged = true)
+                done++
+            } catch (e: Exception) {
+                AppLog.e("Library", "Couldn't use the folder names of “${b.title}”", e)
+            }
+        }
+        AppLog.i("Library", "Used folder names as tags and collections for $done book(s).")
     }
 
     // ---- comics in series ------------------------------------------------------------------------

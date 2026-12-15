@@ -1,0 +1,33 @@
+@fr
+3953|Les noms de dossier comme collections
+3954|Ajouter un dossier peut ranger ses livres dans des collections portant le nom des dossiers où ils se trouvent, avec ces étiquettes en plus. Activez-le en ajoutant le dossier.
+@de
+3953|Ordnernamen als Sammlungen
+3954|Beim Hinzufügen eines Ordners können seine Bücher in Sammlungen kommen, die wie ihre Ordner heißen, mit diesen Schlagwörtern dazu. Schalte es beim Hinzufügen des Ordners ein.
+@es
+3953|Nombres de carpeta como colecciones
+3954|Al añadir una carpeta, sus libros pueden ir a colecciones con el nombre de las carpetas donde están, con esas etiquetas también. Actívalo al añadir la carpeta.
+@it
+3953|Nomi delle cartelle come raccolte
+3954|Aggiungendo una cartella, i suoi libri possono finire in raccolte con il nome delle cartelle in cui si trovano, con anche questi tag. Attivalo quando aggiungi la cartella.
+@nl
+3953|Mapnamen als collecties
+3954|Bij het toevoegen van een map kunnen de boeken in collecties komen met de namen van de mappen waarin ze staan, met die labels erbij. Zet het aan als je de map toevoegt.
+@pt
+3953|Nomes de pastas como coleções
+3954|Ao adicionar uma pasta, os livros dela podem ir para coleções com o nome das pastas onde estão, com essas tags também. Ative ao adicionar a pasta.
+@ro
+3953|Numele dosarelor ca colecții
+3954|Când adaugi un dosar, cărțile lui pot intra în colecții numite după dosarele în care se află, primind și aceste etichete. Activează asta când adaugi dosarul.
+@ru
+3953|Названия папок как коллекции
+3954|При добавлении папки её книги могут попасть в коллекции с названиями папок, в которых они лежат, и получить такие же теги. Включите это, когда добавляете папку.
+@ja
+3953|フォルダー名をコレクションに
+3954|フォルダーを追加するとき、本をそのフォルダー名のコレクションに入れ、同じタグも付けられます。フォルダーを追加するときにオンにしてください。
+@ko
+3953|폴더 이름을 컬렉션으로
+3954|폴더를 추가할 때 책을 그 책이 있는 폴더 이름의 컬렉션에 넣고, 같은 태그도 붙일 수 있어요. 폴더를 추가할 때 켜세요.
+@zh
+3953|用文件夹名称作书单
+3954|添加文件夹时，可以把书放进以所在文件夹命名的书单，并加上这些标签。添加文件夹时打开即可。

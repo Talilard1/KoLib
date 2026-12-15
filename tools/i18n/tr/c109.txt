@@ -1,0 +1,44 @@
+@fr
+3950|Utiliser les noms de dossier comme étiquettes et collections
+3951|Les livres de Fantasy/Epic vont dans les collections Fantasy et Epic, avec ces étiquettes en plus.
+3952|Environ {0} pages, comptage en cours
+@de
+3950|Ordnernamen als Schlagwörter und Sammlungen verwenden
+3951|Bücher in Fantasy/Epic kommen in die Sammlungen Fantasy und Epic und bekommen diese Schlagwörter.
+3952|Etwa {0} Seiten, wird noch gezählt
+@es
+3950|Usar los nombres de carpeta como etiquetas y colecciones
+3951|Los libros de Fantasy/Epic van a las colecciones Fantasy y Epic, con esas etiquetas también.
+3952|Unas {0} páginas, aún contando
+@it
+3950|Usa i nomi delle cartelle come tag e raccolte
+3951|I libri in Fantasy/Epic vanno nelle raccolte Fantasy ed Epic, e ricevono anche questi tag.
+3952|Circa {0} pagine, conteggio in corso
+@nl
+3950|Mapnamen gebruiken als labels en collecties
+3951|Boeken in Fantasy/Epic komen in de collecties Fantasy en Epic, en krijgen die labels ook.
+3952|Ongeveer {0} pagina’s, nog aan het tellen
+@pt
+3950|Usar nomes de pastas como tags e coleções
+3951|Livros em Fantasy/Epic vão para as coleções Fantasy e Epic, com essas tags também.
+3952|Cerca de {0} páginas, ainda contando
+@ro
+3950|Folosește numele dosarelor ca etichete și colecții
+3951|Cărțile din Fantasy/Epic intră în colecțiile Fantasy și Epic și primesc și aceste etichete.
+3952|Aproximativ {0} {0:pagină|pagini|de pagini}, încă se numără
+@ru
+3950|Использовать названия папок как теги и коллекции
+3951|Книги из Fantasy/Epic попадают в коллекции Fantasy и Epic и получают такие же теги.
+3952|Около {0} {0:страницы|страниц|страниц}, подсчёт продолжается
+@ja
+3950|フォルダー名をタグとコレクションにする
+3951|Fantasy/Epic の本は、コレクション Fantasy と Epic に入り、同じタグも付きます。
+3952|約 {0} ページ、まだ数えています
+@ko
+3950|폴더 이름을 태그와 컬렉션으로 사용
+3951|Fantasy/Epic에 있는 책은 Fantasy와 Epic 컬렉션에 들어가고, 같은 태그도 붙어요.
+3952|약 {0}페이지, 아직 세는 중
+@zh
+3950|将文件夹名称用作标签和书单
+3951|Fantasy/Epic 中的书会放进 Fantasy 和 Epic 书单，并加上这些标签。
+3952|约 {0} 页，仍在计算

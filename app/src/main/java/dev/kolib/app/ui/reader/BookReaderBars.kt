@@ -217,8 +217,11 @@ internal fun BookBottomBars(
                     controller.chapterTitle.ifBlank { null },
                     controller.bookPage?.let { tr("{0} of {1}", controller.pagesLabel(it, controller.bookPageLast), book?.total) }
                         ?: if (controller.chapterPages > 1) tr("{0} of {1} in chapter", controller.pagesLabel(controller.firstShown + 1, controller.lastShown + 1), controller.chapterPages) else null,
-                    // The book's page numbers show once every chapter is counted, so they never change.
-                    if (controller.countingPages && book == null) tr("Counting pages…") else null,
+                    // The book's page numbers show once every chapter is counted, so they never change; till then, a guess.
+                    if (controller.countingPages && book == null) {
+                        controller.pagesEstimate?.let { tr("About {0} pages, still counting", "%,d".format(it)) }
+                            ?: tr("Counting pages…")
+                    } else null,
                     controller.minutesLeftInChapter.takeIf { it > 0 }?.let { tr("{0} min left in chapter", it) },
                     tr("{0}% of book read", (controller.bookProgress * 100).roundToInt()),
                 ).joinToString(" · ")

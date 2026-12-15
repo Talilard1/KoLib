@@ -116,6 +116,15 @@ interface AiEngine {
     /** Stops the answer being written, from any thread. */
     fun stop()
 
+    /**
+     * Stops the whole of what's being asked, from any thread: the answer being written, and every one after it until
+     * [begin] (an answer that uses tools is several, one after another). [stop] alone stops only the one.
+     */
+    fun cancel() = stop()
+
+    /** Something new is asked: what [cancel] stopped is over. */
+    fun begin() {}
+
     /** Lets go of the model. */
     fun close()
 

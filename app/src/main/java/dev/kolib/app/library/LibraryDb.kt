@@ -84,6 +84,18 @@ class LibraryDb(context: Context, name: String? = "library.db") : SQLiteOpenHelp
         writableDatabase.insertWithOnConflict("books", null, book.toValues(), SQLiteDatabase.CONFLICT_REPLACE)
     }
 
+    /** Runs [block] in one transaction: many writes together take about as long as one. */
+    inline fun inTransaction(block: () -> Unit) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            block()
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     fun delete(ids: Collection<String>) {
         val db = writableDatabase
         db.beginTransaction()

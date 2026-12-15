@@ -22,7 +22,11 @@ namespace kl {
 
 namespace {
 
+// On a graphics chip, tokens are read this many at a step.
 constexpr int BATCH = 256;
+// On the processor, more at a step: the sums are shared out over the cores better, and with flash attention the
+// step's working memory stays small.
+constexpr int CPU_BATCH = 512;
 // Reading ahead goes in smaller steps, so a question waits less for it to give way.
 constexpr int AHEAD_BATCH = 96;
 // Work in the background reads this many tokens at a step at most: short, so the graphics chip isn't held long.
@@ -160,13 +164,14 @@ Result read_in(Engine * e, const std::vector<llama_token> & tokens, size_t from,
     return DONE;
 }
 
-common_params_sampling sampling_of(float temperature) {
+common_params_sampling sampling_of(const Engine * e, float temperature) {
     common_params_sampling sp;
     sp.temp = temperature;
-    sp.top_k = 40;
-    sp.top_p = 0.9f;
-    sp.min_p = 0.05f;
-    sp.penalty_repeat = 1.05f;
+    sp.top_k = e->top_k;
+    sp.top_p = e->top_p;
+    sp.min_p = e->min_p;
+    sp.penalty_repeat = e->penalty_repeat;
+    sp.penalty_present = e->penalty_present;
     sp.penalty_last_n = 128;
     return sp;
 }
@@ -341,8 +346,18 @@ Engine * load(const std::string & path, int n_ctx, int n_threads, int n_threads_
         llama_context_params cp = llama_context_default_params();
         const int trained = llama_model_n_ctx_train(e->model);
         cp.n_ctx = trained > 0 ? std::min(n_ctx, trained) : n_ctx;
-        cp.n_batch = BATCH;
-        cp.n_ubatch = BATCH;
+        e->batch = accelerator >= 0 ? BATCH : CPU_BATCH;
+        cp.n_batch = e->batch;
+        cp.n_ubatch = e->batch;
+        // Flash attention wherever the hardware has it: less memory moved for every token.
+        cp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_AUTO;
+        // On the processor, what's been read is held at 8 bits instead of 16 (with flash attention, which that needs):
+        // half the memory, so a longer conversation fits and each token has less to look back through.
+        const bool small_cache = accelerator < 0;
+        if (small_cache) {
+            cp.type_k = GGML_TYPE_Q8_0;
+            cp.type_v = GGML_TYPE_Q8_0;
+        }
         // Reading text in is sums the cores share out well, so it gets every fast core; writing the reply waits on the
         // memory more than the cores, so it gets fewer (more add heat, not speed).
         cp.n_threads = n_threads;
@@ -351,6 +366,12 @@ Engine * load(const std::string & path, int n_ctx, int n_threads, int n_threads_
         cp.abort_callback = aborted;
         cp.abort_callback_data = e;
         e->ctx = llama_init_from_model(e->model, cp);
+        if (!e->ctx && small_cache) {
+            // A model whose attention can't be held that way (its heads don't divide into the 8-bit blocks): as before.
+            cp.type_k = GGML_TYPE_F16;
+            cp.type_v = GGML_TYPE_F16;
+            e->ctx = llama_init_from_model(e->model, cp);
+        }
         if (!e->ctx) {
             error = "memory";
             llama_model_free(e->model);
@@ -369,6 +390,15 @@ Engine * load(const std::string & path, int n_ctx, int n_threads, int n_threads_
         delete e;
         return nullptr;
     }
+}
+
+void set_sampling(Engine * e, int top_k, float top_p, float min_p, float penalty_repeat, float penalty_present) {
+    if (!e) return;
+    e->top_k = top_k;
+    e->top_p = top_p;
+    e->min_p = min_p;
+    e->penalty_repeat = penalty_repeat;
+    e->penalty_present = penalty_present;
 }
 
 void unload(Engine * e) {
@@ -415,10 +445,10 @@ Result generate(Engine * e, const std::vector<Message> & messages, int max_token
         // What's the same as last time stays (read ahead, or the conversation so far); the rest is read. At least
         // the last token is read again, for the model to answer from.
         const size_t same = keep_shared(e, tokens, tokens.size() - 1);
-        const Result read = read_in(e, tokens, same, BATCH, on_progress);
+        const Result read = read_in(e, tokens, same, e->batch, on_progress);
         if (read != DONE) return read;
 
-        common_params_sampling sp = sampling_of(temperature);
+        common_params_sampling sp = sampling_of(e, temperature);
         sampler = common_sampler_init(e->model, sp);
         if (!sampler) {
             e->error = "sampler";
@@ -491,11 +521,11 @@ Result chat(Engine * e, const std::string & messages_json, const std::string & t
         }
         if ((int) tokens.size() + LEAST_ANSWER > e->n_ctx) return TOO_LONG;
         const size_t same = keep_shared(e, tokens, tokens.size() - 1);
-        const Result read = read_in(e, tokens, same, BATCH, on_progress);
+        const Result read = read_in(e, tokens, same, e->batch, on_progress);
         if (read != DONE) return read;
 
         // The way the model calls a tool is held to, once it's started calling one.
-        common_params_sampling sp = sampling_of(temperature);
+        common_params_sampling sp = sampling_of(e, temperature);
         session.apply_sampling(sp);
         sampler = common_sampler_init(e->model, sp);
         if (!sampler) {
@@ -744,7 +774,7 @@ Result see(Engine * e, const std::vector<Message> & messages, const unsigned cha
         e->kept.clear();
         if (on_progress) on_progress(0.f);
         llama_pos n_past = 0;
-        if (mtmd_helper_eval_chunks(e->vision, e->ctx, chunks, 0, 0, BATCH, true, &n_past) != 0) {
+        if (mtmd_helper_eval_chunks(e->vision, e->ctx, chunks, 0, 0, e->batch, true, &n_past) != 0) {
             llama_memory_clear(mem, true);
             done_with();
             if (e->stop.load()) return CANCELLED;
@@ -760,7 +790,7 @@ Result see(Engine * e, const std::vector<Message> & messages, const unsigned cha
         // Stand-ins for what the picture and the words took, so the room left is known (none is ever shared).
         e->kept.assign((size_t) n_past, -1);
 
-        common_params_sampling sp = sampling_of(temperature);
+        common_params_sampling sp = sampling_of(e, temperature);
         sampler = common_sampler_init(e->model, sp);
         if (!sampler) {
             llama_memory_clear(mem, true);

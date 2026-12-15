@@ -390,8 +390,10 @@ class AiHub(
         // Run wherever it's woken: it stops the model the moment what asked is cancelled, and it's let go of the moment
         // the work's done, with no waiting for a free thread (when the background ones are busy, the answer would
         // seem to go on after its last word).
+        e.begin()
         val stopper = launch(Dispatchers.Unconfined) {
-            try { awaitCancellation() } finally { if (!done.get()) e.stop() }
+            // All of it: an answer that uses tools is several, and a stop while a tool's at work stops the rest too.
+            try { awaitCancellation() } finally { if (!done.get()) e.cancel() }
         }
         try { work(e) } finally {
             done.set(true)

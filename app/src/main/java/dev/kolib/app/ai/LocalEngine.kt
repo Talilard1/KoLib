@@ -189,6 +189,8 @@ class LocalEngine private constructor(
     ): Pair<AiEnd, org.json.JSONObject?> {
         val h = handle
         if (h == 0L) return AiEnd.FAILED to null
+        // Stopped while a tool was being used, between the steps of one answer: the answer stops there.
+        if (cancelled) return AiEnd.CANCELLED to null
         lastError = null
         val started = System.nanoTime()
         var readIn = 0L
@@ -238,6 +240,19 @@ class LocalEngine private constructor(
     override fun stop() {
         val h = handle
         if (h != 0L) LlamaNative.stop(h)
+    }
+
+    /** What's asked was stopped: no more of its steps are answered until [begin]. */
+    @Volatile
+    private var cancelled = false
+
+    override fun cancel() {
+        cancelled = true
+        stop()
+    }
+
+    override fun begin() {
+        cancelled = false
     }
 
     @Synchronized

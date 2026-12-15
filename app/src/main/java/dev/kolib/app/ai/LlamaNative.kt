@@ -56,6 +56,8 @@ internal object LlamaNative {
     external fun loadError(): ByteArray
     external fun unload(handle: Long)
     external fun stop(handle: Long)
+    /** How the next token is picked from now on, beside each answer's temperature (see [Sampling]). */
+    external fun setSampling(handle: Long, topK: Int, topP: Float, minP: Float, penaltyRepeat: Float, penaltyPresent: Float)
     external fun countTokens(handle: Long, text: ByteArray): Int
     external fun describe(handle: Long): ByteArray
     external fun error(handle: Long): ByteArray

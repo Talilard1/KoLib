@@ -11,21 +11,33 @@ object LogPrivacy {
     /** The names known to hide, by where they come from ("library", "kobo"). */
     private val known = HashMap<String, Collection<String>>()
 
-    /**
-     * The names to hide, by the word each starts with (or its first character, when that isn't part of a word), the
-     * longest first: a message is looked through a word at a time, so a big library doesn't slow the log.
-     */
-    @Volatile private var byFirstWord: Map<String, List<String>> = emptyMap()
+    /** The names to hide as they stand at one moment, made once each time they change. */
+    internal class Names(
+        /**
+         * The names to hide, by the word each starts with (or its first character, when that isn't part of a word), the
+         * longest first: a message is looked through a word at a time, so a big library doesn't slow the log.
+         */
+        val byFirstWord: Map<String, List<String>>,
+        /**
+         * Names in Chinese, Japanese or Korean script, by their first character, the longest first. Those scripts don't
+         * put spaces between words, so these are looked for anywhere, not only where a word starts.
+         */
+        val byFirstChar: Map<Char, List<String>>,
+    )
+
+    @Volatile private var names = Names(emptyMap(), emptyMap())
 
     /**
-     * Names in Chinese, Japanese or Korean script, by their first character, the longest first. Those scripts don't
-     * put spaces between words, so these are looked for anywhere, not only where a word starts.
+     * The names to hide now. The log cleans a message after it's written, away from the caller: it's cleaned with the
+     * names known when it was written.
      */
-    @Volatile private var byFirstChar: Map<Char, List<String>> = emptyMap()
+    internal fun current(): Names = names
 
     /** The names from [source] to hide from now on, in place of those it gave before. */
     @Synchronized
     fun know(source: String, names: Collection<String>) {
+        // The same names again (the library tells them each time anything in it changes): nothing to make anew.
+        if (known[source] == names) return
         known[source] = names
         // Short names (under four letters) aren't hidden on their own: they'd hide ordinary words too. Nor are the
         // app's own words, should a book be called by one ("KoLib" is the sample comic's author): the log is full of them.
@@ -34,13 +46,15 @@ object LogPrivacy {
             .filter { (it.length >= 4 || (it.length >= 2 && isCjk(it[0]))) && it.lowercase() !in APP_WORDS }.distinct()
             .sortedByDescending { it.length }.take(MAX_NAMES).toList()
         val (cjk, words) = all.partition { isCjk(it[0]) }
-        byFirstWord = words.groupBy { tokenAt(it, 0) }
-        byFirstChar = cjk.groupBy { it[0] }
+        this.names = Names(words.groupBy { tokenAt(it, 0) }, cjk.groupBy { it[0] })
     }
 
     /** [message] with the names of books in it hidden. */
-    fun clean(message: String): String = try {
-        var m = hideKnown(message)
+    fun clean(message: String): String = clean(message, names)
+
+    /** [message] with the names of books in it hidden: those in [using], and the rest as [clean] says. */
+    internal fun clean(message: String, using: Names): String = try {
+        var m = hideKnown(message, using)
         m = IN_PATH.replace(m) { r -> "/" + code(r.groupValues[1]) + r.groupValues[2] }
         m = FILE.replace(m) { r -> code(r.groupValues[1]) + r.groupValues[2] }
         m = CURLY.replace(m) { r -> if (keep(r.groupValues[1])) r.value else "“" + code(r.groupValues[1]) + "”" }
@@ -52,9 +66,9 @@ object LogPrivacy {
     }
 
     /** The known names in [message], each a whole word or words (not part of a longer word), hidden. */
-    private fun hideKnown(message: String): String {
-        val index = byFirstWord
-        val chars = byFirstChar
+    private fun hideKnown(message: String, using: Names): String {
+        val index = using.byFirstWord
+        val chars = using.byFirstChar
         if (index.isEmpty() && chars.isEmpty()) return message
         var out: StringBuilder? = null
         var i = 0

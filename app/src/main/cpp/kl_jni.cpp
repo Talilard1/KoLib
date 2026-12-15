@@ -120,6 +120,11 @@ JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_stop(JNIEnv *, jobject,
     if (handle) engine(handle)->stop.store(true);
 }
 
+JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_setSampling(JNIEnv *, jobject, jlong handle, jint top_k, jfloat top_p,
+                                                                     jfloat min_p, jfloat penalty_repeat, jfloat penalty_present) {
+    if (handle) kl::set_sampling(engine(handle), top_k, top_p, min_p, penalty_repeat, penalty_present);
+}
+
 JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_setGentle(JNIEnv *, jobject, jlong handle, jint rest_ms) {
     if (handle) engine(handle)->gentle.store(rest_ms);
 }

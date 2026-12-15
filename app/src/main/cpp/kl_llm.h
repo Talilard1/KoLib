@@ -44,6 +44,13 @@ struct Engine {
     int n_threads = 1;
     int n_threads_batch = 1;
     bool on_accelerator = false;      // every layer is on a graphics chip
+    int batch = 256;                  // how many tokens are read at a step, as the context was made for
+    // How the next token is picked, beside the temperature each call gives: what suits the model (see set_sampling).
+    int top_k = 40;
+    float top_p = 0.9f;
+    float min_p = 0.05f;
+    float penalty_repeat = 1.05f;
+    float penalty_present = 0.0f;
     std::string error;
     std::string reply;                // the last reply of [chat], whole (as its JSON)
 };
@@ -65,6 +72,9 @@ int64_t copied_size(const std::string & path);
 Engine * load(const std::string & path, int n_ctx, int n_threads, int n_threads_batch, bool copy_weights, int accelerator,
               std::string & error);
 void unload(Engine * e);
+
+// How the next token is picked from now on, beside the temperature each call gives.
+void set_sampling(Engine * e, int top_k, float top_p, float min_p, float penalty_repeat, float penalty_present);
 
 // How many tokens [text] is for this model.
 int count_tokens(Engine * e, const std::string & text);

@@ -248,7 +248,7 @@ object BookSorting {
     fun authorKey(author: String?): String {
         if (author.isNullOrBlank()) return "￿"
         val first = author.split(authorSplit).firstOrNull { it.isNotBlank() } ?: author
-        val last = first.trim().split(Regex("\\s+")).last()
+        val last = first.trim().split(spaces).last()
         return (last + " " + first).lowercase()
     }
 
@@ -265,17 +265,20 @@ object BookSorting {
         ReadStatus.READING -> b.percentRead.coerceIn(1, 99)
     }
 
-    private fun primary(order: KoboSort, extras: KoboExtras): Comparator<KoboBook> = when (order) {
-        KoboSort.TITLE -> byTitle
-        KoboSort.AUTHOR -> compareBy { authorKey(it.author) }
-        KoboSort.SERIES -> compareBy { it.series?.lowercase() ?: "" }
-        KoboSort.PUBLISHED -> compareBy { it.published?.take(10) ?: "" }
-        KoboSort.ADDED -> compareBy { it.addedMillis ?: 0L }
-        KoboSort.SIZE -> compareBy { it.fileSize ?: 0L }
-        KoboSort.PAGES -> compareBy { extras.pages(it) ?: 0 }
-        KoboSort.RATING -> compareBy { extras.stars(it) }
-        KoboSort.LAST_READ -> compareBy { it.lastReadMillis ?: 0L }
-        KoboSort.PROGRESS -> compareBy { progress(it) }
+    private fun primary(order: KoboSort, extras: KoboExtras): Comparator<KoboBook> = compareBy { primaryKey(order, it, extras) }
+
+    /** The value [primary] compares [b] by. */
+    private fun primaryKey(order: KoboSort, b: KoboBook, extras: KoboExtras): Comparable<*> = when (order) {
+        KoboSort.TITLE -> titleKey(b.title)
+        KoboSort.AUTHOR -> authorKey(b.author)
+        KoboSort.SERIES -> b.series?.lowercase() ?: ""
+        KoboSort.PUBLISHED -> b.published?.take(10) ?: ""
+        KoboSort.ADDED -> b.addedMillis ?: 0L
+        KoboSort.SIZE -> b.fileSize ?: 0L
+        KoboSort.PAGES -> extras.pages(b) ?: 0
+        KoboSort.RATING -> extras.stars(b)
+        KoboSort.LAST_READ -> b.lastReadMillis ?: 0L
+        KoboSort.PROGRESS -> progress(b)
     }
 
     /** Ties are broken the same way whichever direction: series in order, then A to Z. */
@@ -305,6 +308,45 @@ object BookSorting {
         return compareBy<KoboBook> { missing(order, it, extras) }
             .then(if (descending) main.reversed() else main)
             .then(ties(order))
+    }
+
+    /** A book with what [comparator] compares it by, worked out once. */
+    private class Keyed(
+        val book: KoboBook,
+        val missing: Boolean,
+        val main: Comparable<Any>,
+        /** For ties: the series and number in it (by author or series), then the title, or the id when sorting by title. */
+        val tieSeries: String,
+        val tieNumber: Double,
+        val tieLast: String,
+    )
+
+    /**
+     * [books] in [comparator]'s order. Each book's values are worked out once rather than at every comparison (an
+     * author's is a split and a regex, and sorting thousands of books compares them tens of thousands of times).
+     */
+    @Suppress("UNCHECKED_CAST")
+    fun sorted(books: List<KoboBook>, order: KoboSort, descending: Boolean = order.startsDescending, extras: KoboExtras = KoboExtras()): List<KoboBook> {
+        val bySeries = order == KoboSort.AUTHOR || order == KoboSort.SERIES
+        val keyed = books.map { b ->
+            Keyed(
+                book = b,
+                missing = missing(order, b, extras),
+                main = primaryKey(order, b, extras) as Comparable<Any>,
+                tieSeries = if (bySeries) (b.series?.lowercase() ?: "\uFFFF") else "",
+                tieNumber = if (bySeries) seriesNumber(b) else 0.0,
+                tieLast = if (order == KoboSort.TITLE) b.contentId else titleKey(b.title),
+            )
+        }
+        // (A stable sort, as sortedWith is: books that compare the same stay in the order they came in.)
+        return keyed.sortedWith { a, b ->
+            var c = a.missing.compareTo(b.missing)
+            if (c == 0) c = if (descending) b.main.compareTo(a.main) else a.main.compareTo(b.main)
+            if (c == 0) c = a.tieSeries.compareTo(b.tieSeries)
+            if (c == 0) c = a.tieNumber.compareTo(b.tieNumber)
+            if (c == 0) c = a.tieLast.compareTo(b.tieLast)
+            c
+        }.map { it.book }
     }
 
     fun filter(
@@ -350,7 +392,7 @@ object BookSorting {
                 node == null || node.matches(extras.facts(b, collectionsByBook[b.contentId].orEmpty())) ||
                     (query.isNotBlank() && !query.contains(':') && b.relativePath?.contains(query.trim(), ignoreCase = true) == true)
             }
-            .sortedWith(comparator(sort, descending, extras))
             .toList()
+            .let { sorted(it, sort, descending, extras) }
     }
 }

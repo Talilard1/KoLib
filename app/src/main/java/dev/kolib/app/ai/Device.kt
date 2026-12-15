@@ -35,9 +35,23 @@ object Device {
      */
     fun threads(speeds: List<Long> = coreSpeeds(), cores: Int = Runtime.getRuntime().availableProcessors()): Int {
         if (speeds.isEmpty()) return (cores - 2).coerceIn(2, 4)
-        val top = speeds.max()
-        return speeds.count { it >= top * 0.8 }.coerceIn(2, 4)
+        return fastCores(speeds).coerceIn(2, 4)
     }
+
+    /**
+     * How many of the cores are fast ones: the top core's, and every one near it. A core well below the top one
+     * and under [LITTLE_BELOW] is one of the small, slow ones. The second part matters on processors whose
+     * performance cores run well below their two prime ones (Snapdragon 8 Elite: 4.47 and 3.53 GHz), which are
+     * fast cores all the same.
+     */
+    fun fastCores(speeds: List<Long>): Int {
+        if (speeds.isEmpty()) return 0
+        val top = speeds.max()
+        return speeds.count { it >= top * 0.8 || it >= LITTLE_BELOW }
+    }
+
+    /** In kHz: a core this fast or faster is never one of the small ones, whatever the top core's speed. */
+    const val LITTLE_BELOW = 2_600_000L
 
     /**
      * How many threads read a question in: every fast core but one (left for the screen), up to eight. Reading is
@@ -46,8 +60,7 @@ object Device {
      */
     fun readingThreads(speeds: List<Long> = coreSpeeds(), cores: Int = Runtime.getRuntime().availableProcessors()): Int {
         if (speeds.isEmpty()) return (cores - 2).coerceIn(2, 4)
-        val top = speeds.max()
-        return minOf(speeds.count { it >= top * 0.8 }, cores - 1).coerceIn(2, 8)
+        return minOf(fastCores(speeds), cores - 1).coerceIn(2, 8)
     }
 
     /**

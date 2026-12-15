@@ -213,18 +213,22 @@ object LibrarySorting {
     private val byTitle = compareBy<LibraryBook> { BookSorting.titleKey(it.meta.title) }
 
     /** What each order sorts by, in its "ascending" direction. */
-    private fun primary(sort: LibrarySort, reading: (LibraryBook) -> KoboBook?, here: (LibraryBook) -> ReadHere?): Comparator<LibraryBook> = when (sort) {
-        LibrarySort.LAST_READ -> compareBy { reading(it)?.lastReadMillis ?: 0L }
-        LibrarySort.READ_HERE -> compareBy { here(it)?.at ?: 0L }
-        LibrarySort.TITLE -> byTitle
-        LibrarySort.AUTHOR -> compareBy { it.meta.authorSort.ifEmpty { "\uFFFF" }.lowercase() }
-        LibrarySort.SERIES -> compareBy { it.meta.series?.lowercase() ?: "" }
-        LibrarySort.PUBLISHED -> compareBy { it.meta.published ?: "" }
-        LibrarySort.ADDED -> compareBy { it.addedAt }
-        LibrarySort.EDITED -> compareBy { it.modifiedAt }
-        LibrarySort.SIZE -> compareBy { it.fileSize }
-        LibrarySort.PAGES -> compareBy { it.pages ?: 0 }
-        LibrarySort.RATING -> compareBy { it.meta.rating ?: 0 }
+    private fun primary(sort: LibrarySort, reading: (LibraryBook) -> KoboBook?, here: (LibraryBook) -> ReadHere?): Comparator<LibraryBook> =
+        compareBy { primaryKey(sort, it, reading, here) }
+
+    /** The value [primary] compares [b] by. */
+    private fun primaryKey(sort: LibrarySort, b: LibraryBook, reading: (LibraryBook) -> KoboBook?, here: (LibraryBook) -> ReadHere?): Comparable<*> = when (sort) {
+        LibrarySort.LAST_READ -> reading(b)?.lastReadMillis ?: 0L
+        LibrarySort.READ_HERE -> here(b)?.at ?: 0L
+        LibrarySort.TITLE -> BookSorting.titleKey(b.meta.title)
+        LibrarySort.AUTHOR -> b.meta.authorSort.ifEmpty { "\uFFFF" }.lowercase()
+        LibrarySort.SERIES -> b.meta.series?.lowercase() ?: ""
+        LibrarySort.PUBLISHED -> b.meta.published ?: ""
+        LibrarySort.ADDED -> b.addedAt
+        LibrarySort.EDITED -> b.modifiedAt
+        LibrarySort.SIZE -> b.fileSize
+        LibrarySort.PAGES -> b.pages ?: 0
+        LibrarySort.RATING -> b.meta.rating ?: 0
     }
 
     /** How ties are broken, the same way whichever direction: series in order, then A to Z. */
@@ -260,6 +264,52 @@ object LibrarySorting {
             .then(ties(sort))
     }
 
+    /** A book with what [comparator] compares it by, worked out once. */
+    private class Keyed(
+        val book: LibraryBook,
+        val missing: Boolean,
+        val main: Comparable<Any>,
+        /** For ties: the series and number in it (by author or series), then the title, or the id when sorting by title. */
+        val tieSeries: String,
+        val tieNumber: Double,
+        val tieLast: String,
+    )
+
+    /**
+     * [books] in [comparator]'s order. Each book's values are worked out once rather than at every comparison (a title's
+     * is a regex replacement, and sorting thousands of books compares them tens of thousands of times).
+     */
+    @Suppress("UNCHECKED_CAST")
+    fun sorted(
+        books: List<LibraryBook>,
+        sort: LibrarySort,
+        descending: Boolean,
+        reading: (LibraryBook) -> KoboBook? = { null },
+        here: (LibraryBook) -> ReadHere? = { null },
+    ): List<LibraryBook> {
+        val bySeries = sort == LibrarySort.AUTHOR || sort == LibrarySort.SERIES
+        val keyed = books.map { b ->
+            val main = primaryKey(sort, b, reading, here) as Comparable<Any>
+            Keyed(
+                book = b,
+                missing = missing(sort, b, reading, here),
+                main = main,
+                tieSeries = if (bySeries) (b.meta.series?.lowercase() ?: "\uFFFF") else "",
+                tieNumber = if (bySeries) seriesNumber(b) else 0.0,
+                tieLast = if (sort == LibrarySort.TITLE) b.id else BookSorting.titleKey(b.meta.title),
+            )
+        }
+        // (A stable sort, as sortedWith is: books that compare the same stay in the order they came in.)
+        return keyed.sortedWith { a, b ->
+            var c = a.missing.compareTo(b.missing)
+            if (c == 0) c = if (descending) b.main.compareTo(a.main) else a.main.compareTo(b.main)
+            if (c == 0) c = a.tieSeries.compareTo(b.tieSeries)
+            if (c == 0) c = a.tieNumber.compareTo(b.tieNumber)
+            if (c == 0) c = a.tieLast.compareTo(b.tieLast)
+            c
+        }.map { it.book }
+    }
+
     fun filter(
         books: List<LibraryBook>,
         query: String,
@@ -290,8 +340,8 @@ object LibrarySorting {
                 if (tagsMatchAll) has.containsAll(wantedTags) else has.any { it in wantedTags }
             }
             .filter { b -> node == null || node.matches(b, reading) }
-            .sortedWith(comparator(sort, descending, reading, here))
             .toList()
+            .let { sorted(it, sort, descending, reading, here) }
     }
 }
 

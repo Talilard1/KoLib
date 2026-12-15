@@ -4,6 +4,7 @@ import dev.kolib.app.kobo.KoboBook
 import dev.kolib.app.kobo.ReadStatus
 import dev.kolib.app.library.LibraryBook
 import java.text.Normalizer
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The library's search language, a friendlier cousin of Calibre's:
@@ -100,6 +101,12 @@ object LibraryQuery {
 
     data class Term(val field: Field?, val value: String, val exact: Boolean) : Node {
         private val wanted = fold(value)
+        // Read once for the term, not again for every book it's tried on.
+        private val number = if (field == Field.RATING || field == Field.PAGES || field == Field.YEAR) numberTerm.matchEntire(value.trim()) else null
+        private val op = number?.groupValues?.get(1)?.ifEmpty { "=" }
+        private val numberText = number?.groupValues?.get(2)
+        private val numberValue = numberText?.toDoubleOrNull()
+        private val isbnWanted = if (field == Field.ISBN) value.filter { it.isDigit() || it == 'X' || it == 'x' } else ""
 
         override fun matches(f: SearchFacts): Boolean {
             if (field != null) numeric(f)?.let { return it }
@@ -114,7 +121,7 @@ object LibraryQuery {
                 Field.COLLECTION -> any(f.collections)
                 Field.PUBLISHER -> hit(f.publisher)
                 Field.LANGUAGE -> hit(f.language) || f.language?.let { hit(dev.kolib.app.ui.languageName(it)) } == true
-                Field.ISBN -> f.isbn?.contains(value.filter { it.isDigit() || it == 'X' || it == 'x' }, ignoreCase = true) == true
+                Field.ISBN -> f.isbn?.contains(isbnWanted, ignoreCase = true) == true
                 Field.KOBO -> when (wanted) {
                     "yes", "on", "true" -> f.onKobo
                     "no", "off", "false" -> !f.onKobo
@@ -143,11 +150,9 @@ object LibraryQuery {
         /** Number comparisons for rating, pages and year; null if this term isn't one. */
         private fun numeric(f: SearchFacts): Boolean? {
             if (field != Field.RATING && field != Field.PAGES && field != Field.YEAR) return null
-            val m = Regex("""^(>=|<=|>|<|=)?\s*(\d+(?:\.\d+)?)$""").matchEntire(value.trim())
             if (field == Field.RATING && (wanted == "none" || wanted == "no")) return f.stars == 0.0
-            m ?: return false
-            val op = m.groupValues[1].ifEmpty { "=" }
-            val n = m.groupValues[2].toDouble()
+            numberText ?: return false
+            val n = numberValue ?: numberText.toDouble()
             val actual: Double = when (field) {
                 Field.RATING -> f.stars
                 Field.PAGES -> f.pages?.toDouble() ?: return false
@@ -175,9 +180,36 @@ object LibraryQuery {
         override fun matches(f: SearchFacts) = !a.matches(f)
     }
 
+    /** A number to compare with, after the comparison: ">=4", "< 1900", "300". */
+    private val numberTerm = Regex("""^(>=|<=|>|<|=)?\s*(\d+(?:\.\d+)?)$""")
+    private val accents = Regex("\\p{Mn}+")
+
+    /**
+     * Words already folded, as a search goes through the same titles and names again with each letter typed. Only words
+     * with letters beyond plain ASCII are kept: the rest fold quicker than they're looked up.
+     */
+    private val folded = ConcurrentHashMap<String, String>()
+    private const val FOLDED_KEPT = 8192
+
     /** Lower case, without accents, so "Bronte" finds "Brontë". */
-    fun fold(s: String): String =
-        Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+    fun fold(s: String): String {
+        // Plain ASCII has no accents to take off and nothing that lower case changes but A to Z.
+        var upper = false
+        var plain = true
+        for (c in s) {
+            if (c >= '\u0080') {
+                plain = false
+                break
+            }
+            if (c in 'A'..'Z') upper = true
+        }
+        if (plain) return if (upper) s.lowercase() else s
+        folded[s]?.let { return it }
+        val out = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(accents, "")
+        if (folded.size >= FOLDED_KEPT) folded.clear()
+        folded[s] = out
+        return out
+    }
 
     // ---- parsing --------------------------------------------------------------------------
 

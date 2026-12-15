@@ -46,6 +46,38 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
     private val _books = MutableStateFlow<List<LibraryBook>>(emptyList())
     val books: StateFlow<List<LibraryBook>> = _books.asStateFlow()
 
+    /**
+     * The books by id and by where they are on the Kobo, so [book] and [byKoboPath] look a book up rather than go
+     * through them all. Made when it's first needed after a change, and only used while it's of the list [books] has.
+     */
+    @Volatile
+    private var index: Index? = null
+
+    private class Index(val list: List<LibraryBook>) {
+        val byId = HashMap<String, LibraryBook>(list.size * 2)
+        /** The first book at each place on the Kobo, by [pathKey]. */
+        val byKoboPath = HashMap<String, LibraryBook>()
+
+        init {
+            for (b in list) {
+                byId.putIfAbsent(b.id, b)
+                b.koboPath?.let { byKoboPath.putIfAbsent(pathKey(it), b) }
+            }
+        }
+
+        /** The books with each title, as [findDuplicate] compares them; made the first time it's needed. */
+        val byTitle: Map<String, List<LibraryBook>> by lazy { list.groupBy { titleKey(it.meta.title) } }
+    }
+
+    /** Changes the list of books. */
+    private inline fun changeBooks(change: (List<LibraryBook>) -> List<LibraryBook>) {
+        _books.update(change)
+    }
+
+    /** The [index] of [list], made now if it's out of date. */
+    private fun indexOf(list: List<LibraryBook>): Index =
+        index?.takeIf { it.list === list } ?: Index(list).also { index = it }
+
     private val _koboCollections = MutableStateFlow<List<String>>(emptyList())
     /** Collection names last seen on the Kobo, so they can be offered even when it isn't plugged in. */
     val koboCollections: StateFlow<List<String>> = _koboCollections.asStateFlow()
@@ -76,8 +108,16 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
 
     /** The file a book was added as, when that wasn't an EPUB (a PDF, a MOBI...): kept with it, as it was. */
     fun sourceFile(id: String): File? = bookDir(id).listFiles()?.firstOrNull { it.name.startsWith("$SOURCE.") }
-    fun book(id: String): LibraryBook? = _books.value.firstOrNull { it.id == id }
-    fun byKoboPath(path: String): LibraryBook? = _books.value.firstOrNull { it.koboPath.equals(path, ignoreCase = true) }
+    fun book(id: String): LibraryBook? = indexOf(_books.value).byId[id]
+
+    fun byKoboPath(path: String): LibraryBook? = onKoboAt(_books.value, path)
+
+    /** The first book of [list] at [path] on the Kobo, whatever its capitals. */
+    private fun onKoboAt(list: List<LibraryBook>, path: String): LibraryBook? {
+        val first = indexOf(list).byKoboPath[pathKey(path)] ?: return null
+        // (Two paths that aren't the same, capitals aside, could in theory share a key: then the list is gone through.)
+        return if (first.koboPath.equals(path, ignoreCase = true)) first else list.firstOrNull { it.koboPath.equals(path, ignoreCase = true) }
+    }
 
     /** Every collection name the app knows: from the Kobo and from books in the library. */
     fun allCollections(): List<String> =
@@ -218,7 +258,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
                     sourceFormat = origin?.second,
                 )
                 db.upsert(book)
-                _books.update { it + book }
+                changeBooks { it + book }
                 AppLog.i("Library", "Added '${meta.title}'${if (stripped) " (converted from kepub)" else ""}${if (!hasCover) " (no cover)" else ""}.")
                 ImportOutcome.Added(name, book)
             }
@@ -330,13 +370,13 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
     /** Saves [b] as it now is. */
     private suspend fun updateBook(b: LibraryBook): LibraryBook = withContext(Dispatchers.IO) {
         db.upsert(b)
-        _books.update { list -> list.map { if (it.id == b.id) b else it } }
+        changeBooks { list -> list.map { if (it.id == b.id) b else it } }
         b
     }
 
     /** "Title (copy)", or "Title (copy 2)" and so on when the library has that already. */
     internal fun copyTitle(title: String): String {
-        val base = title.replace(Regex("""\s*\(copy(?: \d+)?\)\s*$"""), "").ifBlank { title }
+        val base = title.replace(copyEnding, "").ifBlank { title }
         val taken = _books.value.map { Names.normalizeSpace(it.meta.title).lowercase() }.toSet()
         var n = 1
         while (true) {
@@ -445,7 +485,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
             collections = session.snapshot.collectionsByBook[book.contentId].orEmpty(),
             fallback = KoboFallback(
                 title = book.title,
-                authors = book.author?.split(Regex("\\s*(?:,|&)\\s*"))?.filter { it.isNotBlank() }.orEmpty(),
+                authors = book.author?.split(koboAuthorSplit)?.filter { it.isNotBlank() }.orEmpty(),
                 series = book.series,
                 seriesIndex = book.seriesNumber?.toDoubleOrNull(),
             ),
@@ -547,7 +587,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
                 koboAt = if (theirKobo) incoming.koboAt else here!!.koboAt,
             )
             db.upsert(book)
-            _books.update { list -> if (here != null) list.map { if (it.id == book.id) book else it } else list + book }
+            changeBooks { list -> if (here != null) list.map { if (it.id == book.id) book else it } else list + book }
             AppLog.i("Library", "${if (here != null) "Updated" else "Added"} '${book.title}' from another device.")
             book to (here == null)
         }
@@ -593,7 +633,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
             }
             if (updated == here) return@withLock false
             db.upsert(updated)
-            _books.update { list -> list.map { if (it.id == here.id) updated else it } }
+            changeBooks { list -> list.map { if (it.id == here.id) updated else it } }
             if (changed) AppLog.i("Library", "Took the details of '${updated.title}' from another device.")
             changed
         }
@@ -601,14 +641,13 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
 
     private fun findDuplicate(meta: BookMetadata, koboPath: String?): LibraryBook? {
         val books = _books.value
-        if (koboPath != null) books.firstOrNull { it.koboPath.equals(koboPath, true) }?.let { return it }
-        val title = Names.normalizeSpace(meta.title).lowercase()
+        if (koboPath != null) onKoboAt(books, koboPath)?.let { return it }
+        val title = titleKey(meta.title)
         val author = meta.authors.firstOrNull()?.lowercase()
-        return books.firstOrNull { b ->
-            val sameTitle = Names.normalizeSpace(b.meta.title).lowercase() == title
+        // It's one of the books with the same title, if any.
+        return indexOf(books).byTitle[title].orEmpty().firstOrNull { b ->
             val sameId = meta.identifier != null && meta.identifier.length >= 8 && b.meta.identifier == meta.identifier
-            (sameId && sameTitle) ||
-                (sameTitle && b.meta.authors.firstOrNull()?.lowercase() == author && b.meta.seriesIndex == meta.seriesIndex && b.meta.series.equals(meta.series, true))
+            sameId || (b.meta.authors.firstOrNull()?.lowercase() == author && b.meta.seriesIndex == meta.seriesIndex && b.meta.series.equals(meta.series, true))
         }
     }
 
@@ -626,7 +665,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
                 if (cleanCollections == book.collections) return@withContext book
                 val updated = book.copy(collections = cleanCollections, editedAt = System.currentTimeMillis())
                 db.upsert(updated)
-                _books.update { list -> list.map { if (it.id == id) updated else it } }
+                changeBooks { list -> list.map { if (it.id == id) updated else it } }
                 AppLog.i("Library", "Saved the collections of '${updated.title}'.")
                 return@withContext updated
             }
@@ -642,7 +681,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
                 editedAt = if (unchanged) System.currentTimeMillis() else book.editedAt,
             )
             db.upsert(updated)
-            _books.update { list -> list.map { if (it.id == id) updated else it } }
+            changeBooks { list -> list.map { if (it.id == id) updated else it } }
             AppLog.i("Library", "Saved details of '${updated.title}'.")
             updated
         }
@@ -677,7 +716,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
             if (book.coverAsIs == asIs) return@withLock book
             val updated = book.copy(coverAsIs = asIs, modifiedAt = if (edit) System.currentTimeMillis() else book.modifiedAt)
             db.upsert(updated)
-            _books.update { list -> list.map { if (it.id == id) updated else it } }
+            changeBooks { list -> list.map { if (it.id == id) updated else it } }
             AppLog.i("Library", if (asIs) "The cover of '${book.title}' will be sent unchanged." else "The cover of '${book.title}' will be fitted to the Kobo's screen.")
             updated
         }
@@ -733,7 +772,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
                 coverAsIs = asIs,
             )
             db.upsert(updated)
-            _books.update { list -> list.map { if (it.id == id) updated else it } }
+            changeBooks { list -> list.map { if (it.id == id) updated else it } }
             AppLog.i("Library", "$what '${updated.title}'.")
             updated
         }
@@ -771,7 +810,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
             )
         )
         db.upsert(updated)
-        _books.update { list -> list.map { if (it.id == id) updated else it } }
+        changeBooks { list -> list.map { if (it.id == id) updated else it } }
         AppLog.i("Library", "$what '${updated.title}'.")
         return updated
     }
@@ -907,7 +946,8 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
         lock.withLock {
             db.delete(ids)
             ids.forEach { bookDir(it).deleteRecursively() }
-            _books.update { list -> list.filter { it.id !in ids } }
+            val gone = ids.toHashSet()
+            changeBooks { list -> list.filter { it.id !in gone } }
             AppLog.i("Library", "Removed ${ids.size} book(s) from the library.")
         }
     }
@@ -929,7 +969,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
                 koboAt = now,
             )
             db.upsert(updated)
-            _books.update { list -> list.map { if (it.id == id) updated else it } }
+            changeBooks { list -> list.map { if (it.id == id) updated else it } }
         }
     }
 
@@ -941,10 +981,12 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
         if (ids.isEmpty()) return@withContext
         lock.withLock {
             val now = System.currentTimeMillis()
-            val changed = _books.value.filter { it.id in ids && it.koboCollections != null }.map { it.copy(koboCollections = null, koboAt = now) }
-            changed.forEach { db.upsert(it) }
+            val wanted = ids.toHashSet()
+            val changed = _books.value.filter { it.id in wanted && it.koboCollections != null }.map { it.copy(koboCollections = null, koboAt = now) }
+            // (One transaction for them all: written one at a time, each takes a moment of its own.)
+            db.inTransaction { changed.forEach { db.upsert(it) } }
             val byId = changed.associateBy { it.id }
-            _books.update { list -> list.map { byId[it.id] ?: it } }
+            changeBooks { list -> list.map { byId[it.id] ?: it } }
         }
     }
 
@@ -958,9 +1000,9 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
             val now = System.currentTimeMillis()
             // What was agreed of their collections was under the other spelling, which the Kobo didn't know: compared afresh.
             val changed = _books.value.mapNotNull { b -> paths[b.id]?.takeIf { it != b.koboPath }?.let { b.copy(koboPath = it, koboCollections = null, koboAt = now) } }
-            changed.forEach { db.upsert(it) }
+            db.inTransaction { changed.forEach { db.upsert(it) } }
             val byId = changed.associateBy { it.id }
-            _books.update { list -> list.map { byId[it.id] ?: it } }
+            changeBooks { list -> list.map { byId[it.id] ?: it } }
         }
     }
 
@@ -971,9 +1013,9 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
         lock.withLock {
             val now = System.currentTimeMillis()
             val changed = _books.value.filter { it.koboPath?.lowercase() in lower }.map { it.copy(koboPath = null, sentAt = null, koboCollections = null, koboAt = now) }
-            changed.forEach { db.upsert(it) }
+            db.inTransaction { changed.forEach { db.upsert(it) } }
             val byId = changed.associateBy { it.id }
-            _books.update { list -> list.map { byId[it.id] ?: it } }
+            changeBooks { list -> list.map { byId[it.id] ?: it } }
         }
     }
 
@@ -985,22 +1027,24 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
         if (changes.isEmpty()) return@withContext
         lock.withLock {
             val byId = HashMap<String, LibraryBook>()
-            for ((id, collections, agreed) in changes) {
-                val book = byId[id] ?: book(id) ?: continue
-                // Collections changed on the Kobo are a change for the user's other devices to have, and so is what's
-                // now agreed with it.
-                val now = System.currentTimeMillis()
-                val changed = collections != null && collections != book.collections
-                val updated = book.copy(
-                    collections = collections ?: book.collections,
-                    koboCollections = agreed,
-                    editedAt = if (changed) now else book.editedAt,
-                    koboAt = if (agreed != book.koboCollections) now else book.koboAt,
-                )
-                db.upsert(updated)
-                byId[id] = updated
+            db.inTransaction {
+                for ((id, collections, agreed) in changes) {
+                    val book = byId[id] ?: book(id) ?: continue
+                    // Collections changed on the Kobo are a change for the user's other devices to have, and so is what's
+                    // now agreed with it.
+                    val now = System.currentTimeMillis()
+                    val changed = collections != null && collections != book.collections
+                    val updated = book.copy(
+                        collections = collections ?: book.collections,
+                        koboCollections = agreed,
+                        editedAt = if (changed) now else book.editedAt,
+                        koboAt = if (agreed != book.koboCollections) now else book.koboAt,
+                    )
+                    db.upsert(updated)
+                    byId[id] = updated
+                }
             }
-            _books.update { list -> list.map { byId[it.id] ?: it } }
+            changeBooks { list -> list.map { byId[it.id] ?: it } }
         }
     }
 
@@ -1013,7 +1057,7 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
                 val current = book(b.id) ?: return@withLock
                 val updated = current.copy(words = words)
                 db.upsert(updated)
-                _books.update { list -> list.map { if (it.id == b.id) updated else it } }
+                changeBooks { list -> list.map { if (it.id == b.id) updated else it } }
             }
         }
     }
@@ -1028,6 +1072,28 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
         /** The start of the name of the file a book was made from: "source.pdf". */
         private const val SOURCE = "source"
         private const val THUMB_WIDTH = 600
+        private val copyEnding = Regex("""\s*\(copy(?: \d+)?\)\s*$""")
+        private val koboAuthorSplit = Regex("\\s*(?:,|&)\\s*")
+
+        /**
+         * A path on the Kobo as String.equals(ignoreCase = true) sees it, to look it up by: each letter upper-cased and
+         * then lower-cased, as that compares them. Paths it calls the same have the same key.
+         */
+        private fun pathKey(path: String): String {
+            // Plain ASCII, as most paths are: that comes to just lower case.
+            if (path.all { it < '\u0080' }) return path.lowercase()
+            val out = StringBuilder(path.length)
+            var i = 0
+            while (i < path.length) {
+                val c = path.codePointAt(i)
+                out.appendCodePoint(Character.toLowerCase(Character.toUpperCase(c)))
+                i += Character.charCount(c)
+            }
+            return out.toString()
+        }
+
+        /** A title as books' titles are compared, to find one the library has already. */
+        private fun titleKey(title: String): String = Names.normalizeSpace(title).lowercase()
 
         fun stripExtension(name: String): String {
             val lower = name.lowercase()

@@ -71,7 +71,27 @@ object Names {
 
     fun formatIndex(d: Double): String = if (d == Math.floor(d) && !d.isInfinite()) d.toLong().toString() else d.toString()
 
-    fun normalizeSpace(s: String): String = s.trim().replace(Regex("\\s+"), " ")
+    private val whitespace = Regex("\\s+")
+
+    fun normalizeSpace(s: String): String {
+        val t = s.trim()
+        // Most names have nothing but single spaces between words, and stay as they are: no regex needed for them. (Any
+        // other character that either regex engine, Java's or Android's, may take for a space goes the long way.)
+        var plain = true
+        for (i in t.indices) {
+            val c = t[i]
+            if (c == ' ') {
+                if (i + 1 < t.length && t[i + 1] == ' ') {
+                    plain = false
+                    break
+                }
+            } else if (c <= ' ' || c in '\u007F'..'\u00A0' || Character.isWhitespace(c) || Character.isSpaceChar(c)) {
+                plain = false
+                break
+            }
+        }
+        return if (plain) t else t.replace(whitespace, " ")
+    }
 }
 
 object Isbn {

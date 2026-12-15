@@ -43,18 +43,25 @@ object AppLog {
 
     private fun stamp(time: Long): String = formatter.get()!!.format(Date(time))
 
+    /**
+     * What's been logged and not yet written: cleaned (see LogPrivacy) and written in the order it came, away from the
+     * caller, so logging never holds it up. Guarded by itself.
+     */
+    private val pending = ArrayDeque<Pending>()
+    /** The writer has been asked to write what's pending (guarded by [pending]). */
+    private var writerAsked = false
+    /** Held while what's pending is taken and written, so it's written in order whichever thread writes it. */
+    private val writing = Any()
+    private val writer = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "KoLib log").apply { isDaemon = true } }
+
+    private sealed class Pending
+    private class Line(val time: Long, val level: Level, val tag: String, val message: String, val names: LogPrivacy.Names) : Pending()
+    /** The log's file is opened (the one from last time kept, if it's grown big), from here on. */
+    private class Open(val context: Context) : Pending()
+
     fun init(context: Context) {
-        val dir = File(context.filesDir, "logs").apply { mkdirs() }
-        val file = File(dir, "app.log")
-        val old = File(dir, "app.log.1")
-        if (file.length() > MAX_FILE_BYTES) {
-            old.delete()
-            file.renameTo(old)
-        }
-        synchronized(lock) {
-            logFile = file
-            previousLogFile = old
-        }
+        // The file's looked at and opened in turn with what's written, so what came before goes where it always did.
+        add(Open(context))
         i(
             "App",
             "Session start: KoLib ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), " +
@@ -91,43 +98,123 @@ object AppLog {
     fun e(tag: String, message: String, t: Throwable? = null) = log(Level.ERROR, tag, message, t)
 
     fun log(level: Level, tag: String, message: String, t: Throwable?) {
-        // The names of people's books are kept out of it (see LogPrivacy), so it can be shared.
-        val full = LogPrivacy.clean(if (t != null) "$message\n${stackTrace(t)}" else message)
-        when (level) {
-            Level.DEBUG -> Log.d("KoLib/$tag", full)
-            Level.INFO -> Log.i("KoLib/$tag", full)
-            Level.WARN -> Log.w("KoLib/$tag", full)
-            Level.ERROR -> Log.e("KoLib/$tag", full)
-        }
-        synchronized(lock) {
-            val entry = Entry(nextId++, System.currentTimeMillis(), level, tag, full)
-            entries.addLast(entry)
-            while (entries.size > MAX_ENTRIES) entries.removeFirst()
-            try {
-                logFile?.appendText(entry.format() + "\n")
-            } catch (_: Exception) {
-                // Logging must never crash the app.
+        val text = if (t != null) "$message\n${stackTrace(t)}" else message
+        // Timed as it's logged (in the order it's written), and cleaned with the names known now.
+        addMade { Line(System.currentTimeMillis(), level, tag, text, LogPrivacy.current()) }
+    }
+
+    private fun add(item: Pending) = addMade { item }
+
+    private inline fun addMade(make: () -> Pending) {
+        synchronized(pending) {
+            pending.addLast(make())
+            if (!writerAsked) {
+                writerAsked = true
+                try {
+                    writer.execute { writePending() }
+                } catch (_: Exception) {
+                    // Never refused; if it were, the next look at the log writes it.
+                    writerAsked = false
+                }
             }
-            _changes.value = entry.id + 1
         }
     }
+
+    /** Cleans and writes everything pending, in order, on this thread; it waits for a write under way elsewhere. */
+    private fun writePending() {
+        synchronized(writing) {
+            try {
+                while (true) {
+                    val batch = synchronized(pending) {
+                        if (pending.isEmpty()) {
+                            writerAsked = false
+                            return
+                        }
+                        ArrayList(pending).also { pending.clear() }
+                    }
+                    for (item in batch) {
+                        try {
+                            write(item)
+                        } catch (_: Exception) {
+                            // Logging must never crash the app.
+                        }
+                    }
+                }
+            } catch (e: Throwable) {
+                // Out of memory, say: what's logged next is still written.
+                synchronized(pending) { writerAsked = false }
+                throw e
+            }
+        }
+    }
+
+    private fun write(item: Pending) {
+        when (item) {
+            is Open -> {
+                val dir = File(item.context.filesDir, "logs").apply { mkdirs() }
+                val file = File(dir, "app.log")
+                val old = File(dir, "app.log.1")
+                if (file.length() > MAX_FILE_BYTES) {
+                    old.delete()
+                    file.renameTo(old)
+                }
+                synchronized(lock) {
+                    logFile = file
+                    previousLogFile = old
+                }
+            }
+            is Line -> {
+                // The names of people's books are kept out of it (see LogPrivacy), so it can be shared.
+                val full = LogPrivacy.clean(item.message, item.names)
+                when (item.level) {
+                    Level.DEBUG -> Log.d("KoLib/${item.tag}", full)
+                    Level.INFO -> Log.i("KoLib/${item.tag}", full)
+                    Level.WARN -> Log.w("KoLib/${item.tag}", full)
+                    Level.ERROR -> Log.e("KoLib/${item.tag}", full)
+                }
+                synchronized(lock) {
+                    val entry = Entry(nextId++, item.time, item.level, item.tag, full)
+                    entries.addLast(entry)
+                    while (entries.size > MAX_ENTRIES) entries.removeFirst()
+                    try {
+                        logFile?.appendText(entry.format() + "\n")
+                    } catch (_: Exception) {
+                        // Logging must never crash the app.
+                    }
+                    _changes.value = entry.id + 1
+                }
+            }
+        }
+    }
+
+    /** Everything logged so far is written (here, if the writer hasn't got to it yet). */
+    fun flush() = writePending()
 
     /** Called from the uncaught-exception handler, so it must work without anything else. */
     fun crash(thread: Thread, t: Throwable) {
         log(Level.ERROR, "Crash", "Uncaught exception on thread '${thread.name}'", t)
+        // Written before the app goes.
+        flush()
     }
 
-    fun snapshot(): List<Entry> = synchronized(lock) { entries.toList() }
+    fun snapshot(): List<Entry> {
+        flush()
+        return synchronized(lock) { entries.toList() }
+    }
 
     fun clear() {
-        synchronized(lock) {
-            entries.clear()
-            try {
-                logFile?.writeText("")
-                previousLogFile?.delete()
-            } catch (_: Exception) {
+        // What was logged before is cleared with the rest.
+        synchronized(writing) {
+            flush()
+            synchronized(lock) {
+                entries.clear()
+                try {
+                    logFile?.writeText("")
+                    previousLogFile?.delete()
+                } catch (_: Exception) {
+                }
+                _changes.value = _changes.value + 1
             }
-            _changes.value = _changes.value + 1
         }
     }
 
@@ -141,6 +228,7 @@ object AppLog {
             appendLine("Exported ${stamp(System.currentTimeMillis())}")
             appendLine("────────────────────────────────────────")
         }
+        flush()
         synchronized(lock) {
             out.writeText(header)
             previousLogFile?.takeIf { it.exists() }?.let { out.appendText(it.readText()) }

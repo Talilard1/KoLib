@@ -47,6 +47,11 @@ object ComicSeries {
         """(?i)(?<![\p{L}\d])(?:chapter|chap|ch|c|issue|episode|ep|part|pt|number|no|nr|#)\.?\s*(\d+(?:\.\d+)?)(?![\p{L}\d])""",
     )
     private val bareRe = Regex("""(?<![\p{L}\d.])(\d+(?:\.\d+)?)(?![\p{L}\d])""")
+    private val spacesRe = Regex("\\s+")
+    /** What isn't a letter or a number, in a series' name. */
+    private val notWordRe = Regex("[^\\p{L}\\p{N}]+")
+    /** A name's numbers, and the words between them. */
+    private val chunkRe = Regex("""\d+|\D+""")
 
     /** Words that only number things: a name of nothing but these isn't a series' name. */
     private val numberWords = setOf(
@@ -62,7 +67,7 @@ object ComicSeries {
     }
 
     private fun parseName(fileName: String): Name {
-        val clean = fileName.trim().replace(ending, "").replace(brackets, " ").replace('_', ' ').replace(Regex("\\s+"), " ").trim()
+        val clean = fileName.trim().replace(ending, "").replace(brackets, " ").replace('_', ' ').replace(spacesRe, " ").trim()
         val volume = volumeRe.find(clean)
         val keyword = numberRe.find(clean)
         // Without a word for it, the number is the last one on its own (not the volume's).
@@ -94,7 +99,7 @@ object ComicSeries {
     }
 
     /** A series' name, compared as the same whatever its case, spacing and punctuation. */
-    fun key(name: String): String = name.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+    fun key(name: String): String = name.lowercase().replace(notWordRe, " ").trim()
 
     /** The name a comic was added as, or failing that its title. */
     fun nameOf(book: LibraryBook): String = book.originalName?.takeIf { it.isNotBlank() } ?: book.title
@@ -102,15 +107,22 @@ object ComicSeries {
     /** An issue's been read: marked finished, or read to its last page. */
     fun isRead(here: ReadHere?): Boolean = here != null && (here.finished || here.progress >= 1f)
 
+    /** An issue with what [ordered] compares it by, worked out once rather than at every comparison. */
+    private class Ordered(val book: LibraryBook, val volume: Double, val number: Double, val title: Natural)
+
     /** [issues] in the series' order: by volume, then number (its own, or the one in its name), then name. */
     fun ordered(issues: List<LibraryBook>): List<LibraryBook> {
         val names = issues.associate { it.id to parse(nameOf(it)) }
-        return issues.sortedWith(
-            compareBy<LibraryBook> { names.getValue(it.id).volume ?: 0.0 }
-                .thenBy { it.meta.seriesIndex ?: names.getValue(it.id).number ?: Double.MAX_VALUE }
-                .then { a, b -> naturalCompare(a.title, b.title) }
-                .thenBy { it.addedAt },
-        )
+        return issues.map { b ->
+            val n = names.getValue(b.id)
+            Ordered(b, n.volume ?: 0.0, b.meta.seriesIndex ?: n.number ?: Double.MAX_VALUE, Natural(b.title))
+        }.sortedWith { a, b ->
+            var c = a.volume.compareTo(b.volume)
+            if (c == 0) c = a.number.compareTo(b.number)
+            if (c == 0) c = naturalCompare(a.title, b.title)
+            if (c == 0) c = a.book.addedAt.compareTo(b.book.addedAt)
+            c
+        }.map { it.book }
     }
 
     /** The library's comics as entries: each series with its issues in order, and each comic in none on its own; A to Z. */
@@ -118,7 +130,8 @@ object ComicSeries {
         val groups = LinkedHashMap<String, MutableList<LibraryBook>>()
         for (b in comics) {
             val series = b.meta.series?.trim().orEmpty()
-            val k = if (series.isNotEmpty() && key(series).isNotEmpty()) "s:" + key(series) else "b:" + b.id
+            val seriesKey = if (series.isNotEmpty()) key(series) else ""
+            val k = if (seriesKey.isNotEmpty()) "s:$seriesKey" else "b:" + b.id
             groups.getOrPut(k) { ArrayList() } += b
         }
         return groups.map { (k, list) ->
@@ -128,7 +141,7 @@ object ComicSeries {
                 issues.mapNotNull { it.meta.series?.trim()?.ifEmpty { null } }.groupingBy { it }.eachCount().maxBy { it.value }.key
             } else issues.first().title
             ComicEntry(k, title, issues)
-        }.sortedWith { a, b -> naturalCompare(a.title, b.title) }
+        }.map { it to Natural(it.title) }.sortedWith { a, b -> naturalCompare(a.second, b.second) }.map { it.first }
     }
 
     /** The entry [book] is in, of [comics]. */
@@ -154,20 +167,21 @@ object ComicSeries {
         for (b in others + added) b.meta.series?.trim()?.takeIf { it.isNotEmpty() && key(it).isNotEmpty() }?.let { existing.putIfAbsent(key(it), it) }
         fun indexOf(n: Name) = n.number ?: n.volume
         val byStem = HashMap<String, MutableList<LibraryBook>>()
+        val root = rootFolder?.let { seriesFolder(it) }
         for (b in loose) {
             val n = names.getValue(b.id)
             val folder = folders[b.id]?.let { seriesFolder(it) }
-            val root = rootFolder?.let { seriesFolder(it) }
             when {
                 folder != null -> out[b.id] = Given(existing[key(folder)] ?: folder, indexOf(n))
                 n.stem.isNotEmpty() -> byStem.getOrPut(key(n.stem)) { ArrayList() } += b
                 root != null && (n.number != null || n.volume != null) -> out[b.id] = Given(existing[key(root)] ?: root, indexOf(n))
             }
         }
-        val othersLoose = others.filter { it.meta.series.isNullOrBlank() }
+        // The library's other comics with no series, by what their names start with (in the order they came in).
+        val looseByStem = others.filter { it.meta.series.isNullOrBlank() }.groupBy { o -> names[o.id]?.stem?.let { key(it) } }
         for ((k, list) in byStem) {
             val named = existing[k]
-            val alike = othersLoose.filter { o -> names[o.id]?.stem?.let { key(it) } == k }
+            val alike = looseByStem[k].orEmpty()
             if (named == null && list.size + alike.size < 2) continue
             val series = named ?: names.getValue(list.first().id).stem
             for (b in list + alike) out[b.id] = Given(series, indexOf(names.getValue(b.id)))
@@ -193,5 +207,22 @@ object ComicSeries {
         return ca.size.compareTo(cb.size)
     }
 
-    private fun chunks(s: String): List<String> = Regex("""\d+|\D+""").findAll(s.trim()).map { it.value }.toList()
+    /** A name split as [naturalCompare] splits it, once, for sorting many by it. */
+    private class Natural(name: String) {
+        val parts = chunks(name)
+        val numbers = parts.map { it.toBigDecimalOrNull() }
+    }
+
+    /** [naturalCompare], for names already split. */
+    private fun naturalCompare(a: Natural, b: Natural): Int {
+        for (i in 0 until minOf(a.parts.size, b.parts.size)) {
+            val nx = a.numbers[i]
+            val ny = b.numbers[i]
+            val c = if (nx != null && ny != null) nx.compareTo(ny) else a.parts[i].compareTo(b.parts[i], ignoreCase = true)
+            if (c != 0) return c
+        }
+        return a.parts.size.compareTo(b.parts.size)
+    }
+
+    private fun chunks(s: String): List<String> = chunkRe.findAll(s.trim()).map { it.value }.toList()
 }

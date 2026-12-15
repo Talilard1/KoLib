@@ -125,6 +125,8 @@ class PhoneShots {
 
     @Before
     fun inLanguage() {
+        // Only where the pictures and books it uses are (not on a build server).
+        org.junit.Assume.assumeTrue(home.exists())
         val lang = language ?: return
         val table = HashMap<String, String>()
         File("src/main/assets/i18n/$lang.json").reader(Charsets.UTF_8).use { input ->

@@ -141,3 +141,35 @@ jobs:
       - name: Send back
         if: always()
         run: OUTCOME=${{ job.status }} sh .github/send-back.sh ci-out-tests test.log app/build/test-results/testDebugUnitTest app/build/reports/benchmarks app/build/outputs/roborazzi
+
+  # Times the library's everyday work (bench/LibraryBench) on 3.6.2 and on this branch, on the same kind of machine,
+  # so the two can be compared.
+  bench:
+    if: "!contains(github.event.head_commit.message, '[quick]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        which: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Use 3.6.2 with this branch's timing test
+        if: matrix.which == 'before'
+        run: |
+          git checkout -q v3.6.2
+          git checkout -q ${{ github.sha }} -- app/src/test/java/dev/kolib/app/bench .github/send-back.sh .github/ci-out.pub
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Time it
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon :app:testDebugUnitTest --tests 'dev.kolib.app.bench.*' 2>&1 | tee bench.log
+      - name: Send back
+        if: always()
+        run: OUTCOME=${{ job.status }} sh .github/send-back.sh ci-out-bench-${{ matrix.which }} bench.log app/build/reports/benchmarks app/build/test-results/testDebugUnitTest

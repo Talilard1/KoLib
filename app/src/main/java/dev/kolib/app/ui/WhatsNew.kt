@@ -32,6 +32,9 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.LocalLibrary
+import androidx.compose.material.icons.outlined.Animation
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
@@ -82,12 +85,21 @@ object WhatsNew {
         "4.0" -> listOf(
             Note(
                 Icons.Outlined.Speed, tr("Quicker all round"),
-                tr("Searching, sorting and opening a big library are quicker, and so is choosing lots of books to send to your Kobo."),
+                tr("Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved."),
+            ),
+            Note(
+                Icons.Outlined.FilterList, tr("New filters"),
+                tr("Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice."),
             ),
             Note(
                 Icons.AutoMirrored.Outlined.ManageSearch, tr("A quicker, smarter AI"),
-                tr("Chats answer sooner, as the AI rereads less each time. Models on your own server can search the book and look things up too."),
+                tr("Chats answer sooner, as the AI rereads less each time, and answers show bold, lists and headings. Models on your own server can search the book and look things up too."),
             ),
+            Note(
+                Icons.Outlined.LocalLibrary, tr("Ask about your library"),
+                tr("The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately."),
+            ),
+            Note(Icons.Outlined.Animation, tr("Smoother"), tr("Covers glide to their new places when you sort or filter, and tabs fade from one to the next.")),
         )
         "3.6.2" -> listOf(
             Note(

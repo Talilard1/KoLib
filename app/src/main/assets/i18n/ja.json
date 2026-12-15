@@ -3116,5 +3116,20 @@
 "“{0}” to {1}": "{1} へ「{0}」",
 "“{0}” · {1} of {2} · {3}%": "「{0}」· {1}/{2} · {3}%",
 "“{0}” · {1}%": "「{0}」・{1}%",
-"…and {0} more.": "…ほか {0} 件。"
+"…and {0} more.": "…ほか {0} 件。",
+"A quicker, smarter AI": "より速く、賢い AI",
+"Ask about your library": "ライブラリについて質問",
+"Chats answer sooner, as the AI rereads less each time, and answers show bold, lists and headings. Models on your own server can search the book and look things up too.": "AI が毎回読み直す量が減ったので、チャットの返事が早くなりました。回答では太字、リスト、見出しも表示されます。自分のサーバーのモデルも、本の中を検索したり調べものをしたりできます。",
+"Covers glide to their new places when you sort or filter, and tabs fade from one to the next.": "並べ替えや絞り込みをすると表紙が新しい位置へすべるように移動し、タブはふわっと切り替わります。",
+"Go on": "続けて",
+"Looking at “{0}”…": "「{0}」を確認中…",
+"New filters": "新しい絞り込み",
+"Next in series": "シリーズの次",
+"Not started": "未読",
+"Possible duplicates": "重複の可能性",
+"Quicker all round": "全体的に速く",
+"Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "大きなライブラリの検索、並べ替え、表示が速くなり、Kobo に送る本の選択はずっと速くなりました。読書位置の保存を待たずにページをめくれます。",
+"Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "読書中、未読、読了の本、読み始めたシリーズの次の本、二重に追加したかもしれない本を表示できます。",
+"Smoother": "なめらかに",
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "ライブラリのチャットで、どの本の詳細も確認でき、読書中の本、読了した本、最近追加した本を探せます。"
 }

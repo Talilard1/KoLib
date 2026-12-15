@@ -3068,5 +3068,20 @@
 "“{0}” to {1}": "„{0}” către {1}",
 "“{0}” · {1} of {2} · {3}%": "„{0}” · {1} din {2} · {3}%",
 "“{0}” · {1}%": "„{0}” · {1}%",
-"…and {0} more.": "…și încă {0}."
+"…and {0} more.": "…și încă {0}.",
+"A quicker, smarter AI": "O IA mai rapidă și mai isteață",
+"Ask about your library": "Întreabă despre biblioteca ta",
+"Chats answer sooner, as the AI rereads less each time, and answers show bold, lists and headings. Models on your own server can search the book and look things up too.": "Conversațiile răspund mai repede, pentru că IA recitește mai puțin de fiecare dată, iar răspunsurile arată textul îngroșat, listele și titlurile. Modelele de pe serverul tău pot și ele căuta în carte și căuta informații.",
+"Covers glide to their new places when you sort or filter, and tabs fade from one to the next.": "Copertele alunecă la noul lor loc când sortezi sau filtrezi, iar filele trec lin una în alta.",
+"Go on": "Continuă",
+"Looking at “{0}”…": "Mă uit la „{0}”…",
+"New filters": "Filtre noi",
+"Next in series": "Următoarea din serie",
+"Not started": "Neîncepută",
+"Possible duplicates": "Posibile dubluri",
+"Quicker all round": "Mai rapid peste tot",
+"Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "Căutarea, sortarea și deschiderea unei biblioteci mari merg mai repede, iar alegerea cărților de trimis pe Kobo e de multe ori mai rapidă. Întoarcerea paginii nu mai așteaptă salvarea locului unde ai ajuns.",
+"Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "Arată cărțile pe care le citești, pe care nu le-ai început sau le-ai terminat, următoarea carte din fiecare serie începută sau cărțile pe care poate le-ai adăugat de două ori.",
+"Smoother": "Mai fluid",
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "Conversația bibliotecii poate vedea detaliile oricărei cărți și poate găsi ce citești, ce ai terminat și ce ai adăugat recent."
 }

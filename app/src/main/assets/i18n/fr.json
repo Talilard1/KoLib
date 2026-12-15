@@ -3059,5 +3059,20 @@
 "“{0}” to {1}": "« {0} » vers {1}",
 "“{0}” · {1} of {2} · {3}%": "« {0} » · {1} sur {2} · {3} %",
 "“{0}” · {1}%": "« {0} » · {1} %",
-"…and {0} more.": "…et {0} de plus."
+"…and {0} more.": "…et {0} de plus.",
+"A quicker, smarter AI": "Une IA plus rapide et plus futée",
+"Ask about your library": "Posez des questions sur votre bibliothèque",
+"Chats answer sooner, as the AI rereads less each time, and answers show bold, lists and headings. Models on your own server can search the book and look things up too.": "Les discussions répondent plus vite, car l’IA relit moins à chaque fois, et les réponses affichent le gras, les listes et les titres. Les modèles sur votre propre serveur peuvent aussi chercher dans le livre et sur le web.",
+"Covers glide to their new places when you sort or filter, and tabs fade from one to the next.": "Les couvertures glissent à leur nouvelle place quand vous triez ou filtrez, et les onglets se fondent de l’un à l’autre.",
+"Go on": "Continuer",
+"Looking at “{0}”…": "Consultation de « {0} »…",
+"New filters": "Nouveaux filtres",
+"Next in series": "Suivant dans la série",
+"Not started": "Pas commencé",
+"Possible duplicates": "Doublons possibles",
+"Quicker all round": "Plus rapide partout",
+"Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "Rechercher, trier et ouvrir une grande bibliothèque vont plus vite, et choisir des livres à envoyer sur la Kobo est bien plus rapide. Tourner les pages n’attend jamais l’enregistrement de votre position.",
+"Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "Affichez les livres en cours, pas commencés ou terminés, le livre suivant de chaque série commencée, ou les livres que vous avez peut-être ajoutés deux fois.",
+"Smoother": "Plus fluide",
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "La discussion de la bibliothèque peut consulter les détails de n’importe quel livre, et trouver ce que vous lisez, ce que vous avez terminé et ce que vous avez ajouté récemment."
 }

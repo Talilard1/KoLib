@@ -1,0 +1,352 @@
+@fr
+3919|Consultation de « {0} »…
+3920|Barre du haut
+3921|Plus rapide partout
+3922|Rechercher, trier et ouvrir une grande bibliothèque vont plus vite, et choisir des livres à envoyer sur la Kobo est bien plus rapide. Tourner les pages n’attend jamais l’enregistrement de votre position.
+3923|Nouveaux filtres
+3924|Affichez les livres en cours, pas commencés ou terminés, le livre suivant de chaque série commencée, ou les livres que vous avez peut-être ajoutés deux fois.
+3925|Une IA plus rapide et plus futée
+3926|Les discussions répondent plus vite, car l’IA relit moins à chaque fois, et les réponses affichent le gras, les listes et les titres. Les modèles sur votre propre serveur peuvent aussi chercher dans le livre et sur le web.
+3927|Posez des questions sur votre bibliothèque
+3928|La discussion de la bibliothèque peut consulter les détails de n’importe quel livre, et trouver ce que vous lisez, ce que vous avez terminé et ce que vous avez ajouté récemment.
+3929|Plus fluide
+3930|Les couvertures glissent à leur nouvelle place quand vous triez ou filtrez, et les onglets se fondent de l’un à l’autre.
+3931|Une nouvelle barre du haut
+3932|Plus de place pour vos livres : cherchez avec le bouton à côté de celui de l’IA, et les onglets remontent. Vous préférez l’ancienne ? Choisissez Classique dans l’onglet Affichage ou dans les Réglages.
+3933|Des couvertures qui remplissent l’écran
+3934|Changer la couverture propose Étirer pour remplir. Et à l’envoi, Étirer pour remplir étire désormais aussi les couvertures que vous avez changées.
+3935|Quitter un livre
+3936|Menu affiché, le retour d’Android ferme le livre, et l’écran d’accueil et les applis récentes répondent dès la première fois. La table des matières a aussi un bouton de retour.
+3937|Les sections copiées se synchronisent
+3938|Les sections que vous copiez dans l’éditeur de texte arrivent sur vos autres appareils quand vous synchronisez.
+3939|Fermer la recherche
+3940|Moderne
+3941|Un bouton de recherche à côté de celui de l’IA ouvre un champ de recherche en haut. Le haut reste en place.
+3942|Un champ de recherche sous le nom, toujours là.
+3943|S’efface quand vous faites défiler
+3944|Le haut remonte pour laisser la place quand vous faites défiler les livres vers le bas, et revient quand vous remontez.
+3945|Continuer
+3946|Pas commencé
+3947|Suivant dans la série
+3948|Doublons possibles
+3949|Touchez ici pour chercher par titre, auteur, série ou étiquette. Dans la recherche, touchez ? pour voir toutes les façons de chercher.
+@de
+3919|„{0}“ wird angesehen…
+3920|Obere Leiste
+3921|Überall schneller
+3922|Suchen, Sortieren und das Öffnen einer großen Bibliothek gehen schneller, und Bücher zum Senden an deinen Kobo auszuwählen ist um ein Vielfaches schneller. Beim Umblättern wartest du nie darauf, dass deine Stelle gespeichert wird.
+3923|Neue Filter
+3924|Zeig die Bücher, die du gerade liest, noch nicht angefangen oder schon gelesen hast, das nächste Buch jeder begonnenen Reihe oder Bücher, die du vielleicht doppelt hinzugefügt hast.
+3925|Eine schnellere, klügere KI
+3926|Chats antworten schneller, weil die KI jedes Mal weniger neu liest, und Antworten zeigen Fettschrift, Listen und Überschriften. Modelle auf deinem eigenen Server können auch im Buch suchen und Dinge nachschlagen.
+3927|Frag nach deiner Bibliothek
+3928|Der Chat der Bibliothek kann die Details jedes Buches nachsehen und finden, was du gerade liest, was du gelesen hast und was du zuletzt hinzugefügt hast.
+3929|Flüssiger
+3930|Cover gleiten an ihren neuen Platz, wenn du sortierst oder filterst, und die Tabs blenden ineinander über.
+3931|Eine neue obere Leiste
+3932|Mehr Platz für deine Bücher: Gesucht wird über die Taste neben der KI-Taste, und die Tabs sitzen weiter oben. Lieber die alte? Wähle „Klassisch“ im Tab „Anzeige“ oder in den Einstellungen.
+3933|Cover, die den Bildschirm füllen
+3934|„Cover ändern“ bietet jetzt „Strecken und füllen“. Und beim Senden streckt „Strecken und füllen“ jetzt auch Cover, die du geändert hast.
+3935|Ein Buch verlassen
+3936|Bei eingeblendetem Menü schließt Androids Zurück das Buch, und Startbildschirm und zuletzt verwendete Apps klappen gleich beim ersten Mal. Auch das Inhaltsverzeichnis hat jetzt eine Zurück-Taste.
+3937|Kopierte Abschnitte werden abgeglichen
+3938|Abschnitte, die du im Texteditor kopierst, kommen beim Abgleichen auf deine anderen Geräte.
+3939|Suche schließen
+3940|Modern
+3941|Eine Suchtaste neben der KI-Taste öffnet oben ein Suchfeld. Die obere Leiste bleibt stehen.
+3942|Ein Suchfeld unter dem Namen, immer da.
+3943|Rollt beim Scrollen weg
+3944|Die obere Leiste weicht nach oben aus, wenn du die Bücher nach unten scrollst, und kommt beim Scrollen nach oben zurück.
+3945|Weiter
+3946|Nicht angefangen
+3947|Nächstes der Reihe
+3948|Mögliche Duplikate
+3949|Tippe hier, um nach Titeln, Autoren, Reihen und Schlagwörtern zu suchen. Tippe in der Suche auf ?, um alle Suchmöglichkeiten zu sehen.
+@es
+3919|Consultando «{0}»…
+3920|Barra superior
+3921|Más rápido en todo
+3922|Buscar, ordenar y abrir una biblioteca grande es más rápido, y elegir libros para enviar a tu Kobo es muchísimo más rápido. Pasar página nunca espera a que se guarde por dónde vas.
+3923|Filtros nuevos
+3924|Muestra los libros que estás leyendo, los que no has empezado o los que has terminado, el siguiente libro de cada serie que has empezado, o libros que quizá añadiste dos veces.
+3925|Una IA más rápida y más lista
+3926|Los chats responden antes, porque la IA relee menos cada vez, y las respuestas muestran negritas, listas y títulos. Los modelos de tu propio servidor también pueden buscar en el libro y consultar cosas.
+3927|Pregunta por tu biblioteca
+3928|El chat de la biblioteca puede consultar los detalles de cualquier libro y encontrar lo que estás leyendo, lo que has terminado y lo que añadiste hace poco.
+3929|Más fluido
+3930|Las portadas se deslizan a su nuevo sitio cuando ordenas o filtras, y las pestañas se funden de una a otra.
+3931|Una nueva barra superior
+3932|Más espacio para tus libros: busca desde el botón junto al de la IA, y las pestañas quedan más arriba. ¿Prefieres la anterior? Elige Clásico en la pestaña Vista o en Ajustes.
+3933|Portadas que llenan la pantalla
+3934|Cambiar portada tiene Estirar para llenar. Y al enviar, Estirar para llenar ahora estira también las portadas que has cambiado.
+3935|Salir de un libro
+3936|Con el menú a la vista, el botón Atrás de Android cierra el libro, y la pantalla de inicio y las apps recientes funcionan a la primera. El índice también tiene un botón para volver.
+3937|Las secciones copiadas se sincronizan
+3938|Las secciones que copias en el editor de texto llegan a tus otros dispositivos al sincronizar.
+3939|Cerrar la búsqueda
+3940|Moderna
+3941|Un botón de búsqueda junto al de la IA abre una caja de búsqueda arriba. La parte de arriba no se mueve.
+3942|Una caja de búsqueda bajo el nombre, siempre a la vista.
+3943|Se esconde al desplazarte
+3944|La parte de arriba sube y se aparta al desplazar los libros hacia abajo, y vuelve al desplazar hacia arriba.
+3945|Sigue
+3946|Sin empezar
+3947|Siguiente de la serie
+3948|Posibles duplicados
+3949|Toca aquí para buscar títulos, autores, series y etiquetas. En la búsqueda, toca ? para ver todas las formas de buscar.
+@it
+3919|Guardo «{0}»…
+3920|Barra in alto
+3921|Più veloce in tutto
+3922|Cercare, ordinare e aprire una libreria grande è più veloce, e scegliere i libri da inviare al tuo Kobo è molto più veloce. Girare pagina non aspetta mai che venga salvato il punto in cui sei.
+3923|Nuovi filtri
+3924|Mostra i libri che stai leggendo, che non hai iniziato o che hai finito, il prossimo libro di ogni serie che hai iniziato, o i libri che forse hai aggiunto due volte.
+3925|Un'IA più veloce e più sveglia
+3926|Le chat rispondono prima, perché l'IA rilegge meno ogni volta, e le risposte mostrano grassetto, elenchi e titoli. Anche i modelli sul tuo server possono cercare nel libro e consultare informazioni.
+3927|Chiedi della tua libreria
+3928|La chat della libreria può guardare i dettagli di qualsiasi libro e trovare cosa stai leggendo, cosa hai finito e cosa hai aggiunto di recente.
+3929|Più fluido
+3930|Le copertine scivolano al loro nuovo posto quando ordini o filtri, e le schede sfumano l'una nell'altra.
+3931|Una nuova barra in alto
+3932|Più spazio per i tuoi libri: cerca dal pulsante accanto a quello dell’IA, e le schede stanno più in alto. Preferisci quella di prima? Scegli Classico nella scheda Visualizzazione o nelle Impostazioni.
+3933|Copertine che riempiono lo schermo
+3934|Cambia copertina ha Allunga per riempire. E nell’invio, Allunga per riempire ora allunga anche le copertine che hai cambiato.
+3935|Uscire da un libro
+3936|Con il menu visibile, il tasto Indietro di Android chiude il libro, e la schermata Home e le app recenti funzionano al primo colpo. Anche l’indice ha un pulsante Indietro.
+3937|Le sezioni copiate si sincronizzano
+3938|Le sezioni che copi nell’editor di testo arrivano sugli altri tuoi dispositivi quando sincronizzi.
+3939|Chiudi la ricerca
+3940|Moderna
+3941|Un pulsante di ricerca accanto a quello dell’IA apre una casella di ricerca in alto. La parte in alto resta ferma.
+3942|Una casella di ricerca sotto il nome, sempre lì.
+3943|Scompare mentre scorri
+3944|La parte in alto sale e si toglie di mezzo quando scorri i libri verso il basso, e torna quando scorri verso l’alto.
+3945|Continua
+3946|Non iniziato
+3947|Prossimo della serie
+3948|Possibili doppioni
+3949|Tocca qui per cercare titoli, autori, serie e tag. Nella ricerca, tocca ? per vedere tutti i modi di cercare.
+@nl
+3919|„{0}” bekijken…
+3920|Bovenbalk
+3921|Overal sneller
+3922|Zoeken, sorteren en een grote bibliotheek openen gaan sneller, en boeken kiezen om naar je Kobo te sturen gaat vele malen sneller. Bij het omslaan wacht je nooit tot je plek is opgeslagen.
+3923|Nieuwe filters
+3924|Toon de boeken die je aan het lezen bent, nog niet begonnen of uitgelezen hebt, het volgende boek van elke reeks waar je aan begonnen bent, of boeken die je misschien twee keer hebt toegevoegd.
+3925|Een snellere, slimmere AI
+3926|Chats antwoorden sneller, omdat de AI elke keer minder opnieuw leest, en antwoorden tonen vet, lijsten en kopjes. Modellen op je eigen server kunnen ook in het boek zoeken en dingen opzoeken.
+3927|Vraag naar je bibliotheek
+3928|De chat van de bibliotheek kan de details van elk boek bekijken, en vinden wat je aan het lezen bent, wat je uitgelezen hebt en wat je onlangs hebt toegevoegd.
+3929|Soepeler
+3930|Omslagen glijden naar hun nieuwe plek als je sorteert of filtert, en tabbladen vloeien in elkaar over.
+3931|Een nieuwe bovenbalk
+3932|Meer ruimte voor je boeken: zoek met de knop naast die van de AI, en de tabbladen staan hoger. Liever de oude? Kies Klassiek in het tabblad Weergave of in Instellingen.
+3933|Omslagen die het scherm vullen
+3934|Omslag wijzigen heeft nu Uitrekken om te vullen. En bij het versturen rekt Uitrekken om te vullen nu ook omslagen uit die je hebt gewijzigd.
+3935|Een boek verlaten
+3936|Met het menu in beeld sluit de terugknop van Android het boek, en startscherm en recente apps werken meteen de eerste keer. De inhoud heeft ook een terugknop.
+3937|Gekopieerde onderdelen synchroniseren
+3938|Onderdelen die je in de teksteditor kopieert, gaan bij het synchroniseren naar je andere apparaten.
+3939|Zoeken sluiten
+3940|Modern
+3941|Een zoekknop naast die van de AI opent bovenaan een zoekvak. De bovenkant blijft staan.
+3942|Een zoekvak onder de naam, altijd zichtbaar.
+3943|Schuift weg tijdens scrollen
+3944|De bovenkant schuift omhoog uit beeld als je de boeken omlaag scrollt, en komt terug als je omhoog scrollt.
+3945|Ga door
+3946|Niet begonnen
+3947|Volgende in reeks
+3948|Mogelijk dubbel
+3949|Tik hier om te zoeken op titels, auteurs, reeksen en labels. Tik in de zoekbalk op ? om alle manieren van zoeken te zien.
+@pt
+3919|Consultando “{0}”…
+3920|Barra superior
+3921|Mais rápido em tudo
+3922|Buscar, ordenar e abrir uma biblioteca grande ficou mais rápido, e escolher livros para enviar ao seu Kobo ficou muitas vezes mais rápido. Virar a página nunca espera sua posição ser salva.
+3923|Filtros novos
+3924|Mostre os livros que você está lendo, não começou ou terminou, o próximo livro de cada série que você começou, ou livros que você talvez tenha adicionado duas vezes.
+3925|Uma IA mais rápida e mais esperta
+3926|Os chats respondem mais cedo, porque a IA relê menos a cada vez, e as respostas mostram negrito, listas e títulos. Modelos no seu próprio servidor também podem buscar no livro e pesquisar coisas.
+3927|Pergunte sobre sua biblioteca
+3928|O chat da biblioteca pode consultar os detalhes de qualquer livro e encontrar o que você está lendo, o que você terminou e o que adicionou recentemente.
+3929|Mais fluido
+3930|As capas deslizam para o novo lugar quando você ordena ou filtra, e as abas se fundem de uma para a outra.
+3931|Uma nova barra superior
+3932|Mais espaço para seus livros: pesquise pelo botão ao lado do da IA, e as abas ficam mais em cima. Prefere a antiga? Escolha Clássico na aba Exibição ou nas Configurações.
+3933|Capas que preenchem a tela
+3934|Mudar capa agora tem Esticar para preencher. E, ao enviar, Esticar para preencher agora estica também as capas que você mudou.
+3935|Sair de um livro
+3936|Com o menu à vista, o Voltar do Android fecha o livro, e a tela inicial e os apps recentes funcionam de primeira. O sumário também tem um botão de voltar.
+3937|Seções copiadas sincronizam
+3938|As seções que você copia no editor de texto vão para seus outros aparelhos quando você sincroniza.
+3939|Fechar a pesquisa
+3940|Moderna
+3941|Um botão de pesquisa ao lado do da IA abre uma caixa de pesquisa no alto. O topo fica parado.
+3942|Uma caixa de pesquisa embaixo do nome, sempre à vista.
+3943|Some ao rolar
+3944|O topo sobe e sai do caminho quando você rola os livros para baixo, e volta quando você rola para cima.
+3945|Continue
+3946|Não começado
+3947|Próximo da série
+3948|Possíveis duplicados
+3949|Toque aqui para pesquisar títulos, autores, séries e tags. Na pesquisa, toque em ? para ver todas as formas de pesquisar.
+@ro
+3919|Mă uit la „{0}”…
+3920|Bara de sus
+3921|Mai rapid peste tot
+3922|Căutarea, sortarea și deschiderea unei biblioteci mari merg mai repede, iar alegerea cărților de trimis pe Kobo e de multe ori mai rapidă. Întoarcerea paginii nu mai așteaptă salvarea locului unde ai ajuns.
+3923|Filtre noi
+3924|Arată cărțile pe care le citești, pe care nu le-ai început sau le-ai terminat, următoarea carte din fiecare serie începută sau cărțile pe care poate le-ai adăugat de două ori.
+3925|O IA mai rapidă și mai isteață
+3926|Conversațiile răspund mai repede, pentru că IA recitește mai puțin de fiecare dată, iar răspunsurile arată textul îngroșat, listele și titlurile. Modelele de pe serverul tău pot și ele căuta în carte și căuta informații.
+3927|Întreabă despre biblioteca ta
+3928|Conversația bibliotecii poate vedea detaliile oricărei cărți și poate găsi ce citești, ce ai terminat și ce ai adăugat recent.
+3929|Mai fluid
+3930|Copertele alunecă la noul lor loc când sortezi sau filtrezi, iar filele trec lin una în alta.
+3931|O bară de sus nouă
+3932|Mai mult loc pentru cărțile tale: caută din butonul de lângă cel al AI, iar filele stau mai sus. Preferi bara veche? Alege Clasic în fila Afișare sau în Setări.
+3933|Coperți care umplu ecranul
+3934|Schimbă coperta are acum Întinde ca să umple. Iar la trimitere, Întinde ca să umple întinde acum și copertele pe care le-ai schimbat.
+3935|Ieșirea dintr-o carte
+3936|Cu meniul afișat, butonul Înapoi al Android închide cartea, iar ecranul de pornire și aplicațiile recente merg din prima. Și cuprinsul are un buton Înapoi.
+3937|Secțiunile copiate se sincronizează
+3938|Secțiunile pe care le copiezi în editorul de text ajung pe celelalte dispozitive când sincronizezi.
+3939|Închide căutarea
+3940|Modernă
+3941|Un buton de căutare lângă cel al AI deschide sus o casetă de căutare. Partea de sus rămâne pe loc.
+3942|O casetă de căutare sub nume, mereu acolo.
+3943|Dispare când derulezi
+3944|Partea de sus se ridică din cale când derulezi cărțile în jos și revine când derulezi în sus.
+3945|Continuă
+3946|Neîncepută
+3947|Următoarea din serie
+3948|Posibile dubluri
+3949|Atinge aici ca să cauți titluri, autori, serii și etichete. În căutare, atinge ? ca să vezi toate felurile în care poți căuta.
+@ru
+3919|Смотрю «{0}»…
+3920|Верхняя панель
+3921|Быстрее во всём
+3922|Поиск, сортировка и открытие большой библиотеки стали быстрее, а выбирать книги для отправки на Kobo стало во много раз быстрее. Перелистывание никогда не ждёт, пока сохранится место, где вы остановились.
+3923|Новые фильтры
+3924|Показывайте книги, которые вы читаете, ещё не начали или уже прочитали, следующую книгу каждой начатой серии или книги, которые, возможно, добавлены дважды.
+3925|Более быстрый и умный ИИ
+3926|Чаты отвечают быстрее, потому что ИИ каждый раз перечитывает меньше, а в ответах видны жирный шрифт, списки и заголовки. Модели на вашем собственном сервере тоже могут искать в книге и находить сведения.
+3927|Спрашивайте о своей библиотеке
+3928|Чат библиотеки может посмотреть сведения о любой книге и найти, что вы читаете, что прочитали и что недавно добавили.
+3929|Плавнее
+3930|Обложки плавно переезжают на новые места, когда вы сортируете или фильтруете, а вкладки мягко сменяют друг друга.
+3931|Новая верхняя панель
+3932|Больше места для книг: поиск — с кнопки рядом с кнопкой ИИ, а вкладки стали выше. Больше нравилась прежняя? Выберите «Классика» на вкладке «Вид» или в настройках.
+3933|Обложки во весь экран
+3934|В «Изменить обложку» появилось «Растянуть по экрану». А при отправке «Растянуть по экрану» теперь растягивает и обложки, которые вы меняли.
+3935|Выход из книги
+3936|Когда меню на экране, кнопка «Назад» Android закрывает книгу, а главный экран и недавние приложения открываются с первого раза. В оглавлении тоже есть кнопка «Назад».
+3937|Скопированные разделы синхронизируются
+3938|Разделы, которые вы копируете в текстовом редакторе, попадают на другие ваши устройства при синхронизации.
+3939|Закрыть поиск
+3940|Современная
+3941|Кнопка поиска рядом с кнопкой ИИ открывает поле поиска наверху. Верх остаётся на месте.
+3942|Поле поиска под названием, всегда на виду.
+3943|Уезжает при прокрутке
+3944|Верх уезжает вверх, когда вы прокручиваете книги вниз, и возвращается, когда прокручиваете вверх.
+3945|Продолжай
+3946|Не начато
+3947|Следующая в серии
+3948|Возможные дубликаты
+3949|Нажмите здесь, чтобы искать по названиям, авторам, сериям и тегам. В поиске нажмите ?, чтобы увидеть все способы поиска.
+@ja
+3919|「{0}」を確認中…
+3920|上部のバー
+3921|全体的に速く
+3922|大きなライブラリの検索、並べ替え、表示が速くなり、Kobo に送る本の選択はずっと速くなりました。読書位置の保存を待たずにページをめくれます。
+3923|新しい絞り込み
+3924|読書中、未読、読了の本、読み始めたシリーズの次の本、二重に追加したかもしれない本を表示できます。
+3925|より速く、賢い AI
+3926|AI が毎回読み直す量が減ったので、チャットの返事が早くなりました。回答では太字、リスト、見出しも表示されます。自分のサーバーのモデルも、本の中を検索したり調べものをしたりできます。
+3927|ライブラリについて質問
+3928|ライブラリのチャットで、どの本の詳細も確認でき、読書中の本、読了した本、最近追加した本を探せます。
+3929|なめらかに
+3930|並べ替えや絞り込みをすると表紙が新しい位置へすべるように移動し、タブはふわっと切り替わります。
+3931|新しい上部のバー
+3932|本の表示が広くなりました。検索は AI ボタンの隣のボタンから。タブも上に移りました。前のほうがよければ、表示タブか設定で「クラシック」を選んでください。
+3933|画面いっぱいの表紙
+3934|「表紙を変更」に「引き伸ばして全面に」ができました。送るときの「引き伸ばして全面に」も、変更した表紙まで引き伸ばすようになりました。
+3935|本を閉じる操作
+3936|メニューが出ているときは、Android の戻る操作で本が閉じ、ホームや最近使ったアプリも一度で開けます。目次にも戻るボタンができました。
+3937|コピーしたセクションも同期
+3938|テキストエディタでコピーしたセクションが、同期でほかの端末にも届きます。
+3939|検索を閉じる
+3940|モダン
+3941|AI ボタンの隣の検索ボタンで、上部に検索欄が開きます。上部は動きません。
+3942|名前の下に、いつも検索欄があります。
+3943|スクロールすると隠れる
+3944|本を下へスクロールすると上部が上に隠れ、上へスクロールすると戻ってきます。
+3945|続けて
+3946|未読
+3947|シリーズの次
+3948|重複の可能性
+3949|ここをタップすると、タイトル、著者、シリーズ、タグで検索できます。検索欄で ? をタップすると、検索のしかたをすべて見られます。
+@ko
+3919|“{0}” 살펴보는 중…
+3920|상단 바
+3921|전체적으로 더 빠르게
+3922|큰 서재의 검색, 정렬, 열기가 빨라졌고, Kobo로 보낼 책을 고르는 건 훨씬 빨라졌어요. 페이지를 넘길 때 읽던 위치가 저장되기를 기다리지 않아요.
+3923|새 필터
+3924|읽는 중인 책, 시작하지 않은 책, 다 읽은 책, 시작한 시리즈마다 다음 책, 두 번 추가했을 수 있는 책을 볼 수 있어요.
+3925|더 빠르고 똑똑한 AI
+3926|AI가 매번 다시 읽는 양이 줄어 채팅이 더 빨리 답하고, 답변에 굵은 글씨, 목록, 제목이 표시돼요. 내 서버의 모델도 책 안을 검색하고 정보를 찾아볼 수 있어요.
+3927|서재에 대해 물어보세요
+3928|서재 채팅에서 어떤 책이든 세부 정보를 볼 수 있고, 읽는 중인 책, 다 읽은 책, 최근에 추가한 책을 찾을 수 있어요.
+3929|더 부드럽게
+3930|정렬하거나 필터를 바꾸면 표지가 새 자리로 미끄러지듯 움직이고, 탭은 부드럽게 바뀌어요.
+3931|새 상단 바
+3932|책을 더 넓게 볼 수 있어요. AI 버튼 옆의 버튼으로 검색하고, 탭은 더 위로 올라갔어요. 예전 것이 좋다면 보기 탭이나 설정에서 클래식을 고르세요.
+3933|화면을 채우는 표지
+3934|표지 바꾸기에 늘려서 채우기가 생겼어요. 보낼 때 늘려서 채우기를 고르면 이제 바꾼 표지도 늘려요.
+3935|책에서 나가기
+3936|메뉴가 보일 때 Android의 뒤로 가기로 책이 닫히고, 홈과 최근 앱도 한 번에 돼요. 목차에도 뒤로 버튼이 생겼어요.
+3937|복사한 부분도 동기화
+3938|텍스트 편집기에서 복사한 부분이 동기화할 때 다른 기기로 가요.
+3939|검색 닫기
+3940|모던
+3941|AI 버튼 옆의 검색 버튼을 누르면 위쪽에 검색창이 열려요. 위쪽은 움직이지 않아요.
+3942|이름 아래에 검색창이 늘 있어요.
+3943|스크롤하면 사라짐
+3944|책을 아래로 스크롤하면 위쪽이 위로 비켜나고, 위로 스크롤하면 다시 나타나요.
+3945|계속해 줘
+3946|시작 안 함
+3947|시리즈의 다음 책
+3948|중복일 수 있는 책
+3949|여기를 탭하면 제목, 저자, 시리즈, 태그로 검색해요. 검색창에서 ?를 탭하면 검색하는 방법을 모두 볼 수 있어요.
+@zh
+3919|正在查看“{0}”…
+3920|顶栏
+3921|处处更快
+3922|大书库的搜索、排序和打开都更快了，挑选要发送到 Kobo 的书更是快了许多倍。翻页时再也不用等阅读位置保存。
+3923|新的筛选
+3924|显示你在读、还没开始或已读完的书，你开始读的每个系列的下一本，或可能添加了两次的书。
+3925|更快、更聪明的 AI
+3926|AI 每次需要重读的内容更少，所以聊天回答得更快，回答还能显示粗体、列表和标题。你自己服务器上的模型也能在书里搜索和查资料。
+3927|问问你的书库
+3928|书库的聊天可以查看任何一本书的详情，还能找出你在读的、已读完的和最近添加的书。
+3929|更流畅
+3930|排序或筛选时，封面会滑到新的位置，标签页之间也会平滑过渡。
+3931|全新的顶栏
+3932|给书籍留出更多空间：从 AI 按钮旁的按钮搜索，标签页也上移了。更喜欢原来的？在“显示”标签页或设置里选“经典”。
+3933|铺满屏幕的封面
+3934|“更换封面”现在有“拉伸填满”。发送时选“拉伸填满”，现在也会拉伸你换过的封面。
+3935|离开一本书
+3936|菜单显示时，Android 的返回会直接关闭这本书，主屏幕和最近使用的应用也一次就能打开。目录里也有了返回按钮。
+3937|复制的部分也会同步
+3938|你在文本编辑器里复制的部分，同步时会发到你的其他设备上。
+3939|关闭搜索
+3940|现代
+3941|AI 按钮旁的搜索按钮会在顶部打开搜索框。顶部固定不动。
+3942|名称下方的搜索框，一直都在。
+3943|滚动时隐藏
+3944|向下滚动书籍时，顶部会向上收起；向上滚动时又会回来。
+3945|继续
+3946|未开始
+3947|系列的下一本
+3948|可能重复
+3949|点按这里，按书名、作者、系列和标签搜索。在搜索框里点按 ? 可以查看所有搜索方法。

@@ -24,6 +24,7 @@ enum class LibraryFilter(val label: String) {
     READING(tr("Reading")),
     NOT_STARTED(tr("Not started")),
     FINISHED(tr("Finished")),
+    NEXT_IN_SERIES(tr("Next in series")),
     DUPLICATES(tr("Possible duplicates")),
 }
 
@@ -36,6 +37,28 @@ internal object ReadingState {
         !finished(reading, here) && (here?.started == true || reading?.readStatus == dev.kolib.app.kobo.ReadStatus.READING)
 
     fun notStarted(reading: KoboBook?, here: ReadHere?): Boolean = !finished(reading, here) && !reading(reading, here)
+}
+
+/**
+ * The book to read next in each series that's been started: the first not finished after the last one that is.
+ * Books with no number in their series are left out, as there's no telling which comes next.
+ */
+object UpNext {
+    fun ids(books: List<LibraryBook>, finished: (LibraryBook) -> Boolean): Set<String> {
+        val out = HashSet<String>()
+        books.asSequence()
+            .filter { !it.meta.series.isNullOrBlank() && it.meta.seriesIndex != null }
+            .groupBy { it.meta.series!!.trim().lowercase() }
+            .values.forEach { group ->
+                val inOrder = group.sortedBy { it.meta.seriesIndex }
+                val last = inOrder.indexOfLast(finished)
+                if (last < 0) return@forEach
+                val next = inOrder.drop(last + 1).firstOrNull { !finished(it) } ?: return@forEach
+                // The same number twice (two copies, say): both.
+                inOrder.filterTo(ArrayList()) { it.meta.seriesIndex == next.meta.seriesIndex && !finished(it) }.mapTo(out) { it.id }
+            }
+        return out
+    }
 }
 
 /**
@@ -368,6 +391,7 @@ object LibrarySorting {
         val node = LibraryQuery.parse(query)
         val wantedTags = tags.map { it.lowercase() }.toSet()
         val twice = if (filter == LibraryFilter.DUPLICATES) Duplicates.ids(books) else emptySet()
+        val upNext = if (filter == LibraryFilter.NEXT_IN_SERIES) UpNext.ids(books) { ReadingState.finished(reading(it), here(it)) } else emptySet()
         return books.asSequence()
             .filter {
                 when (filter) {
@@ -378,6 +402,7 @@ object LibrarySorting {
                     LibraryFilter.READING -> ReadingState.reading(reading(it), here(it))
                     LibraryFilter.NOT_STARTED -> ReadingState.notStarted(reading(it), here(it))
                     LibraryFilter.FINISHED -> ReadingState.finished(reading(it), here(it))
+                    LibraryFilter.NEXT_IN_SERIES -> it.id in upNext
                     LibraryFilter.DUPLICATES -> it.id in twice
                 }
             }
@@ -407,6 +432,7 @@ fun libraryOnScreen(browse: LibraryBrowseState, visible: List<dev.kolib.app.libr
         LibraryFilter.READING -> "books being read"
         LibraryFilter.NOT_STARTED -> "books not started yet"
         LibraryFilter.FINISHED -> "finished books"
+        LibraryFilter.NEXT_IN_SERIES -> "the next book to read in each series begun"
         LibraryFilter.DUPLICATES -> "books that may have been added more than once"
     }
     val order = when (browse.sort) {

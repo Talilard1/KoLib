@@ -131,6 +131,7 @@ import dev.kolib.app.ui.textedit.TextEditorScreen
 import dev.kolib.app.ui.components.HideStatusBar
 import androidx.compose.foundation.layout.width
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.CompositionLocalProvider
@@ -812,7 +813,16 @@ fun AppRoot(
                 devicesHere = paired.any { d -> linkNearby.any { it.id == d.id } },
             ) {
                 CompositionLocalProvider(dev.kolib.app.ui.link.LocalLinkActions provides linkActions, dev.kolib.app.ui.ai.LocalOpenAiChat provides { aiPanel.toggle() }) {
-                when (section) {
+                // Changing tab, the screen fades through: the old one goes quickly and the new one comes in.
+                androidx.compose.animation.AnimatedContent(
+                    targetState = section,
+                    transitionSpec = {
+                        androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180, delayMillis = 60)) togetherWith
+                            androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(60))
+                    },
+                    label = "section",
+                ) { shown ->
+                when (shown) {
                     Section.MORE -> MoreScreen(
                         version = tr("Version {0}", dev.kolib.app.BuildConfig.VERSION_NAME),
                         onSettings = { showLook = true },
@@ -957,6 +967,7 @@ fun AppRoot(
                             onSettings = { showLook = true },
                         )
                     } }
+                }
                 }
                 }
             } }

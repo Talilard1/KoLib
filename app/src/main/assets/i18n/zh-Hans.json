@@ -3114,5 +3114,20 @@
 "“{0}” reverted to the scan.": "“{0}”已恢复为扫描版。",
 "“{0}” to {1}": "“{0}”发往 {1}",
 "“{0}” · {1} of {2} · {3}%": "“{0}” · {1}/{2} · {3}%",
-"…and {0} more.": "…还有 {0} 个。"
+"…and {0} more.": "…还有 {0} 个。",
+"A quicker, smarter AI": "更快、更聪明的 AI",
+"Ask about your library": "问问你的书库",
+"Chats answer sooner, as the AI rereads less each time, and answers show bold, lists and headings. Models on your own server can search the book and look things up too.": "AI 每次需要重读的内容更少，所以聊天回答得更快，回答还能显示粗体、列表和标题。你自己服务器上的模型也能在书里搜索和查资料。",
+"Covers glide to their new places when you sort or filter, and tabs fade from one to the next.": "排序或筛选时，封面会滑到新的位置，标签页之间也会平滑过渡。",
+"Go on": "继续",
+"Looking at “{0}”…": "正在查看“{0}”…",
+"New filters": "新的筛选",
+"Next in series": "系列的下一本",
+"Not started": "未开始",
+"Possible duplicates": "可能重复",
+"Quicker all round": "处处更快",
+"Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "大书库的搜索、排序和打开都更快了，挑选要发送到 Kobo 的书更是快了许多倍。翻页时再也不用等阅读位置保存。",
+"Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "显示你在读、还没开始或已读完的书，你开始读的每个系列的下一本，或可能添加了两次的书。",
+"Smoother": "更流畅",
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "书库的聊天可以查看任何一本书的详情，还能找出你在读的、已读完的和最近添加的书。"
 }

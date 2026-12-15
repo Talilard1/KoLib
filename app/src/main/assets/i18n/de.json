@@ -3068,5 +3068,20 @@
 "“{0}” to {1}": "„{0}“ an {1}",
 "“{0}” · {1} of {2} · {3}%": "„{0}“ · {1} von {2} · {3} %",
 "“{0}” · {1}%": "„{0}“ · {1} %",
-"…and {0} more.": "…und {0} weitere."
+"…and {0} more.": "…und {0} weitere.",
+"A quicker, smarter AI": "Eine schnellere, klügere KI",
+"Ask about your library": "Frag nach deiner Bibliothek",
+"Chats answer sooner, as the AI rereads less each time, and answers show bold, lists and headings. Models on your own server can search the book and look things up too.": "Chats antworten schneller, weil die KI jedes Mal weniger neu liest, und Antworten zeigen Fettschrift, Listen und Überschriften. Modelle auf deinem eigenen Server können auch im Buch suchen und Dinge nachschlagen.",
+"Covers glide to their new places when you sort or filter, and tabs fade from one to the next.": "Cover gleiten an ihren neuen Platz, wenn du sortierst oder filterst, und die Tabs blenden ineinander über.",
+"Go on": "Weiter",
+"Looking at “{0}”…": "„{0}“ wird angesehen…",
+"New filters": "Neue Filter",
+"Next in series": "Nächstes der Reihe",
+"Not started": "Nicht angefangen",
+"Possible duplicates": "Mögliche Duplikate",
+"Quicker all round": "Überall schneller",
+"Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "Suchen, Sortieren und das Öffnen einer großen Bibliothek gehen schneller, und Bücher zum Senden an deinen Kobo auszuwählen ist um ein Vielfaches schneller. Beim Umblättern wartest du nie darauf, dass deine Stelle gespeichert wird.",
+"Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "Zeig die Bücher, die du gerade liest, noch nicht angefangen oder schon gelesen hast, das nächste Buch jeder begonnenen Reihe oder Bücher, die du vielleicht doppelt hinzugefügt hast.",
+"Smoother": "Flüssiger",
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "Der Chat der Bibliothek kann die Details jedes Buches nachsehen und finden, was du gerade liest, was du gelesen hast und was du zuletzt hinzugefügt hast."
 }

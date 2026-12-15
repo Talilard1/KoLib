@@ -3084,5 +3084,20 @@
 "“{0}” reverted to the scan.": "“{0}” voltou à digitalização.",
 "“{0}” to {1}": "“{0}” para {1}",
 "“{0}” · {1} of {2} · {3}%": "“{0}” · {1} de {2} · {3}%",
-"…and {0} more.": "…e mais {0}."
+"…and {0} more.": "…e mais {0}.",
+"A quicker, smarter AI": "Uma IA mais rápida e mais esperta",
+"Ask about your library": "Pergunte sobre sua biblioteca",
+"Chats answer sooner, as the AI rereads less each time, and answers show bold, lists and headings. Models on your own server can search the book and look things up too.": "Os chats respondem mais cedo, porque a IA relê menos a cada vez, e as respostas mostram negrito, listas e títulos. Modelos no seu próprio servidor também podem buscar no livro e pesquisar coisas.",
+"Covers glide to their new places when you sort or filter, and tabs fade from one to the next.": "As capas deslizam para o novo lugar quando você ordena ou filtra, e as abas se fundem de uma para a outra.",
+"Go on": "Continue",
+"Looking at “{0}”…": "Consultando “{0}”…",
+"New filters": "Filtros novos",
+"Next in series": "Próximo da série",
+"Not started": "Não começado",
+"Possible duplicates": "Possíveis duplicados",
+"Quicker all round": "Mais rápido em tudo",
+"Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "Buscar, ordenar e abrir uma biblioteca grande ficou mais rápido, e escolher livros para enviar ao seu Kobo ficou muitas vezes mais rápido. Virar a página nunca espera sua posição ser salva.",
+"Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "Mostre os livros que você está lendo, não começou ou terminou, o próximo livro de cada série que você começou, ou livros que você talvez tenha adicionado duas vezes.",
+"Smoother": "Mais fluido",
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "O chat da biblioteca pode consultar os detalhes de qualquer livro e encontrar o que você está lendo, o que você terminou e o que adicionou recentemente."
 }

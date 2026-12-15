@@ -42,4 +42,27 @@ class LibraryFiltersTest {
         assertEquals(listOf("3"), ids(LibraryFilter.FINISHED, here))
         assertEquals(listOf("2", "4", "5", "6"), ids(LibraryFilter.NOT_STARTED, here))
     }
+
+    @Test
+    fun theNextBookInEachSeriesBegun() {
+        fun inSeries(id: String, series: String, n: Double?) = book(id, "$series $n").let { it.copy(meta = it.meta.copy(series = series, seriesIndex = n)) }
+        val shelf = listOf(
+            inSeries("a1", "Dune", 1.0), inSeries("a2", "Dune", 2.0), inSeries("a3", "Dune", 3.0),
+            // Begun but not finished: nothing's next yet.
+            inSeries("b1", "Earthsea", 1.0), inSeries("b2", "Earthsea", 2.0),
+            // The first finished, the second being read: it's the one to go on with.
+            inSeries("c1", "Foundation", 1.0), inSeries("c2", "foundation ", 2.0), inSeries("c3", "Foundation", 3.0),
+            // A gap and no number: the next numbered one after the last finished.
+            inSeries("d1", "Discworld", 1.0), inSeries("d4", "Discworld", 4.0), inSeries("dx", "Discworld", null),
+        )
+        val here = mapOf(
+            "a1" to ReadHere(1f, 1, finished = true), "a2" to ReadHere(1f, 2, finished = true),
+            "b1" to ReadHere(0.5f, 3),
+            "c1" to ReadHere(1f, 4, finished = true), "c2" to ReadHere(0.3f, 5),
+            "d1" to ReadHere(1f, 6, finished = true),
+        )
+        val next = LibrarySorting.filter(shelf, "", LibraryFilter.NEXT_IN_SERIES, null, LibrarySort.TITLE, false, here = { here[it.id] })
+            .map { it.id }.sorted()
+        assertEquals(listOf("a3", "c2", "d4"), next)
+    }
 }

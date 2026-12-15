@@ -1803,14 +1803,33 @@ class ReaderController(
         saveJob?.cancel()
         saveJob = scope.launch {
             delay(600)
-            saveNow()
+            val s = store ?: return@launch
+            // The place as it is now, written away from the screen, so the next turn of the page never waits on it.
+            val (n, state) = nextSave()
+            withContext(Dispatchers.IO) { write(s, n, state) }
         }
     }
 
     fun saveNow() {
         val s = store ?: return
+        val (n, state) = nextSave()
+        write(s, n, state)
+    }
+
+    /** Counts the saves asked for (on the main thread), so one written late never overwrites a newer one. */
+    private var savesAsked = 0L
+    private var savedUpTo = 0L
+    private val saving = Any()
+
+    private fun nextSave(): Pair<Long, ReaderState> =
         // Not started, it's kept with no place: not read yet (or still finished, if it was). Kept, it's been begun.
-        s.save(ReaderState(position.takeUnless { notStarted }?.copy(begun = true), bookmarks, annotations, deletedMarks, koboMarks))
+        ++savesAsked to ReaderState(position.takeUnless { notStarted }?.copy(begun = true), bookmarks, annotations, deletedMarks, koboMarks)
+
+    private fun write(s: ReaderStore, n: Long, state: ReaderState) = synchronized(saving) {
+        if (n > savedUpTo) {
+            s.save(state)
+            savedUpTo = n
+        }
     }
 
     /**

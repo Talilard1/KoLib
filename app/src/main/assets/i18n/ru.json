@@ -3124,5 +3124,20 @@
 "“{0}” to {1}": "«{0}» на {1}",
 "“{0}” · {1} of {2} · {3}%": "«{0}» · {1} из {2} · {3} %",
 "“{0}” · {1}%": "«{0}» · {1} %",
-"…and {0} more.": "…и ещё {0}."
+"…and {0} more.": "…и ещё {0}.",
+"A quicker, smarter AI": "Более быстрый и умный ИИ",
+"Ask about your library": "Спрашивайте о своей библиотеке",
+"Chats answer sooner, as the AI rereads less each time, and answers show bold, lists and headings. Models on your own server can search the book and look things up too.": "Чаты отвечают быстрее, потому что ИИ каждый раз перечитывает меньше, а в ответах видны жирный шрифт, списки и заголовки. Модели на вашем собственном сервере тоже могут искать в книге и находить сведения.",
+"Covers glide to their new places when you sort or filter, and tabs fade from one to the next.": "Обложки плавно переезжают на новые места, когда вы сортируете или фильтруете, а вкладки мягко сменяют друг друга.",
+"Go on": "Продолжай",
+"Looking at “{0}”…": "Смотрю «{0}»…",
+"New filters": "Новые фильтры",
+"Next in series": "Следующая в серии",
+"Not started": "Не начато",
+"Possible duplicates": "Возможные дубликаты",
+"Quicker all round": "Быстрее во всём",
+"Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "Поиск, сортировка и открытие большой библиотеки стали быстрее, а выбирать книги для отправки на Kobo стало во много раз быстрее. Перелистывание никогда не ждёт, пока сохранится место, где вы остановились.",
+"Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "Показывайте книги, которые вы читаете, ещё не начали или уже прочитали, следующую книгу каждой начатой серии или книги, которые, возможно, добавлены дважды.",
+"Smoother": "Плавнее",
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "Чат библиотеки может посмотреть сведения о любой книге и найти, что вы читаете, что прочитали и что недавно добавили."
 }

@@ -212,6 +212,8 @@ class ChatSession(
         val sources = MutableStateFlow(sources)
         /** The places in the book it found while answering, for the reader to go to. */
         val places = MutableStateFlow<List<dev.kolib.app.ai.BookAi.Found>>(emptyList())
+        /** The answer stopped at the most it may write, not at its end: it can go on. */
+        val cut = MutableStateFlow(false)
     }
 
     var id by mutableStateOf(newId())
@@ -431,7 +433,10 @@ class ChatSession(
                 }
                 if (end == AiEnd.FAILED) turn.failed.value = error ?: tr("The model couldn't answer.")
                 else if (end == AiEnd.TOO_LONG) turn.failed.value = tr("That's more than the model can take in at once. Try a shorter question.")
-                else if (end == AiEnd.DONE || end == AiEnd.LENGTH) answered = cleanAnswer(turn.answer.value).takeIf { it.isNotBlank() }
+                else if (end == AiEnd.DONE || end == AiEnd.LENGTH) {
+                    answered = cleanAnswer(turn.answer.value).takeIf { it.isNotBlank() }
+                    turn.cut.value = end == AiEnd.LENGTH && answered != null
+                }
             } catch (e: AiException) {
                 turn.failed.value = e.message
             } finally {
@@ -605,6 +610,7 @@ fun ColumnScope.ChatPane(session: ChatSession, place: ChatPlace, hub: AiHub, onS
                 val failed by turn.failed.collectAsState()
                 val sources by turn.sources.collectAsState()
                 val places by turn.places.collectAsState()
+                val cut by turn.cut.collectAsState()
                 // Where it was asked, when that's somewhere else than the one before.
                 if (turn.where != before && (before != null || turn.where != place.where)) {
                     Text(
@@ -661,6 +667,11 @@ fun ColumnScope.ChatPane(session: ChatSession, place: ChatPlace, hub: AiHub, onS
                     failed?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
                     if (places.isNotEmpty() && !(last && asking) && place is ChatPlace.Book) FoundInBook(places, place.controller, onGoTo)
                     if (sources.isNotEmpty() && !(last && asking)) Sources(sources)
+                    // Cut short by its length: one tap and it carries on where it stopped.
+                    if (cut && last && !asking) AssistChip(
+                        onClick = { session.ask(hub, place, tr("Go on")) }, label = { Text(tr("Go on")) },
+                        modifier = Modifier.padding(top = 4.dp).testTag("companion-go-on"),
+                    )
                 }
             }
         }

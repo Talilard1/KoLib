@@ -16,7 +16,7 @@ val keystoreProps = Properties().apply {
 // Preview builds install over KoLib, with the same version code as the release before them, so that release's APK
 // installs straight back over a preview. Signed with keystore/ when it's there; otherwise with keystore-preview/
 // (the preview workflow keeps one, for testing: such a build can't update an installed KoLib), or not at all.
-val previewNumber = 1
+val previewNumber = 2
 val previewKey = rootProject.file("keystore-preview/preview.jks")
 
 android {

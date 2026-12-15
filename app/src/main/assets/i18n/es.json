@@ -3094,5 +3094,20 @@
 "“{0}” to {1}": "«{0}» a {1}",
 "“{0}” · {1} of {2} · {3}%": "«{0}» · {1} de {2} · {3} %",
 "“{0}” · {1}%": "«{0}» · {1} %",
-"…and {0} more.": "…y {0} más."
+"…and {0} more.": "…y {0} más.",
+"A quicker, smarter AI": "Una IA más rápida y más lista",
+"Ask about your library": "Pregunta por tu biblioteca",
+"Chats answer sooner, as the AI rereads less each time, and answers show bold, lists and headings. Models on your own server can search the book and look things up too.": "Los chats responden antes, porque la IA relee menos cada vez, y las respuestas muestran negritas, listas y títulos. Los modelos de tu propio servidor también pueden buscar en el libro y consultar cosas.",
+"Covers glide to their new places when you sort or filter, and tabs fade from one to the next.": "Las portadas se deslizan a su nuevo sitio cuando ordenas o filtras, y las pestañas se funden de una a otra.",
+"Go on": "Sigue",
+"Looking at “{0}”…": "Consultando «{0}»…",
+"New filters": "Filtros nuevos",
+"Next in series": "Siguiente de la serie",
+"Not started": "Sin empezar",
+"Possible duplicates": "Posibles duplicados",
+"Quicker all round": "Más rápido en todo",
+"Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved.": "Buscar, ordenar y abrir una biblioteca grande es más rápido, y elegir libros para enviar a tu Kobo es muchísimo más rápido. Pasar página nunca espera a que se guarde por dónde vas.",
+"Show the books you're reading, haven't started or have finished, the next book in each series you've begun, or books you may have added twice.": "Muestra los libros que estás leyendo, los que no has empezado o los que has terminado, el siguiente libro de cada serie que has empezado, o libros que quizá añadiste dos veces.",
+"Smoother": "Más fluido",
+"The library's chat can look up any book's details, and find what you're reading, what you've finished and what you added lately.": "El chat de la biblioteca puede consultar los detalles de cualquier libro y encontrar lo que estás leyendo, lo que has terminado y lo que añadiste hace poco."
 }

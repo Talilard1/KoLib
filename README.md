@@ -256,7 +256,7 @@ AI models run on your device, so nothing you read is sent anywhere. If you use a
 the AI needs to answer is sent to that server. The camera is only used to scan a pairing QR code.
 
 KoLib only asks for Android's All files access if you choose to store your books in a folder of your own, outside
-KoLib's own space, and it only uses it for that folder and your books folder.
+KoLib's own space, and it only uses it for that folder.
 
 ## Reporting a problem
 

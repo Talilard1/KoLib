@@ -115,13 +115,16 @@ JNIEXPORT jbyteArray JNICALL Java_dev_kolib_app_ai_LlamaNative_helperNote(JNIEnv
 }
 
 JNIEXPORT jlongArray JNICALL Java_dev_kolib_app_ai_LlamaNative_guesses(JNIEnv * env, jobject, jlong handle) {
-    jlong counts[2] = { 0, 0 };
+    jlong counts[4] = { 0, 0, 0, 0 };
     if (handle) {
-        counts[0] = (jlong) engine(handle)->guessed;
-        counts[1] = (jlong) engine(handle)->right;
+        const kl::Engine * e = engine(handle);
+        counts[0] = (jlong) e->guessed;
+        counts[1] = (jlong) e->right;
+        counts[2] = (jlong) e->guess_us();
+        counts[3] = (jlong) e->plain_us();
     }
-    jlongArray out = env->NewLongArray(2);
-    if (out) env->SetLongArrayRegion(out, 0, 2, counts);
+    jlongArray out = env->NewLongArray(4);
+    if (out) env->SetLongArrayRegion(out, 0, 4, counts);
     return out;
 }
 

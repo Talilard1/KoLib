@@ -2,7 +2,8 @@
 # Tries a small model guessing ahead for bigger ones (speculative decoding) with KoLib's own engine, on this computer:
 # Qwen3.5 0.8B for Qwen3.5 2B and 4B. At temperature 0 each token is the likeliest either way, so an answer should come
 # out the same with the helper and without (or nearly: a near tie can tip the other way when tokens are read together).
-# Shows how many guesses were right and how fast each answer came. Fails if the helper couldn't be used, or the model
+# Shows how many guesses were right and how fast each answer came (the engine guesses only while that's quicker, so
+# with the helper it should be about as quick as alone at worst). Fails if the helper couldn't be used, or the model
 # couldn't go back over the guesses it didn't agree with.
 #   try-guess.sh [models folder]
 set -e
@@ -22,6 +23,8 @@ Q2="Now list five of its characters, one line each."
 H="$M/Qwen3.5-0.8B-Q4_0.gguf"
 T="${KL_THREADS:-$(nproc)}"
 bad=0
+# Pieces written a second, over all of a run's answers.
+rate() { sed -n 's/.* \([0-9]*\) pieces in \([0-9.]*\)s.*/\1 \2/p' "$1" | awk '{ n += $1; s += $2 } END { if (s > 0) printf "%.1f", n / s; else print "?" }'; }
 for big in Qwen3.5-2B-Q4_0.gguf Qwen3.5-4B-Q4_0.gguf; do
   echo "== $big, temperature 0, alone"
   KL_TEMP=0 KL_THREADS=$T "$B/try" "$M/$big" 4096 220 "$SYS" "$Q1" "$Q2" > /tmp/alone.txt 2> /tmp/alone.err || bad=1
@@ -30,6 +33,7 @@ for big in Qwen3.5-2B-Q4_0.gguf Qwen3.5-4B-Q4_0.gguf; do
   KL_TEMP=0 KL_THREADS=$T KL_HELPER="$H" "$B/try" "$M/$big" 4096 220 "$SYS" "$Q1" "$Q2" > /tmp/helped.txt 2> /tmp/helped.err || bad=1
   grep '^\[' /tmp/helped.err || true
   if cmp -s /tmp/alone.txt /tmp/helped.txt; then echo "SAME ANSWER"; else echo "ANSWERS DIFFER:"; diff /tmp/alone.txt /tmp/helped.txt | head -20; fi
+  echo "SPEED: $(rate /tmp/alone.err) pieces a second alone, $(rate /tmp/helped.err) with the helper"
   if grep -q "stopped:" /tmp/helped.err; then echo "THE HELPER STOPPED"; bad=1; fi
   if ! grep -q "helper: guessing ahead" /tmp/helped.err; then echo "NO HELPER"; bad=1; fi
   echo "== $big, temperature 0.7, with the helper"

@@ -260,16 +260,25 @@ class LocalEngine private constructor(
         cancelled = false
     }
 
-    @Synchronized
     /** Whether a small model guesses ahead for this one now (see AiModels.helpersFor). */
     val helping: Boolean get() = handle.let { it != 0L && LlamaNative.helping(it) }
 
+    @Synchronized
     override fun close() {
         val h = handle
         handle = 0L
         if (h != 0L) {
-            val (guessed, right) = LlamaNative.guesses(h).let { it.getOrElse(0) { 0L } to it.getOrElse(1) { 0L } }
-            if (guessed > 0) AppLog.i("AI", "The helper guessed $guessed tokens ahead; ${right * 100 / guessed}% were right")
+            val counts = LlamaNative.guesses(h)
+            val guessed = counts.getOrElse(0) { 0L }
+            val right = counts.getOrElse(1) { 0L }
+            if (guessed > 0) {
+                val with = counts.getOrElse(2) { 0L }
+                val without = counts.getOrElse(3) { 0L }
+                AppLog.i("AI", "The helper guessed $guessed tokens ahead; ${right * 100 / guessed}% were right" +
+                    if (with > 0 && without > 0) {
+                        ". A token took ${with / 1000.0} ms with its guesses, ${without / 1000.0} ms without"
+                    } else "")
+            }
             val note = String(LlamaNative.helperNote(h), Charsets.UTF_8)
             if (note.isNotEmpty()) AppLog.w("AI", "The helper stopped guessing: $note")
             LlamaNative.unload(h)

@@ -53,8 +53,9 @@ int main(int argc, char ** argv) {
         fprintf(stderr, "\n[result %d, %d prompt tokens read in %.1fs, %d pieces in %.1fs%s%s]\n", (int) r, e->last_read, read, pieces, secs() - read,
                 e->error.empty() ? "" : ", error: ", e->error.c_str());
         if (e->helper_ctx) {
-            fprintf(stderr, "[helper: %lld guesses, %lld right%s%s]\n", (long long) (e->guessed - guessed),
-                    (long long) (e->right - right), e->helper_note.empty() ? "" : ", stopped: ", e->helper_note.c_str());
+            fprintf(stderr, "[helper: %lld guesses, %lld right, a token %.1f ms with guesses and %.1f ms without%s%s]\n",
+                    (long long) (e->guessed - guessed), (long long) (e->right - right), e->guess_us() / 1000.0,
+                    e->plain_us() / 1000.0, e->helper_note.empty() ? "" : ", stopped: ", e->helper_note.c_str());
         }
         messages.push_back({"assistant", said});
     }

@@ -46,10 +46,15 @@ constexpr float GUESS_SURE = 0.7f;
 // What the helper can hold, and how much of the end of a long conversation it reads when it starts again: it guesses
 // from what was said last, so it needn't read the whole of a long prompt.
 constexpr int HELPER_CTX = 4096;
-constexpr int HELPER_WINDOW = 1536;
+constexpr int HELPER_WINDOW = 768;
 // After this many rounds in a row with no guess right, the helper rests for this many tokens.
 constexpr int GUESS_MISSES = 3;
 constexpr int GUESS_PAUSE = 8;
+// Each way is timed for this many steps at least before the quicker is picked, and the other is tried again every
+// TRY_OTHER steps. A step's time counts this much less with each newer step of the same way.
+constexpr int TIMED_LEAST = 4;
+constexpr int TRY_OTHER = 16;
+constexpr double TIME_FADE = 0.85;
 
 void quiet_log(enum ggml_log_level level, const char * text, void *) {
 #ifdef KL_LOG_STDERR
@@ -260,9 +265,11 @@ void batch_add(llama_batch & b, llama_token t, llama_pos pos, llama_seq_id seq, 
 
 // The helper's guesses at the tokens after [stream] (what the model holds, and the token it has just picked), at most
 // [most] of them, as sure of each as GUESS_SURE; none if it has none worth checking. What it read to guess, past
-// [stream], it lets go of again, so it holds [stream] (or the end of it) after.
-std::vector<llama_token> guess(Engine * e, const std::vector<llama_token> & stream, int most) {
+// [stream], it lets go of again, so it holds [stream] (or the end of it) after. [catch_up_ns]: the time it took to read
+// more than the last few tokens of [stream] (as it does when it starts), which isn't part of a usual step.
+std::vector<llama_token> guess(Engine * e, const std::vector<llama_token> & stream, int most, int64_t & catch_up_ns) {
     std::vector<llama_token> out;
+    catch_up_ns = 0;
     llama_context * hctx = e->helper_ctx;
     llama_memory_t mem = llama_get_memory(hctx);
     const llama_vocab * vocab = llama_model_get_vocab(e->helper);
@@ -282,18 +289,26 @@ std::vector<llama_token> guess(Engine * e, const std::vector<llama_token> & stre
     }
     llama_set_n_threads(hctx, e->threads_now, e->threads_batch_now);
     const size_t start = from + e->helper_kept.size();
-    for (size_t i = start; i < stream.size(); i += CPU_BATCH) {
-        const int n = (int) std::min((size_t) CPU_BATCH, stream.size() - i);
-        if (llama_decode(hctx, llama_batch_get_one(const_cast<llama_token *>(stream.data()) + i, n)) != 0) {
-            // It can't read: it isn't used again.
-            llama_memory_clear(mem, true);
-            e->helper_kept.clear();
-            e->guess.store(false);
-            e->helper_note = "helper decode";
-            return out;
+    const size_t usual = stream.size() > start + GUESSES + 1 ? stream.size() - (GUESSES + 1) : start;
+    const auto read_part = [&](size_t begin, size_t end) {
+        for (size_t i = begin; i < end; i += CPU_BATCH) {
+            const int n = (int) std::min((size_t) CPU_BATCH, end - i);
+            if (llama_decode(hctx, llama_batch_get_one(const_cast<llama_token *>(stream.data()) + i, n)) != 0) {
+                // It can't read: it isn't used again.
+                llama_memory_clear(mem, true);
+                e->helper_kept.clear();
+                e->guess.store(false);
+                e->helper_note = "helper decode";
+                return false;
+            }
+            e->helper_kept.insert(e->helper_kept.end(), stream.begin() + (long) i, stream.begin() + (long) i + n);
         }
-        e->helper_kept.insert(e->helper_kept.end(), stream.begin() + (long) i, stream.begin() + (long) i + n);
-    }
+        return true;
+    };
+    const auto caught = std::chrono::steady_clock::now();
+    if (!read_part(start, usual)) return out;
+    catch_up_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - caught).count();
+    if (!read_part(usual, stream.size())) return out;
     if (e->helper_kept.empty()) return out;
     // Kept as it is now, to go back to after guessing (only the part that can't simply be cut off at the end).
     const size_t size = llama_state_seq_get_size_ext(hctx, 0, LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY);
@@ -331,7 +346,8 @@ std::vector<llama_token> guess(Engine * e, const std::vector<llama_token> & stre
 
 // The answer with a helper guessing ahead: each step, the model reads the token it picked and the helper's guesses at
 // the next ones together, keeps the guesses it agrees with (what it would have picked itself) and goes back over the
-// rest. What it writes is just what it would have written a token at a time.
+// rest. What it writes is just what it would have written a token at a time. Each step is timed, and it guesses only
+// while a token comes quicker that way (see Engine::guess_ns).
 Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, const OnToken & on_token) {
     const llama_vocab * vocab = llama_model_get_vocab(e->model);
     llama_memory_t mem = llama_get_memory(e->ctx);
@@ -350,16 +366,47 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
         if (!on_token(t, common_token_to_piece(vocab, t, true))) return e->stop.load() ? CANCELLED : DONE;
         if (++written >= max_tokens) return LENGTH;
         if ((int) e->kept.size() + 1 >= e->n_ctx) return LENGTH;
-        // Guesses at what comes after it, as many as there's room for (none while the device is hot).
+        // Guesses at what comes after it, as many as there's room for (none while the device is hot), when guessing is
+        // the quicker way or it's time to try it again.
         const int room = std::min({GUESSES, e->n_ctx - (int) e->kept.size() - 2, max_tokens - written});
         std::vector<llama_token> draft;
+        const auto began = std::chrono::steady_clock::now();
+        int64_t catch_up_ns = 0;
+        int64_t written_ns = 0;  // the time the guesses it agreed with took to write out, which isn't the step's
+        bool chose = false;
+        bool guessing = false;
         if (pause > 0) {
             pause--;
         } else if (room > 0 && e->warm.load() < 2 && e->guess.load()) {
-            stream.assign(e->kept.begin(), e->kept.end());
-            stream.push_back(t);
-            draft = guess(e, stream, room);
+            chose = true;
+            const int64_t step = e->steps++;
+            if (e->guess_steps < TIMED_LEAST || e->plain_steps < TIMED_LEAST) {
+                guessing = e->plain_steps >= TIMED_LEAST || step % 4 != 3;
+            } else {
+                const bool quicker = e->guess_ns * e->plain_tokens < e->plain_ns * e->guess_tokens;
+                guessing = quicker != (step % TRY_OTHER == 0);
+            }
+            if (guessing) {
+                stream.assign(e->kept.begin(), e->kept.end());
+                stream.push_back(t);
+                draft = guess(e, stream, room, catch_up_ns);
+            }
         }
+        // How long this step took, for this way of working, and how many tokens it gave.
+        const auto timed = [&](size_t tokens) {
+            if (!chose) return;
+            const int64_t ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now() - began).count() - catch_up_ns - written_ns;
+            if (guessing) {
+                e->guess_ns = e->guess_ns * TIME_FADE + (double) ns;
+                e->guess_tokens = e->guess_tokens * TIME_FADE + (double) tokens;
+                e->guess_steps++;
+            } else {
+                e->plain_ns = e->plain_ns * TIME_FADE + (double) ns;
+                e->plain_tokens = e->plain_tokens * TIME_FADE + (double) tokens;
+                e->plain_steps++;
+            }
+        };
         const llama_pos at = (llama_pos) e->kept.size();
         batch.n_tokens = 0;
         batch_add(batch, t, at, 0, true);
@@ -375,6 +422,7 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
         if (draft.empty()) {
             t = common_sampler_sample(sampler, e->ctx, -1);
             common_sampler_accept(sampler, t, true);
+            timed(1);
             cool(e);
             continue;
         }
@@ -395,6 +443,7 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
         size_t keep = agreed;
         Result end = DONE;
         bool ends = false;
+        const auto writing = std::chrono::steady_clock::now();
         for (size_t i = 0; i < agreed; i++) {
             const llama_token d = ids[i];
             if (e->stop.load()) { keep = i; end = CANCELLED; ends = true; break; }
@@ -407,6 +456,7 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
             }
             if (++written >= max_tokens) { keep = i + 1; end = LENGTH; ends = true; break; }
         }
+        written_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - writing).count();
         e->kept.insert(e->kept.end(), draft.begin(), draft.begin() + (long) keep);
         if (keep < draft.size() && !llama_memory_seq_rm(mem, 0, (llama_pos) e->kept.size(), -1)) {
             // It couldn't go back over them: what it holds is read again, and the helper isn't used again.
@@ -419,6 +469,7 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
             if (r != DONE) return r;
         }
         if (ends) return end;
+        timed(ids.size());
         t = ids.back();
         cool(e);
     }

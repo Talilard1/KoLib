@@ -54,6 +54,14 @@ struct Engine {
     std::atomic<bool> guess{true};    // whether the helper guesses now
     int64_t guessed = 0;              // how many guesses the model has checked, and how many it agreed with
     int64_t right = 0;
+    // How long a token takes with guesses and without, timed as it writes (recent steps count most): it guesses only
+    // while that's quicker, and tries the other way now and then in case that's changed (the device warming, say).
+    double guess_ns = 0, guess_tokens = 0, plain_ns = 0, plain_tokens = 0;
+    int guess_steps = 0, plain_steps = 0;
+    int64_t steps = 0;
+    // A token's time in microseconds, timed with guesses and without; 0 until that way has been timed.
+    int64_t guess_us() const { return guess_tokens > 0 ? (int64_t) (guess_ns / guess_tokens / 1000) : 0; }
+    int64_t plain_us() const { return plain_tokens > 0 ? (int64_t) (plain_ns / plain_tokens / 1000) : 0; }
     std::string helper_note;          // why there's no helper, when one was asked for and couldn't be used
     int threads_now = 1;              // the threads reading and writing use now, as [pace] set them
     int threads_batch_now = 1;

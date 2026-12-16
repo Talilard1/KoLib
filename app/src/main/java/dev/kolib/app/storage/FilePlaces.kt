@@ -107,6 +107,13 @@ object FilePlaces {
         return r.isDirectory && r.canWrite() && (place(context) != FilePlace.FOLDER || canUseFolders(context))
     }
 
+    /** The free space where [dir] is, or would be: a folder not made yet counts the space of the nearest one above it. */
+    fun freeAt(dir: File): Long {
+        var d: File? = dir
+        while (d != null && !d.exists()) d = d.parentFile
+        return d?.usableSpace ?: 0L
+    }
+
     /** Set only by tests, in place of asking Android whether KoLib has All files access. */
     internal var foldersAllowed: Boolean? = null
 

@@ -158,7 +158,7 @@ class FileMoves(private val app: KoLibApp) {
             val there = move.filesThere()
             if (size.files == 0) return MoveCheck.Switch(to, there)
             if (there) return MoveCheck.FilesThere
-            val free = to.usableSpace
+            val free = FilePlaces.freeAt(to)
             if (free < size.bytes + MARGIN) return MoveCheck.NoRoom(size.bytes + MARGIN, free)
             return MoveCheck.Move(from, to, size, free)
         }

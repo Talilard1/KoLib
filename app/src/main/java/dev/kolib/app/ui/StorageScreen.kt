@@ -200,7 +200,7 @@ private fun StorageDetails(u: StorageUse, busy: Boolean = false, onClear: () -> 
 private fun FilePlaceLine(onChange: () -> Unit) {
     val context = LocalContext.current
     val name = remember { filePlaceName(context) }
-    val free = remember { dev.kolib.app.storage.FilePlaces.root(context).usableSpace }
+    val free = remember { dev.kolib.app.storage.FilePlaces.let { it.freeAt(it.root(context)) } }
     HorizontalDivider(Modifier.padding(top = 20.dp, bottom = 16.dp))
     Text(tr("Where your books are stored"), style = MaterialTheme.typography.titleMedium)
     Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {

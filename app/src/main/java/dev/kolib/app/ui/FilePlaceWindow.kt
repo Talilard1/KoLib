@@ -235,14 +235,14 @@ fun FilePlaceWindow(
                         PlaceRow(
                             selected = now == FilePlace.SD_CARD, title = tr("SD card"),
                             detail = tr("KoLib's own space on the SD card. Nothing else can see your books there, and they're removed if you uninstall KoLib."),
-                            free = if (card != null) tr("{0} free", bytes(card.usableSpace)) else tr("There's no SD card in this device."),
+                            free = if (card != null) tr("{0} free", bytes(FilePlaces.freeAt(card))) else tr("There's no SD card in this device."),
                             tag = "file-place-card", enabled = !checking && card != null,
                             onClick = { go(Picked(FilePlace.SD_CARD)) },
                         )
                         PlaceRow(
                             selected = now == FilePlace.FOLDER, title = tr("A folder you choose"),
                             detail = tr("Any folder on the phone, an SD card or a USB drive. KoLib makes a folder called KoLib files in it, and your books stay there if you uninstall KoLib."),
-                            free = if (now == FilePlace.FOLDER) FilePlaces.folder(context)?.let { f -> tr("Now in {0} · {1} free", folderName(context, f), bytes(root.usableSpace)) } else null,
+                            free = if (now == FilePlace.FOLDER) FilePlaces.folder(context)?.let { f -> tr("Now in {0} · {1} free", folderName(context, f), bytes(FilePlaces.freeAt(root))) } else null,
                             tag = "file-place-folder", enabled = !checking,
                             onClick = { picker.safeLaunch(context, FilePlaces.folderUri(context) ?: booksFolder) { asking = Asking.Problem(it) } },
                         ) {

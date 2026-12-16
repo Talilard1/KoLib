@@ -2,6 +2,7 @@
 // With KL_AHEAD=1 in the environment, each question is read ahead of first (as the app does while it's typed), and
 // how much the answer then had to read is shown. KL_HELPER=<small model.gguf>: it guesses ahead for the model.
 // KL_TEMP: the temperature (0.3 if not given; 0 always picks the likeliest token). KL_THREADS: threads (2).
+// KL_NO_GUESS=1: with KL_HELPER, the helper's loaded but never guesses (to time what having it costs).
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -31,6 +32,8 @@ int main(int argc, char ** argv) {
     auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
     fprintf(stderr, "[loaded in %.1fs: %s]\n", secs(), kl::describe(e).c_str());
     if (getenv("KL_HELPER")) fprintf(stderr, "[helper: %s]\n", e->helper_ctx ? "guessing ahead" : e->helper_note.c_str());
+    // KL_NO_GUESS=1: the helper's loaded (and the model keeps its steps back for it) but never guesses.
+    if (getenv("KL_NO_GUESS")) e->guess.store(false);
     std::vector<kl::Message> messages;
     if (argv[4][0]) messages.push_back({"system", argv[4]});
     for (int turn = 5; turn < argc; turn++) {

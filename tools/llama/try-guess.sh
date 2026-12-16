@@ -33,7 +33,13 @@ for big in Qwen3.5-2B-Q4_0.gguf Qwen3.5-4B-Q4_0.gguf; do
   KL_TEMP=0 KL_THREADS=$T KL_HELPER="$H" "$B/try" "$M/$big" 4096 220 "$SYS" "$Q1" "$Q2" > /tmp/helped.txt 2> /tmp/helped.err || bad=1
   grep '^\[' /tmp/helped.err || true
   if cmp -s /tmp/alone.txt /tmp/helped.txt; then echo "SAME ANSWER"; else echo "ANSWERS DIFFER:"; diff /tmp/alone.txt /tmp/helped.txt | head -20; fi
-  echo "SPEED: $(rate /tmp/alone.err) pieces a second alone, $(rate /tmp/helped.err) with the helper"
+  echo "== $big, temperature 0, with the helper loaded but not guessing"
+  KL_TEMP=0 KL_THREADS=$T KL_HELPER="$H" KL_NO_GUESS=1 "$B/try" "$M/$big" 4096 220 "$SYS" "$Q1" "$Q2" > /tmp/idle.txt 2> /tmp/idle.err || bad=1
+  grep '^\[' /tmp/idle.err || true
+  echo "== $big, temperature 0, alone again"
+  KL_TEMP=0 KL_THREADS=$T "$B/try" "$M/$big" 4096 220 "$SYS" "$Q1" "$Q2" > /tmp/again.txt 2> /tmp/again.err || bad=1
+  grep '^\[' /tmp/again.err || true
+  echo "SPEED: $(rate /tmp/alone.err) pieces a second alone, $(rate /tmp/helped.err) with the helper, $(rate /tmp/idle.err) with it loaded but not guessing, $(rate /tmp/again.err) alone again"
   if grep -q "stopped:" /tmp/helped.err; then echo "THE HELPER STOPPED"; bad=1; fi
   if ! grep -q "helper: guessing ahead" /tmp/helped.err; then echo "NO HELPER"; bad=1; fi
   echo "== $big, temperature 0.7, with the helper"

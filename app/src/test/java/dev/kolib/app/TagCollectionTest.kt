@@ -12,6 +12,7 @@ import dev.kolib.app.ui.library.TagPickerDialog
 import dev.kolib.app.ui.theme.AppSurface
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,10 +65,9 @@ class TagCollectionTest {
         runBlocking { vm.library.updateDetails(emma.id, emma.meta, listOf("SCIENCE FICTION"), unchanged = true) }
 
         vm.collectionFromTag("Science Fiction")
-        until("the collection is made") {
-            vm.library.books.value.filter { it.title == "Dune" || it.title == "Hyperion" }.all { "SCIENCE FICTION" in it.collections }
-        }
+        until("the collection is made") { vm.message.value != null }
         assertEquals("Put 2 books in the collection “SCIENCE FICTION”.", vm.message.value)
+        assertTrue(vm.library.books.value.filter { it.title == "Dune" || it.title == "Hyperion" }.all { "SCIENCE FICTION" in it.collections })
         val dune = vm.library.books.value.first { it.title == "Dune" }
         assertEquals("Tags don't change", listOf("Science Fiction", "Classic"), dune.meta.tags)
 

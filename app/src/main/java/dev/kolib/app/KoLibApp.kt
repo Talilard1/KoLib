@@ -256,8 +256,24 @@ class KoLibApp : Application() {
         dev.kolib.app.library.CopiedSections(java.io.File(filesDir, "copied-sections"))
     }
 
+    /** Making a full backup of everything in KoLib, and bringing one back. */
+    val fullBackups: dev.kolib.app.backup.FullBackups by lazy {
+        dev.kolib.app.backup.FullBackups(this).also { it.restored.value = justRestored }
+    }
+
+    /** The backup brought back as KoLib started this time, if one was. */
+    private var justRestored: dev.kolib.app.backup.BackupInfo? = null
+
     // Before Android 13, the language chosen in KoLib is applied here (and to each screen).
     override fun attachBaseContext(base: android.content.Context) {
+        // A backup being brought back takes the place of the app's files first, before anything reads them.
+        if (android.os.Build.VERSION.SDK_INT >= 28 && getProcessName() == base.packageName) {
+            try {
+                justRestored = dev.kolib.app.backup.FullBackup.applyPending(base.dataDir)
+            } catch (e: Exception) {
+                android.util.Log.e("KoLib", "Couldn't put the backup in place; it's tried again at the next start", e)
+            }
+        }
         super.attachBaseContext(AppLanguage.wrap(base))
     }
 
@@ -311,6 +327,9 @@ class KoLibApp : Application() {
         }
         lastExit()
         fonts
+        // What a backup brought back took the place of: cleared away now, out of the way of starting.
+        appScope.launch(kotlinx.coroutines.Dispatchers.IO) { dev.kolib.app.backup.FullBackup.clearOld(dataDir) }
+        justRestored?.let { AppLog.i("Backup", "Brought back a backup of ${it.books} book(s), made by ${it.versionName}") }
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             AppLog.crash(thread, error)

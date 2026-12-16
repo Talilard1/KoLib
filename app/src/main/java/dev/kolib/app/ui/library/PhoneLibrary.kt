@@ -496,6 +496,7 @@ internal fun PhoneLibraryScreen(
                 dev.kolib.app.ui.link.TransferStrip(transfers)
                 if (job != null && !job.finished) JobStrip(job, onShowJob)
                 dev.kolib.app.ui.ocr.OcrStrip(onShow = { id -> browse.selectedId = id })
+                dev.kolib.app.ui.backup.BackupStrip()
             }
             if (books.isEmpty()) {
                 header()

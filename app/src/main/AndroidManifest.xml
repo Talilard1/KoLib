@@ -442,6 +442,11 @@
             android:name=".ai.AiDownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <!-- Keeps a full backup (or bringing one back) going while the app is in the background. -->
+        <service
+            android:name=".backup.BackupService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <!-- Keeps the AI answering while the app is out of sight. -->
         <service
             android:name=".ai.AiAnswerService"

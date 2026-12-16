@@ -38,6 +38,9 @@ import java.util.UUID
 class Library(context: Context, val root: File = File(context.filesDir, "library"), dbName: String? = "library.db") {
 
     private val db = LibraryDb(context, dbName)
+
+    /** A copy of the library's database as it stands, for a full backup (see [LibraryDb.copyTo]). */
+    fun copyDatabase(to: File) = db.copyTo(to)
     private val incoming = File(root, ".incoming")
     /** Files being added that the library already has, kept until it's decided what to do with them. */
     private val held = File(root, ".held")

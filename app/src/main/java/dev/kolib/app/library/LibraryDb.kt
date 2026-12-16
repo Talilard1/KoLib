@@ -76,6 +76,26 @@ class LibraryDb(context: Context, name: String? = "library.db") : SQLiteOpenHelp
         }
     }
 
+    /**
+     * A copy of the database as it stands, at [to] (and its log at [to]-wal, where it has one), for a full backup:
+     * nothing is written to it while it's copied.
+     */
+    fun copyTo(to: java.io.File) {
+        val d = writableDatabase
+        runCatching { d.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() } }
+        d.beginTransaction()
+        try {
+            val file = java.io.File(d.path)
+            if (!file.isFile) throw java.io.IOException("The library's database isn't a file")
+            file.copyTo(to, overwrite = true)
+            val log = java.io.File(d.path + "-wal")
+            val logTo = java.io.File(to.path + "-wal")
+            if (log.isFile && log.length() > 0) log.copyTo(logTo, overwrite = true) else logTo.delete()
+        } finally {
+            d.endTransaction()
+        }
+    }
+
     fun all(): List<LibraryBook> = readableDatabase.rawQuery("SELECT * FROM books", null).use { c ->
         buildList { while (c.moveToNext()) add(c.toBook()) }
     }

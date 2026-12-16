@@ -93,7 +93,7 @@ class StarDictTest {
         packed.forEach { u16(extra, it.size) }
         val out = ByteArrayOutputStream()
         // Gzip's header with an extra field (flag 4) and a name (flag 8), which is passed over.
-        out.write(byteArrayOf(0x1f, 0x8b.toByte(), 8, 4 or 8, 0, 0, 0, 0, 2, 3))
+        out.write(byteArrayOf(0x1f, 0x8b.toByte(), 8, (4 or 8).toByte(), 0, 0, 0, 0, 2, 3))
         u16(out, extra.size())
         out.write(extra.toByteArray())
         out.write("test.dict".toByteArray())

@@ -65,6 +65,8 @@ object BookFolders {
             for (e in inside.sortedBy { it.name.lowercase() }) {
                 when {
                     e.name.startsWith(".") -> Unit
+                    // KoLib's own files, kept in a folder of the person's choosing (perhaps this one): not books to add.
+                    e.isDirectory && e.name == dev.kolib.app.storage.FilePlaces.FOLDER_NAME -> Unit
                     e.isDirectory -> if (depth < 12) folders.add(Triple(e.docId, depth + 1, if (path == null) e.name else "$path/${e.name}"))
                     looksLikeABook(e.name) && e.size != 0L -> {
                         out += FoundBook(saf.uriOf(e.docId), e.name, e.size, path)

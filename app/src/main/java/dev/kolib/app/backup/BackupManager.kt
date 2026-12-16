@@ -35,7 +35,7 @@ data class DatabaseBackup(
  */
 class BackupManager(private val context: Context) {
 
-    val folder: File = File(context.filesDir, "backups").apply { mkdirs() }
+    val folder: File = File(dev.kolib.app.storage.FilePlaces.root(context), "backups").apply { mkdirs() }
 
     fun list(): List<DatabaseBackup> =
         (folder.listFiles() ?: emptyArray())

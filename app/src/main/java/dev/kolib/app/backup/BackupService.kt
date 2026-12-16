@@ -23,8 +23,8 @@ import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 
 /**
- * Keeps KoLib running while a backup is made or brought back (with a big library it takes a while), with a
- * notification of how far it's got. It stops itself when that's done.
+ * Keeps KoLib running while a backup is made or brought back, or its files are moved to another place (with a big
+ * library it takes a while), with a notification of how far it's got. It stops itself when that's done.
  */
 class BackupService : Service() {
 
@@ -44,26 +44,34 @@ class BackupService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var watching: Job? = null
     private val backups get() = FullBackups.of(this)
+    private val moves get() = dev.kolib.app.storage.FileMoves.of(this)
+
+    /** What's being done (as the notification says it) and how far it's got; null once it's done. */
+    private fun current(): Pair<String, dev.kolib.app.ai.AiDownload>? {
+        moves.work.value?.takeIf { it.running }?.let { return tr("Moving your books") to it.progress }
+        val w = backups.work.value?.takeIf { it.running } ?: return null
+        return (if (w.restoring) tr("Restoring a backup") else tr("Backing up KoLib")) to w.progress
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         channel()
         try {
-            startForeground(NOTIFICATION, notification(backups.work.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            startForeground(NOTIFICATION, notification(current()), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } catch (e: Exception) {
             AppLog.w("Backup", "Couldn't show the backup's notification", e)
         }
         if (watching == null) {
             watching = scope.launch {
                 @OptIn(kotlinx.coroutines.FlowPreview::class)
-                backups.work.sample(1000).collect { w ->
-                    if (w?.running != true) finish()
-                    else getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification(w))
+                kotlinx.coroutines.flow.combine(backups.work, moves.work) { _, _ -> current() }.sample(1000).collect { c ->
+                    if (c == null) finish()
+                    else getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification(c))
                 }
             }
         }
-        if (backups.work.value?.running != true) finish()
+        if (current() == null) finish()
         return START_NOT_STICKY
     }
 
@@ -88,20 +96,20 @@ class BackupService : Service() {
         }
     }
 
-    private fun notification(w: BackupWork?): android.app.Notification {
+    private fun notification(c: Pair<String, dev.kolib.app.ai.AiDownload>?): android.app.Notification {
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, KoLibActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val b = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify_kolib)
-            .setContentTitle(if (w?.restoring == true) tr("Restoring a backup") else tr("Backing up KoLib"))
+            .setContentTitle(c?.first ?: tr("Backing up KoLib"))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setContentIntent(open)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-        val d = w?.progress
+        val d = c?.second
         if (d != null && d.total > 0 && !d.checking) {
             b.setContentText(dev.kolib.app.ui.ai.downloadLine(this, d))
                 .setProgress(1000, (d.bytes * 1000 / d.total).toInt().coerceIn(0, 1000), false)

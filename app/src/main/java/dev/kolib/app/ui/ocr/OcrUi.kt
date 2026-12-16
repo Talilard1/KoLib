@@ -224,7 +224,7 @@ fun OcrDialog(books: List<LibraryBook>, onStart: (List<String>) -> Unit, onDismi
     val context = LocalContext.current
     var chosen by remember(books) { mutableStateOf(OcrLanguages.suggested(books.firstOrNull()?.meta?.language).toSet()) }
     val ordered = OcrLanguages.all.map { it.code }.filter { it in chosen }
-    val toDownload = remember(ordered) { OcrLanguages.missing(context.filesDir, ordered).sumOf { it.bytes } }
+    val toDownload = remember(ordered) { OcrLanguages.missing(dev.kolib.app.storage.FilePlaces.root(context), ordered).sumOf { it.bytes } }
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.DocumentScanner, null) },

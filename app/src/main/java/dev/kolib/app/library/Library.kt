@@ -1092,6 +1092,9 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
 
     fun freeSpaceBytes(): Long = root.usableSpace
 
+    /** Runs [block] with the library held still: nothing is added, changed or removed meanwhile (its files being moved). */
+    suspend fun <T> heldStill(block: suspend () -> T): T = lock.withLock { block() }
+
     companion object {
         private const val ORIGINAL_COVER = "original-cover"
         private const val ORIGINAL_TEXT = "original.epub"

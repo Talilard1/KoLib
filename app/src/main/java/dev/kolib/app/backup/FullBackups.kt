@@ -57,6 +57,7 @@ class FullBackups(private val app: KoLibApp) {
             if (!app.library.loaded) kotlinx.coroutines.runBlocking { app.library.load() }
             app.library.books.value.associate { it.id to BookLabel(it.title, it.meta.authors, it.isComic, it.collections) }
         },
+        parts = dev.kolib.app.storage.FilePlaces.root(app),
     )
 
     private val _work = MutableStateFlow<BackupWork?>(if (engine.pending()) BackupWork(true, "", AiDownload(1, 1), finished = true) else null)
@@ -88,9 +89,15 @@ class FullBackups(private val app: KoLibApp) {
     }
 
     /** Room on the device for a backup of [bytes] to be unpacked, beside what's there now. */
-    fun roomToRestore(bytes: Long): Boolean = app.dataDir.usableSpace >= bytes + MARGIN
+    fun roomToRestore(bytes: Long): Boolean {
+        val parts = dev.kolib.app.storage.FilePlaces.root(app)
+        // Kept apart, the books and the like go there, and the rest (records, settings: far smaller) here.
+        if (FullBackup.isApart(app.dataDir, parts)) return parts.usableSpace >= bytes + MARGIN && app.dataDir.usableSpace >= 2 * MARGIN
+        return app.dataDir.usableSpace >= bytes + MARGIN
+    }
 
-    fun freeHere(): Long = app.dataDir.usableSpace
+    /** Free room where a backup's books would go. */
+    fun freeHere(): Long = dev.kolib.app.storage.FilePlaces.root(app).usableSpace
 
     /** Makes a backup at [uri] (a file just made for it), with the AI models or not. */
     fun backUp(uri: Uri, models: Boolean) {

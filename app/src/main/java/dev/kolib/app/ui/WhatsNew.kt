@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.SdStorage
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Image
@@ -81,6 +82,7 @@ object WhatsNew {
     fun seenBefore(version: String): String? = when (version.substringBefore('-').substringBefore(' ').trim()) {
         "3.5.1" -> tr("These came in 3.5. If you're updating from 3.5 and have seen them already, you can skip this.")
         "3.7.1" -> tr("The first two are new in 3.7.1. The rest came in 3.7, so if you're updating from 3.7 you've seen them already.")
+        "3.7.2" -> tr("The first one is new in 3.7.2. The next two came in 3.7.1 and the rest in 3.7, so you may have seen them already.")
         else -> null
     }
 
@@ -92,6 +94,13 @@ object WhatsNew {
 
     /** The notes for KoLib [version] (its name, as "3.5"); null for a version that has none. */
     fun notes(version: String): List<Note>? = when (version.substringBefore('-').substringBefore(' ').trim()) {
+        // 3.7.2's own, then 3.7.1's (which has 3.7's after it): many will come to it from 3.6.2.
+        "3.7.2" -> listOf(
+            Note(
+                Icons.Outlined.SdStorage, tr("Choose where your books are stored"),
+                tr("Store your books and KoLib's files on the phone, on an SD card, or in a folder you choose on any drive, such as your books folder. Change it in Settings or Storage, and KoLib moves everything for you."),
+            ),
+        ) + notes("3.7.1").orEmpty()
         // 3.7.1's own, then 3.7's: many will come to it from 3.6.2.
         "3.7.1" -> listOf(
             Note(

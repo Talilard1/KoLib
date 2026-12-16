@@ -87,7 +87,7 @@ class AiHub(
 
     val settingsStore = AiSettingsStore(context)
     val settings: StateFlow<AiSettings> get() = settingsStore.settings
-    val models = ModelStore(File(context.filesDir, "models"))
+    val models = ModelStore(File(dev.kolib.app.storage.FilePlaces.root(context), "models"))
 
     /** Whether this build, on this device, can run models itself (it's built for 64-bit devices). */
     val onDevice: Boolean by lazy(canRunHere)
@@ -183,7 +183,7 @@ class AiHub(
     // ---- offline dictionaries --------------------------------------------------------------------------
 
     /** The offline dictionaries downloaded (see Dictionaries). */
-    val dictionaries = DictionaryStore(File(context.filesDir, "dictionaries"))
+    val dictionaries = DictionaryStore(File(dev.kolib.app.storage.FilePlaces.root(context), "dictionaries"))
 
     /** Counts up when a dictionary is downloaded or deleted, so screens showing them look again. */
     val dictionariesChanged = MutableStateFlow(0)

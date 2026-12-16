@@ -58,6 +58,37 @@ class StorageUseTest {
         assertEquals(1000L + 2000 + 300 + 350 + 440 + 10 + 20 + 30 + 60 + 27 + 90_000, use.kolib)
     }
 
+    /** Kept on an SD card or in a folder, the library and the like are counted there, and not taken from what's left here. */
+    @Test
+    fun whatsKeptElsewhereIsCountedThere() {
+        val elsewhere = Files.createTempDirectory("storage-elsewhere").toFile()
+        try {
+            fun there(path: String, bytes: Int) = File(elsewhere, path).apply { parentFile!!.mkdirs(); writeBytes(ByteArray(bytes)) }
+            there("library/book1/book.epub", 1000)
+            there("library/book1/cover.jpg", 100)
+            there("models/small.gguf", 400)
+            there("dictionaries/en.db", 70)
+            there("fonts/serif.ttf", 10)
+            there("backups/KoboReader.sqlite", 20)
+            file("files/ai/chats/1.json", 40)
+            file("databases/library.db", 5)
+            val use = StorageUse.measure(
+                data, File(data, "files"), File(data, "cache"), File(elsewhere, "library"), { false },
+                app = 90_000, total = 1_000_000, free = 400_000, places = elsewhere,
+            )
+            val parts = use.parts.toMap()
+            assertEquals(1000L, parts[StorageUse.Kind.BOOKS])
+            assertEquals(100L, parts[StorageUse.Kind.COVERS])
+            assertEquals(440L, parts[StorageUse.Kind.AI])
+            assertEquals(70L, parts[StorageUse.Kind.DICTIONARIES])
+            assertEquals(10L, parts[StorageUse.Kind.FONTS])
+            assertEquals(20L, parts[StorageUse.Kind.BACKUPS])
+            assertEquals("Only the database is left over here", 5L, parts[StorageUse.Kind.OTHER])
+        } finally {
+            elsewhere.deleteRecursively()
+        }
+    }
+
     /** Clearing the temporary files leaves downloaded updates, and what's been changed just now (it may be in use). */
     @Test
     fun clearingTheTemporaryFilesLeavesUpdatesAndWhatsInUse() {

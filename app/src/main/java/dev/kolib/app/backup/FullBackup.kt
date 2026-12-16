@@ -1,5 +1,7 @@
 package dev.kolib.app.backup
 
+import dev.kolib.app.storage.FileMove
+import dev.kolib.app.storage.FilePlaces
 import dev.kolib.app.tr
 import org.json.JSONObject
 import java.io.BufferedInputStream
@@ -71,7 +73,9 @@ class BackupProblem(message: String) : IOException(message)
  * nothing in use is changed under it.
  *
  * [data] is the app's own folder; [work] a folder for the database's copy; [copyDatabase] copies the library's
- * database as it stands to the file it's given (and its log, beside it as "-wal", where it has one).
+ * database as it stands to the file it's given (and its log, beside it as "-wal", where it has one). [parts] is where
+ * the library, the AI models and the like are kept ([FilePlaces]): in the app's own folder, or another place; a backup
+ * names them the same either way, and brings them back to where they're kept on the device it's brought back to.
  */
 class FullBackup(
     private val data: File,
@@ -82,7 +86,11 @@ class FullBackup(
     private val clock: () -> Long = System::currentTimeMillis,
     /** The library's books by id, to name them in a backup and put them in their collections. */
     private val books: () -> Map<String, BookLabel> = { emptyMap() },
+    private val parts: File = File(data, "files"),
 ) {
+    /** The library and the like are kept apart from the app's own folder. */
+    private val apart: Boolean get() = isApart(data, parts)
+
     /** One file to back up: where it is in the app's folder ("files/library/…"), and the file itself. */
     class Item(val name: String, val file: File)
 
@@ -98,20 +106,29 @@ class FullBackup(
             items += Item("databases/${f.name}", f)
         }
         File(data, "shared_prefs").listFiles()?.sortedBy { it.name }?.forEach { f ->
-            if (!f.isFile || !f.name.endsWith(".xml")) return@forEach
+            // Where the files are kept is this device's own (its SD card, its folders).
+            if (!f.isFile || !f.name.endsWith(".xml") || f.name == FilePlaces.PREFS_FILE) return@forEach
             // Caught as it's written, Android keeps the last whole copy beside it: that's the one to take.
             val whole = File(f.path + ".bak").takeIf { it.isFile } ?: f
             items += Item("shared_prefs/${f.name}", whole)
         }
         val files = File(data, "files")
+        val apart = apart
         var modelsBytes = 0L
-        files.walkTopDown().onEnter { dir ->
-            val inModels = dir == File(files, "models")
-            if (inModels) modelsBytes = dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
-            !inModels || models
-        }.filter { it.isFile }.forEach { f ->
-            items += Item("files/" + f.relativeTo(files).invariantSeparatorsPath, f)
+        // Under "files/", wherever they're kept: those kept apart are named as if they weren't.
+        fun add(dir: File, top: File) {
+            dir.walkTopDown().onEnter { d ->
+                // Those kept apart are gone through there; and copies on their way somewhere are left out.
+                if (d.parentFile == top && (d.name == FileMove.STAGING || (apart && top == files && d.name in FilePlaces.PARTS))) return@onEnter false
+                val inModels = d == File(top, "models")
+                if (inModels) modelsBytes = d.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+                !inModels || models
+            }.filter { it.isFile }.forEach { f ->
+                items += Item("files/" + f.relativeTo(top).invariantSeparatorsPath, f)
+            }
         }
+        add(files, files)
+        if (apart) FilePlaces.PARTS.forEach { p -> File(parts, p).takeIf { it.isDirectory }?.let { add(it, parts) } }
         val db = File(databases, DATABASE)
         val dbBytes = (if (db.isFile) db.length() else 0L) + File(db.path + "-wal").let { if (it.isFile) it.length() else 0L }
         return Plan(items, items.sumOf { it.file.length() } + dbBytes, modelsBytes)
@@ -201,6 +218,11 @@ class FullBackup(
         staging.deleteRecursively()
         staging.mkdirs()
         val top = staging.canonicalFile
+        // The library and the like, where they're kept apart, are unpacked beside them there.
+        val partsStaging = if (apart) File(parts, STAGING) else null
+        partsStaging?.deleteRecursively()
+        partsStaging?.mkdirs()
+        val partsTop = partsStaging?.canonicalFile
         try {
             var info: BackupInfo? = null
             var done = 0L
@@ -217,7 +239,9 @@ class FullBackup(
                     if (!active()) throw java.util.concurrent.CancellationException()
                     val entry = zip.nextEntry ?: break
                     val path = if (paths == null) entry.name else paths[entry.name] ?: continue
-                    val target = targetFor(top, path) ?: continue
+                    // This device's own: where its files are kept.
+                    if (path == "shared_prefs/" + FilePlaces.PREFS_FILE) continue
+                    val target = targetFor(if (partsTop != null && isPart(path)) partsTop else top, path) ?: continue
                     if (entry.isDirectory) {
                         target.mkdirs()
                         continue
@@ -240,11 +264,14 @@ class FullBackup(
             }
             val known = info!!
             for (root in ROOTS) File(staging, root).mkdirs()
+            // Each of those kept apart takes the place of what's there (but for the AI models, where it has none).
+            if (partsStaging != null) for (p in FilePlaces.PARTS) if (p != "models" || known.models) File(partsStaging, "files/$p").mkdirs()
             File(staging, MANIFEST).writeText(known.toJson())
             FileOutputStream(File(staging, READY)).use { it.write("ready".toByteArray()); it.fd.sync() }
             return known
         } catch (e: Throwable) {
             staging.deleteRecursively()
+            partsStaging?.deleteRecursively()
             throw e
         }
     }
@@ -255,6 +282,7 @@ class FullBackup(
     /** Forgets a backup that's unpacked and waiting, so KoLib starts as it is. */
     fun cancelPending() {
         File(data, STAGING).deleteRecursively()
+        if (apart) File(parts, STAGING).deleteRecursively()
     }
 
     companion object {
@@ -421,20 +449,33 @@ class FullBackup(
          * [clearOld]. If KoLib is stopped midway, it carries on from where it was the next time. Returns what was
          * brought back, if anything was.
          */
-        fun applyPending(data: File): BackupInfo? {
+        fun applyPending(data: File, parts: File = File(data, "files")): BackupInfo? {
             val staging = File(data, STAGING)
-            if (!staging.isDirectory) return null
+            val apart = isApart(data, parts)
+            val partsStaging = File(parts, STAGING)
+            if (!staging.isDirectory) {
+                if (apart) partsStaging.deleteRecursively()
+                return null
+            }
             if (!File(staging, READY).isFile) {
                 // Unpacking was cut short: nothing of it is used.
                 staging.deleteRecursively()
+                if (apart) partsStaging.deleteRecursively()
                 return null
             }
+            // Kept on an SD card that's been taken out: it waits for it.
+            if (apart && !parts.isDirectory) return null
             val old = File(data, OLD)
+            val partsOld = File(parts, OLD)
             val applying = File(staging, APPLYING)
             if (!applying.isFile) {
                 // A previous restore's old files not yet cleared away: they're set aside, to be cleared with these.
                 if (old.exists()) old.renameTo(File(data, OLD + "-" + System.nanoTime()))
+                if (apart && partsOld.exists()) partsOld.renameTo(File(parts, OLD + "-" + System.nanoTime()))
                 old.mkdirs()
+                // Where this device keeps its files goes on as it is, in with the backup's settings.
+                val place = File(data, "shared_prefs/" + FilePlaces.PREFS_FILE)
+                if (place.isFile) place.copyTo(File(staging, "shared_prefs/" + FilePlaces.PREFS_FILE), overwrite = true)
                 applying.writeText("applying")
             }
             old.mkdirs()
@@ -444,6 +485,18 @@ class FullBackup(
                 val live = File(data, root)
                 if (live.exists() && !live.renameTo(File(old, root))) throw IOException("Couldn't set aside $root")
                 if (!incoming.renameTo(live)) throw IOException("Couldn't put the backup's $root in place")
+            }
+            if (apart) {
+                // The library and the like, where they're kept apart: each swapped there the same way.
+                partsOld.mkdirs()
+                for (p in FilePlaces.PARTS) {
+                    val incoming = File(partsStaging, "files/$p")
+                    if (!incoming.exists()) continue
+                    val live = File(parts, p)
+                    if (live.exists() && !live.renameTo(File(partsOld, p))) throw IOException("Couldn't set aside $p")
+                    if (!incoming.renameTo(live)) throw IOException("Couldn't put the backup's $p in place")
+                }
+                partsStaging.deleteRecursively()
             }
             val info = File(staging, MANIFEST).takeIf { it.isFile }?.let { BackupInfo.parse(it.readText()) }
             if (info?.models != true) {
@@ -459,9 +512,17 @@ class FullBackup(
         }
 
         /** Clears away the app's files that a restore took the place of; slow with a big library, so not as KoLib starts. */
-        fun clearOld(data: File) {
+        fun clearOld(data: File, parts: File = File(data, "files")) {
             if (File(data, STAGING).exists()) return
             data.listFiles { f -> f.name.startsWith(OLD) }?.forEach { it.deleteRecursively() }
+            if (isApart(data, parts)) parts.listFiles { f -> f.name.startsWith(OLD) }?.forEach { it.deleteRecursively() }
         }
+
+        /** Whether the library and the like ([parts]) are kept apart from the app's own folder ([data]). */
+        internal fun isApart(data: File, parts: File): Boolean =
+            runCatching { parts.canonicalPath != File(data, "files").canonicalPath }.getOrDefault(parts.absolutePath != File(data, "files").absolutePath)
+
+        /** Whether [path], a file's place in the app's folder ("files/library/…"), is of what may be kept apart. */
+        internal fun isPart(path: String): Boolean = path.trimEnd('/').split('/').let { it.size >= 2 && it[0] == "files" && it[1] in FilePlaces.PARTS }
     }
 }

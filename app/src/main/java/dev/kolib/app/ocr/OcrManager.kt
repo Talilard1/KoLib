@@ -138,7 +138,7 @@ class OcrManager(private val app: KoLibApp) {
         val book = library.book(r.id) ?: return
         try {
             val pdf = library.sourceFile(r.id) ?: throw IOException(tr("The original PDF is missing, so its pages can't be read."))
-            val filesDir = app.filesDir
+            val filesDir = dev.kolib.app.storage.FilePlaces.root(app)
             val missing = OcrLanguages.missing(filesDir, r.languages)
             if (missing.isNotEmpty()) {
                 set(r.id, OcrStatus.Downloading(0, missing.sumOf { it.bytes }))

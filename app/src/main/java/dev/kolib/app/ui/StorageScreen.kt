@@ -80,6 +80,8 @@ fun StorageScreen(
     busy: Boolean = false,
     /** Clears the temporary files, giving how much space that freed (see [StorageUse.clearTemporary]). */
     clear: (Context) -> Long = { StorageUse.clearTemporary(it.cacheDir) },
+    /** Opens the choice of where KoLib keeps its books and files (null: not offered here). */
+    onFilePlace: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     // Worked out as the page opens, and again once the temporary files are cleared.
@@ -111,6 +113,7 @@ fun StorageScreen(
                     LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
                 } else {
                     StorageDetails(u, busy = busy, onClear = { asking = true })
+                    if (onFilePlace != null) FilePlaceLine(onFilePlace)
                 }
             }
         }
@@ -192,6 +195,24 @@ private fun StorageDetails(u: StorageUse, busy: Boolean = false, onClear: () -> 
     }
 }
 
+/** Where KoLib keeps its books and files, with how much is free there, and a way to change it. */
+@Composable
+private fun FilePlaceLine(onChange: () -> Unit) {
+    val context = LocalContext.current
+    val name = remember { filePlaceName(context) }
+    val free = remember { dev.kolib.app.storage.FilePlaces.root(context).usableSpace }
+    HorizontalDivider(Modifier.padding(top = 20.dp, bottom = 16.dp))
+    Text(tr("Where your books are stored"), style = MaterialTheme.typography.titleMedium)
+    Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            if (dev.kolib.app.storage.FilePlaces.away) name else tr("{0} · {1} free", name, Fmt.bytes(context, free).orEmpty()),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f).testTag("storage-file-place"),
+        )
+        TextButton(onClick = onChange, modifier = Modifier.testTag("storage-file-place-change")) { Text(tr("Change")) }
+    }
+}
+
 /** What KoLib keeps, as one bar the width of it all: a piece for each, in order, none too thin to see. */
 @Composable
 private fun PartsBar(parts: List<Pair<Color, Long>>, modifier: Modifier = Modifier) {
@@ -255,6 +276,7 @@ private fun nameOf(kind: StorageUse.Kind): String = when (kind) {
     StorageUse.Kind.COVERS -> tr("Covers")
     StorageUse.Kind.TEXT -> tr("Text recognition")
     StorageUse.Kind.AI -> tr("AI models and chats")
+    StorageUse.Kind.DICTIONARIES -> tr("Dictionaries")
     StorageUse.Kind.FONTS -> tr("Fonts")
     StorageUse.Kind.BACKUPS -> tr("Database backups")
     StorageUse.Kind.UPDATES -> tr("Downloaded updates")
@@ -270,6 +292,7 @@ private fun colourOf(kind: StorageUse.Kind): Color = Color(
         StorageUse.Kind.COVERS -> 0xFF57A773
         StorageUse.Kind.TEXT -> 0xFFB86BC9
         StorageUse.Kind.AI -> 0xFFD9605A
+        StorageUse.Kind.DICTIONARIES -> 0xFF9C7A54
         StorageUse.Kind.FONTS -> 0xFF3FA7A3
         StorageUse.Kind.BACKUPS -> 0xFFC9A227
         StorageUse.Kind.UPDATES -> 0xFF7C83DB
@@ -290,6 +313,6 @@ private fun measureHere(context: Context): StorageUse {
     val files = context.filesDir
     return StorageUse.measure(
         data = context.dataDir, files = files, cache = context.cacheDir, library = app.library.root, comic = { comics[it] },
-        app = appBytes, total = files.totalSpace, free = files.usableSpace,
+        app = appBytes, total = files.totalSpace, free = files.usableSpace, places = dev.kolib.app.storage.FilePlaces.root(context),
     )
 }

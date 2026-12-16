@@ -46,6 +46,18 @@ class BookFoldersTest {
         for (b in found) context.contentResolver.openInputStream(b.uri)!!.use { assertEquals(10, it.readBytes().size) }
     }
 
+    /** KoLib's own files, kept in the books folder, aren't books to add. */
+    @Test
+    fun kolibsOwnFilesInTheFolderArePassedOver() {
+        val root = File(context.cacheDir, "folder-" + UUID.randomUUID())
+        fun put(path: String) = File(root, path).apply { parentFile?.mkdirs(); writeBytes(ByteArray(10) { 65 }) }
+        put("Novels/A Book.epub")
+        put("KoLib files/library/b1/book.epub")
+        put("KoLib files/backups/KoLib backup.epub")
+        val found = BookFolders.find(context.contentResolver, FakeDocumentsProvider.install(root)) {}
+        assertEquals(listOf("A Book.epub"), found.map { it.name })
+    }
+
     @Test
     fun readMesAndWebPagesArentBooks() {
         assertTrue(BookFolders.looksLikeABook("The Hobbit.epub"))

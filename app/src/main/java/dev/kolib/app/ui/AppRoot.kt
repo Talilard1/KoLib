@@ -104,6 +104,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.SdStorage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.outlined.Language
@@ -208,6 +209,10 @@ fun AppRoot(
     var setupFromSettings by rememberSaveable { mutableStateOf(false) }
     var introAt by rememberSaveable { mutableStateOf(0) }
     var showLanguage by remember { mutableStateOf(false) }
+    // Where KoLib keeps its books and files (from Settings and Storage).
+    var showFilePlace by remember { mutableStateOf(false) }
+    // Said once as KoLib opens: its files can't be got at where they're kept.
+    var awaySeen by rememberSaveable { mutableStateOf(false) }
     var showAi by remember { mutableStateOf(false) }
     // Where the AI's window is drawn: a book open in the reader says it's the one the AI is about.
     val aiHost = remember { dev.kolib.app.ui.ai.AiHost() }
@@ -730,7 +735,7 @@ fun AppRoot(
                     koboDays = koboDays,
                 )
             }
-            current == "storage" -> StorageScreen(onBack = { overlay = null }, busy = job?.finished == false || state.syncing)
+            current == "storage" -> StorageScreen(onBack = { overlay = null }, busy = job?.finished == false || state.syncing, onFilePlace = { showFilePlace = true })
             current == "backups" -> BackupsScreen(
                 backups = state.backups,
                 onExport = vm::exportBackup,
@@ -1336,6 +1341,9 @@ fun AppRoot(
                 showLook = false
                 libraryVm.booksFolder?.let { libraryVm.scanFolder(it) }
             },
+            // Chosen over Settings, as the language is.
+            filePlace = androidx.compose.ui.platform.LocalContext.current.let { ctx -> remember(showLook, showFilePlace) { filePlaceName(ctx) } },
+            onFilePlace = { showFilePlace = true },
             // Not over a book that's open: the setup opens its own.
             onReadingSetup = if (overlay == null) ({
                 showLook = false
@@ -1363,6 +1371,14 @@ fun AppRoot(
             onDismiss = { showLanguage = false },
             busy = job?.finished == false || state.syncing,
         )
+        if (showFilePlace) FilePlaceWindow(
+            onBack = { showFilePlace = false },
+            booksFolder = libraryVm.booksFolder,
+            busy = job?.finished == false || state.syncing,
+        )
+        if (dev.kolib.app.storage.FilePlaces.away && !awaySeen && !showFilePlace && introSeen) {
+            FilesAwayDialog(onDismiss = { awaySeen = true }, onChange = { awaySeen = true; showFilePlace = true })
+        }
         // A folder chosen from Add books: what's in it, to add (the introduction shows this itself).
         folderScan?.takeIf { introSeen && it !is dev.kolib.app.library.FolderScan.Adding }?.let { scan ->
             // Starts as it was left last time.
@@ -1631,6 +1647,9 @@ fun LookDialog(
     onChangeFolder: (() -> Unit)? = null,
     /** Looks through the folder of books again, for books added to it since. */
     onRescanFolder: (() -> Unit)? = null,
+    /** Where KoLib keeps its books and files, by name ("Phone storage"); opened with [onFilePlace] (null: not offered here). */
+    filePlace: String? = null,
+    onFilePlace: (() -> Unit)? = null,
     /** Opens the reading setup: the reader's main choices, on an example book. */
     onReadingSetup: (() -> Unit)? = null,
     /** Comics have a tab of their own in the library (null: not offered here). */
@@ -1655,7 +1674,7 @@ fun LookDialog(
             val context = androidx.compose.ui.platform.LocalContext.current
             val hasFileManager = remember { dev.kolib.app.ui.components.FileManagers.chosenName(context) != null }
             // What's in each part of Settings (null where there's nothing to show here: the reader's have fewer).
-            val general: (@Composable ColumnScope.() -> Unit)? = if (onLanguage == null && onChangeFolder == null && !hasFileManager) null else ({
+            val general: (@Composable ColumnScope.() -> Unit)? = if (onLanguage == null && onChangeFolder == null && onFilePlace == null && !hasFileManager) null else ({
                 if (onLanguage != null) {
                     val language = remember { dev.kolib.app.AppLanguage.nativeName(dev.kolib.app.AppLanguage.current(context)) }
                     SettingsLink(Icons.Outlined.Language, tr("Language"), language, onLanguage, Modifier)
@@ -1675,6 +1694,9 @@ fun LookDialog(
                             if (booksFolder != null && onRescanFolder != null) TextButton(onClick = onRescanFolder) { Text(tr("Look for new books")) }
                         }
                     }
+                }
+                if (onFilePlace != null) {
+                    SettingsLink(Icons.Outlined.SdStorage, tr("Where your books are stored"), filePlace.orEmpty(), onFilePlace, Modifier.testTag("settings-file-place"))
                 }
                 FileManagerLine()
             })

@@ -140,6 +140,8 @@ See what a word means without leaving the page: the AI says what it means, and w
 - Sort books into collections: make one and choose its books, add files or a folder straight into one,
   or choose books in the library and add them all at once. Rename or delete collections too; deleting
   one keeps its books unless you say otherwise.
+- Choose where your books and KoLib's files are stored: the phone, an SD card, or a folder you choose
+  on any drive. KoLib moves everything for you.
 - Convert Word, PDF, MOBI, FB2, text and comic files to EPUB, and turn scanned PDFs into text, all on
   your device.
 - Edit a book's text: find and replace, chapter tools, clean-ups, and splitting or combining books.

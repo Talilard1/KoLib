@@ -1,0 +1,586 @@
+@fr
+4175|Emplacement de vos livres
+4176|KoLib est occupé pour le moment : envoi, téléchargement ou sauvegarde. Réessayez une fois que c’est terminé.
+4177|Ce dossier se trouve dans les fichiers de KoLib. Choisissez un autre dossier.
+4178|KoLib ne peut pas enregistrer de fichiers à cet endroit. Choisissez-en un autre.
+4179|Il y a déjà des fichiers KoLib à cet endroit, d’avant. KoLib ne mettra pas vos livres par-dessus. Choisissez un autre endroit, ou supprimez-les d’abord.
+4180|KoLib ne peut utiliser qu’un dossier du téléphone, d’une carte SD ou d’une clé USB. Choisissez un autre dossier.
+4181|Tout est copié. KoLib redémarre…
+4182|KoLib redémarre…
+4183|Déplacement de vos livres…
+4184|Vos livres restent où ils sont jusqu’à ce que tout soit copié. Ensuite, KoLib redémarre et supprime les anciennes copies.
+4185|KoLib stocke ici vos livres et vos BD, avec leurs couvertures, les modèles d’IA, les dictionnaires, les polices et les fichiers de reconnaissance de texte. Les fiches de votre bibliothèque et vos réglages restent toujours sur le téléphone.
+4186|Mémoire du téléphone
+4187|L’espace de KoLib sur le téléphone. Rien d’autre ne voit vos livres, et ils sont supprimés si vous désinstallez KoLib.
+4188|{0} libres
+4189|Carte SD
+4190|L’espace de KoLib sur la carte SD. Rien d’autre ne voit vos livres, et ils sont supprimés si vous désinstallez KoLib.
+4191|Cet appareil n’a pas de carte SD.
+4192|Un dossier de votre choix
+4193|N’importe quel dossier du téléphone, d’une carte SD ou d’une clé USB. KoLib y crée un dossier nommé KoLib files, et vos livres y restent si vous désinstallez KoLib.
+4194|Actuellement dans {0} · {1} libres
+4195|Utiliser mon dossier des livres
+4196|Choisir un dossier
+4197|Autoriser KoLib à utiliser les dossiers ?
+4198|Pour stocker vos livres dans un dossier de votre choix, KoLib a besoin de l’accès à tous les fichiers d’Android. Activez-le pour KoLib sur l’écran suivant, puis revenez ici.
+4199|Pour stocker vos livres dans un dossier de votre choix, KoLib doit être autorisé à utiliser votre stockage.
+4200|Impossible d’ouvrir les réglages d’Android pour cela.
+4201|Déplacer vos livres ?
+4202|KoLib va copier {0} vers {1}, où il reste {2} libres.
+4203|Ensuite, il redémarre et supprime les anciennes copies. Vous pouvez l’arrêter à tout moment avant cela, et rien n’est modifié.
+4204|Changer l’emplacement de vos livres ?
+4205|KoLib n’arrive pas à atteindre ses fichiers là où ils sont, il ne peut donc pas les déplacer.
+4206|Il n’y a encore rien à déplacer.
+4207|Désormais, KoLib utilisera les fichiers KoLib déjà présents dans {0}, puis redémarrera.
+4208|Désormais, KoLib stockera vos livres dans {0}, puis redémarrera.
+4209|la mémoire du téléphone
+4210|la carte SD
+4211|un dossier de votre choix
+4212|Vos livres sont sur la carte SD, mais KoLib ne les trouve pas. Remettez la carte, puis touchez Chercher à nouveau.
+4213|Vos livres sont dans {0}, mais KoLib n’a plus le droit d’utiliser ce dossier. Activez l’accès à tous les fichiers pour KoLib, puis touchez Chercher à nouveau.
+4214|Vos livres sont dans {0}, mais KoLib ne les trouve pas. S’ils sont sur un support qui a été retiré, rebranchez-le, puis touchez Chercher à nouveau.
+4215|Rien n’est synchronisé avec votre Kobo ni vos autres appareils tant qu’ils ne sont pas retrouvés.
+4216|Vos livres sont introuvables
+4217|Activer
+4218|{0} · {1} libres
+4219|Dictionnaires
+4220|La première est nouvelle dans 3.7.2. Les deux suivantes sont arrivées avec 3.7.1 et les autres avec 3.7 : vous les avez peut-être déjà vues.
+4221|Choisissez où stocker vos livres
+4222|Stockez vos livres et les fichiers de KoLib sur le téléphone, sur une carte SD ou dans un dossier de votre choix sur n’importe quel support, comme votre dossier des livres. Changez-le dans Réglages ou Espace : KoLib déplace tout pour vous.
+4223|Il n’y avait plus assez de place. Rien n’a été modifié.
+4224|Impossible d’y copier vos fichiers. Rien n’a été modifié.
+4225|Déplacement de vos livres
+4226|le dossier {0} sur {1}
+@de
+4175|Wo deine Bücher gespeichert sind
+4176|KoLib ist gerade beschäftigt: Es sendet, lädt herunter oder sichert. Versuch es noch einmal, wenn das fertig ist.
+4177|Dieser Ordner liegt in KoLibs eigenen Dateien. Wähle einen anderen Ordner.
+4178|KoLib kann dort keine Dateien ablegen. Wähle einen anderen Ort.
+4179|Dort liegen schon KoLib-Dateien von früher. KoLib legt deine Bücher nicht darüber. Wähle einen anderen Ort oder entferne sie zuerst.
+4180|KoLib kann nur einen Ordner auf dem Telefon, einer SD-Karte oder einem USB-Laufwerk verwenden. Wähle einen anderen Ordner.
+4181|Alles ist kopiert. KoLib startet neu…
+4182|KoLib startet neu…
+4183|Deine Bücher werden verschoben…
+4184|Deine Bücher bleiben, wo sie sind, bis alles kopiert ist. Dann startet KoLib neu und räumt die alten Kopien weg.
+4185|KoLib speichert hier deine Bücher und Comics, mit ihren Covern, KI-Modellen, Wörterbüchern, Schriftarten und Dateien für die Texterkennung. Die Einträge deiner Bibliothek und deine Einstellungen bleiben immer auf dem Telefon.
+4186|Telefonspeicher
+4187|KoLibs eigener Bereich auf dem Telefon. Nichts anderes sieht deine Bücher dort, und sie werden entfernt, wenn du KoLib deinstallierst.
+4188|{0} frei
+4189|SD-Karte
+4190|KoLibs eigener Bereich auf der SD-Karte. Nichts anderes sieht deine Bücher dort, und sie werden entfernt, wenn du KoLib deinstallierst.
+4191|In diesem Gerät ist keine SD-Karte.
+4192|Ein Ordner deiner Wahl
+4193|Ein beliebiger Ordner auf dem Telefon, einer SD-Karte oder einem USB-Laufwerk. KoLib legt darin einen Ordner namens KoLib files an, und deine Bücher bleiben dort, wenn du KoLib deinstallierst.
+4194|Jetzt hier: {0} · {1} frei
+4195|Meinen Bücherordner verwenden
+4196|Ordner wählen
+4197|KoLib Ordner verwenden lassen?
+4198|Um deine Bücher in einem Ordner deiner Wahl zu speichern, braucht KoLib den Android-Zugriff auf alle Dateien. Schalte ihn auf dem nächsten Bildschirm für KoLib ein und komm dann hierher zurück.
+4199|Um deine Bücher in einem Ordner deiner Wahl zu speichern, muss KoLib deinen Speicher verwenden dürfen.
+4200|Die Android-Einstellungen dafür ließen sich nicht öffnen.
+4201|Deine Bücher verschieben?
+4202|KoLib kopiert {0} hierhin: {1}. Dort sind {2} frei.
+4203|Dann startet es neu und räumt die alten Kopien weg. Du kannst es bis dahin jederzeit stoppen, und nichts wird geändert.
+4204|Ändern, wo deine Bücher gespeichert sind?
+4205|KoLib kommt an seine Dateien dort, wo sie jetzt sind, nicht heran und kann sie daher nicht verschieben.
+4206|Es gibt noch nichts zu verschieben.
+4207|KoLib verwendet ab jetzt die KoLib-Dateien, die schon hier liegen: {0}. Dann startet es neu.
+4208|KoLib speichert deine Bücher ab jetzt hier: {0}. Dann startet es neu.
+4209|der eigene Speicher des Telefons
+4210|die SD-Karte
+4211|ein Ordner deiner Wahl
+4212|Deine Bücher liegen auf der SD-Karte, aber KoLib findet sie dort nicht. Steck die Karte wieder ein und tippe dann auf „Erneut suchen“.
+4213|Deine Bücher liegen hier: {0}. KoLib darf diesen Ordner aber nicht mehr verwenden. Schalte den Zugriff auf alle Dateien für KoLib ein und tippe dann auf „Erneut suchen“.
+4214|Deine Bücher liegen hier: {0}. KoLib findet sie dort aber nicht. Wenn sie auf einem Laufwerk sind, das entfernt wurde, schließ es wieder an und tippe dann auf „Erneut suchen“.
+4215|Bis sie gefunden sind, wird nichts mit deinem Kobo oder deinen anderen Geräten synchronisiert.
+4216|Deine Bücher wurden nicht gefunden
+4217|Einschalten
+4218|{0} · {1} frei
+4219|Wörterbücher
+4220|Das Erste ist neu in 3.7.2. Die nächsten zwei kamen mit 3.7.1 und der Rest mit 3.7, du kennst sie also vielleicht schon.
+4221|Wähle, wo deine Bücher gespeichert werden
+4222|Speichere deine Bücher und KoLibs Dateien auf dem Telefon, auf einer SD-Karte oder in einem Ordner deiner Wahl auf einem beliebigen Laufwerk, zum Beispiel in deinem Bücherordner. Ändere es unter Einstellungen oder Speicher, und KoLib verschiebt alles für dich.
+4223|Dort war nicht mehr genug Platz. Es wurde nichts geändert.
+4224|Deine Dateien ließen sich dort nicht hinkopieren. Es wurde nichts geändert.
+4225|Deine Bücher werden verschoben
+4226|der Ordner {0} auf {1}
+@es
+4175|Dónde se guardan tus libros
+4176|KoLib está ocupado ahora mismo enviando, descargando o haciendo una copia de seguridad. Vuelve a intentarlo cuando termine.
+4177|Esa carpeta está dentro de los archivos de KoLib. Elige otra carpeta.
+4178|KoLib no puede guardar archivos ahí. Elige otro lugar.
+4179|Ahí ya hay archivos de KoLib de antes. KoLib no pondrá tus libros encima. Elige otro lugar o borra esos archivos primero.
+4180|KoLib solo puede usar una carpeta del teléfono, de una tarjeta SD o de una memoria USB. Elige otra carpeta.
+4181|Todo está copiado. KoLib se está reiniciando…
+4182|KoLib se está reiniciando…
+4183|Moviendo tus libros…
+4184|Tus libros se quedan donde están hasta que todo esté copiado. Luego KoLib se reinicia y borra las copias antiguas.
+4185|KoLib guarda aquí tus libros y cómics, con sus portadas, los modelos de IA, los diccionarios, las fuentes y los archivos de reconocimiento de texto. Los datos de tu biblioteca y tus ajustes siempre se quedan en el teléfono.
+4186|Almacenamiento del teléfono
+4187|El espacio propio de KoLib en el teléfono. Nada más puede ver tus libros ahí, y se borran si desinstalas KoLib.
+4188|{0} libres
+4189|Tarjeta SD
+4190|El espacio propio de KoLib en la tarjeta SD. Nada más puede ver tus libros ahí, y se borran si desinstalas KoLib.
+4191|Este dispositivo no tiene tarjeta SD.
+4192|Una carpeta que elijas
+4193|Cualquier carpeta del teléfono, de una tarjeta SD o de una memoria USB. KoLib crea dentro una carpeta llamada KoLib files, y tus libros se quedan ahí si desinstalas KoLib.
+4194|Ahora en {0} · {1} libres
+4195|Usar mi carpeta de libros
+4196|Elegir una carpeta
+4197|¿Permitir que KoLib use carpetas?
+4198|Para guardar tus libros en una carpeta que elijas, KoLib necesita el acceso a todos los archivos de Android. Actívalo para KoLib en la siguiente pantalla y luego vuelve aquí.
+4199|Para guardar tus libros en una carpeta que elijas, KoLib necesita permiso para usar tu almacenamiento.
+4200|No se pudieron abrir los ajustes de Android para esto.
+4201|¿Mover tus libros?
+4202|KoLib copiará {0} en {1}, donde hay {2} libres.
+4203|Luego se reinicia y borra las copias antiguas. Puedes detenerlo en cualquier momento antes de eso, y no se cambia nada.
+4204|¿Cambiar dónde se guardan tus libros?
+4205|KoLib no puede llegar a sus archivos donde están ahora, así que no puede moverlos.
+4206|Todavía no hay nada que mover.
+4207|A partir de ahora, KoLib usará los archivos de KoLib que ya hay en {0} y se reiniciará.
+4208|A partir de ahora, KoLib guardará tus libros en {0} y se reiniciará.
+4209|el almacenamiento propio del teléfono
+4210|la tarjeta SD
+4211|una carpeta que elijas
+4212|Tus libros están en la tarjeta SD, pero KoLib no los encuentra. Vuelve a poner la tarjeta y toca Volver a buscar.
+4213|Tus libros están en {0}, pero KoLib ya no tiene permiso para usar esa carpeta. Activa el acceso a todos los archivos para KoLib y toca Volver a buscar.
+4214|Tus libros están en {0}, pero KoLib no los encuentra. Si están en una unidad que se ha quitado, vuelve a conectarla y toca Volver a buscar.
+4215|No se sincroniza nada con tu Kobo ni con tus otros dispositivos hasta que aparezcan.
+4216|No se encuentran tus libros
+4217|Activar
+4218|{0} · {1} libres
+4219|Diccionarios
+4220|La primera es nueva en 3.7.2. Las dos siguientes llegaron con 3.7.1 y el resto con 3.7, así que puede que ya las hayas visto.
+4221|Elige dónde se guardan tus libros
+4222|Guarda tus libros y los archivos de KoLib en el teléfono, en una tarjeta SD o en una carpeta que elijas en cualquier unidad, como tu carpeta de libros. Cámbialo en Ajustes o en Almacenamiento, y KoLib lo mueve todo por ti.
+4223|Se quedó sin espacio ahí. No se ha cambiado nada.
+4224|No se pudieron copiar tus archivos ahí. No se ha cambiado nada.
+4225|Moviendo tus libros
+4226|la carpeta {0} en {1}
+@it
+4175|Dove sono salvati i tuoi libri
+4176|KoLib è occupato in questo momento: sta inviando, scaricando o facendo un backup. Riprova quando ha finito.
+4177|Quella cartella è dentro i file di KoLib. Scegli un’altra cartella.
+4178|KoLib non può salvare file lì. Scegli un altro posto.
+4179|Lì ci sono già dei file di KoLib di prima. KoLib non metterà i tuoi libri sopra di essi. Scegli un altro posto, oppure eliminali prima.
+4180|KoLib può usare solo una cartella del telefono, di una scheda SD o di una chiavetta USB. Scegli un’altra cartella.
+4181|È stato copiato tutto. KoLib si sta riavviando…
+4182|KoLib si sta riavviando…
+4183|Spostamento dei tuoi libri…
+4184|I tuoi libri restano dove sono finché non è stato copiato tutto. Poi KoLib si riavvia ed elimina le vecchie copie.
+4185|Qui KoLib salva i tuoi libri e fumetti, con le copertine, i modelli di IA, i dizionari, i caratteri e i file per il riconoscimento del testo. I dati della tua libreria e le impostazioni restano sempre sul telefono.
+4186|Memoria del telefono
+4187|Lo spazio di KoLib sul telefono. Nient’altro può vedere i tuoi libri lì, e vengono eliminati se disinstalli KoLib.
+4188|{0} liberi
+4189|Scheda SD
+4190|Lo spazio di KoLib sulla scheda SD. Nient’altro può vedere i tuoi libri lì, e vengono eliminati se disinstalli KoLib.
+4191|In questo dispositivo non c’è nessuna scheda SD.
+4192|Una cartella a tua scelta
+4193|Qualsiasi cartella del telefono, di una scheda SD o di una chiavetta USB. KoLib ci crea una cartella chiamata KoLib files, e i tuoi libri restano lì se disinstalli KoLib.
+4194|Ora qui: {0} · {1} liberi
+4195|Usa la mia cartella dei libri
+4196|Scegli una cartella
+4197|Permettere a KoLib di usare le cartelle?
+4198|Per salvare i tuoi libri in una cartella a tua scelta, KoLib ha bisogno dell’accesso a tutti i file di Android. Attivalo per KoLib nella schermata successiva, poi torna qui.
+4199|Per salvare i tuoi libri in una cartella a tua scelta, KoLib deve poter usare la memoria.
+4200|Impossibile aprire le impostazioni di Android per questo.
+4201|Spostare i tuoi libri?
+4202|KoLib copierà {0} qui: {1}, dove ci sono {2} liberi.
+4203|Poi si riavvia ed elimina le vecchie copie. Puoi fermarlo in qualsiasi momento prima di allora, e non cambia nulla.
+4204|Cambiare dove sono salvati i tuoi libri?
+4205|KoLib non riesce a raggiungere i suoi file dove sono ora, quindi non può spostarli.
+4206|Non c’è ancora niente da spostare.
+4207|D’ora in poi KoLib userà i file di KoLib che ci sono già qui: {0}. Poi si riavvia.
+4208|D’ora in poi KoLib salverà i tuoi libri qui: {0}. Poi si riavvia.
+4209|la memoria del telefono
+4210|la scheda SD
+4211|una cartella a tua scelta
+4212|I tuoi libri sono sulla scheda SD, ma KoLib non li trova. Rimetti la scheda, poi tocca Cerca di nuovo.
+4213|I tuoi libri sono qui: {0}, ma KoLib non può più usare quella cartella. Attiva l’accesso a tutti i file per KoLib, poi tocca Cerca di nuovo.
+4214|I tuoi libri sono qui: {0}, ma KoLib non li trova. Se sono su un’unità che è stata scollegata, ricollegala, poi tocca Cerca di nuovo.
+4215|Finché non vengono ritrovati, non si sincronizza nulla con il tuo Kobo o con gli altri dispositivi.
+4216|Non si trovano i tuoi libri
+4217|Attiva
+4218|{0} · {1} liberi
+4219|Dizionari
+4220|La prima è nuova nella 3.7.2. Le due successive sono arrivate con la 3.7.1 e il resto con la 3.7, quindi forse le hai già viste.
+4221|Scegli dove salvare i tuoi libri
+4222|Salva i tuoi libri e i file di KoLib sul telefono, su una scheda SD o in una cartella a tua scelta su qualsiasi unità, come la tua cartella dei libri. Cambialo in Impostazioni o in Memoria, e KoLib sposta tutto per te.
+4223|Lì è finito lo spazio. Non è cambiato nulla.
+4224|Impossibile copiare lì i tuoi file. Non è cambiato nulla.
+4225|Spostamento dei tuoi libri
+4226|la cartella {0} su {1}
+@nl
+4175|Waar je boeken staan
+4176|KoLib is nu bezig met versturen, downloaden of een back-up maken. Probeer het opnieuw als dat klaar is.
+4177|Die map staat in de eigen bestanden van KoLib. Kies een andere map.
+4178|KoLib kan daar geen bestanden opslaan. Kies een andere plek.
+4179|Daar staan al KoLib-bestanden van eerder. KoLib zet je boeken er niet overheen. Kies een andere plek of verwijder die eerst.
+4180|KoLib kan alleen een map op de telefoon, een SD-kaart of een USB-stick gebruiken. Kies een andere map.
+4181|Alles is gekopieerd. KoLib start opnieuw…
+4182|KoLib start opnieuw…
+4183|Je boeken worden verplaatst…
+4184|Je boeken blijven waar ze zijn tot alles is gekopieerd. Daarna start KoLib opnieuw en ruimt het de oude kopieën op.
+4185|KoLib slaat hier je boeken en strips op, met hun omslagen, AI-modellen, woordenboeken, lettertypen en bestanden voor tekstherkenning. De gegevens van je bibliotheek en je instellingen blijven altijd op de telefoon.
+4186|Telefoonopslag
+4187|De eigen ruimte van KoLib op de telefoon. Niets anders kan je boeken daar zien, en ze worden verwijderd als je KoLib verwijdert.
+4188|{0} vrij
+4189|SD-kaart
+4190|De eigen ruimte van KoLib op de SD-kaart. Niets anders kan je boeken daar zien, en ze worden verwijderd als je KoLib verwijdert.
+4191|Er zit geen SD-kaart in dit apparaat.
+4192|Een map die je kiest
+4193|Elke map op de telefoon, een SD-kaart of een USB-stick. KoLib maakt er een map in met de naam KoLib files, en je boeken blijven daar staan als je KoLib verwijdert.
+4194|Nu in {0} · {1} vrij
+4195|Mijn boekenmap gebruiken
+4196|Map kiezen
+4197|KoLib mappen laten gebruiken?
+4198|Om je boeken op te slaan in een map die je kiest, heeft KoLib de Android-toegang tot alle bestanden nodig. Zet die op het volgende scherm aan voor KoLib en kom dan hier terug.
+4199|Om je boeken op te slaan in een map die je kiest, moet KoLib je opslag mogen gebruiken.
+4200|Kan de Android-instellingen hiervoor niet openen.
+4201|Je boeken verplaatsen?
+4202|KoLib kopieert {0} naar {1}, waar {2} vrij is.
+4203|Daarna start het opnieuw en ruimt het de oude kopieën op. Je kunt het tot die tijd altijd stoppen, en dan verandert er niets.
+4204|Wijzigen waar je boeken staan?
+4205|KoLib kan niet bij zijn bestanden waar ze nu staan, dus het kan ze niet verplaatsen.
+4206|Er is nog niets om te verplaatsen.
+4207|KoLib gebruikt vanaf nu de KoLib-bestanden die al in {0} staan, en start opnieuw.
+4208|KoLib bewaart je boeken vanaf nu in {0} en start opnieuw.
+4209|de eigen opslag van de telefoon
+4210|de SD-kaart
+4211|een map die je kiest
+4212|Je boeken staan op de SD-kaart, maar KoLib kan ze daar niet vinden. Doe de kaart er weer in en tik dan op Opnieuw zoeken.
+4213|Je boeken staan in {0}, maar KoLib mag die map nu niet gebruiken. Zet toegang tot alle bestanden aan voor KoLib en tik dan op Opnieuw zoeken.
+4214|Je boeken staan in {0}, maar KoLib kan ze daar niet vinden. Als ze op een schijf staan die is losgekoppeld, sluit die dan weer aan en tik op Opnieuw zoeken.
+4215|Er wordt niets gesynchroniseerd met je Kobo of andere apparaten tot ze terug zijn.
+4216|Je boeken zijn niet te vinden
+4217|Aanzetten
+4218|{0} · {1} vrij
+4219|Woordenboeken
+4220|De eerste is nieuw in 3.7.2. De volgende twee kwamen in 3.7.1 en de rest in 3.7, dus misschien heb je die al gezien.
+4221|Kies waar je boeken staan
+4222|Bewaar je boeken en de bestanden van KoLib op de telefoon, op een SD-kaart of in een map die je kiest op elke schijf, zoals je boekenmap. Wijzig het bij Instellingen of Opslag, en KoLib verplaatst alles voor je.
+4223|Daar was de ruimte op. Er is niets gewijzigd.
+4224|Kan je bestanden daar niet kopiëren. Er is niets gewijzigd.
+4225|Je boeken worden verplaatst
+4226|de map {0} op {1}
+@pt
+4175|Onde seus livros ficam guardados
+4176|O KoLib está ocupado agora, enviando, baixando ou fazendo backup. Tente de novo quando terminar.
+4177|Essa pasta está dentro dos arquivos do próprio KoLib. Escolha outra pasta.
+4178|O KoLib não consegue salvar arquivos aí. Escolha outro lugar.
+4179|Já existem arquivos do KoLib aí, de antes. O KoLib não vai colocar seus livros por cima deles. Escolha outro lugar ou apague esses arquivos primeiro.
+4180|O KoLib só pode usar uma pasta do celular, de um cartão SD ou de um pendrive. Escolha outra pasta.
+4181|Tudo foi copiado. O KoLib está reiniciando…
+4182|O KoLib está reiniciando…
+4183|Movendo seus livros…
+4184|Seus livros ficam onde estão até tudo ser copiado. Depois o KoLib reinicia e apaga as cópias antigas.
+4185|O KoLib guarda aqui seus livros e quadrinhos, com as capas, os modelos de IA, os dicionários, as fontes e os arquivos de reconhecimento de texto. Os dados da sua biblioteca e as configurações ficam sempre no celular.
+4186|Armazenamento do celular
+4187|O espaço do próprio KoLib no celular. Nada mais consegue ver seus livros aí, e eles são apagados se você desinstalar o KoLib.
+4188|{0} livres
+4189|Cartão SD
+4190|O espaço do próprio KoLib no cartão SD. Nada mais consegue ver seus livros aí, e eles são apagados se você desinstalar o KoLib.
+4191|Este dispositivo não tem cartão SD.
+4192|Uma pasta que você escolher
+4193|Qualquer pasta do celular, de um cartão SD ou de um pendrive. O KoLib cria nela uma pasta chamada KoLib files, e seus livros continuam lá se você desinstalar o KoLib.
+4194|Agora em: {0} · {1} livres
+4195|Usar minha pasta de livros
+4196|Escolher uma pasta
+4197|Deixar o KoLib usar pastas?
+4198|Para guardar seus livros numa pasta que você escolher, o KoLib precisa do acesso a todos os arquivos do Android. Ative para o KoLib na próxima tela e depois volte aqui.
+4199|Para guardar seus livros numa pasta que você escolher, o KoLib precisa de permissão para usar seu armazenamento.
+4200|Não foi possível abrir as configurações do Android para isso.
+4201|Mover seus livros?
+4202|O KoLib vai copiar {0} para {1}, onde há {2} livres.
+4203|Depois ele reinicia e apaga as cópias antigas. Você pode parar a qualquer momento antes disso, e nada é alterado.
+4204|Mudar onde seus livros ficam guardados?
+4205|O KoLib não consegue chegar aos seus arquivos onde eles estão agora, então não pode movê-los.
+4206|Ainda não há nada para mover.
+4207|A partir de agora, o KoLib vai usar os arquivos do KoLib que já estão aqui: {0}. Depois ele reinicia.
+4208|A partir de agora, o KoLib vai guardar seus livros aqui: {0}. Depois ele reinicia.
+4209|o armazenamento do próprio celular
+4210|o cartão SD
+4211|uma pasta que você escolher
+4212|Seus livros estão no cartão SD, mas o KoLib não consegue encontrá-los. Coloque o cartão de volta e toque em Procurar de novo.
+4213|Seus livros estão aqui: {0}. Mas o KoLib não tem mais permissão para usar essa pasta. Ative o acesso a todos os arquivos para o KoLib e toque em Procurar de novo.
+4214|Seus livros estão aqui: {0}. Mas o KoLib não consegue encontrá-los. Se estiverem numa unidade que foi removida, conecte-a de novo e toque em Procurar de novo.
+4215|Nada é sincronizado com seu Kobo ou seus outros dispositivos até que eles sejam encontrados.
+4216|Não foi possível encontrar seus livros
+4217|Ativar
+4218|{0} · {1} livres
+4219|Dicionários
+4220|A primeira é nova na 3.7.2. As duas seguintes vieram na 3.7.1 e o resto na 3.7, então talvez você já as tenha visto.
+4221|Escolha onde seus livros ficam guardados
+4222|Guarde seus livros e os arquivos do KoLib no celular, num cartão SD ou numa pasta que você escolher em qualquer unidade, como sua pasta de livros. Mude isso em Configurações ou Armazenamento, e o KoLib move tudo para você.
+4223|O espaço acabou lá. Nada foi alterado.
+4224|Não foi possível copiar seus arquivos para lá. Nada foi alterado.
+4225|Movendo seus livros
+4226|a pasta {0} em {1}
+@ro
+2108|Caută din nou
+4175|Unde sunt stocate cărțile tale
+4176|KoLib e ocupat acum: trimite, descarcă sau face o copie de rezervă. Încearcă din nou după ce termină.
+4177|Dosarul acesta e în fișierele proprii ale KoLib. Alege alt dosar.
+4178|KoLib nu poate pune fișiere acolo. Alege alt loc.
+4179|Acolo sunt deja fișiere KoLib, de dinainte. KoLib nu îți pune cărțile peste ele. Alege alt loc sau șterge-le mai întâi.
+4180|KoLib poate folosi doar un dosar de pe telefon, de pe un card SD sau de pe un stick USB. Alege alt dosar.
+4181|Totul e copiat. KoLib pornește din nou…
+4182|KoLib pornește din nou…
+4183|Se mută cărțile tale…
+4184|Cărțile tale rămân unde sunt până se copiază totul. Apoi KoLib pornește din nou și șterge copiile vechi.
+4185|KoLib îți stochează aici cărțile și benzile desenate, cu coperțile lor, modelele AI, dicționarele, fonturile și fișierele pentru recunoașterea textului. Datele bibliotecii tale și setările rămân mereu pe telefon.
+4186|Memoria telefonului
+4187|Spațiul propriu al KoLib pe telefon. Nimic altceva nu îți vede cărțile acolo, iar ele sunt șterse dacă dezinstalezi KoLib.
+4188|{0} libere
+4189|Card SD
+4190|Spațiul propriu al KoLib pe cardul SD. Nimic altceva nu îți vede cărțile acolo, iar ele sunt șterse dacă dezinstalezi KoLib.
+4191|În acest dispozitiv nu e niciun card SD.
+4192|Un dosar ales de tine
+4193|Orice dosar de pe telefon, de pe un card SD sau de pe un stick USB. KoLib face în el un dosar numit KoLib files, iar cărțile tale rămân acolo dacă dezinstalezi KoLib.
+4194|Acum aici: {0} · {1} libere
+4195|Folosește dosarul meu cu cărți
+4196|Alege un dosar
+4197|Permiți ca KoLib să folosească dosare?
+4198|Ca să-ți stocheze cărțile într-un dosar ales de tine, KoLib are nevoie de accesul Android la toate fișierele. Activează-l pentru KoLib pe ecranul următor, apoi revino aici.
+4199|Ca să-ți stocheze cărțile într-un dosar ales de tine, KoLib are nevoie de permisiunea de a-ți folosi stocarea.
+4200|Setările Android pentru asta nu s-au putut deschide.
+4201|Muți cărțile?
+4202|KoLib va copia {0} aici: {1}, unde sunt {2} libere.
+4203|Apoi pornește din nou și șterge copiile vechi. Îl poți opri oricând până atunci, și nu se schimbă nimic.
+4204|Schimbi unde sunt stocate cărțile tale?
+4205|KoLib nu poate ajunge la fișierele sale acolo unde sunt acum, așa că nu le poate muta.
+4206|Încă nu e nimic de mutat.
+4207|De acum, KoLib va folosi fișierele KoLib care sunt deja aici: {0}. Apoi pornește din nou.
+4208|De acum, KoLib îți va stoca cărțile aici: {0}. Apoi pornește din nou.
+4209|memoria proprie a telefonului
+4210|cardul SD
+4211|un dosar ales de tine
+4212|Cărțile tale sunt pe cardul SD, dar KoLib nu le găsește acolo. Pune cardul la loc, apoi atinge Caută din nou.
+4213|Cărțile tale sunt aici: {0}. Dar KoLib nu mai are voie să folosească acel dosar. Activează accesul la toate fișierele pentru KoLib, apoi atinge Caută din nou.
+4214|Cărțile tale sunt aici: {0}. Dar KoLib nu le găsește acolo. Dacă sunt pe o unitate care a fost scoasă, conecteaz-o din nou, apoi atinge Caută din nou.
+4215|Nu se sincronizează nimic cu Kobo-ul tău sau cu celelalte dispozitive până nu sunt găsite.
+4216|Cărțile tale nu pot fi găsite
+4217|Activează
+4218|{0} · {1} libere
+4219|Dicționare
+4220|Prima e nouă în 3.7.2. Următoarele două au venit în 3.7.1, iar restul în 3.7, așa că poate le-ai văzut deja.
+4221|Alege unde sunt stocate cărțile tale
+4222|Stochează-ți cărțile și fișierele KoLib pe telefon, pe un card SD sau într-un dosar ales de tine pe orice unitate, cum ar fi dosarul tău cu cărți. Schimbă asta din Setări sau Stocare, iar KoLib mută totul în locul tău.
+4223|Acolo s-a terminat spațiul. Nu s-a schimbat nimic.
+4224|Fișierele tale nu s-au putut copia acolo. Nu s-a schimbat nimic.
+4225|Se mută cărțile tale
+4226|dosarul {0} de pe {1}
+@ru
+4175|Где хранятся ваши книги
+4176|KoLib сейчас занят: отправляет, скачивает или делает резервную копию. Попробуйте ещё раз, когда он закончит.
+4177|Эта папка находится внутри файлов самого KoLib. Выберите другую папку.
+4178|KoLib не может сохранять туда файлы. Выберите другое место.
+4179|Там уже есть файлы KoLib, оставшиеся с прошлого раза. KoLib не станет класть книги поверх них. Выберите другое место или сначала удалите их.
+4180|KoLib может использовать только папку на телефоне, SD-карте или USB-накопителе. Выберите другую папку.
+4181|Всё скопировано. KoLib перезапускается…
+4182|KoLib перезапускается…
+4183|Перемещаем ваши книги…
+4184|Книги остаются на месте, пока всё не скопируется. Затем KoLib перезапустится и удалит старые копии.
+4185|Здесь KoLib хранит ваши книги и комиксы вместе с обложками, моделями ИИ, словарями, шрифтами и файлами для распознавания текста. Записи вашей библиотеки и настройки всегда остаются на телефоне.
+4186|Память телефона
+4187|Собственное место KoLib на телефоне. Больше ничто не видит там ваши книги, и они удаляются, если удалить KoLib.
+4188|Свободно {0}
+4189|SD-карта
+4190|Собственное место KoLib на SD-карте. Больше ничто не видит там ваши книги, и они удаляются, если удалить KoLib.
+4191|В этом устройстве нет SD-карты.
+4192|Папка на ваш выбор
+4193|Любая папка на телефоне, SD-карте или USB-накопителе. KoLib создаёт в ней папку KoLib files, и ваши книги остаются там, если удалить KoLib.
+4194|Сейчас здесь: {0} · свободно {1}
+4195|Использовать мою папку с книгами
+4196|Выбрать папку
+4197|Разрешить KoLib использовать папки?
+4198|Чтобы хранить книги в выбранной вами папке, KoLib нужен доступ ко всем файлам Android. Включите его для KoLib на следующем экране и вернитесь сюда.
+4199|Чтобы хранить книги в выбранной вами папке, KoLib нужно разрешение на доступ к хранилищу.
+4200|Не удалось открыть для этого настройки Android.
+4201|Переместить книги?
+4202|KoLib скопирует {0} сюда: {1}. Там свободно {2}.
+4203|Затем он перезапустится и удалит старые копии. До этого его можно остановить в любой момент, и ничего не изменится.
+4204|Изменить место хранения книг?
+4205|KoLib не может добраться до своих файлов там, где они сейчас, поэтому не может их переместить.
+4206|Пока нечего перемещать.
+4207|Теперь KoLib будет использовать файлы KoLib, которые уже есть здесь: {0}. Затем он перезапустится.
+4208|Теперь KoLib будет хранить ваши книги здесь: {0}. Затем он перезапустится.
+4209|собственная память телефона
+4210|SD-карта
+4211|папка на ваш выбор
+4212|Ваши книги на SD-карте, но KoLib не может их там найти. Вставьте карту обратно и нажмите «Искать снова».
+4213|Ваши книги здесь: {0}. Но KoLib больше не может использовать эту папку. Включите для KoLib доступ ко всем файлам и нажмите «Искать снова».
+4214|Ваши книги здесь: {0}. Но KoLib не может их там найти. Если они на накопителе, который отключили, подключите его снова и нажмите «Искать снова».
+4215|Пока они не найдутся, ничего не синхронизируется ни с Kobo, ни с другими устройствами.
+4216|Книги не найдены
+4217|Включить
+4218|{0} · свободно {1}
+4219|Словари
+4220|Первое — новое в 3.7.2. Следующие два появились в 3.7.1, а остальное — в 3.7, так что, возможно, вы это уже видели.
+4221|Выбирайте, где хранить книги
+4222|Храните книги и файлы KoLib на телефоне, на SD-карте или в выбранной вами папке на любом накопителе, например в папке с книгами. Это меняется в «Настройках» или в разделе «Память», и KoLib всё перенесёт сам.
+4223|Там закончилось место. Ничего не изменилось.
+4224|Не удалось скопировать туда файлы. Ничего не изменилось.
+4225|Перемещаем ваши книги
+4226|папка {0} на {1}
+@ja
+4175|本の保存場所
+4176|KoLib は送信、ダウンロード、バックアップのどれかを行っています。終わってからもう一度お試しください。
+4177|そのフォルダは KoLib 自身のファイルの中にあります。別のフォルダを選んでください。
+4178|KoLib はそこにファイルを置けません。別の場所を選んでください。
+4179|そこには以前の KoLib のファイルがすでにあります。KoLib はその上に本を置きません。別の場所を選ぶか、先にそれらを削除してください。
+4180|KoLib が使えるのは、スマホ本体、SD カード、USB ドライブにあるフォルダだけです。別のフォルダを選んでください。
+4181|すべてコピーしました。KoLib を再起動しています…
+4182|KoLib を再起動しています…
+4183|本を移動しています…
+4184|すべてコピーし終わるまで、本は今の場所にあります。その後 KoLib が再起動し、古いコピーを削除します。
+4185|KoLib はここに本とコミックを保存します。表紙、AI モデル、辞書、フォント、文字認識のファイルも一緒です。ライブラリの記録と設定は、いつもスマホ本体に残ります。
+4186|スマホ本体のストレージ
+4187|スマホ本体にある KoLib 専用の場所です。ほかのアプリからは本が見えず、KoLib をアンインストールすると削除されます。
+4188|空き {0}
+4189|SD カード
+4190|SD カードにある KoLib 専用の場所です。ほかのアプリからは本が見えず、KoLib をアンインストールすると削除されます。
+4191|このデバイスには SD カードがありません。
+4192|選んだフォルダ
+4193|スマホ本体、SD カード、USB ドライブにある好きなフォルダです。KoLib はその中に「KoLib files」というフォルダを作ります。KoLib をアンインストールしても本は残ります。
+4194|現在: {0} · 空き {1}
+4195|本のフォルダを使う
+4196|フォルダを選ぶ
+4197|KoLib がフォルダを使えるようにしますか？
+4198|選んだフォルダに本を保存するには、Android の「すべてのファイルへのアクセス」が必要です。次の画面で KoLib をオンにしてから、ここに戻ってください。
+4199|選んだフォルダに本を保存するには、KoLib がストレージを使えるよう許可する必要があります。
+4200|そのための Android の設定を開けませんでした。
+4201|本を移動しますか？
+4202|{0} を {1} にコピーします。そこの空きは {2} です。
+4203|その後 KoLib が再起動し、古いコピーを削除します。それまではいつでも止められ、何も変わりません。
+4204|本の保存場所を変更しますか？
+4205|KoLib は今の場所にあるファイルにアクセスできないため、移動できません。
+4206|まだ移動するものはありません。
+4207|これからは {0} にある KoLib のファイルを使い、再起動します。
+4208|これからは本を {0} に保存し、再起動します。
+4209|スマホ本体のストレージ
+4210|SD カード
+4211|選んだフォルダ
+4212|本は SD カードにありますが、KoLib が見つけられません。カードを入れ直してから「もう一度探す」をタップしてください。
+4213|本は {0} にありますが、KoLib はそのフォルダを使えなくなっています。KoLib の「すべてのファイルへのアクセス」をオンにしてから「もう一度探す」をタップしてください。
+4214|本は {0} にありますが、KoLib が見つけられません。取り外したドライブにある場合は、つなぎ直してから「もう一度探す」をタップしてください。
+4215|見つかるまで、Kobo やほかのデバイスとは何も同期しません。
+4216|本が見つかりません
+4217|オンにする
+4218|{0} · 空き {1}
+4219|辞書
+4220|最初の 1 つは 3.7.2 の新機能です。次の 2 つは 3.7.1、残りは 3.7 で追加されたので、すでに見たかもしれません。
+4221|本の保存場所を選べます
+4222|本と KoLib のファイルを、スマホ本体、SD カード、またはどのドライブでも好きなフォルダ（本のフォルダなど）に保存できます。設定またはストレージで変更すると、KoLib がすべて移動します。
+4223|そこの空き容量がなくなりました。何も変更していません。
+4224|そこにファイルをコピーできませんでした。何も変更していません。
+4225|本を移動しています
+4226|{1} の「{0}」フォルダ
+@ko
+2108|다시 찾기
+4175|책 저장 위치
+4176|KoLib이 지금 보내기, 다운로드 또는 백업 중이에요. 끝난 뒤에 다시 해 보세요.
+4177|그 폴더는 KoLib 자체 파일 안에 있어요. 다른 폴더를 선택하세요.
+4178|KoLib이 그곳에 파일을 둘 수 없어요. 다른 곳을 선택하세요.
+4179|그곳에 이전의 KoLib 파일이 이미 있어요. KoLib은 그 위에 책을 두지 않아요. 다른 곳을 선택하거나 먼저 그 파일을 지우세요.
+4180|KoLib은 휴대폰, SD 카드, USB 드라이브에 있는 폴더만 쓸 수 있어요. 다른 폴더를 선택하세요.
+4181|모두 복사했어요. KoLib을 다시 시작하는 중…
+4182|KoLib을 다시 시작하는 중…
+4183|책을 옮기는 중…
+4184|모두 복사될 때까지 책은 지금 있는 곳에 그대로 있어요. 그다음 KoLib이 다시 시작하고 예전 사본을 지워요.
+4185|KoLib은 여기에 책과 만화를 저장해요. 표지, AI 모델, 사전, 글꼴, 텍스트 인식 파일도 함께요. 서재 기록과 설정은 항상 휴대폰에 남아요.
+4186|휴대폰 저장 공간
+4187|휴대폰에 있는 KoLib만의 공간이에요. 다른 앱은 이곳의 책을 볼 수 없고, KoLib을 삭제하면 책도 지워져요.
+4188|{0} 남음
+4189|SD 카드
+4190|SD 카드에 있는 KoLib만의 공간이에요. 다른 앱은 이곳의 책을 볼 수 없고, KoLib을 삭제하면 책도 지워져요.
+4191|이 기기에는 SD 카드가 없어요.
+4192|직접 고른 폴더
+4193|휴대폰, SD 카드, USB 드라이브의 어떤 폴더든 괜찮아요. KoLib이 그 안에 'KoLib files' 폴더를 만들고, KoLib을 삭제해도 책은 그대로 남아요.
+4194|지금 위치: {0} · {1} 남음
+4195|내 책 폴더 사용
+4196|폴더 선택
+4197|KoLib이 폴더를 쓰도록 허용할까요?
+4198|직접 고른 폴더에 책을 저장하려면 Android의 '모든 파일 접근 권한'이 필요해요. 다음 화면에서 KoLib에 대해 켠 다음 여기로 돌아오세요.
+4199|직접 고른 폴더에 책을 저장하려면 KoLib이 저장 공간을 쓸 수 있도록 허용해야 해요.
+4200|이 일을 위한 Android 설정을 열 수 없었어요.
+4201|책을 옮길까요?
+4202|KoLib이 {1}에 {0}를 복사해요. 그곳에는 {2} 남아 있어요.
+4203|그다음 다시 시작하고 예전 사본을 지워요. 그 전에는 언제든 멈출 수 있고, 아무것도 바뀌지 않아요.
+4204|책 저장 위치를 바꿀까요?
+4205|KoLib이 지금 위치의 파일에 접근할 수 없어서 옮길 수 없어요.
+4206|아직 옮길 것이 없어요.
+4207|이제부터 KoLib이 {0}에 이미 있는 KoLib 파일을 쓰고, 다시 시작해요.
+4208|이제부터 KoLib이 책을 {0}에 저장하고, 다시 시작해요.
+4209|휴대폰 자체 저장 공간
+4210|SD 카드
+4211|직접 고른 폴더
+4212|책이 SD 카드에 있지만 KoLib이 찾을 수 없어요. 카드를 다시 넣은 다음 다시 찾기를 탭하세요.
+4213|책이 {0}에 있지만 KoLib이 이제 그 폴더를 쓸 수 없어요. KoLib의 모든 파일 접근 권한을 켠 다음 다시 찾기를 탭하세요.
+4214|책이 {0}에 있지만 KoLib이 찾을 수 없어요. 분리한 드라이브에 있다면 다시 연결한 다음 다시 찾기를 탭하세요.
+4215|책을 찾을 때까지 Kobo나 다른 기기와 아무것도 동기화하지 않아요.
+4216|책을 찾을 수 없어요
+4217|켜기
+4218|{0} · {1} 남음
+4219|사전
+4220|첫 번째는 3.7.2에서 새로 생긴 기능이에요. 다음 두 개는 3.7.1, 나머지는 3.7에서 나왔으니 이미 보셨을 수도 있어요.
+4221|책 저장 위치 선택
+4222|책과 KoLib 파일을 휴대폰, SD 카드, 또는 어느 드라이브든 직접 고른 폴더(책 폴더 등)에 저장할 수 있어요. 설정이나 저장 공간에서 바꾸면 KoLib이 모두 옮겨 줘요.
+4223|그곳의 공간이 부족해졌어요. 아무것도 바뀌지 않았어요.
+4224|그곳에 파일을 복사할 수 없었어요. 아무것도 바뀌지 않았어요.
+4225|책을 옮기는 중
+4226|{1}의 '{0}' 폴더
+@zh
+2108|重新查找
+4175|书籍存放位置
+4176|KoLib 正忙于发送、下载或备份。等它完成后再试一次。
+4177|这个文件夹在 KoLib 自己的文件里。请选择其他文件夹。
+4178|KoLib 无法在那里存放文件。请选择其他位置。
+4179|那里已经有以前的 KoLib 文件了。KoLib 不会把你的书放在它们上面。请选择其他位置，或先删除那些文件。
+4180|KoLib 只能使用手机、SD 卡或 U 盘上的文件夹。请选择其他文件夹。
+4181|全部复制好了。KoLib 正在重新启动…
+4182|KoLib 正在重新启动…
+4183|正在移动你的书…
+4184|在全部复制完之前，你的书会留在原处。之后 KoLib 会重新启动，并清除旧的副本。
+4185|KoLib 在这里存放你的书和漫画，以及它们的封面、AI 模型、词典、字体和文字识别文件。书库的记录和设置始终留在手机上。
+4186|手机存储
+4187|KoLib 在手机上的专属空间。其他应用看不到这里的书，卸载 KoLib 时它们会被删除。
+4188|可用 {0}
+4189|SD 卡
+4190|KoLib 在 SD 卡上的专属空间。其他应用看不到这里的书，卸载 KoLib 时它们会被删除。
+4191|这台设备没有 SD 卡。
+4192|你选的文件夹
+4193|手机、SD 卡或 U 盘上的任意文件夹。KoLib 会在里面建一个名为“KoLib files”的文件夹，卸载 KoLib 后你的书仍会留在那里。
+4194|当前位置：{0} · 可用 {1}
+4195|使用我的书籍文件夹
+4196|选择文件夹
+4197|允许 KoLib 使用文件夹？
+4198|要把书存放在你选的文件夹里，KoLib 需要 Android 的“所有文件访问权限”。请在下一个界面为 KoLib 开启，然后回到这里。
+4199|要把书存放在你选的文件夹里，KoLib 需要获得使用存储空间的权限。
+4200|无法打开相应的 Android 设置。
+4201|移动你的书？
+4202|KoLib 会把 {0} 复制到 {1}，那里可用 {2}。
+4203|之后它会重新启动并清除旧的副本。在此之前你随时可以停止，什么都不会改变。
+4204|更改书籍的存放位置？
+4205|KoLib 无法访问当前位置的文件，所以无法移动它们。
+4206|还没有需要移动的内容。
+4207|从现在起，KoLib 会使用 {0} 中已有的 KoLib 文件，然后重新启动。
+4208|从现在起，KoLib 会把你的书存放在 {0}，然后重新启动。
+4209|手机自带存储
+4210|SD 卡
+4211|你选的文件夹
+4212|你的书在 SD 卡上，但 KoLib 找不到它们。请重新插入存储卡，然后点按“重新查找”。
+4213|你的书在 {0}，但 KoLib 现在无权使用该文件夹。请为 KoLib 开启“所有文件访问权限”，然后点按“重新查找”。
+4214|你的书在 {0}，但 KoLib 找不到它们。如果它们在已拔下的存储设备上，请重新连接，然后点按“重新查找”。
+4215|在找到它们之前，不会与 Kobo 或其他设备同步任何内容。
+4216|找不到你的书
+4217|开启
+4218|{0} · 可用 {1}
+4219|词典
+4220|第一项是 3.7.2 新增的。接下来两项来自 3.7.1，其余来自 3.7，你可能已经看过了。
+4221|选择书籍的存放位置
+4222|你可以把书和 KoLib 的文件存放在手机、SD 卡或任意存储设备上你选的文件夹里，比如你的书籍文件夹。在“设置”或“存储空间”中更改，KoLib 会帮你移动所有内容。
+4223|那里的空间用完了。没有做任何更改。
+4224|无法把你的文件复制到那里。没有做任何更改。
+4225|正在移动你的书
+4226|{1}上的“{0}”文件夹

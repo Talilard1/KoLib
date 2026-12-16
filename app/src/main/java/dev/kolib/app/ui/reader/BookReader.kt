@@ -104,7 +104,7 @@ fun BookReader(
                 ).apply {
                     // Plates printed on their side (as light novels have scenes across two pages) found from the words in
                     // them, with the text recognition's data for the book's language or English, if it's on the device.
-                    val filesDir = context.filesDir
+                    val filesDir = dev.kolib.app.storage.FilePlaces.root(context)
                     val language = dev.kolib.app.ocr.OcrLanguages.suggested(book.meta.language)
                         .filter { dev.kolib.app.ocr.OcrLanguages.installed(filesDir, it) }
                     if (language.isNotEmpty()) sidewaysCheck = {

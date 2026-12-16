@@ -60,8 +60,8 @@ class FullBackupTest {
         "b2" to BookLabel("Watchmen", listOf("Unknown"), comic = true),
     )
 
-    private fun engine(data: File, db: LibraryDb, versionCode: Int = 116) =
-        FullBackup(data, File(folder.root, "work"), copyDatabase = db::copyTo, versionCode = versionCode, versionName = "3.7", clock = { 1_765_000_000_000L }, books = { labels })
+    private fun engine(data: File, db: LibraryDb, versionCode: Int = 116, parts: File = File(data, "files")) =
+        FullBackup(data, File(folder.root, "work"), copyDatabase = db::copyTo, versionCode = versionCode, versionName = "3.7", clock = { 1_765_000_000_000L }, books = { labels }, parts = parts)
 
     /** [zip] as the first 3.7 made it: the app's own names in it, and none to say where each goes back to. */
     private fun asTheFirst37(zip: File, to: File) {
@@ -170,6 +170,88 @@ class FullBackupTest {
         FullBackup.clearOld(data)
         assertTrue(data.listFiles()!!.none { it.name.startsWith("restore-old") || it.name.startsWith("restore-pending") })
         assertNull("Once is enough", FullBackup.applyPending(data))
+    }
+
+    /**
+     * With the library, fonts and AI models kept on an SD card or in a folder, a backup names them as it always has, and
+     * brings them back to where this device keeps them; where this device keeps them isn't taken from the backup.
+     */
+    @Test
+    fun whatsKeptElsewhereIsBackedUpAndComesBackThere() {
+        val data = folder.newFolder("data")
+        val card = folder.newFolder("card")
+        val db = app(data)
+        for (p in listOf("library", "fonts", "models")) assertTrue(File(data, "files/$p").renameTo(File(card, p)))
+        data.put("shared_prefs/file_place.xml", "<map><string name=\"place\">SD_CARD</string></map>")
+        // A move under way isn't backed up.
+        card.put(".kolib-moving/library/x/half.epub", "half")
+        val e = engine(data, db, parts = card)
+
+        val plan = e.plan(models = true)
+        val names = plan.items.map { it.name }
+        assertTrue(names.toString(), names.containsAll(listOf("files/library/a1/book.epub", "files/fonts/Lora-400-1.ttf", "files/models/model.gguf", "files/ai/chats/one.json")))
+        assertTrue(names.none { "file_place" in it || ".kolib-moving" in it })
+        assertEquals(1_000_000L, plan.modelsBytes)
+
+        val zip = File(folder.root, "apart.zip")
+        zip.outputStream().use { e.write(it, models = false, books = 2, progress = { _, _ -> }) }
+        val inZip = ZipInputStream(zip.inputStream()).use { z -> generateSequence { z.nextEntry }.map { it.name }.toList() }
+        assertTrue(inZip.toString(), inZip.containsAll(listOf("Books/Fantasy/The Iliad - Homer.epub", "Fonts/Lora-400-1.ttf")))
+        assertTrue(inZip.none { "file_place" in it })
+        val book = File(card, "library/a1/book.epub").readBytes()
+
+        // Brought back on a device that keeps them on its card: its own place for them stays as it is.
+        db.close()
+        listOf("files", "databases", "shared_prefs").forEach { File(data, it).deleteRecursively() }
+        card.listFiles()!!.forEach { it.deleteRecursively() }
+        data.put("shared_prefs/file_place.xml", "<map><string name=\"place\">FOLDER</string></map>")
+        card.put("library/zz/new.epub", "added since")
+        card.put("models/model.gguf", ByteArray(1_000_000) { 9 })
+        val fresh = LibraryDb(context, File(data, "databases/library.db").path)
+        fresh.close()
+        val e2 = engine(data, fresh, parts = card)
+        zip.inputStream().use { e2.stage(it, progress = { _, _ -> }) }
+        assertTrue(File(card, "restore-pending/files/library/a1/book.epub").isFile)
+        assertTrue("Nothing changes yet", File(card, "library/zz/new.epub").isFile)
+
+        assertNotNull(FullBackup.applyPending(data, card))
+        assertArrayEquals(book, File(card, "library/a1/book.epub").readBytes())
+        assertFalse(File(card, "library/zz").exists())
+        assertTrue(File(card, "fonts/Lora-400-1.ttf").isFile)
+        assertTrue("The AI models there are kept", File(card, "models/model.gguf").isFile)
+        assertFalse("Nothing of it on the phone", File(data, "files/library").exists())
+        assertTrue(File(data, "files/ai/chats/one.json").isFile)
+        assertTrue(File(data, "shared_prefs/settings.xml").readText().contains("comicsTab"))
+        assertEquals("<map><string name=\"place\">FOLDER</string></map>", File(data, "shared_prefs/file_place.xml").readText())
+        assertFalse(File(card, "restore-pending").exists())
+
+        FullBackup.clearOld(data, card)
+        assertTrue(card.listFiles()!!.none { it.name.startsWith("restore-") })
+        assertTrue(data.listFiles()!!.none { it.name.startsWith("restore-") })
+
+        // And on a device that keeps them on the phone, they come back there.
+        val phone = folder.newFolder("phone")
+        val other = LibraryDb(context, File(phone, "databases/library.db").path)
+        other.close()
+        val e3 = engine(phone, other)
+        zip.inputStream().use { e3.stage(it, progress = { _, _ -> }) }
+        assertNotNull(FullBackup.applyPending(phone))
+        assertArrayEquals(book, File(phone, "files/library/a1/book.epub").readBytes())
+        assertTrue(File(phone, "files/fonts/Lora-400-1.ttf").isFile)
+    }
+
+    @Test
+    fun whatsKeptElsewhereIsKnownByItsPlaceInTheBackup() {
+        assertTrue(FullBackup.isPart("files/library/a1/book.epub"))
+        assertTrue(FullBackup.isPart("files/models/"))
+        assertTrue(FullBackup.isPart("files/dictionaries/en.db"))
+        assertFalse(FullBackup.isPart("files/ai/chats/one.json"))
+        assertFalse(FullBackup.isPart("files/reading-log.json"))
+        assertFalse(FullBackup.isPart("files/"))
+        assertFalse(FullBackup.isPart("shared_prefs/settings.xml"))
+        val data = folder.newFolder("d")
+        assertFalse(FullBackup.isApart(data, File(data, "files")))
+        assertTrue(FullBackup.isApart(data, folder.newFolder("elsewhere")))
     }
 
     @Test

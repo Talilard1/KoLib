@@ -11,7 +11,7 @@ class StorageUse(
     val total: Long,
     val free: Long,
 ) {
-    enum class Kind { BOOKS, COMICS, COVERS, TEXT, AI, FONTS, BACKUPS, UPDATES, APP, TEMP, OTHER }
+    enum class Kind { BOOKS, COMICS, COVERS, TEXT, AI, DICTIONARIES, FONTS, BACKUPS, UPDATES, APP, TEMP, OTHER }
 
     /** All that KoLib takes up. */
     val kolib: Long get() = parts.sumOf { it.second }
@@ -24,15 +24,20 @@ class StorageUse(
          * and chats, fonts, the Kobo's database backups and downloaded updates; what's only kept for a while (the
          * [cache], which [clearTemporary] clears); and whatever else, together (the library's records, the settings, the
          * log).
-         * [app] is the app itself; [total] and [free], the device's storage.
+         * [app] is the app itself; [total] and [free], the device's storage. [places] is where the library and the
+         * like are kept ([dev.kolib.app.storage.FilePlaces]): in [files], or another place, whose files aren't in [data].
          */
         fun measure(
             data: File, files: File, cache: File, library: File, comic: (String) -> Boolean?,
-            app: Long, total: Long, free: Long,
+            app: Long, total: Long, free: Long, places: File = files,
         ): StorageUse {
             val sizes = HashMap<Kind, Long>()
             fun add(kind: Kind, bytes: Long) { if (bytes > 0) sizes[kind] = (sizes[kind] ?: 0L) + bytes }
             var counted = 0L
+            // What's counted of what's in [data] (the rest of which is "other").
+            val dataPath = runCatching { data.canonicalPath }.getOrDefault(data.absolutePath) + File.separator
+            fun inData(f: File) = runCatching { f.canonicalPath }.getOrDefault(f.absolutePath).startsWith(dataPath)
+            val libraryInData = inData(library)
             library.listFiles()?.forEach { dir ->
                 if (!dir.isDirectory) return@forEach
                 val isComic = comic(dir.name) ?: return@forEach
@@ -42,15 +47,16 @@ class StorageUse(
                 add(if (isComic) Kind.COMICS else Kind.BOOKS, whole - cover - text)
                 add(Kind.COVERS, cover)
                 add(Kind.TEXT, text)
-                counted += whole
+                if (libraryInData) counted += whole
             }
             listOf(
-                Kind.TEXT to File(files, "ocr"), Kind.AI to File(files, "models"), Kind.AI to File(files, "ai"),
-                Kind.FONTS to File(files, "fonts"), Kind.BACKUPS to File(files, "backups"), Kind.UPDATES to File(cache, UPDATES),
+                Kind.TEXT to File(places, "ocr"), Kind.AI to File(places, "models"), Kind.AI to File(files, "ai"),
+                Kind.DICTIONARIES to File(places, "dictionaries"),
+                Kind.FONTS to File(places, "fonts"), Kind.BACKUPS to File(places, "backups"), Kind.UPDATES to File(cache, UPDATES),
             ).forEach { (kind, f) ->
                 val bytes = sizeOf(f)
                 add(kind, bytes)
-                counted += bytes
+                if (inData(f)) counted += bytes
             }
             // Kept for a while: the cache (but for the updates, counted already).
             val temp = sizeOf(cache) - sizeOf(File(cache, UPDATES))

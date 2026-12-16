@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 class KoLibApp : Application() {
 
     /** The books kept on the tablet; shared by the library and Kobo screens. */
-    val library: Library by lazy { Library(this) }
+    val library: Library by lazy { Library(this, java.io.File(dev.kolib.app.storage.FilePlaces.root(this), "library")) }
     val libraryCovers: LibraryCovers by lazy { LibraryCovers(library) }
 
     /**
@@ -86,6 +86,15 @@ class KoLibApp : Application() {
             aiHub = hub
         }
         @Synchronized set(value) { aiHub = value }
+
+    /**
+     * Something's going into or out of KoLib's files just now: an AI model, a dictionary or a font downloading, or a
+     * backup being made or brought back. Its files aren't moved to another place meanwhile.
+     */
+    val filesBusy: Boolean
+        get() = aiHub?.downloading == true ||
+            fontDownloads.downloads.value.values.any { it.error == null } ||
+            fullBackups.work.value.let { it != null && (it.running || (it.restoring && it.finished)) }
 
     /** Looking for a newer KoLib on GitHub, and installing it. */
     val updater: dev.kolib.app.update.Updater by lazy { dev.kolib.app.update.Updater(this, appScope) }
@@ -190,7 +199,7 @@ class KoLibApp : Application() {
 
     /** The fonts the user has added for reading in. */
     val fonts: dev.kolib.app.reader.UserFonts by lazy {
-        dev.kolib.app.reader.UserFonts(java.io.File(filesDir, "fonts")).also { dev.kolib.app.reader.UserFonts.shared = it }
+        dev.kolib.app.reader.UserFonts(java.io.File(dev.kolib.app.storage.FilePlaces.root(this), "fonts")).also { dev.kolib.app.reader.UserFonts.shared = it }
     }
 
     override fun onTrimMemory(level: Int) {
@@ -256,6 +265,12 @@ class KoLibApp : Application() {
         dev.kolib.app.library.CopiedSections(java.io.File(filesDir, "copied-sections"))
     }
 
+    /** Moving KoLib's files (books, AI models and the like) to another place: the phone, the SD card or a folder. */
+    val fileMoves: dev.kolib.app.storage.FileMoves by lazy { dev.kolib.app.storage.FileMoves(this) }
+
+    /** Where KoLib's files were moved from, to be cleared away once it's started (see FilePlaces.settle). */
+    private var movedFrom: java.io.File? = null
+
     /** Making a full backup of everything in KoLib, and bringing one back. */
     val fullBackups: dev.kolib.app.backup.FullBackups by lazy {
         dev.kolib.app.backup.FullBackups(this).also { it.restored.value = justRestored }
@@ -269,9 +284,15 @@ class KoLibApp : Application() {
         // A backup being brought back takes the place of the app's files first, before anything reads them.
         if (android.os.Build.VERSION.SDK_INT >= 28 && getProcessName() == base.packageName) {
             try {
-                justRestored = dev.kolib.app.backup.FullBackup.applyPending(base.dataDir)
+                justRestored = dev.kolib.app.backup.FullBackup.applyPending(base.dataDir, dev.kolib.app.storage.FilePlaces.root(base))
             } catch (e: Exception) {
                 android.util.Log.e("KoLib", "Couldn't put the backup in place; it's tried again at the next start", e)
+            }
+            // Files moved to another place are put in place there, too, before anything reads them.
+            try {
+                movedFrom = dev.kolib.app.storage.FilePlaces.settle(base)
+            } catch (e: Exception) {
+                android.util.Log.e("KoLib", "Couldn't put KoLib's moved files in place; it's tried again at the next start", e)
             }
         }
         super.attachBaseContext(AppLanguage.wrap(base))
@@ -323,12 +344,21 @@ class KoLibApp : Application() {
             // Several close together (a send, then the Kobo's database written) make one sync.
             @OptIn(kotlinx.coroutines.FlowPreview::class)
             // (Nothing to sync with until the link's been made: it is when KoLib opens.)
-            koboWorkedWith.debounce(4_000).collect { if (linkMade.isInitialized()) link.syncNearby() }
+            koboWorkedWith.debounce(4_000).collect { if (linkMade.isInitialized() && !dev.kolib.app.storage.FilePlaces.away) link.syncNearby() }
         }
         lastExit()
         fonts
         // What a backup brought back took the place of: cleared away now, out of the way of starting.
-        appScope.launch(kotlinx.coroutines.Dispatchers.IO) { dev.kolib.app.backup.FullBackup.clearOld(dataDir) }
+        appScope.launch(kotlinx.coroutines.Dispatchers.IO) { dev.kolib.app.backup.FullBackup.clearOld(dataDir, dev.kolib.app.storage.FilePlaces.root(this@KoLibApp)) }
+        // What's left where KoLib's files were moved from: cleared away now, out of the way of starting.
+        movedFrom?.let { from ->
+            AppLog.i("Storage", "KoLib's files are in ${dev.kolib.app.storage.FilePlaces.place(this).name} now; clearing away the old copies")
+            appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { dev.kolib.app.storage.FilePlaces.clearMovedFrom(this@KoLibApp, from) }
+                    .onFailure { AppLog.w("Storage", "Couldn't clear away all of the old copies", it) }
+            }
+        }
+        if (dev.kolib.app.storage.FilePlaces.away) AppLog.w("Storage", "KoLib's files can't be got at in ${dev.kolib.app.storage.FilePlaces.place(this).name}: nothing is synced until they can")
         justRestored?.let { AppLog.i("Backup", "Brought back a backup of ${it.books} book(s), made by ${it.versionName}") }
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->

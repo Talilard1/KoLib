@@ -145,6 +145,18 @@ class WhatsNewTest {
         assertEquals(null, WhatsNew.setupSeenBefore("3.7.1"))
     }
 
+    /** 3.7.2's notes: its own about where books are stored first, then 3.7.1's (and so 3.7's), and it says which is new. */
+    @Test
+    fun the372NotesAreItsOwnThen371s() {
+        val notes = WhatsNew.notes("3.7.2")!!.map { it.title }
+        val of371 = WhatsNew.notes("3.7.1")!!.map { it.title }
+        assertEquals(dev.kolib.app.tr("Choose where your books are stored"), notes.first())
+        assertEquals(of371, notes.drop(1))
+        assertTrue(notes.first() !in of371)
+        assertTrue(WhatsNew.seenBefore("3.7.2") != null)
+        assertEquals(null, WhatsNew.setupSeenBefore("3.7.2"))
+    }
+
     /** The first thing it says is that the layout's been reworked. */
     @Test
     fun theReworkedLayoutComesFirst() {

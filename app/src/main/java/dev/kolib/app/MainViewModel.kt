@@ -524,6 +524,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         syncLock.withLock {
             val conn = _state.value.connection as? Connection.Connected ?: return@withLock
             if (conn.unplugged) return@withLock
+            // With KoLib's files out of reach (the SD card out), its books aren't all there: nothing's taken for gone.
+            if (dev.kolib.app.storage.FilePlaces.away) return@withLock
             val checked = _state.value.afterConnect
             if (checked == null || checked.integrity != "ok" || checked.backupError != null) return@withLock
             val session = conn.session

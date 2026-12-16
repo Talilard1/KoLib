@@ -2,9 +2,11 @@
 # Tries a small model guessing ahead for bigger ones (speculative decoding) with KoLib's own engine, on this computer:
 # Qwen3.5 0.8B for Qwen3.5 2B and 4B. At temperature 0 each token is the likeliest either way, so an answer should come
 # out the same with the helper and without (or nearly: a near tie can tip the other way when tokens are read together).
-# Shows how many guesses were right and how fast each answer came (the engine guesses only while that's quicker, so
-# with the helper it should be about as quick as alone at worst). Fails if the helper couldn't be used, or the model
-# couldn't go back over the guesses it didn't agree with.
+# Shows how many guesses were right and how fast each answer came, alone, with the helper, with it loaded but not
+# guessing, and alone again. The engine guesses only while that's quicker, and stops for good where it's still the
+# slower after its longest wait ("no more guessing"); the app then leaves the helper out for that model and chip, so
+# only the first answers pay for finding out. Fails if the helper couldn't be used, or the model couldn't go back over
+# the guesses it didn't agree with.
 #   try-guess.sh [models folder]
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"

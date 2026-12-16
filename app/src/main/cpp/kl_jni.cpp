@@ -97,25 +97,25 @@ JNIEXPORT jbyteArray JNICALL Java_dev_kolib_app_ai_LlamaNative_accelerators(JNIE
 
 JNIEXPORT jlong JNICALL Java_dev_kolib_app_ai_LlamaNative_load(
         JNIEnv * env, jobject, jstring path, jint n_ctx, jint n_threads, jint n_threads_batch, jboolean copy_weights,
-        jint accelerator, jstring helper) {
+        jint accelerator, jboolean guess, jstring guesser) {
     g_load_error.clear();
     kl::Engine * e = kl::load(chars(env, path), n_ctx, n_threads, n_threads_batch, copy_weights == JNI_TRUE, accelerator,
-                              helper ? chars(env, helper) : std::string(), g_load_error);
+                              guess == JNI_TRUE, guesser ? chars(env, guesser) : std::string(), g_load_error);
     return reinterpret_cast<jlong>(e);
 }
 
-JNIEXPORT jboolean JNICALL Java_dev_kolib_app_ai_LlamaNative_helping(JNIEnv *, jobject, jlong handle) {
+JNIEXPORT jboolean JNICALL Java_dev_kolib_app_ai_LlamaNative_guessing(JNIEnv *, jobject, jlong handle) {
     if (!handle) return JNI_FALSE;
     kl::Engine * e = engine(handle);
-    return e->helper_ctx && e->guess.load() ? JNI_TRUE : JNI_FALSE;
+    return e->spec && e->guess.load() ? JNI_TRUE : JNI_FALSE;
 }
 
-JNIEXPORT jbyteArray JNICALL Java_dev_kolib_app_ai_LlamaNative_helperNote(JNIEnv * env, jobject, jlong handle) {
-    return bytes(env, handle ? engine(handle)->helper_note : std::string());
+JNIEXPORT jbyteArray JNICALL Java_dev_kolib_app_ai_LlamaNative_guessNote(JNIEnv * env, jobject, jlong handle) {
+    return bytes(env, handle ? engine(handle)->guess_note : std::string());
 }
 
 JNIEXPORT jlongArray JNICALL Java_dev_kolib_app_ai_LlamaNative_guesses(JNIEnv * env, jobject, jlong handle) {
-    jlong counts[5] = { 0, 0, 0, 0, 0 };
+    jlong counts[6] = { 0, 0, 0, 0, 0, 0 };
     if (handle) {
         const kl::Engine * e = engine(handle);
         counts[0] = (jlong) e->guessed;
@@ -123,9 +123,10 @@ JNIEXPORT jlongArray JNICALL Java_dev_kolib_app_ai_LlamaNative_guesses(JNIEnv * 
         counts[2] = (jlong) e->guess_us();
         counts[3] = (jlong) e->plain_us();
         counts[4] = e->slower ? 1 : 0;
+        counts[5] = (jlong) e->guesser;
     }
-    jlongArray out = env->NewLongArray(5);
-    if (out) env->SetLongArrayRegion(out, 0, 5, counts);
+    jlongArray out = env->NewLongArray(6);
+    if (out) env->SetLongArrayRegion(out, 0, 6, counts);
     return out;
 }
 

@@ -1,8 +1,10 @@
 // Tries KoLib's engine on this computer: try <model.gguf> <context> <max tokens> <system> <user> [<user 2>]
 // With KL_AHEAD=1 in the environment, each question is read ahead of first (as the app does while it's typed), and
-// how much the answer then had to read is shown. KL_HELPER=<small model.gguf>: it guesses ahead for the model.
+// how much the answer then had to read is shown. KL_GUESS=1: it guesses ahead, from the words said so far and with
+// the model's own guesser where it has one (in its file, or KL_GUESSER=<the guesser's file>: a small file with its
+// guessing layer, or a small model made for it). KL_ALWAYS_GUESS=1: it guesses at every step, quicker or not (to time
+// guessing itself). KL_NO_GUESS=1: the guesser's loaded and reads along, but never guesses (to time what that costs).
 // KL_TEMP: the temperature (0.3 if not given; 0 always picks the likeliest token). KL_THREADS: threads (2).
-// KL_NO_GUESS=1: with KL_HELPER, the helper's loaded but never guesses (to time what having it costs).
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -23,17 +25,20 @@ int main(int argc, char ** argv) {
     // KL_NO_COPY=1: the weights used where they lie in the file (as the app does for a model too big to hold twice).
     const int threads = getenv("KL_THREADS") ? atoi(getenv("KL_THREADS")) : 2;
     const float temperature = getenv("KL_TEMP") ? (float) atof(getenv("KL_TEMP")) : 0.3f;
-    kl::Engine * e = kl::load(argv[1], atoi(argv[2]), threads, threads, getenv("KL_NO_COPY") == nullptr, -1,
-                              getenv("KL_HELPER") ? getenv("KL_HELPER") : "", error);
+    const bool guess = getenv("KL_GUESS") != nullptr || getenv("KL_GUESSER") != nullptr;
+    kl::Engine * e = kl::load(argv[1], atoi(argv[2]), threads, threads, getenv("KL_NO_COPY") == nullptr, -1, guess,
+                              getenv("KL_GUESSER") ? getenv("KL_GUESSER") : "", error);
     if (!e) {
         fprintf(stderr, "couldn't load: %s\n", error.c_str());
         return 1;
     }
     auto secs = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
     fprintf(stderr, "[loaded in %.1fs: %s]\n", secs(), kl::describe(e).c_str());
-    if (getenv("KL_HELPER")) fprintf(stderr, "[helper: %s]\n", e->helper_ctx ? "guessing ahead" : e->helper_note.c_str());
-    // KL_NO_GUESS=1: the helper's loaded (and the model keeps its steps back for it) but never guesses.
+    const char * kinds[] = { "none", "words", "own" };
+    if (guess) fprintf(stderr, "[guesser: %s%s%s]\n", kinds[e->guesser], e->guess_note.empty() ? "" : ", note: ",
+                       e->guess_note.c_str());
     if (getenv("KL_NO_GUESS")) e->guess.store(false);
+    if (getenv("KL_ALWAYS_GUESS")) e->always_guess = true;
     std::vector<kl::Message> messages;
     if (argv[4][0]) messages.push_back({"system", argv[4]});
     for (int turn = 5; turn < argc; turn++) {
@@ -55,11 +60,11 @@ int main(int argc, char ** argv) {
             [&](const std::string & s) { said += s; pieces++; fputs(s.c_str(), stdout); fflush(stdout); return true; });
         fprintf(stderr, "\n[result %d, %d prompt tokens read in %.1fs, %d pieces in %.1fs%s%s]\n", (int) r, e->last_read, read, pieces, secs() - read,
                 e->error.empty() ? "" : ", error: ", e->error.c_str());
-        if (e->helper_ctx) {
-            fprintf(stderr, "[helper: %lld guesses, %lld right, a token %.1f ms with guesses and %.1f ms without%s%s%s]\n",
+        if (guess) {
+            fprintf(stderr, "[guessed: %lld guessed tokens, %lld right, a token %.1f ms with guesses and %.1f ms without%s%s%s]\n",
                     (long long) (e->guessed - guessed), (long long) (e->right - right), e->guess_us() / 1000.0,
                     e->plain_us() / 1000.0, e->slower ? ", no more guessing as it's slower" : "",
-                    e->helper_note.empty() ? "" : ", stopped: ", e->helper_note.c_str());
+                    e->guess_note.empty() ? "" : ", note: ", e->guess_note.c_str());
         }
         messages.push_back({"assistant", said});
     }

@@ -24,12 +24,12 @@ int main(int argc, char ** argv) {
     kl::init("", "/tmp/kl-cache");
     fprintf(stderr, "[accelerators: '%s']\n", kl::accelerators().c_str());
     std::string error;
-    kl::Engine * e = kl::load(argv[1], 4096, 2, 2, true, -1, "", error);
+    kl::Engine * e = kl::load(argv[1], 4096, 2, 2, true, -1, false, "", error);
     if (!e) {
         fprintf(stderr, "couldn't load: %s\n", error.c_str());
         return 1;
     }
-    check(kl::load(argv[1], 4096, 2, 2, true, 3, "", error) == nullptr && error == "accelerator", "no such accelerator: refused");
+    check(kl::load(argv[1], 4096, 2, 2, true, 3, false, "", error) == nullptr && error == "accelerator", "no such accelerator: refused");
 
     // ---- a tool ----
     const std::string tools = R"([{"type":"function","function":{"name":"search_book","description":"Searches the book the reader is reading for passages about something. Use it to find out what happens in the book.","parameters":{"type":"object","properties":{"query":{"type":"string","description":"What to look for"}},"required":["query"]}}}])";
@@ -89,7 +89,7 @@ int main(int argc, char ** argv) {
     check(r == kl::DONE && ahead > 50, "read ahead");
     check(kl::save_state(e, "/tmp/kl-state.bin"), "kept on storage");
     kl::unload(e);
-    e = kl::load(argv[1], 4096, 2, 2, true, -1, "", error);
+    e = kl::load(argv[1], 4096, 2, 2, true, -1, false, "", error);
     check(kl::load_state(e, "/tmp/kl-state.bin") && kl::held(e) == ahead, "back as it was");
     base.back().content = "Who came back to the garden?";
     said.clear();

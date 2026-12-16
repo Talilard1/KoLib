@@ -12,6 +12,8 @@ struct llama_model;
 struct llama_context;
 struct common_chat_templates;
 struct mtmd_context;
+struct common_speculative;
+struct common_batch;
 
 namespace kl {
 
@@ -44,14 +46,22 @@ struct Engine {
     // the threads, smaller steps, and a short rest after each token, so it can cool).
     std::atomic<int> warm{0};
     int warm_set = 0;                 // the warmth the threads were last set for
-    // A small model of the same family that guesses the next few tokens, which the model then checks all at once
-    // (speculative decoding): each guess it agrees with is a token it didn't need a step of its own for. Null without one.
-    llama_model * helper = nullptr;
-    llama_context * helper_ctx = nullptr;
-    std::vector<int32_t> helper_kept; // the tokens the helper holds: those of kept (and the token after it) from helper_from on
-    size_t helper_from = 0;
-    std::vector<uint8_t> helper_saved; // the helper's state before it guesses, to go back to after
-    std::atomic<bool> guess{true};    // whether the helper guesses now
+    // Guessing ahead (speculative decoding): a guesser offers the next few tokens, which the model then checks all at
+    // once; each it agrees with is a token it didn't need a step of its own for. What the model writes is just what it
+    // would have written a token at a time. The guesser is the words said so far (a run of them said before, in the
+    // book or the chat, is guessed to go on the same way), and with them, where there's one, the model's own guesser:
+    // a layer it was trained with for this (Qwen 3.5's, in its file or in a small file beside it), or a small model
+    // made for it (Gemma 4's assistant). Null when it doesn't guess.
+    common_speculative * spec = nullptr;
+    llama_context * guesser_ctx = nullptr;   // the model's own guesser, at work
+    llama_model * guesser_model = nullptr;   // the small model made for it, when that's the guesser
+    bool guesser_shared = false;             // the small model reads what the model holds, not its own copy of it
+    common_batch * feed = nullptr;           // what the model reads at each step, which the guesser reads too
+    int guesser = 0;                         // what guesses: GUESS_NONE, GUESS_WORDS or GUESS_OWN
+    int most_guesses = 0;                    // how many tokens a guess may run to
+    std::vector<int32_t> draft;              // the guess being checked
+    std::atomic<bool> guess{true};           // whether it guesses now
+    bool always_guess = false;               // it guesses at every step, quicker or not (only to try it out)
     int64_t guessed = 0;              // how many guesses the model has checked, and how many it agreed with
     int64_t right = 0;
     // How long a token takes with guesses and without, timed as it writes (recent steps count most): it guesses only
@@ -66,7 +76,7 @@ struct Engine {
     // A token's time in microseconds, timed with guesses and without; 0 until that way has been timed.
     int64_t guess_us() const { return guess_tokens > 0 ? (int64_t) (guess_ns / guess_tokens / 1000) : 0; }
     int64_t plain_us() const { return plain_tokens > 0 ? (int64_t) (plain_ns / plain_tokens / 1000) : 0; }
-    std::string helper_note;          // why there's no helper, when one was asked for and couldn't be used
+    std::string guess_note;           // why the model's own guesser isn't used, when one was given and couldn't be
     int threads_now = 1;              // the threads reading and writing use now, as [pace] set them
     int threads_batch_now = 1;
     int last_read = 0;                // how many tokens the last call read (the rest it already held)
@@ -85,6 +95,11 @@ struct Engine {
     std::string reply;                // the last reply of [chat], whole (as its JSON)
 };
 
+// What guesses ahead for a model (Engine::guesser).
+constexpr int GUESS_NONE = 0;   // nothing: it doesn't guess
+constexpr int GUESS_WORDS = 1;  // the words said so far
+constexpr int GUESS_OWN = 2;    // the model's own guesser, and the words said so far
+
 // Once, before anything else. [backend_dir]: where the backends are (the app's native library folder), or empty
 // when they're linked in. [cache_dir]: where a graphics chip's compiled programs are kept between runs (empty: not).
 void init(const std::string & backend_dir, const std::string & cache_dir);
@@ -99,11 +114,12 @@ int64_t copied_size(const std::string & path);
 // Loads the model at [path]; null (and [error] says why) if it can't be. [copy_weights]: its weights are copied into an
 // order that's faster to work through, which holds them in memory a second time (only where there's room for that).
 // [accelerator]: -1, it runs on the processor; otherwise every layer runs on that one of [accelerators].
-// [helper_path]: a small model of the same family (the same words, token for token) that guesses ahead for it, on the
-// processor; empty for none. A helper that can't be used is left out ([Engine::helper_note] says why), and the model
-// runs without it.
+// [guess]: it guesses ahead (see Engine::spec). [guesser_path]: the model's own guesser, where it isn't in the model's
+// file: a small file with the layer it was trained with to guess (Qwen 3.5's), or a small model made for it (Gemma 4's
+// assistant); empty for none. A guesser that can't be used is left out ([Engine::guess_note] says why), and it guesses
+// from the words alone.
 Engine * load(const std::string & path, int n_ctx, int n_threads, int n_threads_batch, bool copy_weights, int accelerator,
-              const std::string & helper_path, std::string & error);
+              bool guess, const std::string & guesser_path, std::string & error);
 void unload(Engine * e);
 
 // How the next token is picked from now on, beside the temperature each call gives.

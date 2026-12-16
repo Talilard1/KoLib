@@ -17,6 +17,7 @@
 #include "mtmd-helper.h"
 #include "mtmd.h"
 #include "sampling.h"
+#include "speculative.h"
 
 namespace kl {
 
@@ -38,16 +39,18 @@ constexpr int HOT_REST_CHIP_MS = 15;
 constexpr int LEAST_ANSWER = 48;
 // Once an answer's begun, this many tokens in a row that show nothing end it (a character takes four at most).
 constexpr int UNSEEN_MOST = 6;
-// A helper guesses this many tokens ahead at most; the model's context keeps this many steps back for it, so it can go
-// back over the guesses it doesn't agree with (a model of Qwen 3.5's newer kind can't otherwise).
+// A guess runs to this many tokens at most where the model can't simply cut back what it read (a model of Qwen 3.5's
+// newer kind): its context keeps this many steps back for it, so it can go back over the guesses it doesn't agree
+// with. Where it can cut back, a guess from the words said so far may run longer.
 constexpr int GUESSES = 4;
-// The helper stops guessing where it's less sure than this of the next token (a guess it isn't sure of is mostly wrong).
-constexpr float GUESS_SURE = 0.7f;
-// What the helper can hold, and how much of the end of a long conversation it reads when it starts again: it guesses
-// from what was said last, so it needn't read the whole of a long prompt.
-constexpr int HELPER_CTX = 4096;
-constexpr int HELPER_WINDOW = 768;
-// After this many rounds in a row with no guess right, the helper rests for this many tokens.
+constexpr int GUESSES_CUT = 8;
+// The model's own guesser offers this many tokens at most, and stops where it's less sure than GUESS_SURE of the next
+// (a guess it isn't sure of is mostly wrong).
+constexpr int OWN_GUESSES = 3;
+constexpr float GUESS_SURE = 0.6f;
+// A run of this many tokens said before, ending with the last one, is guessed to go on as it went then.
+constexpr int WORDS_MATCH = 10;
+// After this many rounds in a row with no guess right, it rests from guessing for this many tokens.
 constexpr int GUESS_MISSES = 3;
 constexpr int GUESS_PAUSE = 8;
 // Each way is timed for this many steps at least before the quicker is picked. The other is tried again after
@@ -132,15 +135,77 @@ std::vector<llama_token> tokens_of(const llama_vocab * vocab, const common_chat_
     return tokens;
 }
 
+// One token into [b], in sequence [seq] at [pos]; [out]: its result is wanted.
+void batch_add(llama_batch & b, llama_token t, llama_pos pos, llama_seq_id seq, bool out) {
+    b.token[b.n_tokens] = t;
+    b.pos[b.n_tokens] = pos;
+    b.n_seq_id[b.n_tokens] = 1;
+    b.seq_id[b.n_tokens][0] = seq;
+    b.logits[b.n_tokens] = out;
+    b.n_tokens++;
+}
+
+// The guesser isn't used again, and what it holds is let go of: it was slower than not guessing, or it failed ([note]
+// says how; null when it was slower).
+void drop_guesser(Engine * e, const char * note) {
+    e->guess.store(false);
+    if (note) e->guess_note = note;
+    if (e->spec) {
+        common_speculative_free(e->spec);
+        e->spec = nullptr;
+    }
+    if (e->guesser_ctx) {
+        // The model needn't hand on what it read for the guesser any more.
+        llama_set_embeddings_nextn(e->ctx, false, false);
+        llama_free(e->guesser_ctx);
+        e->guesser_ctx = nullptr;
+    }
+    if (e->guesser_model) {
+        llama_model_free(e->guesser_model);
+        e->guesser_model = nullptr;
+    }
+}
+
+// What the guesser holds of what the model read, from [from] on, let go of; all of it, if that can't be.
+void cut_guesser(Engine * e, llama_pos from) {
+    if (!e->guesser_ctx || e->guesser_shared) return;
+    llama_memory_t mem = llama_get_memory(e->guesser_ctx);
+    if (from <= 0 || !llama_memory_seq_rm(mem, 0, from, -1)) llama_memory_clear(mem, true);
+}
+
+// What the context holds from [from] on, let go of (the guesser's too); false if it can't be.
+bool cut(Engine * e, llama_pos from) {
+    if (!llama_memory_seq_rm(llama_get_memory(e->ctx), 0, from, -1)) return false;
+    cut_guesser(e, from);
+    return true;
+}
+
+// Everything the context holds, let go of (the guesser's too).
+void forget(Engine * e) {
+    if (e->ctx) llama_memory_clear(llama_get_memory(e->ctx), true);
+    cut_guesser(e, 0);
+    e->kept.clear();
+}
+
+// Reads [n] tokens into the context, at the positions from [pos0] on; the guesser reads them too, when it's to. [all]:
+// the model's pick after each is wanted (to check a guess); otherwise after the last only. Returns as llama_decode.
+int decode(Engine * e, const llama_token * tokens, int n, llama_pos pos0, bool all, bool guesser_reads = true) {
+    common_batch & b = *e->feed;
+    b.clear();
+    for (int i = 0; i < n; i++) b.add(tokens[i], pos0 + i, 0, all || i == n - 1);
+    const int rc = llama_process(e->ctx, LLAMA_PROCESS_TYPE_DECODE, b.get());
+    if (rc == 0 && guesser_reads && e->spec && !common_speculative_process(e->spec, b)) drop_guesser(e, "guesser read");
+    return rc;
+}
+
 // What the context holds and [tokens] have in common at the start stays, up to [most] tokens; the rest is let go
 // of. Returns how many tokens are kept.
 size_t keep_shared(Engine * e, const std::vector<llama_token> & tokens, size_t most) {
     size_t same = 0;
     while (same < e->kept.size() && same < tokens.size() && same < most && e->kept[same] == tokens[same]) same++;
-    llama_memory_t mem = llama_get_memory(e->ctx);
     if (same < e->kept.size()) {
-        if (same == 0 || !llama_memory_seq_rm(mem, 0, (llama_pos) same, -1)) {
-            llama_memory_clear(mem, true);
+        if (same == 0 || !cut(e, (llama_pos) same)) {
+            forget(e);
             same = 0;
         }
     }
@@ -159,6 +224,7 @@ int pace(Engine * e, int batch) {
     e->threads_now = threads;
     e->threads_batch_now = gentle || warm >= 1 ? threads : e->n_threads_batch;
     llama_set_n_threads(e->ctx, e->threads_now, e->threads_batch_now);
+    if (e->guesser_ctx) llama_set_n_threads(e->guesser_ctx, e->threads_now, e->threads_batch_now);
     return gentle || warm >= 2 ? std::min(batch, GENTLE_BATCH) : batch;
 }
 
@@ -184,15 +250,13 @@ void cool(Engine * e) {
 // holds isn't known for sure, so it's let go of.
 Result read_in(Engine * e, const std::vector<llama_token> & tokens, size_t from, int batch,
                const std::function<bool(float)> & on_progress) {
-    llama_memory_t mem = llama_get_memory(e->ctx);
     const size_t to_read = tokens.size() - from;
     e->last_read = (int) to_read;
     batch = pace(e, batch);
     for (size_t i = from; i < tokens.size(); i += batch) {
         const int n = (int) std::min((size_t) batch, tokens.size() - i);
-        if (llama_decode(e->ctx, llama_batch_get_one(const_cast<llama_token *>(tokens.data()) + i, n)) != 0) {
-            llama_memory_clear(mem, true);
-            e->kept.clear();
+        if (decode(e, tokens.data() + i, n, (llama_pos) i, false) != 0) {
+            forget(e);
             if (e->stop.load()) return CANCELLED;
             e->error = "decode";
             return FAILED;
@@ -230,12 +294,11 @@ using OnToken = std::function<bool(llama_token, const std::string &)>;
 Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, const OnToken & on_token);
 
 // The answer, a token at a time: each is decoded into the context (and kept) for the next. [on_token] gets each
-// token and its text (with the model's own marks as written), and returns false to stop. [may_guess]: a helper, where
-// there is one, may guess ahead (not where positions aren't one a token, as after a picture).
+// token and its text (with the model's own marks as written), and returns false to stop. [may_guess]: it may guess
+// ahead, where it guesses (not where positions aren't one a token, as after a picture).
 Result answer(Engine * e, common_sampler * sampler, int max_tokens, const OnToken & on_token, bool may_guess = true) {
-    if (may_guess && e->helper_ctx && e->guess.load()) return answer_guessing(e, sampler, max_tokens, on_token);
+    if (may_guess && e->spec && e->guess.load()) return answer_guessing(e, sampler, max_tokens, on_token);
     const llama_vocab * vocab = llama_model_get_vocab(e->model);
-    llama_memory_t mem = llama_get_memory(e->ctx);
     for (int n = 0; n < max_tokens; n++) {
         if (e->stop.load()) return CANCELLED;
         llama_token t = common_sampler_sample(sampler, e->ctx, -1);
@@ -243,9 +306,8 @@ Result answer(Engine * e, common_sampler * sampler, int max_tokens, const OnToke
         if (llama_vocab_is_eog(vocab, t)) return DONE;
         if (!on_token(t, common_token_to_piece(vocab, t, true))) return e->stop.load() ? CANCELLED : DONE;
         if ((int) e->kept.size() + 1 >= e->n_ctx) return LENGTH;
-        if (llama_decode(e->ctx, llama_batch_get_one(&t, 1)) != 0) {
-            llama_memory_clear(mem, true);
-            e->kept.clear();
+        if (decode(e, &t, 1, (llama_pos) e->kept.size(), false, may_guess) != 0) {
+            forget(e);
             if (e->stop.load()) return CANCELLED;
             e->error = "decode";
             return FAILED;
@@ -256,110 +318,17 @@ Result answer(Engine * e, common_sampler * sampler, int max_tokens, const OnToke
     return LENGTH;
 }
 
-// One token into [b], in sequence [seq] at [pos]; [out]: its result is wanted.
-void batch_add(llama_batch & b, llama_token t, llama_pos pos, llama_seq_id seq, bool out) {
-    b.token[b.n_tokens] = t;
-    b.pos[b.n_tokens] = pos;
-    b.n_seq_id[b.n_tokens] = 1;
-    b.seq_id[b.n_tokens][0] = seq;
-    b.logits[b.n_tokens] = out;
-    b.n_tokens++;
-}
-
-// The helper's guesses at the tokens after [stream] (what the model holds, and the token it has just picked), at most
-// [most] of them, as sure of each as GUESS_SURE; none if it has none worth checking. What it read to guess, past
-// [stream], it lets go of again, so it holds [stream] (or the end of it) after. [catch_up_ns]: the time it took to read
-// more than the last few tokens of [stream] (as it does when it starts), which isn't part of a usual step.
-std::vector<llama_token> guess(Engine * e, const std::vector<llama_token> & stream, int most, int64_t & catch_up_ns) {
-    std::vector<llama_token> out;
-    catch_up_ns = 0;
-    llama_context * hctx = e->helper_ctx;
-    llama_memory_t mem = llama_get_memory(hctx);
-    const llama_vocab * vocab = llama_model_get_vocab(e->helper);
-    const int n_vocab = llama_vocab_n_tokens(vocab);
-    const int model_vocab = llama_vocab_n_tokens(llama_model_get_vocab(e->model));
-    // What it holds is still the start of what's left of [stream] from where it began: it reads only what's new.
-    // Otherwise (or with no room for what's new and its guesses) it starts again near the end.
-    size_t from = e->helper_from;
-    bool same = from + e->helper_kept.size() <= stream.size() &&
-                std::equal(e->helper_kept.begin(), e->helper_kept.end(), stream.begin() + (long) from);
-    if (same && (int) (stream.size() - from) + most + 1 >= HELPER_CTX) same = false;
-    if (!same) {
-        llama_memory_clear(mem, true);
-        e->helper_kept.clear();
-        from = stream.size() > (size_t) HELPER_WINDOW ? stream.size() - HELPER_WINDOW : 0;
-        e->helper_from = from;
-    }
-    llama_set_n_threads(hctx, e->threads_now, e->threads_batch_now);
-    const size_t start = from + e->helper_kept.size();
-    const size_t usual = stream.size() > start + GUESSES + 1 ? stream.size() - (GUESSES + 1) : start;
-    const auto read_part = [&](size_t begin, size_t end) {
-        for (size_t i = begin; i < end; i += CPU_BATCH) {
-            const int n = (int) std::min((size_t) CPU_BATCH, end - i);
-            if (llama_decode(hctx, llama_batch_get_one(const_cast<llama_token *>(stream.data()) + i, n)) != 0) {
-                // It can't read: it isn't used again.
-                llama_memory_clear(mem, true);
-                e->helper_kept.clear();
-                e->guess.store(false);
-                e->helper_note = "helper decode";
-                return false;
-            }
-            e->helper_kept.insert(e->helper_kept.end(), stream.begin() + (long) i, stream.begin() + (long) i + n);
-        }
-        return true;
-    };
-    const auto caught = std::chrono::steady_clock::now();
-    if (!read_part(start, usual)) return out;
-    catch_up_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - caught).count();
-    if (!read_part(usual, stream.size())) return out;
-    if (e->helper_kept.empty()) return out;
-    // Kept as it is now, to go back to after guessing (only the part that can't simply be cut off at the end).
-    const size_t size = llama_state_seq_get_size_ext(hctx, 0, LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY);
-    e->helper_saved.resize(size);
-    const bool saved = size > 0 &&
-        llama_state_seq_get_data_ext(hctx, e->helper_saved.data(), size, 0, LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY) == size;
-    int read = 0;  // guesses read into the helper, to let go of
-    for (int i = 0; i < most; i++) {
-        const float * logits = llama_get_logits_ith(hctx, -1);
-        if (!logits) break;
-        // Its likeliest token, and how sure of it it is.
-        int best = 0;
-        for (int v = 1; v < n_vocab; v++) if (logits[v] > logits[best]) best = v;
-        const float top = logits[best];
-        float sum = 0;
-        for (int v = 0; v < n_vocab; v++) sum += std::exp(logits[v] - top);
-        if (1.0f / sum < GUESS_SURE || best >= model_vocab) break;
-        out.push_back(best);
-        if (i + 1 == most || llama_vocab_is_eog(vocab, best) || !saved) break;
-        llama_token t = best;
-        if (llama_decode(hctx, llama_batch_get_one(&t, 1)) != 0) break;
-        read++;
-    }
-    if (read > 0) {
-        const llama_pos back = (llama_pos) e->helper_kept.size();
-        if (llama_state_seq_set_data_ext(hctx, e->helper_saved.data(), e->helper_saved.size(), 0,
-                                         LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY) != e->helper_saved.size() ||
-            !llama_memory_seq_rm(mem, 0, back, -1)) {
-            llama_memory_clear(mem, true);
-            e->helper_kept.clear();
-        }
-    }
-    return out;
-}
-
-// The answer with a helper guessing ahead: each step, the model reads the token it picked and the helper's guesses at
-// the next ones together, keeps the guesses it agrees with (what it would have picked itself) and goes back over the
-// rest. What it writes is just what it would have written a token at a time. Each step is timed, and it guesses only
-// while a token comes quicker that way (see Engine::guess_ns).
+// The answer, guessing ahead: each step, the model reads the token it picked and the guess at the next ones together,
+// keeps the guessed tokens it agrees with (what it would have picked itself) and goes back over the rest. What it writes
+// is just what it would have written a token at a time. Each step is timed, and it guesses only while a token comes
+// quicker that way (see Engine::guess_ns).
 Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, const OnToken & on_token) {
     const llama_vocab * vocab = llama_model_get_vocab(e->model);
-    llama_memory_t mem = llama_get_memory(e->ctx);
-    llama_batch batch = llama_batch_init(GUESSES + 1, 0, 1);
-    struct Free { llama_batch & b; ~Free() { llama_batch_free(b); } } free_batch{batch};
-    std::vector<llama_token> stream;
+    std::vector<llama_token> step;
     int written = 0;
     int misses = 0;
     int pause = 0;
+    common_speculative_begin(e->spec, 0, e->kept);
     // Picked from what's been read, not yet written out or read itself.
     llama_token t = common_sampler_sample(sampler, e->ctx, -1);
     common_sampler_accept(sampler, t, true);
@@ -369,39 +338,49 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
         if (!on_token(t, common_token_to_piece(vocab, t, true))) return e->stop.load() ? CANCELLED : DONE;
         if (++written >= max_tokens) return LENGTH;
         if ((int) e->kept.size() + 1 >= e->n_ctx) return LENGTH;
-        // Guesses at what comes after it, as many as there's room for (none while the device is hot), when guessing is
+        // A guess at what comes after it, as long as there's room for (none while the device is hot), when guessing is
         // the quicker way or it's time to try it again.
-        const int room = std::min({GUESSES, e->n_ctx - (int) e->kept.size() - 2, max_tokens - written});
-        std::vector<llama_token> draft;
+        const int room = std::min({e->most_guesses, e->n_ctx - (int) e->kept.size() - 2, max_tokens - written});
+        e->draft.clear();
         const auto began = std::chrono::steady_clock::now();
-        int64_t catch_up_ns = 0;
-        int64_t written_ns = 0;  // the time the guesses it agreed with took to write out, which isn't the step's
+        int64_t written_ns = 0;  // the time the guessed tokens it agreed with took to write out, which isn't the step's
         bool chose = false;
         bool guessing = false;
         bool trying = false;  // trying the slower way again
         if (pause > 0) {
             pause--;
-        } else if (room > 0 && e->warm.load() < 2 && e->guess.load()) {
+        } else if (room > 0 && e->warm.load() < 2 && e->guess.load() && e->spec) {
             chose = true;
-            const int64_t step = e->steps++;
-            if (e->guess_steps < TIMED_LEAST || e->plain_steps < TIMED_LEAST) {
+            const int64_t at_step = e->steps++;
+            if (e->always_guess) {
+                guessing = true;
+            } else if (e->guess_steps < TIMED_LEAST || e->plain_steps < TIMED_LEAST) {
                 guessing = e->guess_steps < TIMED_LEAST;
             } else {
-                trying = step >= e->next_try;
+                trying = at_step >= e->next_try;
                 guessing = e->guessing_quicker() != trying;
-                if (trying) e->next_try = step + e->try_every;
+                if (trying) e->next_try = at_step + e->try_every;
             }
             if (guessing) {
-                stream.assign(e->kept.begin(), e->kept.end());
-                stream.push_back(t);
-                draft = guess(e, stream, room, catch_up_ns);
+                common_speculative_draft_params & dp = common_speculative_get_draft_params(e->spec, 0);
+                dp.drafting = true;
+                dp.n_max = room;
+                dp.pos0 = (llama_pos) e->kept.size();
+                dp.id_last = t;
+                dp.prompt = &e->kept;
+                dp.result = &e->draft;
+                dp.result_q = nullptr;
+                common_speculative_draft(e->spec);
+                // What the guesser read to guess is let go of: it reads the model's steps as they come.
+                cut_guesser(e, (llama_pos) e->kept.size());
+                if ((int) e->draft.size() > room) e->draft.resize((size_t) room);
             }
         }
         // How long this step took, for this way of working, and how many tokens it gave.
         const auto timed = [&](size_t tokens) {
             if (!chose) return;
             const int64_t ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
-                std::chrono::steady_clock::now() - began).count() - catch_up_ns - written_ns;
+                std::chrono::steady_clock::now() - began).count() - written_ns;
             if (guessing) {
                 e->guess_ns = e->guess_ns * TIME_FADE + (double) ns;
                 e->guess_tokens = e->guess_tokens * TIME_FADE + (double) tokens;
@@ -416,19 +395,18 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
                     e->try_every = TRY_OTHER;
                 } else if (guessing && e->try_every >= TRY_MOST) {
                     e->slower = true;
-                    e->guess.store(false);
+                    drop_guesser(e, nullptr);
                 } else {
                     e->try_every = std::min(e->try_every * 2, TRY_MOST);
                 }
             }
         };
         const llama_pos at = (llama_pos) e->kept.size();
-        batch.n_tokens = 0;
-        batch_add(batch, t, at, 0, true);
-        for (size_t i = 0; i < draft.size(); i++) batch_add(batch, draft[i], at + 1 + (llama_pos) i, 0, true);
-        if (llama_decode(e->ctx, batch) != 0) {
-            llama_memory_clear(mem, true);
-            e->kept.clear();
+        const std::vector<llama_token> draft = e->draft;
+        step.assign(1, t);
+        step.insert(step.end(), draft.begin(), draft.end());
+        if (decode(e, step.data(), (int) step.size(), at, true) != 0) {
+            forget(e);
             if (e->stop.load()) return CANCELLED;
             e->error = "decode";
             return FAILED;
@@ -441,9 +419,10 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
             cool(e);
             continue;
         }
-        // The model's own picks after t: the guesses it agrees with, then one of its own.
+        // The model's own picks after t: the guessed tokens it agrees with, then one of its own.
         const std::vector<llama_token> ids = common_sampler_sample_and_accept_n(sampler, e->ctx, draft);
         const size_t agreed = ids.size() - 1;
+        if (e->spec) common_speculative_accept(e->spec, 0, (uint16_t) agreed);
         e->guessed += (int64_t) draft.size();
         e->right += (int64_t) agreed;
         if (agreed == 0) {
@@ -454,7 +433,7 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
         } else {
             misses = 0;
         }
-        // Written out as they come; where the answer stops, so does what's kept of the guesses.
+        // Written out as they come; where the answer stops, so does what's kept of the guess.
         size_t keep = agreed;
         Result end = DONE;
         bool ends = false;
@@ -473,13 +452,11 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
         }
         written_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - writing).count();
         e->kept.insert(e->kept.end(), draft.begin(), draft.begin() + (long) keep);
-        if (keep < draft.size() && !llama_memory_seq_rm(mem, 0, (llama_pos) e->kept.size(), -1)) {
-            // It couldn't go back over them: what it holds is read again, and the helper isn't used again.
-            e->guess.store(false);
-            e->helper_note = "rollback";
+        if (keep < draft.size() && !cut(e, (llama_pos) e->kept.size())) {
+            // It couldn't go back over them: what it holds is read again, and it doesn't guess again.
+            drop_guesser(e, "rollback");
             const std::vector<llama_token> again = e->kept;
-            llama_memory_clear(mem, true);
-            e->kept.clear();
+            forget(e);
             const Result r = read_in(e, again, 0, e->batch, nullptr);
             if (r != DONE) return r;
         }
@@ -493,8 +470,7 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
 Result failed_with(Engine * e, common_sampler * sampler, const std::exception & ex) {
     if (sampler) common_sampler_free(sampler);
     e->error = ex.what();
-    e->kept.clear();
-    if (e->ctx) llama_memory_clear(llama_get_memory(e->ctx), true);
+    forget(e);
     return FAILED;
 }
 
@@ -503,14 +479,12 @@ Result failed_with(Engine * e, common_sampler * sampler, const std::exception & 
 Result read_ahead(Engine * e, const std::vector<llama_token> & tokens) {
     if ((int) tokens.size() + LEAST_ANSWER > e->n_ctx) return TOO_LONG;
     const size_t same = keep_shared(e, tokens, tokens.size());
-    llama_memory_t mem = llama_get_memory(e->ctx);
     const int step = pace(e, AHEAD_BATCH);
     for (size_t i = same; i < tokens.size(); i += step) {
         if (e->yield.load() || e->stop.load()) return CANCELLED;
         const int n = (int) std::min((size_t) step, tokens.size() - i);
-        if (llama_decode(e->ctx, llama_batch_get_one(const_cast<llama_token *>(tokens.data()) + i, n)) != 0) {
-            llama_memory_clear(mem, true);
-            e->kept.clear();
+        if (decode(e, tokens.data() + i, n, (llama_pos) i, false) != 0) {
+            forget(e);
             if (e->stop.load()) return CANCELLED;
             e->error = "decode";
             return FAILED;
@@ -582,75 +556,164 @@ int64_t copied_size(const std::string & path) {
     return sum;
 }
 
-// Whether [a] and [b] use the same words, token for token (allowing a few more or fewer at the end), so that what one
-// guesses the other can check.
-bool same_words(const llama_model * a, const llama_model * b) {
-    const llama_vocab * va = llama_model_get_vocab(a);
-    const llama_vocab * vb = llama_model_get_vocab(b);
-    if (llama_vocab_type(va) != llama_vocab_type(vb)) return false;
-    if (llama_vocab_bos(va) != llama_vocab_bos(vb) || llama_vocab_eos(va) != llama_vocab_eos(vb)) return false;
-    const int na = llama_vocab_n_tokens(va);
-    const int nb = llama_vocab_n_tokens(vb);
-    if (std::abs(na - nb) > 128) return false;
-    for (int i = 0; i < std::min(na, nb); i++) {
-        const char * x = llama_vocab_get_text(va, i);
-        const char * y = llama_vocab_get_text(vb, i);
-        if ((x == nullptr) != (y == nullptr) || (x && std::strcmp(x, y) != 0)) return false;
+// What a model's file says of it: what kind of model it is, how many layers it has (with those it was trained with to
+// guess), and how wide its layers are.
+struct FileFacts {
+    std::string arch;
+    int64_t layers = -1;
+    int64_t guess_layers = 0;
+    int64_t width = -1;
+    std::vector<std::string> tensors;
+};
+
+int64_t number_in(const gguf_context * g, const std::string & key, int64_t otherwise) {
+    const int64_t k = gguf_find_key(g, key.c_str());
+    if (k < 0) return otherwise;
+    switch (gguf_get_kv_type(g, k)) {
+        case GGUF_TYPE_UINT8: return gguf_get_val_u8(g, k);
+        case GGUF_TYPE_INT8: return gguf_get_val_i8(g, k);
+        case GGUF_TYPE_UINT16: return gguf_get_val_u16(g, k);
+        case GGUF_TYPE_INT16: return gguf_get_val_i16(g, k);
+        case GGUF_TYPE_UINT32: return gguf_get_val_u32(g, k);
+        case GGUF_TYPE_INT32: return gguf_get_val_i32(g, k);
+        case GGUF_TYPE_UINT64: return (int64_t) gguf_get_val_u64(g, k);
+        case GGUF_TYPE_INT64: return gguf_get_val_i64(g, k);
+        default: return otherwise;
     }
-    return true;
 }
 
-// The helper's model, on the processor; [Engine::helper_note] says why not, if it can't be used for this model.
-void load_helper(Engine * e, const std::string & path) {
-    llama_model_params mp = llama_model_default_params();
-    ggml_backend_dev_t none[1] = { nullptr };
-    mp.devices = none;
-    mp.n_gpu_layers = 0;
-    mp.load_mode = LLAMA_LOAD_MODE_MMAP;
-    mp.lazy_mode = LLAMA_LAZY_MODE_ON;
-    // It's small: its weights are copied into the order that's quickest to work through.
-    mp.use_extra_bufts = true;
-    e->helper = llama_model_load_from_file(path.c_str(), mp);
-    if (!e->helper) {
-        e->helper_note = "helper model";
+bool facts_of(const std::string & path, FileFacts & out) {
+    gguf_init_params gp = { /*.no_alloc =*/ true, /*.ctx =*/ nullptr };
+    gguf_context * g = gguf_init_from_file(path.c_str(), gp);
+    if (!g) return false;
+    const int64_t k = gguf_find_key(g, "general.architecture");
+    if (k >= 0 && gguf_get_kv_type(g, k) == GGUF_TYPE_STRING) out.arch = gguf_get_val_str(g, k);
+    out.layers = number_in(g, out.arch + ".block_count", -1);
+    out.guess_layers = number_in(g, out.arch + ".nextn_predict_layers", 0);
+    out.width = number_in(g, out.arch + ".embedding_length", -1);
+    for (int64_t i = 0; i < gguf_get_n_tensors(g); i++) out.tensors.emplace_back(gguf_get_tensor_name(g, i));
+    gguf_free(g);
+    return !out.arch.empty();
+}
+
+// Whether the file has a layer named [name] in layer [layer].
+bool has_tensor(const FileFacts & f, int64_t layer, const char * name) {
+    const std::string full = "blk." + std::to_string(layer) + "." + name;
+    for (const auto & t : f.tensors) {
+        if (t == full) return true;
+    }
+    return false;
+}
+
+// The layers a model works through itself, without the one it was trained with to guess.
+int64_t own_layers(const FileFacts & f) {
+    return f.layers - f.guess_layers;
+}
+
+// Whether the model's file has its guessing layer in it (some say they have one, but were made without it).
+bool has_guesser(const FileFacts & f) {
+    return f.guess_layers == 1 && has_tensor(f, own_layers(f), "nextn.eh_proj.weight");
+}
+
+// Whether the small file [part] holds the guessing layer of the model [model] is: the same kind and width of model, and
+// nothing but the one layer after its last.
+bool part_fits(const FileFacts & model, const FileFacts & part) {
+    if (part.arch != model.arch || model.layers <= 0 || part.tensors.empty() || model.guess_layers > 1) return false;
+    if (part.width > 0 && model.width > 0 && part.width != model.width) return false;
+    const std::string layer = "blk." + std::to_string(own_layers(model)) + ".";
+    for (const auto & name : part.tensors) {
+        if (name.rfind(layer, 0) != 0) return false;
+    }
+    return has_tensor(part, own_layers(model), "nextn.eh_proj.weight");
+}
+
+llama_model_kv_override number_override(const std::string & key, int64_t value) {
+    llama_model_kv_override o{};
+    o.tag = LLAMA_KV_OVERRIDE_TYPE_INT;
+    std::snprintf(o.key, sizeof(o.key), "%s", key.c_str());
+    o.val_i64 = value;
+    return o;
+}
+
+// The model's own guesser at work (its guessing layer, or the small model at [assistant] made for it), and with it the
+// guess from the words said so far. Without the model's own, it guesses from the words alone.
+void start_guessing(Engine * e, bool own_layer, const std::string & assistant, const llama_model_params & mp) {
+    llama_context_params gp = llama_context_default_params();
+    gp.ctx_type = LLAMA_CONTEXT_TYPE_MTP;
+    gp.n_ctx = llama_n_ctx(e->ctx);
+    gp.n_batch = e->batch;
+    gp.n_ubatch = e->batch;
+    gp.n_rs_seq = 0;
+    gp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_AUTO;
+    gp.n_threads = e->n_threads;
+    gp.n_threads_batch = e->n_threads_batch;
+    gp.no_perf = true;
+    gp.abort_callback = aborted;
+    gp.abort_callback_data = e;
+    try {
+        if (own_layer && llama_model_n_layer_nextn(e->model) == 1) {
+            e->guesser_ctx = llama_init_from_model(e->model, gp);
+            if (!e->guesser_ctx) e->guess_note = "guesser memory";
+        } else if (!assistant.empty()) {
+            llama_model_params ap = mp;
+            ap.kv_overrides = nullptr;
+            ap.load_mtp = false;
+            ap.use_extra_bufts = false;
+            e->guesser_model = llama_model_load_from_file(assistant.c_str(), ap);
+            if (!e->guesser_model) {
+                e->guess_note = "guesser model";
+            } else if (llama_model_n_embd_out(e->guesser_model) != llama_model_n_embd_out(e->model)) {
+                e->guess_note = "guesser doesn't fit";
+            } else {
+                gp.ctx_other = e->ctx;
+                e->guesser_ctx = llama_init_from_model(e->guesser_model, gp);
+                if (!e->guesser_ctx) e->guess_note = "guesser memory";
+                e->guesser_shared = e->guesser_ctx != nullptr;
+            }
+            if (!e->guesser_ctx && e->guesser_model) {
+                llama_model_free(e->guesser_model);
+                e->guesser_model = nullptr;
+            }
+        }
+    } catch (const std::exception & ex) {
+        e->guess_note = std::string("guesser: ") + ex.what();
+        if (e->guesser_ctx) llama_free(e->guesser_ctx);
+        if (e->guesser_model) llama_model_free(e->guesser_model);
+        e->guesser_ctx = nullptr;
+        e->guesser_model = nullptr;
+        e->guesser_shared = false;
+    }
+    common_params_speculative sp;
+    sp.types = { COMMON_SPECULATIVE_TYPE_NGRAM_SIMPLE };
+    sp.ngram_simple.size_n = WORDS_MATCH;
+    sp.ngram_simple.size_m = (uint16_t) e->most_guesses;
+    sp.ngram_simple.min_hits = 1;
+    if (e->guesser_ctx) {
+        sp.types.push_back(COMMON_SPECULATIVE_TYPE_DRAFT_MTP);
+        sp.draft.ctx_tgt = e->ctx;
+        sp.draft.ctx_dft = e->guesser_ctx;
+        sp.draft.n_max = std::min(OWN_GUESSES, e->most_guesses);
+        sp.draft.n_min = 0;
+        sp.draft.p_min = GUESS_SURE;
+        // Its picks are made on the processor: a sampler on a graphics chip isn't there on every one.
+        sp.draft.backend_sampling = false;
+    }
+    try {
+        e->spec = common_speculative_init(sp, 1);
+    } catch (const std::exception & ex) {
+        e->guess_note = std::string("guessing: ") + ex.what();
+        e->spec = nullptr;
+    }
+    if (!e->spec) {
+        drop_guesser(e, e->guess_note.empty() ? "guessing" : e->guess_note.c_str());
+        e->guesser = GUESS_NONE;
         return;
     }
-    if (!same_words(e->model, e->helper)) {
-        e->helper_note = "helper words";
-        llama_model_free(e->helper);
-        e->helper = nullptr;
-    }
-}
-
-// The helper's context, once the model's is made; without one, the helper isn't used.
-void start_helper(Engine * e, int n_threads, int n_threads_batch) {
-    llama_context_params hp = llama_context_default_params();
-    hp.n_ctx = HELPER_CTX;
-    hp.n_batch = CPU_BATCH;
-    hp.n_ubatch = CPU_BATCH;
-    hp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_AUTO;
-    hp.type_k = GGML_TYPE_Q8_0;
-    hp.type_v = GGML_TYPE_Q8_0;
-    hp.n_threads = n_threads;
-    hp.n_threads_batch = n_threads_batch;
-    hp.no_perf = true;
-    hp.abort_callback = aborted;
-    hp.abort_callback_data = e;
-    e->helper_ctx = llama_init_from_model(e->helper, hp);
-    if (!e->helper_ctx) {
-        hp.type_k = GGML_TYPE_F16;
-        hp.type_v = GGML_TYPE_F16;
-        e->helper_ctx = llama_init_from_model(e->helper, hp);
-    }
-    if (!e->helper_ctx) {
-        e->helper_note = "helper memory";
-        llama_model_free(e->helper);
-        e->helper = nullptr;
-    }
+    e->guesser = e->guesser_ctx ? GUESS_OWN : GUESS_WORDS;
 }
 
 Engine * load(const std::string & path, int n_ctx, int n_threads, int n_threads_batch, bool copy_weights, int accelerator,
-              const std::string & helper_path, std::string & error) {
+              bool guess, const std::string & guesser_path, std::string & error) {
     auto * e = new Engine();
     try {
         llama_model_params mp = llama_model_default_params();
@@ -675,7 +738,57 @@ Engine * load(const std::string & path, int n_ctx, int n_threads, int n_threads_
         // The weights copied into an order that's faster to work through holds the whole model in memory a second
         // time: only where there's the room for it, and only on the processor. Otherwise they're used where they lie.
         mp.use_extra_bufts = copy_weights && accelerator < 0;
-        e->model = llama_model_load_from_file(path.c_str(), mp);
+        // The model's own guesser, to guess ahead with: the layer it was trained with to guess, in its file (read
+        // with it, which otherwise it isn't) or in a small file read with it as if it were part of it; or a small model
+        // made for it, loaded after it.
+        std::string part;
+        std::string assistant;
+        std::vector<llama_model_kv_override> overrides;
+        if (guess) {
+            FileFacts model;
+            if (facts_of(path, model)) {
+                if (has_guesser(model)) {
+                    mp.load_mtp = true;
+                } else if (!guesser_path.empty()) {
+                    FileFacts g;
+                    if (!facts_of(guesser_path, g)) {
+                        e->guess_note = "guesser file";
+                    } else if (g.arch == "gemma4-assistant") {
+                        if (model.arch == "gemma4") assistant = guesser_path;
+                        else e->guess_note = "guesser doesn't fit";
+                    } else if (part_fits(model, g)) {
+                        part = guesser_path;
+                    } else {
+                        e->guess_note = "guesser doesn't fit";
+                    }
+                }
+                if (!part.empty()) {
+                    // Read with the model, its guessing layer is one more after the last (a file that says it has
+                    // one, made without it, already counts it).
+                    if (model.guess_layers == 0) {
+                        overrides.push_back(number_override(model.arch + ".block_count", model.layers + 1));
+                        overrides.push_back(number_override(model.arch + ".nextn_predict_layers", 1));
+                        overrides.push_back(llama_model_kv_override{});
+                        mp.kv_overrides = overrides.data();
+                    }
+                    mp.load_mtp = true;
+                    const char * paths[2] = { path.c_str(), part.c_str() };
+                    e->model = llama_model_load_from_splits(paths, 2, mp);
+                    if (!e->model) {
+                        e->guess_note = "guesser part";
+                        mp.kv_overrides = nullptr;
+                        mp.load_mtp = false;
+                    }
+                }
+            }
+        }
+        if (!e->model) e->model = llama_model_load_from_file(path.c_str(), mp);
+        if (!e->model && mp.load_mtp) {
+            // Its guessing layer couldn't be read: without it.
+            e->guess_note = "guesser layer";
+            mp.load_mtp = false;
+            e->model = llama_model_load_from_file(path.c_str(), mp);
+        }
         if (!e->model) {
             error = "model";
             delete e;
@@ -703,10 +816,9 @@ Engine * load(const std::string & path, int n_ctx, int n_threads, int n_threads_
         cp.no_perf = true;
         cp.abort_callback = aborted;
         cp.abort_callback_data = e;
-        // A helper to guess ahead, where one's asked for: the model's context then keeps a few steps back, so it can
-        // go back over the guesses it doesn't agree with.
-        if (!helper_path.empty()) load_helper(e, helper_path);
-        cp.n_rs_seq = e->helper ? GUESSES : 0;
+        // Guessing ahead, the model's context keeps a few steps back, so it can go back over the guesses it doesn't
+        // agree with.
+        cp.n_rs_seq = guess ? GUESSES : 0;
         e->ctx = llama_init_from_model(e->model, cp);
         if (!e->ctx && small_cache) {
             // A model whose attention can't be held that way (its heads don't divide into the 8-bit blocks): as before.
@@ -714,11 +826,10 @@ Engine * load(const std::string & path, int n_ctx, int n_threads, int n_threads_
             cp.type_v = GGML_TYPE_F16;
             e->ctx = llama_init_from_model(e->model, cp);
         }
-        if (!e->ctx && e->helper) {
-            // No room for the steps kept back: without the helper.
-            e->helper_note = "helper memory";
-            llama_model_free(e->helper);
-            e->helper = nullptr;
+        if (!e->ctx && guess) {
+            // No room for the steps kept back: without guessing.
+            e->guess_note = "guessing memory";
+            guess = false;
             cp.n_rs_seq = 0;
             e->ctx = llama_init_from_model(e->model, cp);
         }
@@ -733,13 +844,17 @@ Engine * load(const std::string & path, int n_ctx, int n_threads, int n_threads_
         e->n_threads_batch = cp.n_threads_batch;
         e->threads_now = n_threads;
         e->threads_batch_now = cp.n_threads_batch;
-        if (e->helper) start_helper(e, n_threads, cp.n_threads_batch);
+        e->feed = new common_batch(e->ctx);
+        const bool cuts_back = !llama_model_is_recurrent(e->model) && !llama_model_is_hybrid(e->model);
+        e->most_guesses = cuts_back ? GUESSES_CUT : GUESSES;
+        e->guess.store(guess);
+        if (guess) start_guessing(e, mp.load_mtp, assistant, mp);
         e->templates = common_chat_templates_init(e->model, "").release();
         return e;
     } catch (const std::exception & ex) {
         error = ex.what();
-        if (e->helper_ctx) llama_free(e->helper_ctx);
-        if (e->helper) llama_model_free(e->helper);
+        if (e->ctx) drop_guesser(e, nullptr);
+        delete e->feed;
         if (e->ctx) llama_free(e->ctx);
         if (e->model) llama_model_free(e->model);
         delete e;
@@ -760,8 +875,8 @@ void unload(Engine * e) {
     if (!e) return;
     if (e->vision) mtmd_free(e->vision);
     if (e->templates) common_chat_templates_free(e->templates);
-    if (e->helper_ctx) llama_free(e->helper_ctx);
-    if (e->helper) llama_model_free(e->helper);
+    if (e->ctx) drop_guesser(e, nullptr);
+    delete e->feed;
     if (e->ctx) llama_free(e->ctx);
     if (e->model) llama_model_free(e->model);
     delete e;
@@ -968,8 +1083,7 @@ Result prefill_chat(Engine * e, const std::string & messages_json, const std::st
         return read_ahead(e, tokens);
     } catch (const std::exception & ex) {
         e->error = ex.what();
-        e->kept.clear();
-        if (e->ctx) llama_memory_clear(llama_get_memory(e->ctx), true);
+        forget(e);
         return FAILED;
     }
 }
@@ -990,8 +1104,7 @@ Result prefill(Engine * e, const std::vector<Message> & messages) {
         return read_ahead(e, tokens);
     } catch (const std::exception & ex) {
         e->error = ex.what();
-        e->kept.clear();
-        if (e->ctx) llama_memory_clear(llama_get_memory(e->ctx), true);
+        forget(e);
         return FAILED;
     }
 }
@@ -1007,22 +1120,20 @@ bool save_state(Engine * e, const std::string & path) {
 
 bool load_state(Engine * e, const std::string & path) {
     if (!e || !e->ctx) return false;
-    llama_memory_t mem = llama_get_memory(e->ctx);
-    llama_memory_clear(mem, true);
-    e->kept.clear();
+    // The guesser's own copy of what was read isn't kept with it: it starts again from what's read next.
+    forget(e);
     try {
         std::vector<llama_token> tokens(e->n_ctx);
         size_t n = 0;
         if (llama_state_seq_load_file(e->ctx, path.c_str(), 0, tokens.data(), tokens.size(), &n) == 0 || n == 0) {
-            llama_memory_clear(mem, true);
+            forget(e);
             return false;
         }
         tokens.resize(n);
         e->kept.assign(tokens.begin(), tokens.end());
         return true;
     } catch (const std::exception &) {
-        llama_memory_clear(mem, true);
-        e->kept.clear();
+        forget(e);
         return false;
     }
 }
@@ -1070,7 +1181,6 @@ Result see(Engine * e, const std::vector<Message> & messages, const unsigned cha
     common_sampler * sampler = nullptr;
     mtmd_bitmap * bitmap = nullptr;
     mtmd_input_chunks * chunks = nullptr;
-    llama_memory_t mem = llama_get_memory(e->ctx);
     auto done_with = [&]() {
         if (chunks) mtmd_input_chunks_free(chunks);
         if (bitmap) mtmd_bitmap_free(bitmap);
@@ -1127,12 +1237,11 @@ Result see(Engine * e, const std::vector<Message> & messages, const unsigned cha
             return TOO_LONG;
         }
         // A picture isn't kept between questions: everything is read afresh.
-        llama_memory_clear(mem, true);
-        e->kept.clear();
+        forget(e);
         if (on_progress) on_progress(0.f);
         llama_pos n_past = 0;
         if (mtmd_helper_eval_chunks(e->vision, e->ctx, chunks, 0, 0, e->batch, true, &n_past) != 0) {
-            llama_memory_clear(mem, true);
+            forget(e);
             done_with();
             if (e->stop.load()) return CANCELLED;
             e->error = "decode";
@@ -1140,7 +1249,7 @@ Result see(Engine * e, const std::vector<Message> & messages, const unsigned cha
         }
         done_with();
         if (on_progress && !on_progress(1.f)) {
-            llama_memory_clear(mem, true);
+            forget(e);
             return CANCELLED;
         }
         e->last_read = (int) n_past;
@@ -1150,7 +1259,7 @@ Result see(Engine * e, const std::vector<Message> & messages, const unsigned cha
         common_params_sampling sp = sampling_of(e, temperature);
         sampler = common_sampler_init(e->model, sp);
         if (!sampler) {
-            llama_memory_clear(mem, true);
+            forget(e);
             e->error = "sampler";
             return FAILED;
         }
@@ -1176,8 +1285,7 @@ Result see(Engine * e, const std::vector<Message> & messages, const unsigned cha
         if (cancelled || (result == DONE && !stopped && e->stop.load())) result = CANCELLED;
         common_sampler_free(sampler);
         // What the context holds has the picture in it: nothing of it is shared with what's asked next.
-        llama_memory_clear(mem, true);
-        e->kept.clear();
+        forget(e);
         return result;
     } catch (const std::exception & ex) {
         done_with();

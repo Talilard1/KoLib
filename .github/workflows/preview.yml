@@ -75,7 +75,7 @@ jobs:
         if: failure()
         run: OUTCOME=failure sh .github/send-back.sh ci-out-native native.log
 
-  # A small model guessing ahead for bigger ones, tried on this computer with KoLib's own engine (see
+  # Each model guessing ahead with its own guesser, tried on this computer with KoLib's own engine (see
   # tools/llama/try-guess.sh). Only when the message has [guess].
   guess:
     if: contains(github.event.head_commit.message, '[guess]')

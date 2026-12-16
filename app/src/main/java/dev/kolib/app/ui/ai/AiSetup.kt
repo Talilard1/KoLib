@@ -52,6 +52,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -891,9 +892,17 @@ private fun HelperSettings(hub: AiHub, settings: AiSettings) {
     val model = AiModels.helper
     val here = remember(changed, downloads[model.id]) { AiModels.helpers.any { hub.models.installed(it) } }
     val helpable = remember(settings.source) { hub.helpable(settings) }
+    var tried by remember { mutableIntStateOf(0) }
+    val slower = remember(helping, tried, settings.source, settings.hardware) { hub.guessingSlower(settings) }
     fun turn(on: Boolean) {
         hub.settingsStore.set(settings.copy(guessAhead = on))
-        if (on && helpable && !here && downloads[model.id] == null) hub.download(model)
+        if (on) {
+            if (slower) {
+                hub.retryGuessing()
+                tried++
+            }
+            if (helpable && !here && downloads[model.id] == null) hub.download(model)
+        }
     }
     Row(
         Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(12.dp)).clickable { turn(!settings.guessAhead) }.testTag("ai-guess-ahead"),
@@ -907,6 +916,8 @@ private fun HelperSettings(hub: AiHub, settings: AiSettings) {
             )
             if (settings.guessAhead && here && helping) {
                 Text(tr("Guessing ahead now."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            } else if (settings.guessAhead && here && slower) {
+                Text(tr("Guessing ahead made this model slower on this device, so KoLib stopped it. Turn it off and on to try again."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (settings.guessAhead && here && !helpable && !settings.usesServer && hub.ready(settings)) {
                 Text(tr("Only used with Qwen3.5 4B and 9B, on devices with room for both."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

@@ -3197,5 +3197,6 @@
 "The graphics chip: the quickest for this model.": "Der Grafikchip: für dieses Modell der schnellste.",
 "The processor: the quickest for this model.": "Der Prozessor: für dieses Modell der schnellste.",
 "Timing the AI chip…": "Der KI-Chip wird gemessen …",
-"When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then.": "Wenn das Gerät warm wird, nutzt die KI weniger Kerne, und Buchnotizen warten, bis es abgekühlt ist. Antworten kommen dann etwas langsamer."
+"When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then.": "Wenn das Gerät warm wird, nutzt die KI weniger Kerne, und Buchnotizen warten, bis es abgekühlt ist. Antworten kommen dann etwas langsamer.",
+"Guessing ahead made this model slower on this device, so KoLib stopped it. Turn it off and on to try again.": "Vorausraten hat dieses Modell auf diesem Gerät langsamer gemacht, deshalb hat KoLib es beendet. Aus- und wieder einschalten, um es erneut zu versuchen."
 }

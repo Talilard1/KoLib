@@ -3244,5 +3244,6 @@
 "The graphics chip: the quickest for this model.": "图形芯片：对这个模型最快。",
 "The processor: the quickest for this model.": "处理器：对这个模型最快。",
 "Timing the AI chip…": "正在测量 AI 芯片…",
-"When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then.": "设备发热时，AI 会少用几个核心，读书笔记也会等设备降温后再写。这时回答会稍慢一些。"
+"When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then.": "设备发热时，AI 会少用几个核心，读书笔记也会等设备降温后再写。这时回答会稍慢一些。",
+"Guessing ahead made this model slower on this device, so KoLib stopped it. Turn it off and on to try again.": "在这台设备上，提前猜测让这个模型变慢了，所以 KoLib 停止了它。关闭再打开即可重试。"
 }

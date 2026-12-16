@@ -1,0 +1,22 @@
+@fr
+4076|Deviner la suite rendait ce modèle plus lent sur cet appareil, alors KoLib l’a arrêté. Désactivez puis réactivez pour réessayer.
+@de
+4076|Vorausraten hat dieses Modell auf diesem Gerät langsamer gemacht, deshalb hat KoLib es beendet. Aus- und wieder einschalten, um es erneut zu versuchen.
+@es
+4076|Adivinar por adelantado hacía este modelo más lento en este dispositivo, así que KoLib lo detuvo. Desactívalo y vuelve a activarlo para intentarlo de nuevo.
+@it
+4076|Indovinare in anticipo rendeva questo modello più lento su questo dispositivo, quindi KoLib l’ha fermato. Spegnilo e riaccendilo per riprovare.
+@nl
+4076|Vooruit raden maakte dit model trager op dit apparaat, dus KoLib is ermee gestopt. Zet het uit en weer aan om het opnieuw te proberen.
+@pt
+4076|Adivinhar à frente deixava este modelo mais lento neste aparelho, então o KoLib parou. Desligue e ligue de novo para tentar outra vez.
+@ro
+4076|Ghicitul înainte făcea acest model mai lent pe acest dispozitiv, așa că KoLib l-a oprit. Oprește-l și pornește-l din nou ca să încerci iar.
+@ru
+4076|Угадывание наперёд замедляло эту модель на этом устройстве, поэтому KoLib его отключил. Выключите и снова включите, чтобы попробовать ещё раз.
+@ja
+4076|この端末では先読みでこのモデルが遅くなったため、KoLibは先読みを止めました。オフにしてからオンにすると、もう一度試せます。
+@ko
+4076|이 기기에서는 미리 짐작하기 때문에 이 모델이 더 느려져서 KoLib이 멈췄어요. 껐다가 다시 켜면 다시 시도해요.
+@zh
+4076|在这台设备上，提前猜测让这个模型变慢了，所以 KoLib 停止了它。关闭再打开即可重试。

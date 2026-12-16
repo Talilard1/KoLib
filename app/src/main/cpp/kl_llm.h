@@ -61,6 +61,7 @@ struct Engine {
     int64_t steps = 0;
     int64_t next_try = 0;    // the step at which the slower way is tried again
     int try_every = 16;      // how many steps from one try of the slower way to the next
+    bool slower = false;     // guessing stopped for good, as it was slower than not
     bool guessing_quicker() const { return guess_ns * plain_tokens < plain_ns * guess_tokens; }
     // A token's time in microseconds, timed with guesses and without; 0 until that way has been timed.
     int64_t guess_us() const { return guess_tokens > 0 ? (int64_t) (guess_ns / guess_tokens / 1000) : 0; }

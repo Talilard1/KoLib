@@ -3246,5 +3246,6 @@
 "The graphics chip: the quickest for this model.": "グラフィックチップ：このモデルではいちばん速いです。",
 "The processor: the quickest for this model.": "プロセッサ：このモデルではいちばん速いです。",
 "Timing the AI chip…": "AIチップを計測しています…",
-"When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then.": "端末が熱くなると、AIは使うコアを減らし、本のメモは冷めるまで待ちます。その間、答えは少し遅くなります。"
+"When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then.": "端末が熱くなると、AIは使うコアを減らし、本のメモは冷めるまで待ちます。その間、答えは少し遅くなります。",
+"Guessing ahead made this model slower on this device, so KoLib stopped it. Turn it off and on to try again.": "この端末では先読みでこのモデルが遅くなったため、KoLibは先読みを止めました。オフにしてからオンにすると、もう一度試せます。"
 }

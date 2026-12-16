@@ -4074,5 +4074,6 @@
 "Let a small model guess ahead",
 "Qwen3.5 0.8B guesses the next few words, and Qwen3.5 4B or 9B checks them all in one go. When the guesses are right, answers come quicker. It needs its own download ({0}).",
 "Guessing ahead now.",
-"Only used with Qwen3.5 4B and 9B, on devices with room for both."
+"Only used with Qwen3.5 4B and 9B, on devices with room for both.",
+"Guessing ahead made this model slower on this device, so KoLib stopped it. Turn it off and on to try again."
 ]

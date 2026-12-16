@@ -59,8 +59,9 @@ internal object LlamaNative {
     /** Why there's no helper, when one was asked for and couldn't be used (or stopped being used); empty otherwise. */
     external fun helperNote(handle: Long): ByteArray
     /**
-     * How many of the helper's guesses the model has checked so far, how many it agreed with, and a token's time in
-     * microseconds with guesses and without (0 until that way has been timed).
+     * How many of the helper's guesses the model has checked so far, how many it agreed with, a token's time in
+     * microseconds with guesses and without (0 until that way has been timed), and 1 if it stopped guessing for good as
+     * that was slower (0 if not).
      */
     external fun guesses(handle: Long): LongArray
     external fun loadError(): ByteArray

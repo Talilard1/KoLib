@@ -241,6 +241,10 @@ class AiHub(
     @Volatile
     private var engine: AiEngine? = null
     private var engineFor: List<String>? = null
+    private var engineFile: File? = null
+    // Counts the times guessing ahead's been let try again (see retryGuessing): the model's opened again with it.
+    @Volatile
+    private var guessTries = 0
 
     /**
      * What the open model depends on: which it is (or which server), and what runs it. The rest of the settings
@@ -248,7 +252,7 @@ class AiHub(
      * for them.
      */
     private fun engineKey(s: AiSettings, helper: File? = helperFor(s)) =
-        listOf(s.source, s.serverAddress, s.serverKey, s.serverModel, s.hardware, helper?.path.orEmpty())
+        listOf(s.source, s.serverAddress, s.serverKey, s.serverModel, s.hardware, helper?.path.orEmpty(), guessTries.toString())
 
     /**
      * The small model that guesses ahead for the one chosen in [s] (see AiModels.helpersFor), opened beside it: where
@@ -261,6 +265,30 @@ class AiHub(
         val helper = AiModels.helpersFor(model).firstOrNull { models.installed(it) } ?: return null
         if (!AiModels.roomForHelper(model, helper, memory)) return null
         return models.file(helper)
+    }
+
+    /**
+     * Whether guessing ahead was slower for the model chosen in [s] on what runs it, so the helper's left out for it
+     * (see SpeedStore.guessingSlower).
+     */
+    fun guessingSlower(s: AiSettings = settings.value): Boolean {
+        if (s.usesServer || !onDevice) return false
+        val file = modelFile(s) ?: return false
+        val runner = runningOnNow.value?.takeIf { engineFile == file } ?: Runners.wanted(s.hardware, speeds.get(file))
+        return speeds.guessingSlower(file, runner)
+    }
+
+    /** Lets the helper guess ahead again for every model it was slower for; the model's opened again with it. */
+    fun retryGuessing() {
+        speeds.retryGuessing()
+        guessTries++
+    }
+
+    /** After an answer: where the helper stopped guessing as that was slower, it's left out for this model from now on. */
+    private fun checkGuessing(l: LocalEngine) {
+        if (!helpingNow.value || l.helping) return
+        helpingNow.value = false
+        if (l.guessingSlower) engineFile?.let { speeds.markGuessingSlower(it, l.runner) }
     }
 
     /** Whether the model chosen in [s] is one a helper could guess ahead for, with room for it on this device. */
@@ -360,6 +388,7 @@ class AiHub(
         }
         engine = made
         engineFor = engineKey(s, helper)
+        engineFile = if (s.usesServer) null else modelFile(s)
         heldNow.value = !s.usesServer
         runningOnNow.value = (made as? LocalEngine)?.runner
         helpingNow.value = (made as? LocalEngine)?.helping == true
@@ -626,7 +655,12 @@ class AiHub(
                     state.value = State.ANSWERING
                     startOf(Kind.ASKED)
                     val source = settings.value.source
-                    stoppable(e, work).also { (e as? LocalEngine)?.let { l -> lastSpeedsNow.value = LastSpeeds(source, l.readSpeed, l.writeSpeed) } }
+                    stoppable(e, work).also {
+                        (e as? LocalEngine)?.let { l ->
+                            lastSpeedsNow.value = LastSpeeds(source, l.readSpeed, l.writeSpeed)
+                            checkGuessing(l)
+                        }
+                    }
                 } finally {
                     lastAsked = System.currentTimeMillis()
                     endOf(mine)
@@ -705,6 +739,7 @@ class AiHub(
         was.close()
         engine = null
         engineFor = null
+        engineFile = null
         heldNow.value = false
         runningOnNow.value = null
         helpingNow.value = false
@@ -734,6 +769,7 @@ class AiHub(
                 engine = made
                 // Tested (and opened) without a helper: where one's wanted, it's opened again with it for the next answer.
                 engineFor = engineKey(s, helper = null)
+                engineFile = file
                 heldNow.value = true
                 runningOnNow.value = (made as? LocalEngine)?.runner
                 speedTestNow.value = SpeedTest(TestStep.READY, done = true)

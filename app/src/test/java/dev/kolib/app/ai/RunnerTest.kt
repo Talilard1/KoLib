@@ -70,6 +70,28 @@ class RunnerTest {
     }
 
     @Test
+    fun guessingThatWasSlowerIsRememberedForThatModelAndChip() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val store = SpeedStore(context)
+        val file = java.io.File(context.cacheDir, "slow.gguf").apply { writeText("model") }
+        val other = java.io.File(context.cacheDir, "other.gguf").apply { writeText("model two") }
+        assertFalse(store.guessingSlower(file, Runner.CPU))
+        store.markGuessingSlower(file, Runner.CPU)
+        store.markGuessingSlower(other, Runner.GPU)
+        assertTrue(store.guessingSlower(file, Runner.CPU))
+        assertFalse(store.guessingSlower(file, Runner.GPU))
+        assertFalse(store.guessingSlower(other, Runner.CPU))
+        assertTrue(store.guessingSlower(other, Runner.GPU))
+        // A new file of the same name is a new model.
+        file.writeText("a newer model")
+        assertFalse(store.guessingSlower(file, Runner.CPU))
+        store.markGuessingSlower(file, Runner.CPU)
+        store.retryGuessing()
+        assertFalse(store.guessingSlower(file, Runner.CPU))
+        assertFalse(store.guessingSlower(other, Runner.GPU))
+    }
+
+    @Test
     fun whatsChosenIsWhatsWanted() {
         val npuBest = Speeds(80f, 12f, 320f, 13f, GpuResult.OK, 900f, 20f, GpuResult.OK)
         assertEquals(Runner.NPU, Runners.wanted(Runners.AUTO, npuBest))

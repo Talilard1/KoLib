@@ -51,11 +51,12 @@ constexpr int HELPER_WINDOW = 768;
 constexpr int GUESS_MISSES = 3;
 constexpr int GUESS_PAUSE = 8;
 // Each way is timed for this many steps at least before the quicker is picked. The other is tried again after
-// TRY_OTHER steps, and each time it's still the slower, it waits twice as long before the next try (TRY_MOST at most).
+// TRY_OTHER steps, and each time it's still the slower, it waits twice as long before the next try. Guessing that's
+// still the slower after a wait of TRY_MOST steps stops for good (Engine::slower): trying it costs time too.
 // A step's time counts this much less with each newer step of the same way.
 constexpr int TIMED_LEAST = 4;
 constexpr int TRY_OTHER = 16;
-constexpr int TRY_MOST = 256;
+constexpr int TRY_MOST = 128;
 constexpr double TIME_FADE = 0.85;
 
 void quiet_log(enum ggml_log_level level, const char * text, void *) {
@@ -410,7 +411,16 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
                 e->plain_tokens = e->plain_tokens * TIME_FADE + (double) tokens;
                 e->plain_steps++;
             }
-            if (trying) e->try_every = e->guessing_quicker() == guessing ? TRY_OTHER : std::min(e->try_every * 2, TRY_MOST);
+            if (trying) {
+                if (e->guessing_quicker() == guessing) {
+                    e->try_every = TRY_OTHER;
+                } else if (guessing && e->try_every >= TRY_MOST) {
+                    e->slower = true;
+                    e->guess.store(false);
+                } else {
+                    e->try_every = std::min(e->try_every * 2, TRY_MOST);
+                }
+            }
         };
         const llama_pos at = (llama_pos) e->kept.size();
         batch.n_tokens = 0;

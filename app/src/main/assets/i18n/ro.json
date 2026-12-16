@@ -3197,5 +3197,6 @@
 "The graphics chip: the quickest for this model.": "Cipul grafic: cel mai rapid pentru acest model.",
 "The processor: the quickest for this model.": "Procesorul: cel mai rapid pentru acest model.",
 "Timing the AI chip…": "Se măsoară cipul AI…",
-"When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then.": "Când dispozitivul se încălzește, AI-ul folosește mai puține nuclee, iar notele despre carte așteaptă să se răcească. Răspunsurile vin atunci puțin mai încet."
+"When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then.": "Când dispozitivul se încălzește, AI-ul folosește mai puține nuclee, iar notele despre carte așteaptă să se răcească. Răspunsurile vin atunci puțin mai încet.",
+"Guessing ahead made this model slower on this device, so KoLib stopped it. Turn it off and on to try again.": "Ghicitul înainte făcea acest model mai lent pe acest dispozitiv, așa că KoLib l-a oprit. Oprește-l și pornește-l din nou ca să încerci iar."
 }

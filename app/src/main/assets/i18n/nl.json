@@ -3191,5 +3191,6 @@
 "The graphics chip: the quickest for this model.": "De grafische chip: de snelste voor dit model.",
 "The processor: the quickest for this model.": "De processor: de snelste voor dit model.",
 "Timing the AI chip…": "De AI-chip meten…",
-"When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then.": "Als het apparaat warm wordt, gebruikt de AI minder kernen en wachten boeknotities tot het is afgekoeld. Antwoorden komen dan iets langzamer."
+"When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then.": "Als het apparaat warm wordt, gebruikt de AI minder kernen en wachten boeknotities tot het is afgekoeld. Antwoorden komen dan iets langzamer.",
+"Guessing ahead made this model slower on this device, so KoLib stopped it. Turn it off and on to try again.": "Vooruit raden maakte dit model trager op dit apparaat, dus KoLib is ermee gestopt. Zet het uit en weer aan om het opnieuw te proberen."
 }

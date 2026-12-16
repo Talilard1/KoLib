@@ -263,6 +263,9 @@ class LocalEngine private constructor(
     /** Whether a small model guesses ahead for this one now (see AiModels.helpersFor). */
     val helping: Boolean get() = handle.let { it != 0L && LlamaNative.helping(it) }
 
+    /** Whether the helper stopped guessing for good, as answers came slower with its guesses than without. */
+    val guessingSlower: Boolean get() = handle.let { it != 0L && LlamaNative.guesses(it).getOrElse(4) { 0L } == 1L }
+
     @Synchronized
     override fun close() {
         val h = handle
@@ -279,6 +282,7 @@ class LocalEngine private constructor(
                         ". A token took ${with / 1000.0} ms with its guesses, ${without / 1000.0} ms without"
                     } else "")
             }
+            if (counts.getOrElse(4) { 0L } == 1L) AppLog.i("AI", "The helper stopped guessing, as answers came slower with it")
             val note = String(LlamaNative.helperNote(h), Charsets.UTF_8)
             if (note.isNotEmpty()) AppLog.w("AI", "The helper stopped guessing: $note")
             LlamaNative.unload(h)

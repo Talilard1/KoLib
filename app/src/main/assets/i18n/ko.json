@@ -3243,5 +3243,6 @@
 "The graphics chip: the quickest for this model.": "그래픽 칩: 이 모델에는 가장 빨라요.",
 "The processor: the quickest for this model.": "프로세서: 이 모델에는 가장 빨라요.",
 "Timing the AI chip…": "AI 칩 측정 중…",
-"When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then.": "기기가 뜨거워지면 AI가 코어를 덜 쓰고, 책 노트는 식을 때까지 기다려요. 그동안은 답이 조금 느려져요."
+"When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then.": "기기가 뜨거워지면 AI가 코어를 덜 쓰고, 책 노트는 식을 때까지 기다려요. 그동안은 답이 조금 느려져요.",
+"Guessing ahead made this model slower on this device, so KoLib stopped it. Turn it off and on to try again.": "이 기기에서는 미리 짐작하기 때문에 이 모델이 더 느려져서 KoLib이 멈췄어요. 껐다가 다시 켜면 다시 시도해요."
 }

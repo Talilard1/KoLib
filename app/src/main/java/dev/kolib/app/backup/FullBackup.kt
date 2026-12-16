@@ -208,7 +208,7 @@ class FullBackup(
                 info = manifest?.let { BackupInfo.parse(it) }
                 val known = info ?: throw BackupProblem(tr("This isn't a KoLib backup."))
                 // Where each file goes back to; a backup without them has the app's own names.
-                val paths = BackupInfo.pathsIn(manifest)
+                val paths = manifest?.let { BackupInfo.pathsIn(it) }
                 if (tooNew(known)) throw BackupProblem(tr("This backup was made by a newer KoLib ({0}). Update KoLib, then try again.", known.versionName))
                 while (true) {
                     if (!active()) throw java.util.concurrent.CancellationException()

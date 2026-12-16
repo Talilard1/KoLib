@@ -113,10 +113,11 @@ class LibrarySelectionTest {
         assertEquals(listOf(ids.toSet()), unread.map { it.toSet() })
         // As many as fit on a phone's bar, and the rest a tap away, under More.
         compose.runOnIdle { browse.selecting = true; ids.forEach { browse.picked[it] = true } }
-        for (tag in listOf("selection-send", "selection-collection", "selection-mark-read", "selection-mark-unread", "selection-sync-reading", "selection-save", "selection-remove")) {
+        for (tag in listOf("selection-send", "selection-collection", "selection-mark-read", "selection-mark-unread", "selection-sync-reading", "selection-remove")) {
             compose.onNodeWithTag(tag, useUnmergedTree = true).assertExists()
         }
         compose.onNode(hasText("More") and hasClickAction()).performClick()
+        compose.onNodeWithText("Save as files").assertExists()
         compose.onNodeWithText("Duplicate").assertExists()
         compose.onNodeWithText("Combine").assertExists()
         compose.onRoot().captureRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/library_choosing_phone_more.png")
@@ -161,26 +162,30 @@ class LibrarySelectionTest {
     // A phone held sideways, less the app's rail of sections down the side.
     @Config(qualifiers = "w800dp-h411dp-land-xxhdpi")
     fun theBarIsOneLineOnAPhoneHeldSideways() {
-        everyButtonOnOneLine("library_choosing_phone_sideways.png")
+        // Not quite room for all of them: the last of those that can wait go under More.
+        everyButtonOnOneLine("library_choosing_phone_sideways.png", mayWait = setOf("selection-save", "selection-duplicate", "selection-combine"))
     }
 
     /**
      * With a Kobo plugged in (so Sync's there too), every button's on the bar, in one line, with its label under its
-     * icon, and nothing's left for a More button.
+     * icon, and nothing's left for a More button; or, where there's not quite room, only some of [mayWait] are under More.
      */
-    private fun everyButtonOnOneLine(shot: String) {
+    private fun everyButtonOnOneLine(shot: String, mayWait: Set<String> = emptySet()) {
         val (lib, covers) = library()
         val ids = lib.books.value.map { it.id }
         val browse = LibraryBrowseState().apply { selecting = true; ids.forEach { picked[it] = true } }
         show(browse, lib, covers)
         val bar = compose.onNodeWithTag("selection-bar").fetchSemanticsNode().boundsInRoot
-        compose.onAllNodesWithTag("selection-more", useUnmergedTree = true).assertCountEquals(0)
+        if (mayWait.isEmpty()) compose.onAllNodesWithTag("selection-more", useUnmergedTree = true).assertCountEquals(0)
         // All chosen: Deselect all in Select all's place, and Invert beside it.
         val tags = listOf(
             "deselect-all", "invert-selection", "selection-send", "selection-collection", "selection-mark-read", "selection-mark-unread", "selection-sync-reading",
             "selection-save", "selection-duplicate", "selection-combine", "selection-remove",
         )
-        for (tag in tags) {
+        val waiting = mayWait.filter { compose.onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
+        // Those not on the bar are under More.
+        if (waiting.isNotEmpty()) compose.onNodeWithTag("selection-more", useUnmergedTree = true).assertExists()
+        for (tag in tags - waiting.toSet()) {
             val b = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             assert(b.left >= bar.left && b.right <= bar.right + 0.5f && b.top >= bar.top && b.bottom <= bar.bottom + 0.5f) { "$tag at $b, outside the bar at $bar" }
         }

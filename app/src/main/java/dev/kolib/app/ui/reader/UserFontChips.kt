@@ -1,8 +1,6 @@
 package dev.kolib.app.ui.reader
 
 import android.graphics.Typeface
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -19,7 +17,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -30,14 +27,11 @@ import androidx.compose.ui.unit.dp
 import dev.kolib.app.KoLibApp
 import dev.kolib.app.reader.ReaderSettings
 import dev.kolib.app.tr
-import dev.kolib.app.ui.ai.displayName
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * The reader's own fonts, after the built-in ones: a chip for each family the user has added (its name set in
- * itself), and one to add more from font files. The family in use can be removed from its chip.
+ * itself), and one that opens the fonts window to download more or add them from files. The family in use can be
+ * removed from its chip.
  */
 @Composable
 internal fun UserFontChips(s: ReaderSettings, onChange: (ReaderSettings) -> Unit) {
@@ -45,32 +39,10 @@ internal fun UserFontChips(s: ReaderSettings, onChange: (ReaderSettings) -> Unit
     val fonts = (context.applicationContext as KoLibApp).fonts
     val version by fonts.version.collectAsState()
     val families = remember(version) { fonts.families() }
-    val scope = rememberCoroutineScope()
     val now by rememberUpdatedState(s)
     val change by rememberUpdatedState(onChange)
-    var problem by remember { mutableStateOf<String?>(null) }
     var removing by remember { mutableStateOf<String?>(null) }
-
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isEmpty()) return@rememberLauncherForActivityResult
-        scope.launch {
-            var added: String? = null
-            val failed = withContext(Dispatchers.IO) {
-                var why: String? = null
-                for (uri in uris) {
-                    try {
-                        val name = displayName(context, uri) ?: "font"
-                        context.contentResolver.openInputStream(uri)?.use { added = fonts.add(name, it) }
-                    } catch (e: Exception) {
-                        why = e.message ?: tr("That font couldn't be added.")
-                    }
-                }
-                why
-            }
-            problem = failed
-            added?.let { change(now.copy(userFont = it)) }
-        }
-    }
+    var window by remember { mutableStateOf(false) }
 
     families.forEach { family ->
         val face = remember(family) {
@@ -88,20 +60,13 @@ internal fun UserFontChips(s: ReaderSettings, onChange: (ReaderSettings) -> Unit
         )
     }
     AssistChip(
-        onClick = { pick.launch(arrayOf("*/*")) },
+        onClick = { window = true },
         label = { Text(tr("Add a font")) },
         leadingIcon = { Icon(Icons.Outlined.Add, null, Modifier.size(18.dp)) },
         modifier = Modifier.testTag("font-add"),
     )
 
-    problem?.let { why ->
-        AlertDialog(
-            onDismissRequest = { problem = null },
-            title = { Text(tr("Couldn't add the font")) },
-            text = { Text(why) },
-            confirmButton = { TextButton(onClick = { problem = null }) { Text(tr("OK")) } },
-        )
-    }
+    if (window) FontsWindow(s, onChange, onDismiss = { window = false })
     removing?.let { name ->
         AlertDialog(
             onDismissRequest = { removing = null },

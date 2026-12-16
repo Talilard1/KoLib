@@ -5,6 +5,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.nio.ByteBuffer
+import org.json.JSONObject
 
 /**
  * The fonts the user has added to read in: font files (TrueType, OpenType, WOFF) kept in a folder of the app's,
@@ -13,8 +14,14 @@ import java.nio.ByteBuffer
  */
 class UserFonts(private val dir: File) {
 
-    /** One file of a family: its regular, bold, italic... [weight] as style sheets count it (400 regular, 700 bold). */
-    data class Face(val file: String, val weight: Int, val italic: Boolean)
+    /**
+     * One file of a family: its regular, bold, italic... [weight] as style sheets count it (400 regular, 700 bold). A
+     * downloaded font comes in pieces, each with some of its letters: [range] says which, as a style sheet does.
+     */
+    data class Face(val file: String, val weight: Int, val italic: Boolean, val range: String? = null)
+
+    /** What downloaded fonts' files are, as the place they came from said (their own names may not say): by file. */
+    private val downloadedFile = File(dir, "downloaded.json")
 
     data class Family(val name: String, val faces: List<Face>)
 
@@ -26,8 +33,9 @@ class UserFonts(private val dir: File) {
 
     /** The families added, by name. */
     fun families(): List<Family> = cached ?: synchronized(this) {
+        val downloaded = downloaded()
         cached ?: (dir.listFiles { f -> f.isFile && kindOf(f.name) != null } ?: emptyArray())
-            .mapNotNull { f -> runCatching { describe(f) }.getOrNull()?.let { (family, face) -> family to face } }
+            .mapNotNull { f -> (downloaded[f.name] ?: runCatching { describe(f) }.getOrNull())?.let { (family, face) -> family to face } }
             .groupBy({ it.first }, { it.second })
             .map { (name, faces) -> Family(name, faces.sortedBy { it.weight * 2 + (if (it.italic) 1 else 0) }) }
             .sortedBy { it.name.lowercase() }
@@ -44,15 +52,71 @@ class UserFonts(private val dir: File) {
         for (family in families()) for (face in family.faces) {
             append("@font-face { font-family: '").append(cssName(family.name)).append("'; font-style: ").append(if (face.italic) "italic" else "normal")
             append("; font-weight: ").append(face.weight).append("; font-display: block; src: url(")
-            append(base).append(BookServer.encode(face.file)).append("); }\n")
+            append(base).append(BookServer.encode(face.file)).append(")")
+            face.range?.let { append("; unicode-range: ").append(it.filter { c -> c !in "{};" }) }
+            append("; }\n")
         }
     }
 
     fun bytes(file: String): ByteArray? = File(dir, file.substringAfterLast('/')).takeIf { it.isFile && it.parentFile == dir }?.readBytes()
 
-    /** [family]'s regular file (or the nearest it has to one), for showing the family's name set in itself. */
+    /**
+     * [family]'s regular file (or the nearest it has to one), for showing the family's name set in itself: one Android
+     * can show (TrueType or OpenType) with Latin letters, where it has one.
+     */
     fun fileOf(family: String): File? = families().firstOrNull { it.name == family }?.faces
-        ?.minByOrNull { kotlin.math.abs(it.weight - 400) + (if (it.italic) 1000 else 0) }?.let { File(dir, it.file) }
+        ?.minByOrNull {
+            kotlin.math.abs(it.weight - 400) + (if (it.italic) 1000 else 0) +
+                (if (it.file.substringAfterLast('.').lowercase() in setOf("ttf", "otf", "ttc")) 0 else 10_000) +
+                (if (it.range == null || coversLatin(it.range)) 0 else 5_000)
+        }?.let { File(dir, it.file) }
+
+    /**
+     * Keeps a downloaded font: its files, each with what it is (as the place it came from said), all as [family].
+     * Returns the family's name. Throws if any of them isn't a font file; then none is kept.
+     */
+    @Synchronized
+    fun addDownloaded(family: String, files: List<Pair<Face, ByteArray>>): String {
+        files.forEach { (face, bytes) ->
+            if (kindOf(bytes) == null) throw IOException(tr("“{0}” isn't a font file. Fonts end in .ttf, .otf, .ttc, .woff or .woff2.", face.file))
+        }
+        dir.mkdirs()
+        // Downloaded again, or had already from a file: this one takes its place.
+        if (has(family)) remove(family)
+        val base = family.replace(Regex("[^\\p{L}\\p{N}._ -]"), "_").trim().take(60).ifEmpty { "font" }
+        val kept = JSONObject(downloadedFile.takeIf { it.isFile }?.readText()?.ifBlank { null } ?: "{}")
+        val written = mutableListOf<File>()
+        try {
+            files.forEachIndexed { i, (face, bytes) ->
+                val ending = kindOf(bytes)
+                val name = "$base-${face.weight}${if (face.italic) "i" else ""}-${i + 1}.$ending"
+                val file = File(dir, name)
+                file.writeBytes(bytes)
+                written += file
+                kept.put(name, JSONObject().put("family", family).put("weight", face.weight).put("italic", face.italic).apply { face.range?.let { put("range", it) } })
+            }
+            val temp = File(dir, downloadedFile.name + ".new")
+            temp.writeText(kept.toString())
+            if (!temp.renameTo(downloadedFile)) throw IOException("Couldn't save the font's details")
+        } catch (e: Exception) {
+            written.forEach { it.delete() }
+            throw e
+        }
+        cached = null
+        version.value++
+        return family
+    }
+
+    /** What's known of downloaded fonts' files, by file name. */
+    private fun downloaded(): Map<String, Pair<String, Face>> {
+        val text = downloadedFile.takeIf { it.isFile }?.readText()?.ifBlank { null } ?: return emptyMap()
+        val o = runCatching { JSONObject(text) }.getOrNull() ?: return emptyMap()
+        return o.keys().asSequence().mapNotNull { name ->
+            val f = o.optJSONObject(name) ?: return@mapNotNull null
+            val family = f.optString("family").takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            name to (family to Face(name, f.optInt("weight", 400), f.optBoolean("italic"), f.optString("range").takeIf { it.isNotEmpty() }))
+        }.toMap()
+    }
 
     /**
      * Keeps the font read from [input], a file called [name]. Returns its family's name. Throws if it isn't a
@@ -72,8 +136,15 @@ class UserFonts(private val dir: File) {
     }
 
     /** Removes [family] and its files. */
+    @Synchronized
     fun remove(family: String) {
-        families().firstOrNull { it.name == family }?.faces?.forEach { File(dir, it.file).delete() }
+        val faces = families().firstOrNull { it.name == family }?.faces.orEmpty()
+        faces.forEach { File(dir, it.file).delete() }
+        if (downloadedFile.isFile) runCatching {
+            val kept = JSONObject(downloadedFile.readText())
+            faces.forEach { kept.remove(it.file) }
+            downloadedFile.writeText(kept.toString())
+        }
         cached = null
         version.value++
     }
@@ -93,6 +164,14 @@ class UserFonts(private val dir: File) {
         /** The app's fonts, for the reader's pages (which have no other way to them). */
         @Volatile
         var shared: UserFonts? = null
+
+        /** Whether a range of letters, as a style sheet gives it ("U+0000-00FF, U+0131"), has the Latin A. */
+        fun coversLatin(range: String): Boolean = range.split(',').any { part ->
+            val r = part.trim().removePrefix("U+").removePrefix("u+")
+            val from = r.substringBefore('-').toIntOrNull(16) ?: return@any false
+            val to = r.substringAfter('-', r).toIntOrNull(16) ?: from
+            0x41 in from..to
+        }
 
         private fun kindOf(name: String): String? = name.substringAfterLast('.', "").lowercase().takeIf { it in setOf("ttf", "otf", "ttc", "woff", "woff2") }
 

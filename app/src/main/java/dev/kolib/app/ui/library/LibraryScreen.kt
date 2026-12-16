@@ -61,6 +61,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.LibraryAdd
 import androidx.compose.material.icons.automirrored.outlined.SendToMobile
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.Download
@@ -1056,8 +1057,11 @@ internal fun TagPickerDialog(
     matchAll: Boolean,
     onApply: (Set<String>, Boolean) -> Unit,
     onDismiss: () -> Unit,
+    /** Puts a tag's books in a collection of its name (null: not offered, as on the Kobo). */
+    onMakeCollection: ((String) -> Unit)? = null,
 ) {
     var picked by remember { mutableStateOf(chosen) }
+    var making by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var all by remember { mutableStateOf(matchAll) }
     var filter by remember { mutableStateOf("") }
     val shown = remember(tags, filter) { tags.filter { it.first.contains(filter.trim(), ignoreCase = true) } }
@@ -1096,6 +1100,11 @@ internal fun TagPickerDialog(
                             Spacer(Modifier.width(8.dp))
                             Text(tag, modifier = Modifier.weight(1f))
                             Text("$count", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (onMakeCollection != null) {
+                                IconButton(onClick = { making = tag to count }, modifier = Modifier.testTag("tag-collection-$tag")) {
+                                    Icon(Icons.Outlined.LibraryAdd, tr("Make a collection"))
+                                }
+                            }
                         }
                     }
                 }
@@ -1109,6 +1118,20 @@ internal fun TagPickerDialog(
             }
         },
     )
+    making?.let { (tag, count) ->
+        AlertDialog(
+            onDismissRequest = { making = null },
+            title = { Text(tr("Make a collection called “{0}”?", tag)) },
+            text = { Text(tr("Puts {0} tagged “{1}” in a collection with the same name.", Fmt.plural(count, "book"), tag)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    making = null
+                    onMakeCollection?.invoke(tag)
+                }, modifier = Modifier.testTag("tag-collection-make")) { Text(tr("Make collection")) }
+            },
+            dismissButton = { TextButton(onClick = { making = null }) { Text(tr("Cancel")) } },
+        )
+    }
 }
 
 @Composable

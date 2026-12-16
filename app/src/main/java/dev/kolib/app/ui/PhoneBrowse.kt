@@ -143,7 +143,14 @@ fun PhoneCollectionChip(collections: List<String>, current: String?, onPick: (St
 
 /** A chip that filters by tags, chosen in the tag picker. */
 @Composable
-fun PhoneTagsChip(tags: List<Pair<String, Int>>, chosen: Set<String>, matchAll: Boolean, onApply: (Set<String>, Boolean) -> Unit) {
+fun PhoneTagsChip(
+    tags: List<Pair<String, Int>>,
+    chosen: Set<String>,
+    matchAll: Boolean,
+    /** Puts a tag's books in a collection of its name, from the tag picker (null: not offered). */
+    onMakeCollection: ((String) -> Unit)? = null,
+    onApply: (Set<String>, Boolean) -> Unit,
+) {
     if (tags.isEmpty()) return
     var open by remember { mutableStateOf(false) }
     FilterChip(
@@ -168,6 +175,7 @@ fun PhoneTagsChip(tags: List<Pair<String, Int>>, chosen: Set<String>, matchAll: 
             matchAll = matchAll,
             onApply = { c, all -> onApply(c, all); open = false },
             onDismiss = { open = false },
+            onMakeCollection = onMakeCollection,
         )
     }
 }

@@ -242,6 +242,7 @@ fun AppRoot(
     // Each list sorted and shown as it was last time.
     val browse = remember { BrowseState().also { ListLooks.restore(listContext, kobo = it) } }
     val libraryBrowse = remember { LibraryBrowseState().also { ListLooks.restore(listContext, library = it) } }
+    libraryBrowse.makeCollection = libraryVm::collectionFromTag
     val coversPerRow = remember { dev.kolib.app.ui.components.CoversPerRow().also { ListLooks.restore(listContext, covers = it) } }
     val topBarLook = remember { dev.kolib.app.ui.components.TopBarLook().also { ListLooks.restore(listContext, top = it) } }
     LaunchedEffect(Unit) {

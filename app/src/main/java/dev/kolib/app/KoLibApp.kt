@@ -183,6 +183,11 @@ class KoLibApp : Application() {
     /** Chapter summaries the model has written, kept so they're there at once the next time. */
     val summaries: dev.kolib.app.ai.SummaryStore by lazy { dev.kolib.app.ai.SummaryStore(java.io.File(filesDir, "ai/summaries.json")) }
 
+    /** Fonts found online being downloaded to read in. */
+    val fontDownloads: dev.kolib.app.reader.FontDownloads by lazy {
+        dev.kolib.app.reader.FontDownloads(fonts, appScope, java.io.File(cacheDir, "font-previews"))
+    }
+
     /** The fonts the user has added for reading in. */
     val fonts: dev.kolib.app.reader.UserFonts by lazy {
         dev.kolib.app.reader.UserFonts(java.io.File(filesDir, "fonts")).also { dev.kolib.app.reader.UserFonts.shared = it }

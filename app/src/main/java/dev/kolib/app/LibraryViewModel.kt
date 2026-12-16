@@ -352,6 +352,32 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Puts each book of [tagged] (by id) in collections named after the folders it was in, with those names as tags. */
+    /**
+     * Puts every book tagged [tag] (in any capitals) in a collection of that name: one the library has already, in
+     * whatever capitals it has, or a new one. Their tags don't change.
+     */
+    fun collectionFromTag(tag: String) {
+        viewModelScope.launch {
+            val all = library.books.value
+            val name = all.asSequence().flatMap { it.collections }.firstOrNull { it.equals(tag, ignoreCase = true) } ?: tag.trim()
+            var added = 0
+            for (b in all) {
+                if (b.meta.tags.none { it.equals(tag, ignoreCase = true) }) continue
+                val collections = FolderTags.add(b.collections, listOf(name))
+                if (collections === b.collections) continue
+                try {
+                    // Not a change that makes the copy on the Kobo out of date: collections go over to it on their own.
+                    library.updateDetails(b.id, b.meta, collections, unchanged = true)
+                    added++
+                } catch (e: Exception) {
+                    AppLog.e("Library", "Couldn't put “${b.title}” in the collection “$name”", e)
+                }
+            }
+            _message.value = if (added == 0) tr("Every book tagged “{0}” is in that collection already.", tag)
+            else tr("Put {0} in the collection “{1}”.", Fmt.plural(added, "book"), name)
+        }
+    }
+
     private suspend fun useFolderNames(tagged: List<Pair<String, String>>) {
         var done = 0
         for ((id, folder) in tagged) {

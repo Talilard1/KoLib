@@ -201,7 +201,7 @@ private fun ColumnScope.LibraryFilterChoices(all: List<LibraryBook>, browse: Lib
         SheetHeading(tr("Collection and tags"))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             PhoneCollectionChip(collections, browse.collection) { browse.collection = it }
-            PhoneTagsChip(tagCounts, browse.tags, browse.tagsMatchAll) { chosen, matchAll ->
+            PhoneTagsChip(tagCounts, browse.tags, browse.tagsMatchAll, onMakeCollection = browse.makeCollection) { chosen, matchAll ->
                 browse.tags = chosen
                 browse.tagsMatchAll = matchAll
             }

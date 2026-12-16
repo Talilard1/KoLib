@@ -117,6 +117,8 @@ enum class ComicSelecting { SERIES, ISSUES }
 
 /** Library list settings and scroll positions, kept while moving around the app. */
 class LibraryBrowseState {
+    /** Puts every book with a tag in a collection of the tag's name, from the tag picker (null: not offered there). */
+    var makeCollection: ((String) -> Unit)? = null
     var query by mutableStateOf("")
     /** The modern top's search box is open (it is, too, while there's a search, of books or comics). */
     var searchOpen by mutableStateOf(false)

@@ -93,7 +93,7 @@ object WhatsNew {
             ),
             Note(
                 Icons.Outlined.SettingsBackupRestore, tr("Back up everything"),
-                tr("Save your books, collections, reading progress, notes and settings to one file, from Settings. Restore it after a reinstall and everything is back as it was."),
+                tr("Save your books, collections, reading progress, notes and settings to one file, from More or the library's menu. Restore it after a reinstall and everything is back as it was."),
             ),
             Note(
                 Icons.Outlined.FontDownload, tr("Download fonts"),

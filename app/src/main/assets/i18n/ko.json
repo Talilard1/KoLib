@@ -3206,5 +3206,6 @@
 "Couldn't read the backup. Nothing was changed.": "백업을 읽지 못했어요. 아무것도 바뀌지 않았어요.",
 "Couldn't save the backup there.": "그곳에 백업을 저장하지 못했어요.",
 "There isn't room for it there. It needs about {0}, and there's {1} free. Choose another place, or make room.": "그곳에 공간이 부족해요. 필요한 공간: 약 {0}, 남은 공간: {1}. 다른 곳을 고르거나 공간을 비우세요.",
-"It has no AI models, so the ones on this device stay.": "AI 모델이 들어 있지 않아서 이 기기의 모델이 남아 있어요."
+"It has no AI models, so the ones on this device stay.": "AI 모델이 들어 있지 않아서 이 기기의 모델이 남아 있어요.",
+"Save your books, collections, reading progress, notes and settings to one file, from More or the library's menu. Restore it after a reinstall and everything is back as it was.": "더보기 또는 서재 메뉴에서 책, 컬렉션, 읽기 진행, 메모, 설정을 파일 하나에 저장하세요. 다시 설치한 뒤 복원하면 모든 게 예전 그대로 돌아와요."
 }

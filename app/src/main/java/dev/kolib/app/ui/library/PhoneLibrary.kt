@@ -87,6 +87,7 @@ import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.RemoveDone
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Usb
@@ -218,6 +219,8 @@ internal fun PhoneLibraryScreen(
     /** The library's comics (in the Comics tab, not with the books), and what can be done with them. */
     comics: List<LibraryBook> = emptyList(),
     comicActions: ComicActions = ComicActions(),
+    /** Opens the full backup's window (null: not in the menu). */
+    onBackup: (() -> Unit)? = null,
 ) {
     val notComics = remember(books, comics) { if (comics.isEmpty()) books else books.filterNot { it.isComic } }
     // The books of the collection open in the Collections tab (or with none open, all of them), for the tags to filter by.
@@ -427,6 +430,7 @@ internal fun PhoneLibraryScreen(
                                 onSelect = { browse.selecting = true },
                                 more = listOfNotNull(
                                     onSyncAll?.takeIf { onBoth.isNotEmpty() }?.let { MenuEntry(tr("Sync reading with the Kobo"), Icons.Outlined.Sync, it) },
+                                    onBackup?.let { MenuEntry(tr("Back up and restore"), Icons.Outlined.SettingsBackupRestore, it) },
                                 ),
                             ) }
                         }
@@ -457,6 +461,7 @@ internal fun PhoneLibraryScreen(
                                 onSelect = { browse.selecting = true },
                                 more = listOfNotNull(
                                     onSyncAll?.takeIf { onBoth.isNotEmpty() }?.let { MenuEntry(tr("Sync reading with the Kobo"), Icons.Outlined.Sync, it) },
+                                    onBackup?.let { MenuEntry(tr("Back up and restore"), Icons.Outlined.SettingsBackupRestore, it) },
                                 ),
                             ) }
                         }

@@ -3155,5 +3155,6 @@
 "Couldn't read the backup. Nothing was changed.": "Kan de back-up niet lezen. Er is niets veranderd.",
 "Couldn't save the backup there.": "Kan de back-up daar niet opslaan.",
 "There isn't room for it there. It needs about {0}, and there's {1} free. Choose another place, or make room.": "Daar is niet genoeg ruimte. Het heeft ongeveer {0} nodig, en er is {1} vrij. Kies een andere plek of maak ruimte vrij.",
-"It has no AI models, so the ones on this device stay.": "Er zitten geen AI-modellen in, dus die op dit apparaat blijven."
+"It has no AI models, so the ones on this device stay.": "Er zitten geen AI-modellen in, dus die op dit apparaat blijven.",
+"Save your books, collections, reading progress, notes and settings to one file, from More or the library's menu. Restore it after a reinstall and everything is back as it was.": "Bewaar je boeken, collecties, leesvoortgang, notities en instellingen in één bestand, via Meer of het menu van de bibliotheek. Zet het terug na een herinstallatie en alles is weer zoals het was."
 }

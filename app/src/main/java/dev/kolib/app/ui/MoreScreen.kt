@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +63,9 @@ fun MoreScreen(
     onWhatsNew: (() -> Unit)? = null,
     /** The AI's settings: the model that explains words, summarises and answers questions, and the dictionary. */
     onAi: (() -> Unit)? = null,
+    /** Opens the full backup's window (null: not offered here), with the line under it. */
+    onBackup: (() -> Unit)? = null,
+    backupDetail: String = "",
 ) {
     Column(
         Modifier
@@ -84,6 +88,7 @@ fun MoreScreen(
             onAi?.let { MoreItem(Icons.Outlined.AutoAwesome, tr("AI and dictionary"), tr("Meanings of words, chapter summaries and questions about a book"), "more-ai", it) }
             HorizontalDivider()
             MoreItem(Icons.Outlined.Storage, tr("Storage"), tr("How much space KoLib takes up, and by what"), "more-storage", onStorage)
+            onBackup?.let { MoreItem(Icons.Outlined.SettingsBackupRestore, tr("Back up and restore"), backupDetail, "more-backup", it) }
             MoreItem(Icons.Outlined.Restore, tr("Database backups"), tr("Copies of the Kobo's library, saved before each change"), "more-backups", onBackups)
             MoreItem(Icons.AutoMirrored.Outlined.ReceiptLong, tr("Log"), tr("A record of what KoLib did, to send when something goes wrong"), "more-log", onLog)
             HorizontalDivider()

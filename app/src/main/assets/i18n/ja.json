@@ -3209,5 +3209,6 @@
 "Couldn't read the backup. Nothing was changed.": "バックアップを読み込めませんでした。何も変更されていません。",
 "Couldn't save the backup there.": "その場所にバックアップを保存できませんでした。",
 "There isn't room for it there. It needs about {0}, and there's {1} free. Choose another place, or make room.": "保存先に空きがありません。約 {0} 必要ですが、空きは {1} です。別の場所を選ぶか、空きを作ってください。",
-"It has no AI models, so the ones on this device stay.": "AIモデルは含まれていないため、この端末のモデルは残ります。"
+"It has no AI models, so the ones on this device stay.": "AIモデルは含まれていないため、この端末のモデルは残ります。",
+"Save your books, collections, reading progress, notes and settings to one file, from More or the library's menu. Restore it after a reinstall and everything is back as it was.": "本、コレクション、読書の進み具合、メモ、設定を、「その他」またはライブラリのメニューから1つのファイルに保存できます。再インストールしたあとに復元すれば、すべて元どおりになります。"
 }

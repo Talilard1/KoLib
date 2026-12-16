@@ -101,7 +101,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.outlined.Folder
@@ -826,7 +825,10 @@ fun AppRoot(
                     label = "section",
                 ) { shown ->
                 when (shown) {
-                    Section.MORE -> MoreScreen(
+                    Section.MORE -> {
+                    val fullBackups = remember { dev.kolib.app.backup.FullBackups.of(appContext) }
+                    val backupWork by fullBackups.work.collectAsState()
+                    MoreScreen(
                         version = tr("Version {0}", dev.kolib.app.BuildConfig.VERSION_NAME),
                         onSettings = { showLook = true },
                         onStats = { overlay = "stats" },
@@ -840,7 +842,10 @@ fun AppRoot(
                         onStorage = { overlay = "storage" },
                         onWhatsNew = newsNotes?.let { { newsAsked = true } },
                         onAi = { showAi = true },
+                        onBackup = { fullBackups.windowOpen.value = true },
+                        backupDetail = dev.kolib.app.ui.backup.backupDetail(backupWork),
                     )
+                    }
                     Section.DEVICES -> dev.kolib.app.ui.link.DevicesScreen(link, devicesActions, onEject = if (liveSession != null) ({ showEject = true }) else null)
                     Section.LIBRARY -> CompositionLocalProvider(dev.kolib.app.ui.ocr.LocalOcrActions provides ocrActions) { LibraryScreen(
                         onAddSamples = { libraryVm.addSamples() },
@@ -899,6 +904,7 @@ fun AppRoot(
                         transfers = linkTransfers,
                         onGroupComics = { ids, name -> libraryVm.groupComics(ids, name) },
                         onTakeOutOfSeries = { ids -> libraryVm.takeComicsOutOfSeries(ids) },
+                        onBackup = { dev.kolib.app.backup.FullBackups.of(appContext).windowOpen.value = true },
                     ) }
                     Section.KOBO -> CompositionLocalProvider(
                         dev.kolib.app.ui.components.LocalKoboLibraryCovers provides koboLibraryCovers,
@@ -1258,7 +1264,6 @@ fun AppRoot(
                 treeUri = liveSession?.treeUri,
             )
         }
-        val backups = remember { dev.kolib.app.backup.FullBackups.of(appContext) }
         if (showLook) LookDialog(
             current = theme, onPick = onTheme, onDismiss = { showLook = false },
             opening = opening, onOpening = onOpening, openingSound = openingSound, onOpeningSound = onOpeningSound,
@@ -1286,7 +1291,6 @@ fun AppRoot(
             onShowTours = onShowToursAgain?.let { again -> { showLook = false; if (section == Section.MORE) section = Section.LIBRARY; again() } },
             toursOn = if (toursSeen != null) !toursOff else null,
             onToursOn = { on -> onToursOff(!on) },
-            onBackup = { backups.windowOpen.value = true },
         )
         if (showAi) dev.kolib.app.ui.ai.AiSetupDialog(onDismiss = { showAi = false })
         // A newer KoLib, when there is one (or what a look for one found, when it was asked for). It's looked for
@@ -1582,8 +1586,6 @@ fun LookDialog(
     onToursOn: (Boolean) -> Unit = {},
     /** Over a book whose reader has KoLib's own back swipe: it goes back here too (rather than Android's). */
     kolibBack: Boolean = false,
-    /** Opens the full backup's window (null: not offered here). */
-    onBackup: (() -> Unit)? = null,
 ) {
     val scroll = rememberScrollState()
     // A page of their own over the whole screen, on any device and either way up (a dialog is too small for them on a
@@ -1658,13 +1660,6 @@ fun LookDialog(
                     }
                 }
             }
-            val backup: (@Composable ColumnScope.() -> Unit)? = if (onBackup == null) null else ({
-                val work by remember { dev.kolib.app.backup.FullBackups.of(context) }.work.collectAsState()
-                SettingsLink(
-                    Icons.Outlined.SettingsBackupRestore, tr("Back up and restore"), dev.kolib.app.ui.backup.backupDetail(work), onBackup,
-                    Modifier.testTag("settings-backup"),
-                )
-            })
             val tours: (@Composable ColumnScope.() -> Unit)? = if (onShowTours == null && toursOn == null) null else ({
                 Column {
                     if (toursOn != null) {
@@ -1692,7 +1687,6 @@ fun LookDialog(
                         general?.let { SettingsSection(tr("General"), it) }
                         reading?.let { SettingsSection(tr("Reading"), it) }
                         library?.let { SettingsSection(tr("Library"), it) }
-                        backup?.let { SettingsSection(tr("Backup"), it) }
                         if (!twoColumns) SettingsSection(tr("Look"), look)
                         SettingsSection(tr("Updates")) { UpdateLines() }
                         tours?.let { SettingsSection(tr("Tours"), it) }

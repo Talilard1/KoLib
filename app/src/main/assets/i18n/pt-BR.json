@@ -3177,5 +3177,6 @@
 "Couldn't read the backup. Nothing was changed.": "Não foi possível ler o backup. Nada foi alterado.",
 "Couldn't save the backup there.": "Não foi possível salvar o backup lá.",
 "There isn't room for it there. It needs about {0}, and there's {1} free. Choose another place, or make room.": "Não há espaço lá. São necessários cerca de {0}, e há {1} livres. Escolha outro lugar ou libere espaço.",
-"It has no AI models, so the ones on this device stay.": "Ele não tem modelos de IA, então os deste dispositivo continuam."
+"It has no AI models, so the ones on this device stay.": "Ele não tem modelos de IA, então os deste dispositivo continuam.",
+"Save your books, collections, reading progress, notes and settings to one file, from More or the library's menu. Restore it after a reinstall and everything is back as it was.": "Salve seus livros, coleções, progresso de leitura, notas e configurações em um só arquivo, em Mais ou no menu da biblioteca. Restaure depois de reinstalar e tudo volta a ser como era."
 }

@@ -3161,5 +3161,6 @@
 "Couldn't read the backup. Nothing was changed.": "Nu s-a putut citi copia de rezervă. Nu s-a schimbat nimic.",
 "Couldn't save the backup there.": "Nu s-a putut salva copia de rezervă acolo.",
 "There isn't room for it there. It needs about {0}, and there's {1} free. Choose another place, or make room.": "Nu e loc acolo. Are nevoie de aproximativ {0}, iar liber e {1}. Alege alt loc sau fă loc.",
-"It has no AI models, so the ones on this device stay.": "Nu are modele AI, deci cele de pe acest dispozitiv rămân."
+"It has no AI models, so the ones on this device stay.": "Nu are modele AI, deci cele de pe acest dispozitiv rămân.",
+"Save your books, collections, reading progress, notes and settings to one file, from More or the library's menu. Restore it after a reinstall and everything is back as it was.": "Salvează cărțile, colecțiile, progresul lecturii, notițele și setările într-un singur fișier, din Mai multe sau din meniul bibliotecii. Restaureaz-o după o reinstalare și totul revine cum era."
 }

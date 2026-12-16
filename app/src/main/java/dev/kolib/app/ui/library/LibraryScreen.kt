@@ -111,6 +111,7 @@ import dev.kolib.app.ui.components.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.RemoveDone
 import androidx.compose.material3.DropdownMenuItem
@@ -255,6 +256,8 @@ fun LibraryScreen(
     /** Putting comics in one series, of the name given; and taking them out of theirs. */
     onGroupComics: (List<String>, String) -> Unit = { _, _ -> },
     onTakeOutOfSeries: (List<String>) -> Unit = {},
+    /** Opens the full backup's window, from the library's menu (null: not offered here). */
+    onBackup: (() -> Unit)? = null,
 ) {
     // Comics have a tab of their own, a series to an entry; the Books tab has the rest.
     // (With the Comics tab hidden, comics are books like the rest.)
@@ -305,7 +308,7 @@ fun LibraryScreen(
             onNewBook = onNewBook, onNewComic = onNewComic, onMerge = onMerge, onSplit = onSplit, onExport = onExport, onDuplicate = onDuplicate,
             onAbout = onAbout, onStats = onStats, onEject = onEject, onAddSamples = onAddSamples, onTheme = onTheme, onMarkFinished = onMarkFinished, onMarkUnread = onMarkUnread,
             onContinueFromKobo = onContinueFromKobo, onSyncReading = askSync, onSyncAll = askSyncAll, koboNotice = koboNotice, transfers = transfers,
-            comics = comics, comicActions = comicActions,
+            comics = comics, comicActions = comicActions, onBackup = onBackup,
         )
         return
     }
@@ -406,6 +409,21 @@ fun LibraryScreen(
                         leadingIcon = { Icon(Icons.Outlined.AutoStories, null) },
                         onClick = { addMenu = false; add() },
                         modifier = Modifier.testTag("library-add-samples-menu"),
+                    )
+                }
+            }
+        }
+        // More: the backup of everything in KoLib, as on a phone.
+        onBackup?.let { backup ->
+            Box {
+                var moreMenu by remember { mutableStateOf(false) }
+                IconButton(onClick = { moreMenu = true }, modifier = Modifier.testTag("library-more")) { Icon(Icons.Filled.MoreVert, tr("More options")) }
+                DropdownMenu(expanded = moreMenu, onDismissRequest = { moreMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(tr("Back up and restore")) },
+                        leadingIcon = { Icon(Icons.Outlined.SettingsBackupRestore, null) },
+                        onClick = { moreMenu = false; backup() },
+                        modifier = Modifier.testTag("library-backup"),
                     )
                 }
             }

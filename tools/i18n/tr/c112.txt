@@ -1,0 +1,22 @@
+@fr
+4029|Enregistrez vos livres, collections, progression de lecture, notes et réglages dans un seul fichier, depuis Plus ou le menu de la bibliothèque. Restaurez-le après une réinstallation et tout redevient comme avant.
+@de
+4029|Speichere deine Bücher, Sammlungen, Lesefortschritt, Notizen und Einstellungen in einer Datei, über Mehr oder das Menü der Bibliothek. Stell sie nach einer Neuinstallation wieder her, und alles ist wie vorher.
+@es
+4029|Guarda tus libros, colecciones, progreso de lectura, notas y ajustes en un solo archivo, desde Más o el menú de la biblioteca. Restáuralo tras reinstalar y todo vuelve a estar como antes.
+@it
+4029|Salva libri, raccolte, avanzamento di lettura, note e impostazioni in un solo file, da Altro o dal menu della libreria. Ripristinalo dopo una reinstallazione e tutto torna com’era.
+@nl
+4029|Bewaar je boeken, collecties, leesvoortgang, notities en instellingen in één bestand, via Meer of het menu van de bibliotheek. Zet het terug na een herinstallatie en alles is weer zoals het was.
+@pt
+4029|Salve seus livros, coleções, progresso de leitura, notas e configurações em um só arquivo, em Mais ou no menu da biblioteca. Restaure depois de reinstalar e tudo volta a ser como era.
+@ro
+4029|Salvează cărțile, colecțiile, progresul lecturii, notițele și setările într-un singur fișier, din Mai multe sau din meniul bibliotecii. Restaureaz-o după o reinstalare și totul revine cum era.
+@ru
+4029|Сохраняйте книги, коллекции, прогресс чтения, заметки и настройки в один файл в разделе «Ещё» или в меню библиотеки. Восстановите его после переустановки, и всё будет как раньше.
+@ja
+4029|本、コレクション、読書の進み具合、メモ、設定を、「その他」またはライブラリのメニューから1つのファイルに保存できます。再インストールしたあとに復元すれば、すべて元どおりになります。
+@ko
+4029|더보기 또는 서재 메뉴에서 책, 컬렉션, 읽기 진행, 메모, 설정을 파일 하나에 저장하세요. 다시 설치한 뒤 복원하면 모든 게 예전 그대로 돌아와요.
+@zh
+4029|在“更多”或书库菜单里把书、书单、阅读进度、笔记和设置保存到一个文件。重新安装后恢复它，一切就和原来一样。

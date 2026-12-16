@@ -3207,5 +3207,6 @@
 "Couldn't read the backup. Nothing was changed.": "无法读取备份。没有做任何更改。",
 "Couldn't save the backup there.": "无法把备份保存到那里。",
 "There isn't room for it there. It needs about {0}, and there's {1} free. Choose another place, or make room.": "那里空间不足。大约需要 {0}，可用空间只有 {1}。请换个位置，或腾出空间。",
-"It has no AI models, so the ones on this device stay.": "这个备份没有 AI 模型，所以这台设备上的模型会留着。"
+"It has no AI models, so the ones on this device stay.": "这个备份没有 AI 模型，所以这台设备上的模型会留着。",
+"Save your books, collections, reading progress, notes and settings to one file, from More or the library's menu. Restore it after a reinstall and everything is back as it was.": "在“更多”或书库菜单里把书、书单、阅读进度、笔记和设置保存到一个文件。重新安装后恢复它，一切就和原来一样。"
 }

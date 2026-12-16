@@ -98,6 +98,7 @@ jobs:
         run: OUTCOME=${{ job.status }} sh .github/send-back.sh ci-out-guess guess.log
 
   # What the offline dictionary holds (see tools/dict/look.sh). Only when the message has [look].
+  # With [look]: asks for the files KoLib downloads the way the app does, hop by hop, for when a download fails.
   look:
     if: contains(github.event.head_commit.message, '[look]')
     runs-on: ubuntu-latest

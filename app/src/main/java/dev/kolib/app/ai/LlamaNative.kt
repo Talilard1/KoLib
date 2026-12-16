@@ -50,18 +50,19 @@ internal object LlamaNative {
     external fun copiedSize(path: String): Long
     /**
      * Opens the model in [path]: on the processor ([accelerator] -1), [nThreads] writing and [nThreadsBatch]
-     * reading; or all of it on the graphics chip [accelerator] (its place among [accelerators]). [helper]: a small
-     * model of the same family that guesses ahead for it, on the processor (null for none; see [helping]).
+     * reading; or all of it on the graphics chip [accelerator] (its place among [accelerators]). [guess]: it guesses
+     * ahead, from the words said so far and with its own guesser where it has one: in its file, or [guesser] (the
+     * small file of its guessing layer, or the small model made to guess for it; null for none). See [guessing].
      */
-    external fun load(path: String, nCtx: Int, nThreads: Int, nThreadsBatch: Int, copyWeights: Boolean, accelerator: Int, helper: String?): Long
-    /** Whether a helper guesses ahead for the model now. */
-    external fun helping(handle: Long): Boolean
-    /** Why there's no helper, when one was asked for and couldn't be used (or stopped being used); empty otherwise. */
-    external fun helperNote(handle: Long): ByteArray
+    external fun load(path: String, nCtx: Int, nThreads: Int, nThreadsBatch: Int, copyWeights: Boolean, accelerator: Int, guess: Boolean, guesser: String?): Long
+    /** Whether the model guesses ahead now. */
+    external fun guessing(handle: Long): Boolean
+    /** Why it doesn't guess with its own guesser (or stopped guessing), where that went wrong; empty otherwise. */
+    external fun guessNote(handle: Long): ByteArray
     /**
-     * How many of the helper's guesses the model has checked so far, how many it agreed with, a token's time in
-     * microseconds with guesses and without (0 until that way has been timed), and 1 if it stopped guessing for good as
-     * that was slower (0 if not).
+     * How many of the guesses the model has checked so far, how many it agreed with, a token's time in microseconds
+     * with guesses and without (0 until that way has been timed), 1 if it stopped guessing for good as that was slower
+     * (0 if not), and what it guesses with: 0 nothing, 1 the words so far, 2 its own guesser as well.
      */
     external fun guesses(handle: Long): LongArray
     external fun loadError(): ByteArray

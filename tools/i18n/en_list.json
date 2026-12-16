@@ -4075,5 +4075,15 @@
 "Qwen3.5 0.8B guesses the next few words, and Qwen3.5 4B or 9B checks them all in one go. When the guesses are right, answers come quicker. It needs its own download ({0}).",
 "Guessing ahead now.",
 "Only used with Qwen3.5 4B and 9B, on devices with room for both.",
-"Guessing ahead made this model slower on this device, so KoLib stopped it. Turn it off and on to try again."
+"Guessing ahead made this model slower on this device, so KoLib stopped it. Turn it off and on to try again.",
+"{0}'s guesser",
+"Comes with its guesser ({0}), so answers come quicker.",
+"Get its guesser ({0})",
+"Getting its guesser",
+"Guess ahead",
+"The model guesses its next few words and checks them all in one go, so answers come quicker. It guesses best with its own guesser, a small download made for it. Without one, it guesses from the words in the chat and the book.",
+"Guessing ahead with its own guesser.",
+"Guessing ahead from the words so far.",
+"This model has its own guesser in its file.",
+"There's no guesser for this model, so it guesses from the words alone."
 ]

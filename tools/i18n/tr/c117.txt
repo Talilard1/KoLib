@@ -1,0 +1,121 @@
+@fr
+4077|Assistant de devinette de {0}
+4078|Arrive avec son assistant de devinette ({0}), pour des réponses plus rapides.
+4079|Obtenir son assistant de devinette ({0})
+4080|Téléchargement de son assistant de devinette
+4081|Deviner la suite
+4082|Le modèle devine ses prochains mots et les vérifie tous d’un coup, pour des réponses plus rapides. Il devine mieux avec son propre assistant de devinette, un petit téléchargement fait pour lui. Sans lui, il devine à partir des mots de la discussion et du livre.
+4083|Devine la suite avec son propre assistant de devinette.
+4084|Devine la suite à partir des mots déjà écrits.
+4085|Ce modèle a son propre assistant de devinette dans son fichier.
+4086|Il n’y a pas d’assistant de devinette pour ce modèle, il devine donc à partir des mots seuls.
+@de
+4077|Rate-Helfer von {0}
+4078|Kommt mit seinem Rate-Helfer ({0}), damit Antworten schneller kommen.
+4079|Seinen Rate-Helfer holen ({0})
+4080|Rate-Helfer wird geladen
+4081|Vorausraten
+4082|Das Modell rät seine nächsten Wörter und prüft sie alle auf einmal, damit Antworten schneller kommen. Am besten rät es mit seinem eigenen Rate-Helfer, einem kleinen Download, der dafür gemacht ist. Ohne ihn rät es anhand der Wörter im Chat und im Buch.
+4083|Rät voraus mit seinem eigenen Rate-Helfer.
+4084|Rät voraus anhand der bisherigen Wörter.
+4085|Dieses Modell hat seinen eigenen Rate-Helfer in seiner Datei.
+4086|Für dieses Modell gibt es keinen Rate-Helfer, also rät es nur anhand der Wörter.
+@es
+4077|Ayudante para adivinar de {0}
+4078|Viene con su ayudante para adivinar ({0}), para que las respuestas lleguen antes.
+4079|Obtener su ayudante para adivinar ({0})
+4080|Descargando su ayudante para adivinar
+4081|Adivinar por adelantado
+4082|El modelo adivina sus siguientes palabras y las comprueba todas de una vez, para que las respuestas lleguen antes. Adivina mejor con su propio ayudante para adivinar, una pequeña descarga hecha para él. Sin él, adivina a partir de las palabras del chat y del libro.
+4083|Adivina por adelantado con su propio ayudante.
+4084|Adivina por adelantado a partir de las palabras escritas hasta ahora.
+4085|Este modelo tiene su propio ayudante para adivinar en su archivo.
+4086|No hay ayudante para adivinar para este modelo, así que adivina solo a partir de las palabras.
+@it
+4077|Aiutante per indovinare di {0}
+4078|Arriva con il suo aiutante per indovinare ({0}), così le risposte arrivano prima.
+4079|Scarica il suo aiutante per indovinare ({0})
+4080|Download del suo aiutante per indovinare
+4081|Indovinare in anticipo
+4082|Il modello indovina le sue prossime parole e le controlla tutte insieme, così le risposte arrivano prima. Indovina meglio con il suo aiutante per indovinare, un piccolo download fatto apposta. Senza, indovina dalle parole della chat e del libro.
+4083|Indovina in anticipo con il suo aiutante.
+4084|Indovina in anticipo dalle parole scritte finora.
+4085|Questo modello ha il suo aiutante per indovinare nel suo file.
+4086|Non c’è un aiutante per indovinare per questo modello, quindi indovina solo dalle parole.
+@nl
+4077|Raadhulp van {0}
+4078|Komt met zijn raadhulp ({0}), zodat antwoorden sneller komen.
+4079|Zijn raadhulp ophalen ({0})
+4080|Raadhulp wordt opgehaald
+4081|Vooruit raden
+4082|Het model raadt zijn volgende woorden en controleert ze allemaal in één keer, zodat antwoorden sneller komen. Het raadt het best met zijn eigen raadhulp, een kleine download die ervoor gemaakt is. Zonder raadt het aan de hand van de woorden in de chat en het boek.
+4083|Raadt vooruit met zijn eigen raadhulp.
+4084|Raadt vooruit aan de hand van de woorden tot nu toe.
+4085|Dit model heeft zijn eigen raadhulp in zijn bestand.
+4086|Er is geen raadhulp voor dit model, dus het raadt alleen aan de hand van de woorden.
+@pt
+4077|Ajudante de adivinhação de {0}
+4078|Vem com o seu ajudante de adivinhação ({0}), para as respostas chegarem mais depressa.
+4079|Obter o seu ajudante de adivinhação ({0})
+4080|Baixando o seu ajudante de adivinhação
+4081|Adivinhar à frente
+4082|O modelo adivinha as suas próximas palavras e confere todas de uma vez, para as respostas chegarem mais depressa. Adivinha melhor com o seu próprio ajudante de adivinhação, um pequeno download feito para ele. Sem ele, adivinha a partir das palavras do chat e do livro.
+4083|Adivinhando à frente com o seu próprio ajudante.
+4084|Adivinhando à frente a partir das palavras até agora.
+4085|Este modelo tem o seu próprio ajudante de adivinhação no arquivo.
+4086|Não há ajudante de adivinhação para este modelo, então ele adivinha só a partir das palavras.
+@ro
+4077|Ajutorul de ghicit al lui {0}
+4078|Vine cu ajutorul lui de ghicit ({0}), ca răspunsurile să vină mai repede.
+4079|Ia-i ajutorul de ghicit ({0})
+4080|Se descarcă ajutorul de ghicit
+4081|Ghicește înainte
+4082|Modelul își ghicește următoarele cuvinte și le verifică pe toate deodată, ca răspunsurile să vină mai repede. Ghicește cel mai bine cu propriul ajutor de ghicit, o descărcare mică făcută pentru el. Fără el, ghicește din cuvintele din chat și din carte.
+4083|Ghicește înainte cu propriul ajutor de ghicit.
+4084|Ghicește înainte din cuvintele de până acum.
+4085|Acest model are propriul ajutor de ghicit în fișierul lui.
+4086|Nu există ajutor de ghicit pentru acest model, așa că ghicește doar din cuvinte.
+@ru
+4077|Помощник угадывания для {0}
+4078|Идёт со своим помощником угадывания ({0}), чтобы ответы приходили быстрее.
+4079|Скачать помощника угадывания ({0})
+4080|Скачивается помощник угадывания
+4081|Угадывать наперёд
+4082|Модель угадывает следующие слова и проверяет их все сразу, чтобы ответы приходили быстрее. Лучше всего она угадывает со своим помощником угадывания — небольшой загрузкой, сделанной для неё. Без него она угадывает по словам из чата и книги.
+4083|Угадывает наперёд со своим помощником.
+4084|Угадывает наперёд по уже написанным словам.
+4085|У этой модели есть свой помощник угадывания прямо в файле.
+4086|Для этой модели нет помощника угадывания, поэтому она угадывает только по словам.
+@ja
+4077|{0}の先読み用ファイル
+4078|先読み用ファイル（{0}）も一緒にダウンロードするので、答えが速くなります。
+4079|先読み用ファイルを入手（{0}）
+4080|先読み用ファイルをダウンロード中
+4081|先読み
+4082|モデルが次の数語を予想し、まとめて確かめるので、答えが速くなります。そのモデル専用の小さな先読み用ファイルがあると、いちばんよく予想できます。ない場合は、チャットと本の言葉から予想します。
+4083|専用の先読み用ファイルで先読みしています。
+4084|これまでの言葉から先読みしています。
+4085|このモデルは、ファイルの中に専用の先読み部分を持っています。
+4086|このモデル用の先読み用ファイルはないので、言葉だけから予想します。
+@ko
+4077|{0}의 미리 짐작 도우미
+4078|미리 짐작 도우미({0})와 함께 받아서 답이 더 빨리 와요.
+4079|미리 짐작 도우미 받기({0})
+4080|미리 짐작 도우미를 받는 중
+4081|미리 짐작하기
+4082|모델이 다음 몇 단어를 짐작하고 한 번에 모두 확인해서 답이 더 빨리 와요. 모델에 맞춘 작은 다운로드인 전용 미리 짐작 도우미가 있으면 가장 잘 짐작해요. 없으면 채팅과 책의 단어로 짐작해요.
+4083|전용 도우미로 미리 짐작하고 있어요.
+4084|지금까지의 단어로 미리 짐작하고 있어요.
+4085|이 모델은 파일 안에 전용 미리 짐작 도우미가 있어요.
+4086|이 모델에 맞는 미리 짐작 도우미가 없어서 단어만으로 짐작해요.
+@zh
+4077|{0} 的猜测助手
+4078|会一起下载它的猜测助手（{0}），回答来得更快。
+4079|获取它的猜测助手（{0}）
+4080|正在下载它的猜测助手
+4081|提前猜测
+4082|模型会猜出接下来的几个词，再一次性全部核对，所以回答来得更快。用它自己的猜测助手（一个为它做的小下载）猜得最好。没有的话，它会根据聊天和书里的词来猜。
+4083|正在用它自己的猜测助手提前猜测。
+4084|正在根据目前的词提前猜测。
+4085|这个模型的文件里自带猜测助手。
+4086|这个模型没有猜测助手，所以只根据词来猜。

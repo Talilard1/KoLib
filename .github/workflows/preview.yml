@@ -94,6 +94,18 @@ jobs:
         if: always()
         run: OUTCOME=${{ job.status }} sh .github/send-back.sh ci-out-guess guess.log
 
+  # What the offline dictionary holds (see tools/dict/look.sh). Only when the message has [look].
+  look:
+    if: contains(github.event.head_commit.message, '[look]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look
+        run: |
+          set -o pipefail
+          sh tools/dict/look.sh 2>&1 | tee look.log
+
   # The AI chip's part of the engine (Snapdragon's Hexagon NPU): built in Qualcomm's toolchain image, which has the
   # Hexagon SDK. Kept between runs until llama.cpp or the script changes. A quick run builds it too if its message
   # has [hex].

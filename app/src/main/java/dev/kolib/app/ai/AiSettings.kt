@@ -42,8 +42,8 @@ data class AiSettings(
      */
     val easeWhenWarm: Boolean = true,
     /**
-     * A small model guesses the next few words for the bigger Qwen3.5 models, which check them all at once, so answers
-     * come quicker (see AiHub.helperFor). It needs the small model downloaded.
+     * The model guesses its next few words and checks them all at once, so answers come quicker: with its own guesser
+     * where it has one downloaded (see AiHub.guesserFile), or from the words of the chat and the book.
      */
     val guessAhead: Boolean = true,
     /** Instructions kept under names, to switch between. */

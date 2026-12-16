@@ -260,10 +260,16 @@ class LocalEngine private constructor(
         cancelled = false
     }
 
-    /** Whether a small model guesses ahead for this one now (see AiModels.helpersFor). */
-    val helping: Boolean get() = handle.let { it != 0L && LlamaNative.helping(it) }
+    /** Whether the model guesses ahead now. */
+    val guessing: Boolean get() = handle.let { it != 0L && LlamaNative.guessing(it) }
 
-    /** Whether the helper stopped guessing for good, as answers came slower with its guesses than without. */
+    /** What it guesses with (see [Guessing]), while it guesses. */
+    val guessesWith: Guessing get() = handle.let { h ->
+        if (h == 0L || !LlamaNative.guessing(h)) Guessing.NONE
+        else if (LlamaNative.guesses(h).getOrElse(5) { 0L } == 2L) Guessing.OWN else Guessing.WORDS
+    }
+
+    /** Whether it stopped guessing for good, as answers came slower with its guesses than without. */
     val guessingSlower: Boolean get() = handle.let { it != 0L && LlamaNative.guesses(it).getOrElse(4) { 0L } == 1L }
 
     @Synchronized
@@ -277,14 +283,15 @@ class LocalEngine private constructor(
             if (guessed > 0) {
                 val with = counts.getOrElse(2) { 0L }
                 val without = counts.getOrElse(3) { 0L }
-                AppLog.i("AI", "The helper guessed $guessed tokens ahead; ${right * 100 / guessed}% were right" +
+                AppLog.i("AI", "It guessed $guessed tokens ahead" + (if (counts.getOrElse(5) { 0L } == 2L) ", with its own guesser" else ", from the words") +
+                    "; ${right * 100 / guessed}% were right" +
                     if (with > 0 && without > 0) {
                         ". A token took ${with / 1000.0} ms with its guesses, ${without / 1000.0} ms without"
                     } else "")
             }
-            if (counts.getOrElse(4) { 0L } == 1L) AppLog.i("AI", "The helper stopped guessing, as answers came slower with it")
-            val note = String(LlamaNative.helperNote(h), Charsets.UTF_8)
-            if (note.isNotEmpty()) AppLog.w("AI", "The helper stopped guessing: $note")
+            if (counts.getOrElse(4) { 0L } == 1L) AppLog.i("AI", "It stopped guessing ahead, as answers came slower with it")
+            val note = String(LlamaNative.guessNote(h), Charsets.UTF_8)
+            if (note.isNotEmpty()) AppLog.w("AI", "Guessing ahead: $note")
             LlamaNative.unload(h)
         }
     }
@@ -299,7 +306,7 @@ class LocalEngine private constructor(
          * that's fewer), on [runner]. Throws [GpuException] where the chip can't open it (or there's no such chip).
          */
         fun open(
-            context: Context, file: File, wantContext: Int, runner: Runner = Runner.CPU, helper: File? = null,
+            context: Context, file: File, wantContext: Int, runner: Runner = Runner.CPU, guess: Boolean = false, guesser: File? = null,
             guard: (Boolean) -> Unit = {},
         ): LocalEngine {
             if (!LlamaNative.available(context)) throw AiException(tr("This device can't run AI models itself. You can still use a server of your own."))
@@ -323,7 +330,7 @@ class LocalEngine private constructor(
             }
             if (onChip) guard(true)
             val handle = try {
-                LlamaNative.load(file.absolutePath, wantContext, Device.threads(), Device.readingThreads(), copy, chip?.index ?: -1, helper?.absolutePath)
+                LlamaNative.load(file.absolutePath, wantContext, Device.threads(), Device.readingThreads(), copy, chip?.index ?: -1, guess, guesser?.absolutePath)
             } finally {
                 if (onChip) guard(false)
             }
@@ -336,9 +343,14 @@ class LocalEngine private constructor(
                     else tr("This model couldn't be opened. Its file may be damaged, or it's a kind KoLib can't run."),
                 )
             }
-            if (helper != null) {
-                if (LlamaNative.helping(handle)) AppLog.i("AI", "${helper.name} guesses ahead for it")
-                else AppLog.w("AI", "${helper.name} couldn't guess ahead for it: ${String(LlamaNative.helperNote(handle), Charsets.UTF_8)}")
+            if (guess) {
+                val with = LlamaNative.guesses(handle).getOrElse(5) { 0L }
+                val note = String(LlamaNative.guessNote(handle), Charsets.UTF_8)
+                AppLog.i("AI", when {
+                    !LlamaNative.guessing(handle) -> "It can't guess ahead"
+                    with == 2L -> "It guesses ahead with its own guesser" + (guesser?.let { " (${it.name})" } ?: ", in its file")
+                    else -> "It guesses ahead from the words"
+                } + if (note.isNotEmpty()) " ($note)" else "")
             }
             val held = String(LlamaNative.describe(handle), Charsets.UTF_8).substringAfterLast('\n').trim().toIntOrNull() ?: wantContext
             return LocalEngine(handle, held, runner, guard)
@@ -368,3 +380,6 @@ object Tokens {
         return wide + ((text.length - wide) / 3.5f).toInt() + 1
     }
 }
+
+/** What a model guesses its next words with: nothing, the words said so far, or its own guesser as well. */
+enum class Guessing { NONE, WORDS, OWN }

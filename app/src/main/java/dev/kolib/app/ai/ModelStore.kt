@@ -65,6 +65,7 @@ class ModelStore(val dir: File) {
         progress: (Long) -> Unit = {},
     ) {
         if (installed(model)) return
+        if (model.guessingLayer) return downloadLayer(model, open, stillWanted, progress)
         dir.mkdirs()
         val part = part(model)
         var have = part.takeIf { it.isFile }?.length() ?: 0L
@@ -116,6 +117,96 @@ class ModelStore(val dir: File) {
         val file = file(model)
         file.delete()
         if (!part.renameTo(file)) throw IOException(tr("Couldn't save the model."))
+    }
+
+    /**
+     * Makes the small file of a model's guessing layer, [model] (see GuesserPart): reads the header of the file it's
+     * taken from, then only that layer's tensors, carrying on from where an earlier download stopped. Then checks the
+     * small file is the one it should be.
+     */
+    private fun downloadLayer(model: AiModel, open: (String, Long) -> Answer, stillWanted: () -> Boolean, progress: (Long) -> Unit) {
+        dir.mkdirs()
+        val part = part(model)
+        var have = part.takeIf { it.isFile }?.length() ?: 0L
+        if (have > model.bytes) {
+            part.delete()
+            have = 0
+        }
+        if (freeBytes() < model.bytes - have + SPARE) throw IOException(tr("There isn't enough free storage for this model."))
+        val source = open(model.url, 0)
+        val header = try {
+            if (source.code != 200 && source.code != 206) throw IOException(tr("The download failed (error {0}).", source.code))
+            GgufHeader.read(source.body.buffered(1 shl 16))
+        } finally {
+            runCatching { source.close() }
+        }
+        val layer = GuesserPart(header)
+        if (layer.size != model.bytes) throw IOException(tr("The download didn't come through whole. Try again."))
+        RandomAccessFile(part, "rw").use { out ->
+            if (have < layer.header.size) have = 0
+            out.setLength(have)
+            if (have == 0L) {
+                out.write(layer.header)
+                have = layer.header.size.toLong()
+                progress(have)
+            }
+            val buffer = ByteArray(1 shl 16)
+            for (piece in layer.pieces) {
+                val end = piece.to + piece.bytes
+                if (have >= end) continue
+                // Where it stopped, or the start of this piece (after the padding before it).
+                val start = maxOf(have, piece.to)
+                if (start > have) {
+                    out.seek(have)
+                    out.write(ByteArray((start - have).toInt()))
+                    have = start
+                }
+                val answer = open(model.url, piece.from + (start - piece.to))
+                try {
+                    if (answer.code != 206) throw IOException(tr("The download failed (error {0}).", answer.code))
+                    out.seek(have)
+                    while (have < end) {
+                        if (!stillWanted()) throw StoppedException()
+                        val n = answer.body.read(buffer, 0, minOf(buffer.size.toLong(), end - have).toInt())
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        have += n
+                        progress(have)
+                    }
+                } finally {
+                    runCatching { answer.close() }
+                }
+                if (have < end) throw IOException(tr("The download stopped part-way. Try again to carry on from there."))
+            }
+            if (have < layer.size) {
+                out.seek(have)
+                out.write(ByteArray((layer.size - have).toInt()))
+                have = layer.size
+                progress(have)
+            }
+        }
+        val sum = sha256(part, stillWanted)
+        if (have != model.bytes || !sum.equals(model.sha256, ignoreCase = true)) {
+            part.delete()
+            throw IOException(tr("The download didn't come through whole. Try again."))
+        }
+        val file = file(model)
+        file.delete()
+        if (!part.renameTo(file)) throw IOException(tr("Couldn't save the model."))
+    }
+
+    private fun sha256(file: File, stillWanted: () -> Boolean): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(1 shl 16)
+            while (true) {
+                if (!stillWanted()) throw StoppedException()
+                val n = input.read(buffer)
+                if (n < 0) break
+                digest.update(buffer, 0, n)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     /**

@@ -254,47 +254,59 @@ class AiHubTest {
     }
 
     /**
-     * A small model guesses ahead for the bigger Qwen3.5 models where one's downloaded and there's memory for both, not
-     * when it's turned off; and the model's opened again once it's there.
+     * A model guesses ahead with its own guesser once that's been downloaded (it's opened again then with it), not when
+     * guessing ahead is turned off or there isn't memory for both; one of the user's own gets the guesser for its kind
+     * and size; and a guesser goes when the last model it's for does.
      */
     @Test
-    fun aSmallModelGuessesAheadForTheBiggerQwenModels() {
+    fun aModelGuessesAheadWithItsOwnGuesser() {
         val hub = hub(memory = 11_200_000_000L)
         fun install(m: AiModel) = java.io.RandomAccessFile(hub.models.file(m).also { it.parentFile?.mkdirs() }, "rw").use { it.setLength(m.bytes) }
         val big = AiModels.byId("qwen3.5-9b-chips")!!
+        val guesser = AiModels.guesser("qwen3.5-9b-guesser")!!
         install(big)
         hub.settingsStore.set(hub.settings.value.copy(source = "model:${big.id}"))
-        assertNull(hub.helperFor())
-        assertTrue(hub.helpable())
+        assertEquals(guesser, hub.guesserOf())
+        assertFalse(hub.guesserInFile())
+        assertNull(hub.guesserFile())
         runBlocking { hub.use { it.contextTokens } }
         assertEquals(1, opened.size)
-        // The 0.8B's bigger file leaves too little room beside the 9B here; the one made for the chips fits.
-        val bigger = AiModels.byId("qwen3.5-0.8b")!!
-        install(bigger)
-        assertNull(hub.helperFor())
-        assertTrue(AiModels.roomForHelper(AiModels.byId("qwen3.5-4b-chips")!!, bigger, 11_200_000_000L))
-        install(AiModels.helper)
-        assertEquals(hub.models.file(AiModels.helper), hub.helperFor())
-        // With a helper now, the model's opened again (with it).
+        install(guesser)
+        assertEquals(hub.models.file(guesser), hub.guesserFile())
+        // With its guesser now, the model's opened again (with it).
         runBlocking { hub.use { it.contextTokens } }
         assertEquals(2, opened.size)
         // Turned off: none, and it's opened again without.
         hub.settingsStore.set(hub.settings.value.copy(guessAhead = false))
-        assertNull(hub.helperFor())
+        assertNull(hub.guesserFile())
         runBlocking { hub.use { it.contextTokens } }
         assertEquals(3, opened.size)
         hub.settingsStore.set(hub.settings.value.copy(guessAhead = true))
-        // Not for a model it gains nothing on.
-        val small = AiModels.byId("qwen3.5-2b")!!
-        install(small)
-        hub.settingsStore.set(hub.settings.value.copy(source = "model:${small.id}"))
-        assertNull(hub.helperFor())
-        assertFalse(hub.helpable())
+        // The model's other file uses the same guesser.
+        val plain = AiModels.byId("qwen3.5-9b")!!
+        install(plain)
+        hub.settingsStore.set(hub.settings.value.copy(source = "model:${plain.id}"))
+        assertEquals(hub.models.file(guesser), hub.guesserFile())
         // Not with too little memory for both.
-        val tight = hub(memory = 7_400_000_000L)
-        tight.settingsStore.set(tight.settings.value.copy(source = "model:${big.id}"))
-        assertNull(tight.helperFor())
-        assertFalse(tight.helpable())
+        val tight = hub(memory = 4_000_000_000L)
+        assertEquals(guesser, tight.guesserOf())
+        assertNull(tight.guesserFile())
+        // One of the user's own, of the same kind and size as Qwen3.5 4B: that one's guesser.
+        hub.models.addOwn("Mine.gguf", javaClass.getResourceAsStream("/gguf/qwen35-4b-like.gguf")!!)
+        hub.settingsStore.set(hub.settings.value.copy(source = "own:Mine"))
+        assertEquals("qwen3.5-4b-guesser", hub.guesserOf()?.id)
+        // One with its guesser in its file needs none.
+        hub.models.addOwn("Whole.gguf", javaClass.getResourceAsStream("/gguf/guessing-layer.gguf")!!)
+        hub.settingsStore.set(hub.settings.value.copy(source = "own:Whole"))
+        assertNull(hub.guesserOf())
+        assertTrue(hub.guesserInFile())
+        // The guesser stays while one of the 9B's files is here, and goes with the last.
+        hub.delete(big)
+        runBlocking { delay(300) }
+        assertTrue(hub.models.installed(guesser))
+        hub.delete(plain)
+        runBlocking { for (i in 0 until 100) if (hub.models.installed(guesser)) delay(20) }
+        assertFalse(hub.models.installed(guesser))
     }
 
     @Test

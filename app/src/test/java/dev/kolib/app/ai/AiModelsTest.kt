@@ -2,6 +2,7 @@ package dev.kolib.app.ai
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -143,22 +144,31 @@ class AiModelsTest {
         assertEquals("English", Prompts.languageName(null))
     }
 
-    /** The smallest Qwen3.5 guesses ahead for the bigger two only, the file quickest on the processor first, where there's room for both. */
+    /** Each of KoLib's Qwen3.5 and Gemma 4 models has its own guesser: the same for the file made for the chips as for the other. */
     @Test
-    fun theSmallestQwenGuessesAheadForTheBiggerOnes() {
-        val quickest = AiModels.byId("qwen3.5-0.8b-chips")!!
-        val other = AiModels.byId("qwen3.5-0.8b")!!
-        for (id in listOf("qwen3.5-4b", "qwen3.5-4b-chips", "qwen3.5-9b", "qwen3.5-9b-chips")) {
-            assertEquals(id, listOf(quickest, other), AiModels.helpersFor(AiModels.byId(id)))
+    fun eachModelHasItsOwnGuesser() {
+        for (size in listOf("0.8b", "2b", "4b", "9b")) {
+            val guesser = AiModels.guesser("qwen3.5-$size-guesser")!!
+            assertTrue(guesser.isGuesser)
+            assertTrue(guesser.guessingLayer)
+            assertTrue(size, guesser.bytes in 10_000_000L..1_000_000_000L)
+            assertEquals(64, guesser.sha256.length)
+            assertEquals(guesser, AiModels.guesserOf(AiModels.byId("qwen3.5-$size")))
+            assertEquals(guesser, AiModels.guesserOf(AiModels.byId("qwen3.5-$size-chips")))
         }
-        for (id in listOf("qwen3.5-0.8b", "qwen3.5-2b", "qwen3.5-2b-chips", "gemma-4-e2b", "gemma-4-e4b")) {
-            assertEquals(id, emptyList<AiModel>(), AiModels.helpersFor(AiModels.byId(id)))
+        for (size in listOf("e2b", "e4b")) {
+            val guesser = AiModels.guesser("gemma-4-$size-guesser")!!
+            assertFalse(guesser.guessingLayer)
+            assertEquals(guesser, AiModels.guesserOf(AiModels.byId("gemma-4-$size")))
         }
-        assertEquals(emptyList<AiModel>(), AiModels.helpersFor(null))
-        assertEquals(quickest, AiModels.helper)
+        assertNull(AiModels.guesserOf(null))
+        // The guessers aren't offered as models to talk to.
+        assertTrue(AiModels.all.none { it.isGuesser })
+        assertEquals(6, AiModels.guessers.size)
         // On an 8 GB tablet, beside the 4B but not the 9B; on a 12 GB phone, beside either.
-        assertTrue(AiModels.roomForHelper(AiModels.byId("qwen3.5-4b-chips")!!, quickest, 7_400_000_000L))
-        assertFalse(AiModels.roomForHelper(AiModels.byId("qwen3.5-9b-chips")!!, quickest, 7_400_000_000L))
-        assertTrue(AiModels.roomForHelper(AiModels.byId("qwen3.5-9b-chips")!!, quickest, 11_200_000_000L))
+        val qwen9 = AiModels.byId("qwen3.5-9b-chips")!!
+        val qwen4 = AiModels.byId("qwen3.5-4b-chips")!!
+        assertTrue(AiModels.roomForGuesser(qwen4.held, AiModels.guesserOf(qwen4), 7_400_000_000L))
+        assertTrue(AiModels.roomForGuesser(qwen9.held, AiModels.guesserOf(qwen9), 11_200_000_000L))
     }
 }

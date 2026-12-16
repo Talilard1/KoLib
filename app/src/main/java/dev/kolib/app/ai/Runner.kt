@@ -148,8 +148,8 @@ class SpeedStore(context: Context) {
     }
 
     /**
-     * Whether a helper guessing ahead made [file] slower on [runner] here, so it isn't loaded beside it (see
-     * LocalEngine.guessingSlower). Kept until the user turns guessing ahead on again ([retryGuessing]).
+     * Whether guessing ahead made [file] slower on [runner] here, so it doesn't guess (see LocalEngine.guessingSlower).
+     * Kept until the user turns guessing ahead on again ([retryGuessing]).
      */
     fun guessingSlower(file: File, runner: Runner): Boolean = prefs.getBoolean(slowerKey(file, runner), false)
 
@@ -157,7 +157,7 @@ class SpeedStore(context: Context) {
         prefs.edit().putBoolean(slowerKey(file, runner), true).apply()
     }
 
-    /** Lets a helper guess ahead again for every model it was slower for. */
+    /** Lets every model guess ahead again that it was slower for. */
     fun retryGuessing() {
         val edit = prefs.edit()
         prefs.all.keys.filter { it.startsWith("slower|") }.forEach { edit.remove(it) }
@@ -211,15 +211,15 @@ object Runners {
      * Opens [file] to hold [tokens] where [choice] says. Automatic, it's the quickest, once the speed's been tested (see
      * [test]); till then, the processor, which runs every model. (It's never tested by itself: it takes a while, and a
      * chip can make an older device lag.) On a chip, a model it can't open, or one it took KoLib down with before, is
-     * opened on the processor instead. [helper]: a small model that guesses ahead for it (see LocalEngine.open), left
-     * out where guessing was slower for it before on what runs it.
+     * opened on the processor instead. [guess]: it guesses ahead (with [guesser], its own guesser's file, if it has
+     * one: see LocalEngine.open), unless guessing was slower for it before on what runs it.
      */
-    fun open(context: Context, file: File, tokens: Int, choice: String, store: SpeedStore, helper: File? = null): LocalEngine {
+    fun open(context: Context, file: File, tokens: Int, choice: String, store: SpeedStore, guess: Boolean = false, guesser: File? = null): LocalEngine {
         val chips = LocalEngine.chips(context)
-        fun helperOn(runner: Runner): File? {
-            if (helper == null || !store.guessingSlower(file, runner)) return helper
-            AppLog.i("AI", "The helper isn't loaded: guessing ahead was slower for ${file.name} on the ${name(runner)}")
-            return null
+        fun guessOn(runner: Runner): Boolean {
+            if (!guess || !store.guessingSlower(file, runner)) return guess
+            AppLog.i("AI", "It doesn't guess ahead: that was slower for ${file.name} on the ${name(runner)}")
+            return false
         }
         store.wasTrying(file)?.let { chip ->
             store.trying(file, null)
@@ -232,13 +232,13 @@ object Runners {
         val wanted = wanted(choice, known)
         // Asked for, a chip's tried, unless it took KoLib down with this model.
         val chip = wanted.takeIf { it != Runner.CPU && chips.any { c -> c.runner == it } && known?.result(it) != GpuResult.STOPPED }
-            ?: return LocalEngine.open(context, file, tokens, Runner.CPU, helperOn(Runner.CPU))
+            ?: return LocalEngine.open(context, file, tokens, Runner.CPU, guessOn(Runner.CPU), guesser)
         return try {
-            LocalEngine.open(context, file, tokens, chip, helperOn(chip)) { on -> store.trying(file, if (on) chip else null) }
+            LocalEngine.open(context, file, tokens, chip, guessOn(chip), guesser) { on -> store.trying(file, if (on) chip else null) }
         } catch (e: GpuException) {
             AppLog.w("AI", "The ${name(chip)} couldn't open ${file.name}; it's opened on the processor")
             store.put(file, (store.get(file) ?: Speeds()).marked(chip, GpuResult.FAILED))
-            LocalEngine.open(context, file, tokens, Runner.CPU, helperOn(Runner.CPU))
+            LocalEngine.open(context, file, tokens, Runner.CPU, guessOn(Runner.CPU), guesser)
         }
     }
 

@@ -214,10 +214,15 @@ fun AiSetupDialog(onDismiss: () -> Unit, hub: AiHub = (LocalContext.current.appl
                         onDownload = { hub.download(model) },
                         onStop = { hub.stopDownload(model) },
                         onDelete = { hub.delete(model) },
-                    )
+                        guesser = if (settings.guessAhead) AiModels.guesserOf(model) else null,
+                    ) { GuesserButton(hub, it, downloads, changed) }
                 }
                 own.forEach { file ->
                     val name = hub.models.ownName(file)
+                    // Its guesser, found by what kind and size of model its file says it is.
+                    val guesser by androidx.compose.runtime.produceState<AiModel?>(null, file, changed) {
+                        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { hub.guesserFor(null, file) }
+                    }
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { use(hub, settings.copy(source = "own:$name")) }, verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = settings.ownName == name, onClick = { use(hub, settings.copy(source = "own:$name")) })
                         Column(Modifier.weight(1f)) {
@@ -228,6 +233,7 @@ fun AiSetupDialog(onDismiss: () -> Unit, hub: AiHub = (LocalContext.current.appl
                                 Fit.TIGHT -> Text(tr("A tight fit: it may be slow, or close other apps"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Fit.TOO_BIG -> Text(tr("Wants more memory than this device has"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
                             }
+                            if (settings.guessAhead) GuesserButton(hub, guesser, downloads, changed)
                         }
                         IconButton(onClick = { hub.deleteOwn(file) }) { Icon(Icons.Outlined.Delete, tr("Delete this model")) }
                     }
@@ -278,7 +284,7 @@ fun AiSetupDialog(onDismiss: () -> Unit, hub: AiHub = (LocalContext.current.appl
                     }
                     Switch(checked = settings.easeWhenWarm, onCheckedChange = { hub.settingsStore.set(settings.copy(easeWhenWarm = it)) }, modifier = Modifier.testTag("ai-ease-when-warm"))
                 }
-                if (!settings.usesServer) HelperSettings(hub, settings)
+                if (!settings.usesServer) GuessSettings(hub, settings)
                 // Whether the model is in memory now, and letting go of it to free the memory and save battery.
                 if (!settings.usesServer && hub.ready(settings)) {
                     val held by hub.held.collectAsState()
@@ -528,7 +534,8 @@ private fun MascotPicker(chosen: Character, all: List<Character>, settings: dev.
 private fun ModelStorage(hub: AiHub, own: List<java.io.File>, changed: Int) {
     val context = LocalContext.current
     val shares = remember(changed, own) {
-        val kept = AiModels.all.filter { hub.models.installed(it) }.map { it.name to it.bytes } + own.map { hub.models.ownName(it) to it.length() }
+        val kept = AiModels.all.filter { hub.models.installed(it) }.map { it.name to it.bytes } + own.map { hub.models.ownName(it) to it.length() } +
+            AiModels.guessers.filter { hub.models.installed(it) }.map { tr("{0}'s guesser", it.name) to it.bytes }
         kept.mapIndexed { i, (name, bytes) -> StorageShare(name, bytes, segmentColours[i % segmentColours.size]) }
     }
     val total = remember(changed) { hub.models.totalBytes() }
@@ -847,6 +854,7 @@ private fun Note(text: String) {
 private fun ModelRow(
     model: AiModel, installed: Boolean, selected: Boolean, download: AiDownload?, suggested: Boolean, fit: Fit, slow: Boolean,
     onUse: () -> Unit, onDownload: () -> Unit, onStop: () -> Unit, onDelete: () -> Unit,
+    guesser: AiModel? = null, guesserButton: @Composable (AiModel) -> Unit = {},
 ) {
     val context = LocalContext.current
     Row(
@@ -869,6 +877,10 @@ private fun ModelRow(
                 slow -> Text(tr("Better answers, but slow on this device"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             DownloadProgress(download)
+            if (guesser != null) {
+                if (installed) guesserButton(guesser)
+                else Text(tr("Comes with its guesser ({0}), so answers come quicker.", Fmt.bytes(context, guesser.bytes).orEmpty()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         when {
             installed -> IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, tr("Delete this model")) }
@@ -880,28 +892,51 @@ private fun ModelRow(
 }
 
 /**
- * Whether a small model guesses ahead for the bigger Qwen3.5 models, so their answers come quicker: it needs Qwen3.5
- * 0.8B, downloaded as it's turned on for one of them (or with the button, where there's none yet).
+ * The button that downloads a model's guesser, where it has one that isn't here yet; or how its download is getting
+ * on. Nothing once it's here.
  */
 @Composable
-private fun HelperSettings(hub: AiHub, settings: AiSettings) {
+private fun GuesserButton(hub: AiHub, guesser: AiModel?, downloads: Map<String, AiDownload>, changed: Int) {
+    if (guesser == null) return
     val context = LocalContext.current
+    val download = downloads[guesser.id]
+    val here = remember(changed, download) { hub.models.installed(guesser) }
+    if (here) return
+    if (download == null || download.error != null) {
+        download?.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+        TextButton(onClick = { hub.download(guesser) }, modifier = Modifier.testTag("ai-get-${guesser.id}")) {
+            Text(if (download?.error != null) tr("Try again") else tr("Get its guesser ({0})", Fmt.bytes(context, guesser.bytes).orEmpty()))
+        }
+    } else {
+        Text(tr("Getting its guesser"), style = MaterialTheme.typography.bodySmall)
+        DownloadProgress(download)
+    }
+}
+
+/**
+ * Whether the model guesses its next few words ahead and checks them all in one go, so answers come quicker: with its
+ * own guesser where it has one (downloaded with it, or with the button), or from the words said so far.
+ */
+@Composable
+private fun GuessSettings(hub: AiHub, settings: AiSettings) {
     val downloads by hub.downloads.collectAsState()
     val changed by hub.filesChanged.collectAsState()
-    val helping by hub.helping.collectAsState()
-    val model = AiModels.helper
-    val here = remember(changed, downloads[model.id]) { AiModels.helpers.any { hub.models.installed(it) } }
-    val helpable = remember(settings.source) { hub.helpable(settings) }
+    val guessing by hub.guessing.collectAsState()
     var tried by remember { mutableIntStateOf(0) }
-    val slower = remember(helping, tried, settings.source, settings.hardware) { hub.guessingSlower(settings) }
+    val slower = remember(guessing, tried, settings.source, settings.hardware) { hub.guessingSlower(settings) }
+    val ready = hub.ready(settings)
+    // The chosen model's guesser, and whether it's in its file: from its file's start, for any but KoLib's own.
+    val guesser by androidx.compose.runtime.produceState<AiModel?>(null, settings.source, changed) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { hub.guesserOf(settings) }
+    }
+    val inFile by androidx.compose.runtime.produceState(false, settings.source, changed) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { hub.guesserInFile(settings) }
+    }
     fun turn(on: Boolean) {
         hub.settingsStore.set(settings.copy(guessAhead = on))
-        if (on) {
-            if (slower) {
-                hub.retryGuessing()
-                tried++
-            }
-            if (helpable && !here && downloads[model.id] == null) hub.download(model)
+        if (on && slower) {
+            hub.retryGuessing()
+            tried++
         }
     }
     Row(
@@ -909,32 +944,29 @@ private fun HelperSettings(hub: AiHub, settings: AiSettings) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
-            Text(tr("Let a small model guess ahead"), style = MaterialTheme.typography.titleSmall)
+            Text(tr("Guess ahead"), style = MaterialTheme.typography.titleSmall)
             Text(
-                tr("Qwen3.5 0.8B guesses the next few words, and Qwen3.5 4B or 9B checks them all in one go. When the guesses are right, answers come quicker. It needs its own download ({0}).", Fmt.bytes(context, model.bytes).orEmpty()),
+                tr("The model guesses its next few words and checks them all in one go, so answers come quicker. It guesses best with its own guesser, a small download made for it. Without one, it guesses from the words in the chat and the book."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (settings.guessAhead && here && helping) {
-                Text(tr("Guessing ahead now."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-            } else if (settings.guessAhead && here && slower) {
-                Text(tr("Guessing ahead made this model slower on this device, so KoLib stopped it. Turn it off and on to try again."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else if (settings.guessAhead && here && !helpable && !settings.usesServer && hub.ready(settings)) {
-                Text(tr("Only used with Qwen3.5 4B and 9B, on devices with room for both."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (settings.guessAhead && ready) {
+                val line = when {
+                    guessing == dev.kolib.app.ai.Guessing.OWN -> tr("Guessing ahead with its own guesser.")
+                    guessing == dev.kolib.app.ai.Guessing.WORDS -> tr("Guessing ahead from the words so far.")
+                    slower -> tr("Guessing ahead made this model slower on this device, so KoLib stopped it. Turn it off and on to try again.")
+                    inFile -> tr("This model has its own guesser in its file.")
+                    guesser == null -> tr("There's no guesser for this model, so it guesses from the words alone.")
+                    else -> null
+                }
+                line?.let {
+                    val now = guessing != dev.kolib.app.ai.Guessing.NONE
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = if (now) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         Switch(checked = settings.guessAhead, onCheckedChange = { turn(it) }, modifier = Modifier.testTag("ai-guess-ahead-switch"))
     }
-    if (settings.guessAhead && !here && helpable) {
-        val download = downloads[model.id]
-        Column(Modifier.padding(start = 12.dp, top = 4.dp)) {
-            if (download == null || download.error != null) {
-                download?.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                TextButton(onClick = { hub.download(model) }) { Text(if (download?.error != null) tr("Try again") else tr("Download")) }
-            } else {
-                DownloadProgress(download)
-            }
-        }
-    }
+    if (settings.guessAhead && ready) Column(Modifier.padding(start = 12.dp, top = 4.dp)) { GuesserButton(hub, guesser, downloads, changed) }
 }
 
 /**

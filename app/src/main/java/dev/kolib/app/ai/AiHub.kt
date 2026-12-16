@@ -145,7 +145,9 @@ class AiHub(
                 found.value = found.value - model.id
                 filesChanged.value++
                 // The first model downloaded is the one used, with nothing else to do.
-                if (!ready()) settingsStore.set(settings.value.copy(source = sourceOf(model)))
+                if (!ready() && !model.isGuesser) settingsStore.set(settings.value.copy(source = sourceOf(model)))
+                // A model comes with its guesser.
+                if (!model.isGuesser) bringGuesser(model, models.file(model))
             } catch (e: ModelStore.StoppedException) {
                 // Stopped: what came of it is let go too.
                 models.dropPart(model)
@@ -198,6 +200,8 @@ class AiHub(
         }
         models.delete(model)
         filesChanged.value++
+        // Its guesser goes with it, unless another model here uses it.
+        dropUnusedGuessers()
     }
 
     fun deleteOwn(file: File) {
@@ -207,6 +211,7 @@ class AiHub(
         }
         file.delete()
         filesChanged.value++
+        dropUnusedGuessers()
     }
 
     // ---- the model in use ----------------------------------------------------------------------------
@@ -247,29 +252,59 @@ class AiHub(
     private var guessTries = 0
 
     /**
-     * What the open model depends on: which it is (or which server), and what runs it. The rest of the settings
-     * (the character, its instructions, looking things up online) change nothing about it, so it isn't opened again
-     * for them.
+     * What the open model depends on: which it is (or which server), and what runs it, and how it guesses ahead. The
+     * rest of the settings (the character, its instructions, looking things up online) change nothing about it, so it
+     * isn't opened again for them.
      */
-    private fun engineKey(s: AiSettings, helper: File? = helperFor(s)) =
-        listOf(s.source, s.serverAddress, s.serverKey, s.serverModel, s.hardware, helper?.path.orEmpty(), guessTries.toString())
+    private fun engineKey(s: AiSettings, guesser: File? = guesserFile(s)) =
+        listOf(s.source, s.serverAddress, s.serverKey, s.serverModel, s.hardware, s.guessAhead.toString(), guesser?.path.orEmpty(), guessTries.toString())
 
-    /**
-     * The small model that guesses ahead for the one chosen in [s] (see AiModels.helpersFor), opened beside it: where
-     * guessing ahead is on, the model is one of the bigger Qwen3.5 models, a helper's been downloaded, and there's
-     * memory for both.
-     */
-    fun helperFor(s: AiSettings = settings.value): File? {
-        if (!s.guessAhead || s.usesServer || !onDevice) return null
-        val model = AiModels.byId(s.modelId) ?: return null
-        val helper = AiModels.helpersFor(model).firstOrNull { models.installed(it) } ?: return null
-        if (!AiModels.roomForHelper(model, helper, memory)) return null
-        return models.file(helper)
+    // ---- guessing ahead ------------------------------------------------------------------------------
+
+    private val headers = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, GgufHeader?>>()
+
+    /** What the model file [file] says of itself at its start: read once (and again if the file changes). Null if it can't be read. */
+    fun headerOf(file: File): GgufHeader? {
+        val stamp = file.length() * 31 + file.lastModified()
+        headers[file.path]?.let { (was, header) -> if (was == stamp) return header }
+        val header = runCatching { GgufHeader.read(file) }.getOrNull()
+        headers[file.path] = stamp to header
+        return header
     }
 
     /**
-     * Whether guessing ahead was slower for the model chosen in [s] on what runs it, so the helper's left out for it
-     * (see SpeedStore.guessingSlower).
+     * The guesser for the model in [file] ([model], if it's one of KoLib's own; see AiModels.guessers): whether or not
+     * it's been downloaded. None for a model with its guesser in its file, or one there's none for. Reads the file's
+     * start for any but KoLib's own, so not on the screen's thread.
+     */
+    fun guesserFor(model: AiModel?, file: File?): AiModel? {
+        if (model != null && !models.isOwn(model)) return AiModels.guesserOf(model)
+        return file?.takeIf { it.isFile }?.let { headerOf(it) }?.let { AiModels.guesserFor(it) }
+    }
+
+    /** The guesser for the model chosen in [s], whether or not it's been downloaded (see [guesserFor]). */
+    fun guesserOf(s: AiSettings = settings.value): AiModel? =
+        if (s.usesServer || !onDevice) null else guesserFor(AiModels.byId(s.modelId), modelFile(s))
+
+    /** Whether the model chosen in [s] has its guesser in its own file. */
+    fun guesserInFile(s: AiSettings = settings.value): Boolean =
+        !s.usesServer && onDevice && modelFile(s)?.let { headerOf(it) }?.hasGuesser == true
+
+    /**
+     * The guesser opened with the model chosen in [s]: where guessing ahead is on, the model has one, it's been
+     * downloaded, and there's memory for both.
+     */
+    fun guesserFile(s: AiSettings = settings.value): File? {
+        if (!s.guessAhead) return null
+        val guesser = guesserOf(s)?.takeIf { models.installed(it) } ?: return null
+        val file = modelFile(s) ?: return null
+        if (!AiModels.roomForGuesser(ModelSearch.held(file.length(), file.name), guesser, memory)) return null
+        return models.file(guesser)
+    }
+
+    /**
+     * Whether guessing ahead was slower for the model chosen in [s] on what runs it, so it doesn't guess (see
+     * SpeedStore.guessingSlower).
      */
     fun guessingSlower(s: AiSettings = settings.value): Boolean {
         if (s.usesServer || !onDevice) return false
@@ -278,29 +313,52 @@ class AiHub(
         return speeds.guessingSlower(file, runner)
     }
 
-    /** Lets the helper guess ahead again for every model it was slower for; the model's opened again with it. */
+    /** Lets every model guess ahead again that it was slower for; the model's opened again to. */
     fun retryGuessing() {
         speeds.retryGuessing()
         guessTries++
     }
 
-    /** After an answer: where the helper stopped guessing as that was slower, it's left out for this model from now on. */
+    /** After an answer: where the model stopped guessing as that was slower, it doesn't guess from now on. */
     private fun checkGuessing(l: LocalEngine) {
-        if (!helpingNow.value || l.helping) return
-        helpingNow.value = false
+        if (guessingNow.value == Guessing.NONE || l.guessing) return
+        guessingNow.value = Guessing.NONE
         if (l.guessingSlower) engineFile?.let { speeds.markGuessingSlower(it, l.runner) }
     }
 
-    /** Whether the model chosen in [s] is one a helper could guess ahead for, with room for it on this device. */
-    fun helpable(s: AiSettings = settings.value): Boolean {
-        if (s.usesServer || !onDevice) return false
-        val model = AiModels.byId(s.modelId) ?: return false
-        return AiModels.helpersFor(model).any { AiModels.roomForHelper(model, it, memory) }
+    /**
+     * Downloads the guesser for the model [model] (in [file]) that's just come, where guessing ahead is on and it has
+     * one that isn't here yet: so a model comes with its guesser.
+     */
+    private fun bringGuesser(model: AiModel, file: File) {
+        if (!settings.value.guessAhead) return
+        val guesser = guesserFor(model, file) ?: return
+        if (models.installed(guesser) || downloadStates.value[guesser.id] != null) return
+        if (!AiModels.roomForGuesser(ModelSearch.held(file.length(), file.name), guesser, memory)) return
+        download(guesser)
     }
 
-    private val helpingNow = MutableStateFlow(false)
-    /** Whether a helper guesses ahead for the model that's open now. */
-    val helping: StateFlow<Boolean> = helpingNow
+    /** Deletes the guessers no model here has any use for now. */
+    private fun dropUnusedGuessers() {
+        scope.launch(Dispatchers.IO) {
+            val used = (AiModels.all.filter { models.installed(it) }.mapNotNull { AiModels.guesserOf(it) } +
+                models.own().mapNotNull { guesserFor(null, it) }).map { it.id }.toSet()
+            var dropped = false
+            for (guesser in AiModels.guessers) {
+                if (guesser.id in used) continue
+                if (models.installed(guesser) || models.partBytes(guesser) > 0 || downloadStates.value.containsKey(guesser.id)) {
+                    stopDownload(guesser)
+                    models.delete(guesser)
+                    dropped = true
+                }
+            }
+            if (dropped) filesChanged.value++
+        }
+    }
+
+    private val guessingNow = MutableStateFlow(Guessing.NONE)
+    /** What the model that's open now guesses ahead with. */
+    val guessing: StateFlow<Guessing> = guessingNow
     private var uses = 0L
 
     private val state = MutableStateFlow(State.IDLE)
@@ -375,23 +433,23 @@ class AiHub(
         closeNow()
         if (!ready(s)) throw AiException(tr("Choose an AI model first."))
         state.value = State.OPENING
-        val helper = helperFor(s)
+        val guesser = if (s.usesServer) null else guesserFile(s)
         val made = if (s.usesServer) openServer(s) else {
             onHolding(true)
             try {
                 val file = modelFile(s)!!
-                openLocal?.invoke(file, contextFor()) ?: Runners.open(context, file, contextFor(), s.hardware, speeds, helper)
+                openLocal?.invoke(file, contextFor()) ?: Runners.open(context, file, contextFor(), s.hardware, speeds, s.guessAhead, guesser)
             } catch (e: Throwable) {
                 onHolding(false)
                 throw e
             }
         }
         engine = made
-        engineFor = engineKey(s, helper)
+        engineFor = engineKey(s, guesser)
         engineFile = if (s.usesServer) null else modelFile(s)
         heldNow.value = !s.usesServer
         runningOnNow.value = (made as? LocalEngine)?.runner
-        helpingNow.value = (made as? LocalEngine)?.helping == true
+        guessingNow.value = (made as? LocalEngine)?.guessesWith ?: Guessing.NONE
         return made
     }
 
@@ -742,7 +800,7 @@ class AiHub(
         engineFile = null
         heldNow.value = false
         runningOnNow.value = null
-        helpingNow.value = false
+        guessingNow.value = Guessing.NONE
         onHolding(false)
     }
 
@@ -767,8 +825,8 @@ class AiHub(
                 val step: (TestStep) -> Unit = { speedTestNow.value = SpeedTest(it) }
                 val made = testLocal?.invoke(file, contextFor(), s.hardware, step) ?: Runners.test(context, file, contextFor(), s.hardware, speeds, step)
                 engine = made
-                // Tested (and opened) without a helper: where one's wanted, it's opened again with it for the next answer.
-                engineFor = engineKey(s, helper = null)
+                // Tested (and opened) without guessing ahead: where that's wanted, it's opened again with it for the next answer.
+                engineFor = engineKey(s, guesser = null) + "tested"
                 engineFile = file
                 heldNow.value = true
                 runningOnNow.value = (made as? LocalEngine)?.runner

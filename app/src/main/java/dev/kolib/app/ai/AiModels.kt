@@ -22,9 +22,16 @@ data class AiModel(
      * device with one of those chips (see [AiModels.offered]).
      */
     val forChips: Boolean = false,
+    /**
+     * Whether this is a model's guessing layer (see GuesserPart): taken out of the file at [url], made into a small
+     * file of [bytes] of its own.
+     */
+    val guessingLayer: Boolean = false,
     private val about: () -> String,
 ) {
     val fileName: String get() = "$id.gguf"
+    /** Whether this is a model's guesser (see AiModels.guessers), not a model to talk to. */
+    val isGuesser: Boolean get() = id.endsWith("-guesser")
     val description: String get() = about()
 
     /** How much of it is held in memory as it answers. */
@@ -177,29 +184,80 @@ object AiModels {
         return (listOfNotNull(best, above, below) + others).take(count)
     }
 
-    /** The models a small helper guesses ahead for: the bigger Qwen3.5 models (on the smaller, it gains nothing). */
-    private val helped = setOf("qwen3.5-4b", "qwen3.5-4b-chips", "qwen3.5-9b", "qwen3.5-9b-chips")
+    /**
+     * The layer each Qwen3.5 model was trained with to guess its next words ("multi-token prediction"): left out of
+     * the files most people upload, and kept in those prithivMLmods made (Apache 2.0, like the models). Only that layer
+     * is downloaded, as a small file of its own ([GuesserPart]), which works with any Qwen3.5 file of the same size.
+     */
+    private fun qwenGuesser(size: String, commit: String, bytes: Long, sha256: String) = AiModel(
+        id = "qwen3.5-${size.lowercase()}-guesser", name = "Qwen3.5 $size", maker = "Alibaba",
+        url = "https://huggingface.co/prithivMLmods/Qwen3.5-$size-MTP-GGUF/resolve/$commit/Qwen3.5-$size.Q8_0.gguf",
+        bytes = bytes, sha256 = sha256, licence = "Apache 2.0", guessingLayer = true,
+    ) { "" }
+
+    /** The small model Google made to guess ahead for each Gemma 4 model ("assistant"): in llama.cpp's GGUF format, made by AtomicChat (Apache 2.0). */
+    private fun gemmaGuesser(size: String, commit: String, bytes: Long, sha256: String) = AiModel(
+        id = "gemma-4-${size.lowercase()}-guesser", name = "Gemma 4 $size", maker = "Google",
+        url = "https://huggingface.co/AtomicChat/gemma-4-$size-it-assistant-GGUF/resolve/$commit/gemma-4-$size-it-assistant.Q8_0.gguf",
+        bytes = bytes, sha256 = sha256, licence = "Apache 2.0",
+    ) { "" }
+
+    /** Each model's own guesser, where there's one: what lets a model guess its next few words, to check them all in one go. */
+    val guessers: List<AiModel> = listOf(
+        qwenGuesser("0.8B", "e84039e503be9c81c5bfe3f0b0d00a7636894d9d", QWEN_08_BYTES, QWEN_08_SHA),
+        qwenGuesser("2B", "d4a4b305fe76ab01b541278d3078cd25c825530a", QWEN_2_BYTES, QWEN_2_SHA),
+        qwenGuesser("4B", "dd65086bdcdd7a8f242a2e54cfe11caf8cd51097", QWEN_4_BYTES, QWEN_4_SHA),
+        qwenGuesser("9B", "8cb5bdfc8128b40f77703e7a60c5e059ed317d32", QWEN_9_BYTES, QWEN_9_SHA),
+        gemmaGuesser("E2B", "c540008a0f33650558acdc87c823f7d1591191e3", 97_817_696L, "bbb29c822cad3df242fd0f75fc0928a29e90bdd52aa1625b2d6bff476b739095"),
+        gemmaGuesser("E4B", "d87ced306ffb9d82e032e60b34beef4a702e308b", 98_653_280L, "80291890b359435865beccdbbf1d7932933966f51e4f0fb3abf28f18303eac35"),
+    )
+
+    fun guesser(id: String): AiModel? = guessers.firstOrNull { it.id == id }
+
+    /** The guesser of one of KoLib's own models: the same for the file made for the chips as for the other. */
+    fun guesserOf(model: AiModel?): AiModel? = model?.id?.removeSuffix("-chips")?.let { guesser("$it-guesser") }
 
     /**
-     * The small models that can guess ahead for [model] (see AiHub.helperFor), the quickest on the processor first:
-     * the smallest of its family, which uses the same words, token for token. None for any but the bigger Qwen3.5
-     * models.
+     * The guesser for a model whose file says [header] of it (one found online, or the user's own): by what kind of
+     * model it is and its size, the same as one KoLib has a guesser for (a model made from it fits it, if less well).
+     * None for one with its guesser in its file already, or one there's none for (it can still guess from the words).
      */
-    fun helpersFor(model: AiModel?): List<AiModel> = if (model?.id in helped) helpers else emptyList()
-
-    /** Every model that can guess ahead for another, the quickest on the processor first. */
-    val helpers: List<AiModel> get() = listOfNotNull(byId("qwen3.5-0.8b-chips"), byId("qwen3.5-0.8b"))
-
-    /** The helper downloaded when guessing ahead is wanted and there's none: the quickest on the processor. */
-    val helper: AiModel get() = helpers.first()
+    fun guesserFor(header: GgufHeader): AiModel? = if (header.hasGuesser) null else when (header.arch) {
+        "qwen35" -> if (header.guessLayers > 1) null else when (header.ownLayers to header.width) {
+            24L to 1024L -> guesser("qwen3.5-0.8b-guesser")
+            24L to 2048L -> guesser("qwen3.5-2b-guesser")
+            32L to 2560L -> guesser("qwen3.5-4b-guesser")
+            32L to 4096L -> guesser("qwen3.5-9b-guesser")
+            else -> null
+        }
+        "gemma4" -> when (header.layers to header.width) {
+            GEMMA_E2B -> guesser("gemma-4-e2b-guesser")
+            GEMMA_E4B -> guesser("gemma-4-e4b-guesser")
+            else -> null
+        }
+        else -> null
+    }
 
     /**
-     * Whether a device with [memory] bytes has room for [model] with [helper] beside it: the helper's weights twice
-     * (copied into the order that's quickest to work through), and the steps the model keeps back to check its guesses.
+     * Whether a device with [memory] bytes has room for a model that holds [held] bytes with its [guesser] beside it,
+     * and the steps it keeps back to check its guesses.
      */
-    fun roomForHelper(model: AiModel, helper: AiModel, memory: Long): Boolean =
-        ModelSearch.fit(model.held + helper.bytes * 2 + 300_000_000L, memory) != Fit.TOO_BIG
+    fun roomForGuesser(held: Long, guesser: AiModel?, memory: Long): Boolean =
+        ModelSearch.fit(held + (guesser?.bytes ?: 0L) + 300_000_000L, memory) != Fit.TOO_BIG
 
     /** How much memory a device was sold with ("8 GB"), from the little less that it reports. */
     fun soldGb(memory: Long): Int = kotlin.math.ceil(memory / 1e9 / 0.97).toInt().coerceAtLeast(1)
+
+    // What the guessing layers come to (see tools/llama/guesser-part.py, which made them on the test computer).
+    private const val QWEN_08_BYTES = 21_748_896L
+    private const val QWEN_08_SHA = "b6a40d601c3ddeabb8e5463fead15cbdd1b1c1ac4e982302895194dca835d0cb"
+    private const val QWEN_2_BYTES = 64_662_688L
+    private const val QWEN_2_SHA = "ff441a13440a4292e722e8b830d4479bcf6a3f212813733ea3d5dd9132b2cb28"
+    private const val QWEN_4_BYTES = 128_177_312L
+    private const val QWEN_4_SHA = "76330efec41ad91869add64ce74d32b28f47086580fdb2230818f1d2f1fde555"
+    private const val QWEN_9_BYTES = 258_559_136L
+    private const val QWEN_9_SHA = "85a6028180b1888e3de74002b521c99caaec7ae8781d8719a0b4abcea221957b"
+    /** Gemma 4 E2B's and E4B's layers and width. */
+    private val GEMMA_E2B = 35L to 1536L
+    private val GEMMA_E4B = 42L to 2560L
 }

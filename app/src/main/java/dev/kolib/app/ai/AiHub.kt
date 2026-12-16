@@ -826,7 +826,7 @@ class AiHub(
                 val made = testLocal?.invoke(file, contextFor(), s.hardware, step) ?: Runners.test(context, file, contextFor(), s.hardware, speeds, step)
                 engine = made
                 // Tested (and opened) without guessing ahead: where that's wanted, it's opened again with it for the next answer.
-                engineFor = engineKey(s, guesser = null) + "tested"
+                engineFor = if (s.guessAhead) engineKey(s) + "tested" else engineKey(s)
                 engineFile = file
                 heldNow.value = true
                 runningOnNow.value = (made as? LocalEngine)?.runner

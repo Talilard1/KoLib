@@ -69,7 +69,7 @@ class AiHubTest {
             },
         )
         hub.addOwn()
-        hub.settingsStore.set(hub.settings.value.copy(source = "own:Tiny", hardware = Runners.CPU))
+        hub.settingsStore.set(hub.settings.value.copy(source = "own:Tiny", hardware = Runners.CPU, guessAhead = false))
         // Opening it to answer doesn't test it.
         runBlocking { hub.use { it.contextTokens } }
         assertTrue(steps.isEmpty())
@@ -85,6 +85,15 @@ class AiHubTest {
         assertEquals("Not opened again: the test left it open", 1, opened.size)
         hub.speedTestSeen()
         assertNull(hub.speedTest.value)
+        // Tested without guessing ahead: where that's on, it's opened again with it.
+        hub.settingsStore.set(hub.settings.value.copy(guessAhead = true))
+        runBlocking { hub.use { it.contextTokens } }
+        assertEquals(2, opened.size)
+        hub.testSpeed()
+        runBlocking { for (i in 0 until 200) if (hub.speedTest.value?.done != true) delay(10) }
+        runBlocking { hub.use { it.contextTokens } }
+        assertEquals("Opened again to guess ahead", 3, opened.size)
+        hub.speedTestSeen()
         // One that can't finish.
         fail = true
         hub.testSpeed()

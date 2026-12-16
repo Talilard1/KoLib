@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import dev.kolib.app.TestLanguage
 import dev.kolib.app.fake.FakeKobo
@@ -63,11 +64,13 @@ class LibrarySelectionTest {
     }
 
     private val added = ArrayList<Pair<List<String>, String>>()
+    private val renamed = ArrayList<Pair<String, String>>()
+    private val deleted = ArrayList<Pair<List<String>, Boolean>>()
 
-    /** What the app gives the library for collections, with adding noted down here. */
+    /** What the app gives the library for collections, with what's asked for noted down here. */
     private fun collections(lib: Library) = CollectionActions(
         names = { lib.allCollections() }, onKobo = { emptySet() }, add = { ids, name -> added += ids to name },
-        rename = { _, _ -> }, delete = { _, _ -> }, addFiles = {}, addFolder = {},
+        rename = { old, new -> renamed += old to new }, delete = { names, books -> deleted += names to books }, addFiles = {}, addFolder = {},
     )
 
     private fun show(browse: LibraryBrowseState, lib: Library, covers: LibraryCovers) {
@@ -138,6 +141,34 @@ class LibrarySelectionTest {
             assertFalse(browse.selecting)
             assertEquals(null, browse.collectionFor)
         }
+    }
+
+    @Test
+    fun collectionsAreChosenThenRenamedOrDeleted() {
+        val (lib, covers) = library()
+        runBlocking { lib.changeCollections { b -> if (b.title == "The Histories") listOf("History") else listOf("Homer", "Epics") } }
+        val browse = LibraryBrowseState().apply { tab = 1 }
+        show(browse, lib, covers)
+        compose.onNodeWithTag("collections-choose").performClick()
+        compose.onNodeWithText("Tap the collections you want").assertExists()
+        compose.onNodeWithText("History").performClick()
+        compose.onNodeWithText("1 chosen").assertExists()
+        compose.onRoot().captureRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/library_collections_choosing.png")
+        compose.onNodeWithTag("collections-rename").performClick()
+        compose.onNodeWithText("Rename “History”").assertExists()
+        compose.onNodeWithTag("collection-rename-name").performTextReplacement("Histories")
+        compose.onNodeWithTag("collection-rename").performClick()
+        compose.runOnIdle { assertEquals(listOf("History" to "Histories"), renamed); assertFalse(browse.choosingCollections) }
+        // Two chosen with a long press and a tap: Rename's for one at a time, and Delete asks about the books.
+        compose.onNodeWithText("Homer").performTouchInput { longClick() }
+        compose.onNodeWithText("Epics").performClick()
+        compose.onNodeWithText("2 chosen").assertExists()
+        compose.onNodeWithTag("collections-rename").assertIsNotEnabled()
+        compose.onNodeWithTag("collections-delete").performClick()
+        compose.onNodeWithText("Delete 2 collections?").assertExists()
+        compose.onRoot().captureRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/library_collections_delete.png")
+        compose.onNodeWithTag("collection-delete-only").performClick()
+        compose.runOnIdle { assertEquals(listOf(listOf("Epics", "Homer") to false), deleted); assertFalse(browse.choosingCollections) }
     }
 
     @Test

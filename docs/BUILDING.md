@@ -37,9 +37,23 @@ That needs the Android NDK, CMake 3.22 or newer and Ninja, and puts the librarie
 `app/src/main/cpp` or updating llama.cpp.
 
 Without those libraries KoLib still builds and runs; it just can't run models itself, and says so.
+
+On Snapdragon devices it can also run models on the AI chip (the Hexagon NPU). That part needs
+Qualcomm's Hexagon SDK, so it's built in the Snapdragon toolchain's Docker image, after
+`build-android.sh`:
+
+```
+docker run --rm -u $(id -u):$(id -g) -v "$PWD":/workspace -w /workspace \
+  ghcr.io/snapdragon-toolchain/arm64-android:v0.8 sh tools/llama/build-hexagon.sh
+```
+
+It puts its libraries in `app/src/main/jniLibs/arm64-v8a/` too. Without them, KoLib runs models on
+the processor and the graphics chip only.
+
 `tools/llama/try.cpp` runs the same layer on a computer, for trying a model and a prompt, and
 `tools/llama/try-more.cpp` tries its newer parts: a chat with a tool, a conversation kept and taken
-up again, a picture, and finding passages by meaning.
+up again, a picture, and finding passages by meaning. `tools/llama/try-guess.sh` checks that a small model guessing ahead
+gives the same answers as the bigger model alone, and how fast each way is.
 
 ## The signing key
 

@@ -1,0 +1,814 @@
+@fr
+3955|Tous les livres étiquetés « {0} » sont déjà dans cette collection.
+3956|Ajouté à la collection « {1} » : {0}.
+3957|Sauvegarder et restaurer
+3958|Sauvegarde
+3959|Tout sauvegarder
+3960|Enregistrez vos livres, collections, progression de lecture, notes et réglages dans un seul fichier, depuis les Réglages. Restaurez-le après une réinstallation et tout redevient comme avant.
+3961|Télécharger des polices
+3962|Ajouter une police ouvre une fenêtre avec vos polices et des polices gratuites à chercher en ligne. Voyez chacune avant de la télécharger, et le temps qu’il reste au téléchargement.
+3963|Des étiquettes aux collections
+3964|Dans le filtre d’étiquettes de la bibliothèque, le bouton à côté d’une étiquette met tous ses livres dans une collection du même nom.
+3965|Créer une collection
+3966|Créer une collection nommée « {0} » ?
+3967|Met les livres étiquetés « {1} » ({0}) dans une collection du même nom.
+3968|Créer la collection
+3969|Avec empattements
+3970|Sans empattements
+3971|Manuscrite
+3972|Chasse fixe
+3973|Ajouter depuis un fichier
+3974|Chercher des polices gratuites en ligne
+3975|Vos polices
+3976|Les polices que vous téléchargez ou ajoutez depuis un fichier s’affichent ici.
+3977|Polices gratuites en ligne
+3978|De Fontsource : des polices open source que chacun peut utiliser et partager.
+3979|Impossible de joindre Fontsource. Vérifiez la connexion Internet.
+3980|Gras et italique
+3981|Gras, sans italique
+3982|Italique, sans gras
+3983|Normal uniquement
+3984|Sauvegarde restaurée
+3985|Tout le contenu de votre sauvegarde du {0} est revenu.
+3986|Tout le contenu de votre sauvegarde est revenu.
+3987|Impossible de restaurer la sauvegarde
+3988|Impossible de sauvegarder
+3989|Sauvegarde prête à restaurer
+3990|Sauvegarde enregistrée
+3991|Restauration d’une sauvegarde
+3992|Sauvegarde de KoLib
+3993|Tout KoLib dans un seul fichier, à restaurer après une réinstallation
+3994|Touchez pour redémarrer KoLib et terminer
+3995|Touchez pour voir
+3996|Sauvegarder
+3997|Enregistre tout KoLib dans un seul fichier .zip : vos livres, collections, progression de lecture, notes, polices et réglages. Si vous réinstallez KoLib, restaurez-le et tout redevient comme avant.
+3998|Inclure les modèles d’IA
+3999|{0} de plus. Vous pouvez aussi les télécharger à nouveau.
+4000|Calcul de la taille…
+4001|Avec une grande bibliothèque, cela peut prendre du temps. Gardez KoLib ouvert jusqu’à la fin. Vous pouvez masquer cette fenêtre et continuer.
+4002|Restaure tout depuis une sauvegarde. Ce qui se trouve dans KoLib maintenant est remplacé.
+4003|Restaurer une sauvegarde
+4004|Tout est prêt. KoLib redémarre pour terminer.
+4005|Redémarrer maintenant
+4006|Ne pas restaurer
+4007|Si vous ne redémarrez pas maintenant, la restauration se fera au prochain démarrage de KoLib.
+4008|Enregistrée, {0}. Gardez-la en lieu sûr, et aussi ailleurs que sur cet appareil.
+4009|Gardez KoLib ouvert jusqu’à la fin. Vous pouvez masquer cette fenêtre et continuer : une barre en haut de la bibliothèque montre l’avancement.
+4010|Ce n’est pas une sauvegarde KoLib.
+4011|Cette sauvegarde vient d’une version plus récente de KoLib ({0}). Mettez KoLib à jour, puis réessayez.
+4012|Impossible de restaurer ceci
+4013|Restaurer cette sauvegarde ?
+4014|Faite le {0}
+4015|KoLib {0}
+4016|Tout ce qui se trouve dans KoLib maintenant sera remplacé par le contenu de la sauvegarde.
+4018|Avec une grande bibliothèque, cela peut prendre du temps. Gardez KoLib ouvert jusqu’à la fin. Vous pouvez masquer cette fenêtre et continuer : une barre en haut de la bibliothèque montre l’avancement.
+4019|Il n’y a rien à télécharger pour cette police.
+4020|Impossible de la télécharger. Vérifiez la connexion Internet.
+4021|Sauvegardes
+4022|Pas assez de place sur cet appareil. Il faut environ {0}, et il reste {1}.
+4023|Cet appareil n’a plus de place. Rien n’a été modifié.
+4024|Il n’y avait pas assez de place à cet endroit. Choisissez un autre endroit ou libérez de l’espace.
+4025|Impossible de lire la sauvegarde. Rien n’a été modifié.
+4026|Impossible d’enregistrer la sauvegarde à cet endroit.
+4027|Pas assez de place à cet endroit. Il faut environ {0}, et il reste {1}. Choisissez un autre endroit ou libérez de l’espace.
+4028|Elle ne contient pas de modèles d’IA : ceux de cet appareil restent.
+@de
+3955|Alle Bücher mit dem Schlagwort „{0}“ sind schon in dieser Sammlung.
+3956|In die Sammlung „{1}“ gelegt: {0}.
+3957|Sichern und wiederherstellen
+3958|Sicherung
+3959|Alles sichern
+3960|Speichere deine Bücher, Sammlungen, Lesefortschritt, Notizen und Einstellungen in einer Datei, in den Einstellungen. Stell sie nach einer Neuinstallation wieder her, und alles ist wie vorher.
+3961|Schriftarten herunterladen
+3962|Schrift hinzufügen öffnet ein Fenster mit deinen Schriftarten und kostenlosen Schriftarten zum Suchen im Internet. Sieh dir jede an, bevor du sie herunterlädst, und wie lange der Download noch dauert.
+3963|Schlagwörter zu Sammlungen
+3964|Im Schlagwortfilter der Bibliothek legt die Schaltfläche neben einem Schlagwort alle seine Bücher in eine Sammlung mit demselben Namen.
+3965|Sammlung erstellen
+3966|Sammlung „{0}“ erstellen?
+3967|Legt die Bücher mit dem Schlagwort „{1}“ ({0}) in eine Sammlung mit demselben Namen.
+3968|Sammlung erstellen
+3969|Serifen
+3970|Serifenlos
+3971|Handschrift
+3972|Festbreite
+3973|Aus einer Datei hinzufügen
+3974|Kostenlose Schriftarten im Internet suchen
+3975|Deine Schriftarten
+3976|Schriftarten, die du herunterlädst oder aus einer Datei hinzufügst, erscheinen hier.
+3977|Kostenlose Schriftarten im Internet
+3978|Von Fontsource: Open-Source-Schriftarten, die alle verwenden und weitergeben dürfen.
+3979|Fontsource ist nicht erreichbar. Prüfe die Internetverbindung.
+3980|Fett und kursiv
+3981|Fett, nicht kursiv
+3982|Kursiv, nicht fett
+3983|Nur normal
+3984|Sicherung wiederhergestellt
+3985|Alles aus deiner Sicherung vom {0} ist wieder da.
+3986|Alles aus deiner Sicherung ist wieder da.
+3987|Sicherung konnte nicht wiederhergestellt werden
+3988|Sichern hat nicht geklappt
+3989|Sicherung bereit zum Wiederherstellen
+3990|Sicherung gespeichert
+3991|Sicherung wird wiederhergestellt
+3992|KoLib wird gesichert
+3993|Alles in KoLib in einer Datei, um es nach einer Neuinstallation zurückzuholen
+3994|Tippen, um KoLib neu zu starten und abzuschließen
+3995|Zum Ansehen tippen
+3996|Sichern
+3997|Speichert alles in KoLib in einer .zip-Datei: deine Bücher, Sammlungen, Lesefortschritt, Notizen, Schriftarten und Einstellungen. Wenn du KoLib neu installierst, stell sie wieder her, und alles ist wie vorher.
+3998|KI-Modelle einschließen
+3999|{0} mehr. Du kannst sie stattdessen neu herunterladen.
+4000|Größe wird berechnet…
+4001|Bei einer großen Bibliothek kann das eine Weile dauern. Lass KoLib offen, bis es fertig ist. Du kannst dieses Fenster ausblenden und weitermachen.
+4002|Holt alles aus einer Sicherung zurück. Was jetzt in KoLib ist, wird ersetzt.
+4003|Aus einer Sicherung wiederherstellen
+4004|Alles bereit. KoLib startet neu, um abzuschließen.
+4005|Jetzt neu starten
+4006|Nicht wiederherstellen
+4007|Wenn du jetzt nicht neu startest, wird sie beim nächsten Start von KoLib wiederhergestellt.
+4008|Gespeichert, {0}. Bewahre sie sicher auf, auch außerhalb dieses Geräts.
+4009|Lass KoLib offen, bis es fertig ist. Du kannst dieses Fenster ausblenden und weitermachen: Eine Leiste oben in der Bibliothek zeigt, wie weit es ist.
+4010|Das ist keine KoLib-Sicherung.
+4011|Diese Sicherung stammt von einer neueren KoLib-Version ({0}). Aktualisiere KoLib und versuch es dann noch einmal.
+4012|Kann nicht wiederhergestellt werden
+4013|Diese Sicherung wiederherstellen?
+4014|Erstellt am {0}
+4015|KoLib {0}
+4016|Alles, was jetzt in KoLib ist, wird durch den Inhalt der Sicherung ersetzt.
+4018|Bei einer großen Bibliothek kann das eine Weile dauern. Lass KoLib offen, bis es fertig ist. Du kannst dieses Fenster ausblenden und weitermachen: Eine Leiste oben in der Bibliothek zeigt, wie weit es ist.
+4019|Von dieser Schriftart gibt es nichts herunterzuladen.
+4020|Herunterladen hat nicht geklappt. Prüfe die Internetverbindung.
+4021|Sicherungen
+4022|Auf diesem Gerät ist nicht genug Platz. Es braucht etwa {0}, und frei sind {1}.
+4023|Auf diesem Gerät ist kein Platz mehr. Es wurde nichts geändert.
+4024|Dort war nicht genug Platz. Wähle einen anderen Ort oder schaffe Platz.
+4025|Die Sicherung konnte nicht gelesen werden. Es wurde nichts geändert.
+4026|Die Sicherung konnte dort nicht gespeichert werden.
+4027|Dort ist nicht genug Platz. Es braucht etwa {0}, und frei sind {1}. Wähle einen anderen Ort oder schaffe Platz.
+4028|Sie enthält keine KI-Modelle, daher bleiben die auf diesem Gerät erhalten.
+@es
+3955|Todos los libros con la etiqueta «{0}» ya están en esa colección.
+3956|Añadido a la colección «{1}»: {0}.
+3957|Copia de seguridad y restauración
+3958|Copia de seguridad
+3959|Copia de seguridad de todo
+3960|Guarda tus libros, colecciones, progreso de lectura, notas y ajustes en un solo archivo, desde Ajustes. Restáuralo tras reinstalar y todo vuelve a estar como antes.
+3961|Descargar fuentes
+3962|Añadir una fuente abre una ventana con tus fuentes y fuentes gratuitas para buscar en internet. Mira cada una antes de descargarla, y cuánto le falta a la descarga.
+3963|De etiquetas a colecciones
+3964|En el filtro de etiquetas de la biblioteca, el botón junto a una etiqueta pone todos sus libros en una colección con el mismo nombre.
+3965|Crear una colección
+3966|¿Crear una colección llamada «{0}»?
+3967|Pone los libros con la etiqueta «{1}» ({0}) en una colección con el mismo nombre.
+3968|Crear colección
+3969|Con serifa
+3970|Sin serifa
+3971|Manuscrita
+3972|Monoespaciada
+3973|Añadir desde un archivo
+3974|Buscar fuentes gratuitas en internet
+3975|Tus fuentes
+3976|Aquí aparecen las fuentes que descargas o añades desde un archivo.
+3977|Fuentes gratuitas en internet
+3978|De Fontsource: fuentes de código abierto que cualquiera puede usar y compartir.
+3979|No se pudo conectar con Fontsource. Comprueba la conexión a internet.
+3980|Negrita y cursiva
+3981|Negrita, sin cursiva
+3982|Cursiva, sin negrita
+3983|Solo normal
+3984|Copia restaurada
+3985|Todo lo de tu copia de seguridad del {0} ha vuelto.
+3986|Todo lo de tu copia de seguridad ha vuelto.
+3987|No se pudo restaurar la copia
+3988|No se pudo hacer la copia
+3989|Copia lista para restaurar
+3990|Copia guardada
+3991|Restaurando una copia
+3992|Haciendo una copia de KoLib
+3993|Todo lo de KoLib en un solo archivo, para recuperarlo tras reinstalar
+3994|Toca para reiniciar KoLib y terminar
+3995|Toca para ver
+3996|Hacer copia
+3997|Guarda todo lo de KoLib en un solo archivo .zip: tus libros, colecciones, progreso de lectura, notas, fuentes y ajustes. Si reinstalas KoLib, restáuralo y todo vuelve a estar como antes.
+3998|Incluir modelos de IA
+3999|{0} más. También puedes volver a descargarlos.
+4000|Calculando el tamaño…
+4001|Con una biblioteca grande, esto puede tardar. Mantén KoLib abierto hasta que termine. Puedes ocultar esta ventana y seguir.
+4002|Recupera todo de una copia de seguridad. Lo que hay ahora en KoLib se sustituye.
+4003|Restaurar desde una copia
+4004|Todo listo. KoLib se reinicia para terminar.
+4005|Reiniciar ahora
+4006|No restaurar
+4007|Si no reinicias ahora, se restaura la próxima vez que se abra KoLib.
+4008|Guardada, {0}. Guárdala en un lugar seguro, también fuera de este dispositivo.
+4009|Mantén KoLib abierto hasta que termine. Puedes ocultar esta ventana y seguir: una barra en la parte superior de la biblioteca muestra cómo va.
+4010|Esto no es una copia de seguridad de KoLib.
+4011|Esta copia se hizo con una versión más nueva de KoLib ({0}). Actualiza KoLib y vuelve a intentarlo.
+4012|No se puede restaurar
+4013|¿Restaurar esta copia?
+4014|Hecha el {0}
+4015|KoLib {0}
+4016|Todo lo que hay ahora en KoLib se sustituirá por lo que tiene la copia.
+4018|Con una biblioteca grande, esto puede tardar. Mantén KoLib abierto hasta que termine. Puedes ocultar esta ventana y seguir: una barra en la parte superior de la biblioteca muestra cómo va.
+4019|No hay nada que descargar de esta fuente.
+4020|No se pudo descargar. Comprueba la conexión a internet.
+4021|Copias de seguridad
+4022|No hay espacio suficiente en este dispositivo. Necesita unos {0}, y hay {1} libres.
+4023|Este dispositivo se quedó sin espacio. No se cambió nada.
+4024|No había espacio suficiente ahí. Elige otro lugar o libera espacio.
+4025|No se pudo leer la copia. No se cambió nada.
+4026|No se pudo guardar la copia ahí.
+4027|No hay espacio suficiente ahí. Necesita unos {0}, y hay {1} libres. Elige otro lugar o libera espacio.
+4028|No tiene modelos de IA, así que los de este dispositivo se quedan.
+@it
+3955|Tutti i libri con il tag «{0}» sono già in quella raccolta.
+3956|Aggiunto alla raccolta «{1}»: {0}.
+3957|Backup e ripristino
+3958|Backup
+3959|Backup di tutto
+3960|Salva libri, raccolte, avanzamento di lettura, note e impostazioni in un solo file, dalle Impostazioni. Ripristinalo dopo una reinstallazione e tutto torna com’era.
+3961|Scarica caratteri
+3962|Aggiungi un carattere apre una finestra con i tuoi caratteri e caratteri gratuiti da cercare online. Guarda ognuno prima di scaricarlo, e quanto manca alla fine del download.
+3963|Dai tag alle raccolte
+3964|Nel filtro dei tag della libreria, il pulsante accanto a un tag mette tutti i suoi libri in una raccolta con lo stesso nome.
+3965|Crea una raccolta
+3966|Creare una raccolta chiamata «{0}»?
+3967|Mette i libri con il tag «{1}» ({0}) in una raccolta con lo stesso nome.
+3968|Crea raccolta
+3969|Con grazie
+3970|Senza grazie
+3971|Scrittura a mano
+3972|Monospaziato
+3973|Aggiungi da un file
+3974|Cerca caratteri gratuiti online
+3975|I tuoi caratteri
+3976|Qui compaiono i caratteri che scarichi o aggiungi da un file.
+3977|Caratteri gratuiti online
+3978|Da Fontsource: caratteri open source che chiunque può usare e condividere.
+3979|Impossibile raggiungere Fontsource. Controlla la connessione a internet.
+3980|Grassetto e corsivo
+3981|Grassetto, senza corsivo
+3982|Corsivo, senza grassetto
+3983|Solo normale
+3984|Backup ripristinato
+3985|Tutto il tuo backup del {0} è tornato.
+3986|Tutto il tuo backup è tornato.
+3987|Impossibile ripristinare il backup
+3988|Impossibile fare il backup
+3989|Backup pronto da ripristinare
+3990|Backup salvato
+3991|Ripristino di un backup
+3992|Backup di KoLib in corso
+3993|Tutto KoLib in un solo file, da ripristinare dopo una reinstallazione
+3994|Tocca per riavviare KoLib e finire
+3995|Tocca per vedere
+3996|Fai il backup
+3997|Salva tutto KoLib in un solo file .zip: libri, raccolte, avanzamento di lettura, note, caratteri e impostazioni. Se reinstalli KoLib, ripristinalo e tutto torna com’era.
+3998|Includi i modelli IA
+3999|{0} in più. In alternativa puoi riscaricarli.
+4000|Calcolo della dimensione…
+4001|Con una libreria grande può volerci un po’. Tieni KoLib aperto finché non ha finito. Puoi nascondere questa finestra e continuare.
+4002|Riporta tutto da un backup. Ciò che c’è ora in KoLib viene sostituito.
+4003|Ripristina da un backup
+4004|Tutto pronto. KoLib si riavvia per finire.
+4005|Riavvia ora
+4006|Non ripristinare
+4007|Se non riavvii ora, il ripristino avverrà al prossimo avvio di KoLib.
+4008|Salvato, {0}. Conservalo in un posto sicuro, anche fuori da questo dispositivo.
+4009|Tieni KoLib aperto finché non ha finito. Puoi nascondere questa finestra e continuare: una barra in cima alla libreria mostra come procede.
+4010|Questo non è un backup di KoLib.
+4011|Questo backup è stato fatto con un KoLib più recente ({0}). Aggiorna KoLib, poi riprova.
+4012|Impossibile ripristinarlo
+4013|Ripristinare questo backup?
+4014|Fatto il {0}
+4015|KoLib {0}
+4016|Tutto ciò che c’è ora in KoLib viene sostituito dal contenuto del backup.
+4018|Con una libreria grande può volerci un po’. Tieni KoLib aperto finché non ha finito. Puoi nascondere questa finestra e continuare: una barra in cima alla libreria mostra come procede.
+4019|Non c’è niente da scaricare per questo carattere.
+4020|Impossibile scaricarlo. Controlla la connessione a internet.
+4021|Backup
+4022|Non c’è spazio su questo dispositivo. Servono circa {0}, e ne restano liberi {1}.
+4023|Questo dispositivo ha finito lo spazio. Non è stato cambiato niente.
+4024|Lì non c’era spazio. Scegli un altro posto o libera spazio.
+4025|Impossibile leggere il backup. Non è stato cambiato niente.
+4026|Impossibile salvare il backup lì.
+4027|Lì non c’è spazio. Servono circa {0}, e ne restano liberi {1}. Scegli un altro posto o libera spazio.
+4028|Non contiene modelli IA, quindi quelli su questo dispositivo restano.
+@nl
+3955|Alle boeken met het label ‘{0}’ zitten al in die collectie.
+3956|Toegevoegd aan de collectie ‘{1}’: {0}.
+3957|Back-up en terugzetten
+3958|Back-up
+3959|Back-up van alles
+3960|Bewaar je boeken, collecties, leesvoortgang, notities en instellingen in één bestand, via Instellingen. Zet het terug na een herinstallatie en alles is weer zoals het was.
+3961|Lettertypen downloaden
+3962|Een lettertype toevoegen opent een venster met je lettertypen en gratis lettertypen om online te zoeken. Bekijk ze voordat je ze downloadt, en hoelang de download nog duurt.
+3963|Van labels naar collecties
+3964|In het labelfilter van de bibliotheek zet de knop naast een label al zijn boeken in een collectie met dezelfde naam.
+3965|Een collectie maken
+3966|Een collectie maken met de naam ‘{0}’?
+3967|Zet de boeken met het label ‘{1}’ ({0}) in een collectie met dezelfde naam.
+3968|Collectie maken
+3969|Schreef
+3970|Schreefloos
+3971|Handschrift
+3972|Vaste breedte
+3973|Toevoegen uit een bestand
+3974|Gratis lettertypen online zoeken
+3975|Je lettertypen
+3976|Lettertypen die je downloadt of uit een bestand toevoegt, staan hier.
+3977|Gratis lettertypen online
+3978|Van Fontsource: opensourcelettertypen die iedereen mag gebruiken en delen.
+3979|Kan Fontsource niet bereiken. Controleer de internetverbinding.
+3980|Vet en cursief
+3981|Vet, geen cursief
+3982|Cursief, geen vet
+3983|Alleen normaal
+3984|Back-up teruggezet
+3985|Alles uit je back-up van {0} is terug.
+3986|Alles uit je back-up is terug.
+3987|Kan de back-up niet terugzetten
+3988|Kan geen back-up maken
+3989|Back-up klaar om terug te zetten
+3990|Back-up opgeslagen
+3991|Back-up terugzetten
+3992|Back-up van KoLib maken
+3993|Alles in KoLib in één bestand, om terug te zetten na een herinstallatie
+3994|Tik om KoLib opnieuw te starten en af te ronden
+3995|Tik om te bekijken
+3996|Back-up maken
+3997|Bewaart alles in KoLib in één .zip-bestand: je boeken, collecties, leesvoortgang, notities, lettertypen en instellingen. Herinstalleer je KoLib, zet het dan terug en alles is weer zoals het was.
+3998|AI-modellen meenemen
+3999|{0} extra. Je kunt ze ook opnieuw downloaden.
+4000|Grootte berekenen…
+4001|Met een grote bibliotheek kan dit even duren. Houd KoLib open tot het klaar is. Je kunt dit venster verbergen en verdergaan.
+4002|Haalt alles terug uit een back-up. Wat nu in KoLib staat, wordt vervangen.
+4003|Terugzetten uit een back-up
+4004|Alles is klaar. KoLib start opnieuw om af te ronden.
+4005|Nu opnieuw starten
+4006|Niet terugzetten
+4007|Als je nu niet opnieuw start, wordt het teruggezet wanneer KoLib de volgende keer start.
+4008|Opgeslagen, {0}. Bewaar het op een veilige plek, ook buiten dit apparaat.
+4009|Houd KoLib open tot het klaar is. Je kunt dit venster verbergen en verdergaan: een balk boven in de bibliotheek laat zien hoe het gaat.
+4010|Dit is geen KoLib-back-up.
+4011|Deze back-up is gemaakt met een nieuwere KoLib ({0}). Werk KoLib bij en probeer het opnieuw.
+4012|Kan dit niet terugzetten
+4013|Deze back-up terugzetten?
+4014|Gemaakt op {0}
+4015|KoLib {0}
+4016|Alles wat nu in KoLib staat, wordt vervangen door wat in de back-up zit.
+4018|Met een grote bibliotheek kan dit even duren. Houd KoLib open tot het klaar is. Je kunt dit venster verbergen en verdergaan: een balk boven in de bibliotheek laat zien hoe het gaat.
+4019|Er is niets van dit lettertype om te downloaden.
+4020|Kan het niet downloaden. Controleer de internetverbinding.
+4021|Back-ups
+4022|Er is niet genoeg ruimte op dit apparaat. Het heeft ongeveer {0} nodig, en er is {1} vrij.
+4023|Dit apparaat had geen ruimte meer. Er is niets veranderd.
+4024|Daar was niet genoeg ruimte. Kies een andere plek of maak ruimte vrij.
+4025|Kan de back-up niet lezen. Er is niets veranderd.
+4026|Kan de back-up daar niet opslaan.
+4027|Daar is niet genoeg ruimte. Het heeft ongeveer {0} nodig, en er is {1} vrij. Kies een andere plek of maak ruimte vrij.
+4028|Er zitten geen AI-modellen in, dus die op dit apparaat blijven.
+@pt
+3955|Todos os livros com a tag “{0}” já estão nessa coleção.
+3956|Adicionado à coleção “{1}”: {0}.
+3957|Backup e restauração
+3958|Backup
+3959|Backup de tudo
+3960|Salve seus livros, coleções, progresso de leitura, notas e configurações em um só arquivo, nas Configurações. Restaure depois de reinstalar e tudo volta a ser como era.
+3961|Baixar fontes
+3962|Adicionar uma fonte abre uma janela com suas fontes e fontes gratuitas para buscar on-line. Veja cada uma antes de baixar, e quanto falta para o download terminar.
+3963|De tags para coleções
+3964|No filtro de tags da biblioteca, o botão ao lado de uma tag coloca todos os livros dela numa coleção com o mesmo nome.
+3965|Criar uma coleção
+3966|Criar uma coleção chamada “{0}”?
+3967|Coloca os livros com a tag “{1}” ({0}) numa coleção com o mesmo nome.
+3968|Criar coleção
+3969|Com serifa
+3970|Sem serifa
+3971|Manuscrita
+3972|Monoespaçada
+3973|Adicionar de um arquivo
+3974|Buscar fontes gratuitas on-line
+3975|Suas fontes
+3976|As fontes que você baixar ou adicionar de um arquivo aparecem aqui.
+3977|Fontes gratuitas on-line
+3978|Do Fontsource: fontes de código aberto que qualquer pessoa pode usar e compartilhar.
+3979|Não foi possível acessar o Fontsource. Verifique a conexão com a internet.
+3980|Negrito e itálico
+3981|Negrito, sem itálico
+3982|Itálico, sem negrito
+3983|Só normal
+3984|Backup restaurado
+3985|Tudo do seu backup de {0} voltou.
+3986|Tudo do seu backup voltou.
+3987|Não foi possível restaurar o backup
+3988|Não foi possível fazer o backup
+3989|Backup pronto para restaurar
+3990|Backup salvo
+3991|Restaurando um backup
+3992|Fazendo backup do KoLib
+3993|Tudo do KoLib em um só arquivo, para recuperar depois de reinstalar
+3994|Toque para reiniciar o KoLib e terminar
+3995|Toque para ver
+3996|Fazer backup
+3997|Salva tudo do KoLib em um só arquivo .zip: seus livros, coleções, progresso de leitura, notas, fontes e configurações. Se você reinstalar o KoLib, restaure-o e tudo volta a ser como era.
+3998|Incluir modelos de IA
+3999|Mais {0}. Você também pode baixá-los de novo.
+4000|Calculando o tamanho…
+4001|Com uma biblioteca grande, isso pode demorar. Mantenha o KoLib aberto até terminar. Você pode ocultar esta janela e continuar.
+4002|Traz de volta tudo de um backup. O que está no KoLib agora é substituído.
+4003|Restaurar de um backup
+4004|Tudo pronto. O KoLib reinicia para terminar.
+4005|Reiniciar agora
+4006|Não restaurar
+4007|Se você não reiniciar agora, ele será restaurado na próxima vez que o KoLib abrir.
+4008|Salvo, {0}. Guarde-o num lugar seguro, também fora deste dispositivo.
+4009|Mantenha o KoLib aberto até terminar. Você pode ocultar esta janela e continuar: uma barra no topo da biblioteca mostra o andamento.
+4010|Isto não é um backup do KoLib.
+4011|Este backup foi feito por um KoLib mais novo ({0}). Atualize o KoLib e tente de novo.
+4012|Não é possível restaurar
+4013|Restaurar este backup?
+4014|Feito em {0}
+4015|KoLib {0}
+4016|Tudo o que está no KoLib agora será substituído pelo que está no backup.
+4018|Com uma biblioteca grande, isso pode demorar. Mantenha o KoLib aberto até terminar. Você pode ocultar esta janela e continuar: uma barra no topo da biblioteca mostra o andamento.
+4019|Não há nada desta fonte para baixar.
+4020|Não foi possível baixar. Verifique a conexão com a internet.
+4021|Backups
+4022|Não há espaço neste dispositivo. São necessários cerca de {0}, e há {1} livres.
+4023|Este dispositivo ficou sem espaço. Nada foi alterado.
+4024|Não havia espaço lá. Escolha outro lugar ou libere espaço.
+4025|Não foi possível ler o backup. Nada foi alterado.
+4026|Não foi possível salvar o backup lá.
+4027|Não há espaço lá. São necessários cerca de {0}, e há {1} livres. Escolha outro lugar ou libere espaço.
+4028|Ele não tem modelos de IA, então os deste dispositivo continuam.
+@ro
+3955|Toate cărțile cu eticheta „{0}” sunt deja în acea colecție.
+3956|Adăugat în colecția „{1}”: {0}.
+3957|Copie de rezervă și restaurare
+3958|Copie de rezervă
+3959|Copie de rezervă pentru tot
+3960|Salvează cărțile, colecțiile, progresul lecturii, notițele și setările într-un singur fișier, din Setări. Restaureaz-o după o reinstalare și totul revine cum era.
+3961|Descarcă fonturi
+3962|Adaugă un font deschide o fereastră cu fonturile tale și fonturi gratuite de căutat online. Vezi fiecare font înainte să-l descarci și cât mai durează descărcarea.
+3963|Din etichete în colecții
+3964|În filtrul de etichete al bibliotecii, butonul de lângă o etichetă pune toate cărțile ei într-o colecție cu același nume.
+3965|Creează o colecție
+3966|Creezi o colecție numită „{0}”?
+3967|Pune cărțile cu eticheta „{1}” ({0}) într-o colecție cu același nume.
+3968|Creează colecția
+3969|Cu serife
+3970|Fără serife
+3971|Scris de mână
+3972|Monospațiat
+3973|Adaugă dintr-un fișier
+3974|Caută fonturi gratuite online
+3975|Fonturile tale
+3976|Fonturile pe care le descarci sau le adaugi dintr-un fișier apar aici.
+3977|Fonturi gratuite online
+3978|De la Fontsource: fonturi open source pe care oricine le poate folosi și distribui.
+3979|Nu s-a putut ajunge la Fontsource. Verifică conexiunea la internet.
+3980|Aldin și cursiv
+3981|Aldin, fără cursiv
+3982|Cursiv, fără aldin
+3983|Doar normal
+3984|Copie de rezervă restaurată
+3985|Tot ce era în copia ta de rezervă din {0} a revenit.
+3986|Tot ce era în copia ta de rezervă a revenit.
+3987|Nu s-a putut restaura copia de rezervă
+3988|Nu s-a putut face copia de rezervă
+3989|Copie de rezervă gata de restaurat
+3990|Copie de rezervă salvată
+3991|Se restaurează o copie de rezervă
+3992|Se face copia de rezervă KoLib
+3993|Tot din KoLib într-un singur fișier, de adus înapoi după o reinstalare
+3994|Atinge ca să repornești KoLib și să termini
+3995|Atinge ca să vezi
+3996|Fă copia de rezervă
+3997|Salvează tot din KoLib într-un singur fișier .zip: cărțile, colecțiile, progresul lecturii, notițele, fonturile și setările. Dacă reinstalezi KoLib, restaureaz-o și totul revine cum era.
+3998|Include modelele AI
+3999|Încă {0}. Le poți descărca din nou în schimb.
+4000|Se calculează dimensiunea…
+4001|Cu o bibliotecă mare, poate dura ceva. Ține KoLib deschis până termină. Poți ascunde această fereastră și continua.
+4002|Aduce înapoi tot dintr-o copie de rezervă. Ce e acum în KoLib se înlocuiește.
+4003|Restaurează dintr-o copie de rezervă
+4004|Totul e gata. KoLib repornește ca să termine.
+4005|Repornește acum
+4006|Nu restaura
+4007|Dacă nu repornești acum, se restaurează data viitoare când pornește KoLib.
+4008|Salvată, {0}. Păstreaz-o într-un loc sigur, și în afara acestui dispozitiv.
+4009|Ține KoLib deschis până termină. Poți ascunde această fereastră și continua: o bară în partea de sus a bibliotecii arată cum merge.
+4010|Aceasta nu e o copie de rezervă KoLib.
+4011|Această copie de rezervă a fost făcută de un KoLib mai nou ({0}). Actualizează KoLib, apoi încearcă din nou.
+4012|Nu se poate restaura
+4013|Restaurezi această copie de rezervă?
+4014|Făcută pe {0}
+4015|KoLib {0}
+4016|Tot ce e acum în KoLib se înlocuiește cu ce e în copia de rezervă.
+4018|Cu o bibliotecă mare, poate dura ceva. Ține KoLib deschis până termină. Poți ascunde această fereastră și continua: o bară în partea de sus a bibliotecii arată cum merge.
+4019|Nu e nimic de descărcat pentru acest font.
+4020|Nu s-a putut descărca. Verifică conexiunea la internet.
+4021|Copii de rezervă
+4022|Nu e loc pe acest dispozitiv. Are nevoie de aproximativ {0}, iar liber e {1}.
+4023|Acest dispozitiv a rămas fără loc. Nu s-a schimbat nimic.
+4024|Nu era loc acolo. Alege alt loc sau fă loc.
+4025|Nu s-a putut citi copia de rezervă. Nu s-a schimbat nimic.
+4026|Nu s-a putut salva copia de rezervă acolo.
+4027|Nu e loc acolo. Are nevoie de aproximativ {0}, iar liber e {1}. Alege alt loc sau fă loc.
+4028|Nu are modele AI, deci cele de pe acest dispozitiv rămân.
+@ru
+3955|Все книги с тегом «{0}» уже в этой коллекции.
+3956|Добавлено в коллекцию «{1}»: {0}.
+3957|Резервная копия и восстановление
+3958|Резервная копия
+3959|Резервная копия всего
+3960|Сохраняйте книги, коллекции, прогресс чтения, заметки и настройки в один файл в Настройках. Восстановите его после переустановки, и всё будет как раньше.
+3961|Скачивание шрифтов
+3962|«Добавить шрифт» открывает окно с вашими шрифтами и бесплатными шрифтами для поиска в интернете. Посмотрите каждый перед скачиванием и сколько осталось до конца загрузки.
+3963|Из тегов в коллекции
+3964|В фильтре тегов библиотеки кнопка рядом с тегом кладёт все его книги в коллекцию с тем же названием.
+3965|Создать коллекцию
+3966|Создать коллекцию «{0}»?
+3967|Кладёт книги с тегом «{1}» ({0}) в коллекцию с тем же названием.
+3968|Создать коллекцию
+3969|С засечками
+3970|Без засечек
+3971|Рукописные
+3972|Моноширинные
+3973|Добавить из файла
+3974|Искать бесплатные шрифты в интернете
+3975|Ваши шрифты
+3976|Здесь появятся шрифты, которые вы скачаете или добавите из файла.
+3977|Бесплатные шрифты в интернете
+3978|Из Fontsource: шрифты с открытым кодом, которые любой может использовать и распространять.
+3979|Не удалось связаться с Fontsource. Проверьте подключение к интернету.
+3980|Жирный и курсив
+3981|Жирный, без курсива
+3982|Курсив, без жирного
+3983|Только обычный
+3984|Резервная копия восстановлена
+3985|Всё из вашей резервной копии от {0} вернулось.
+3986|Всё из вашей резервной копии вернулось.
+3987|Не удалось восстановить резервную копию
+3988|Не удалось создать резервную копию
+3989|Резервная копия готова к восстановлению
+3990|Резервная копия сохранена
+3991|Восстановление резервной копии
+3992|Резервное копирование KoLib
+3993|Всё в KoLib в одном файле, чтобы вернуть после переустановки
+3994|Нажмите, чтобы перезапустить KoLib и завершить
+3995|Нажмите, чтобы посмотреть
+3996|Создать копию
+3997|Сохраняет всё в KoLib в один файл .zip: книги, коллекции, прогресс чтения, заметки, шрифты и настройки. Если вы переустановите KoLib, восстановите его, и всё будет как раньше.
+3998|Включить модели ИИ
+3999|Ещё {0}. Вместо этого их можно скачать заново.
+4000|Подсчёт размера…
+4001|С большой библиотекой это может занять время. Не закрывайте KoLib до конца. Это окно можно скрыть и продолжать.
+4002|Возвращает всё из резервной копии. То, что сейчас в KoLib, будет заменено.
+4003|Восстановить из резервной копии
+4004|Всё готово. KoLib перезапустится, чтобы завершить.
+4005|Перезапустить сейчас
+4006|Не восстанавливать
+4007|Если не перезапустить сейчас, всё восстановится при следующем запуске KoLib.
+4008|Сохранено, {0}. Храните копию в надёжном месте, в том числе не на этом устройстве.
+4009|Не закрывайте KoLib до конца. Это окно можно скрыть и продолжать: полоса вверху библиотеки показывает, как идут дела.
+4010|Это не резервная копия KoLib.
+4011|Эта резервная копия создана более новой версией KoLib ({0}). Обновите KoLib и попробуйте снова.
+4012|Не удаётся восстановить
+4013|Восстановить эту резервную копию?
+4014|Создана {0}
+4015|KoLib {0}
+4016|Всё, что сейчас в KoLib, будет заменено содержимым резервной копии.
+4018|С большой библиотекой это может занять время. Не закрывайте KoLib до конца. Это окно можно скрыть и продолжать: полоса вверху библиотеки показывает, как идут дела.
+4019|Для этого шрифта нечего скачивать.
+4020|Не удалось скачать. Проверьте подключение к интернету.
+4021|Резервные копии
+4022|На этом устройстве не хватает места. Нужно около {0}, а свободно {1}.
+4023|На этом устройстве закончилось место. Ничего не изменено.
+4024|Там не хватило места. Выберите другое место или освободите место.
+4025|Не удалось прочитать резервную копию. Ничего не изменено.
+4026|Не удалось сохранить туда резервную копию.
+4027|Там не хватает места. Нужно около {0}, а свободно {1}. Выберите другое место или освободите место.
+4028|В ней нет моделей ИИ, поэтому модели на этом устройстве останутся.
+@ja
+3955|「{0}」タグの本はすべて、すでにそのコレクションにあります。
+3956|コレクション「{1}」に入れました：{0}
+3957|バックアップと復元
+3958|バックアップ
+3959|すべてをバックアップ
+3960|本、コレクション、読書の進み具合、メモ、設定を、設定画面から1つのファイルに保存できます。再インストールしたあとに復元すれば、すべて元どおりになります。
+3961|フォントのダウンロード
+3962|「フォントを追加」で、手持ちのフォントと、オンラインで探せる無料フォントのウィンドウが開きます。ダウンロード前にそれぞれの見た目を確認でき、ダウンロードの残り時間もわかります。
+3963|タグをコレクションに
+3964|ライブラリのタグの絞り込みで、タグの横のボタンを押すと、そのタグの本がすべて同じ名前のコレクションに入ります。
+3965|コレクションを作る
+3966|「{0}」というコレクションを作りますか？
+3967|「{1}」タグの本（{0}）を同じ名前のコレクションに入れます。
+3968|コレクションを作る
+3969|セリフ
+3970|サンセリフ
+3971|手書き
+3972|等幅
+3973|ファイルから追加
+3974|無料フォントをオンラインで探す
+3975|あなたのフォント
+3976|ダウンロードしたフォントや、ファイルから追加したフォントがここに表示されます。
+3977|オンラインの無料フォント
+3978|Fontsource から：誰でも使えて共有できるオープンソースのフォントです。
+3979|Fontsource に接続できませんでした。インターネット接続を確認してください。
+3980|太字と斜体
+3981|太字あり、斜体なし
+3982|斜体あり、太字なし
+3983|標準のみ
+3984|バックアップを復元しました
+3985|{0} のバックアップの内容がすべて戻りました。
+3986|バックアップの内容がすべて戻りました。
+3987|バックアップを復元できませんでした
+3988|バックアップできませんでした
+3989|バックアップを復元する準備ができました
+3990|バックアップを保存しました
+3991|バックアップを復元中
+3992|KoLib をバックアップ中
+3993|KoLib のすべてを1つのファイルに。再インストール後に戻せます
+3994|タップして KoLib を再起動し、完了します
+3995|タップして確認
+3996|バックアップ
+3997|KoLib のすべてを1つの .zip ファイルに保存します：本、コレクション、読書の進み具合、メモ、フォント、設定。KoLib を再インストールしたら、これを復元すればすべて元どおりになります。
+3998|AIモデルも含める
+3999|さらに {0} 増えます。代わりに、あとでダウンロードし直すこともできます。
+4000|サイズを計算中…
+4001|ライブラリが大きいと時間がかかることがあります。終わるまで KoLib を開いたままにしてください。このウィンドウは隠して、ほかの作業を続けられます。
+4002|バックアップからすべてを戻します。今 KoLib にあるものは置き換えられます。
+4003|バックアップから復元
+4004|準備ができました。KoLib が再起動して完了します。
+4005|今すぐ再起動
+4006|復元しない
+4007|今再起動しなくても、次に KoLib を起動したときに復元されます。
+4008|保存しました（{0}）。この端末以外の安全な場所にも保管してください。
+4009|終わるまで KoLib を開いたままにしてください。このウィンドウは隠して、ほかの作業を続けられます。ライブラリの上部のバーで進み具合がわかります。
+4010|これは KoLib のバックアップではありません。
+4011|このバックアップは新しいバージョンの KoLib（{0}）で作られました。KoLib を更新してから、もう一度お試しください。
+4012|復元できません
+4013|このバックアップを復元しますか？
+4014|{0} に作成
+4015|KoLib {0}
+4016|今 KoLib にあるものはすべて、バックアップの内容に置き換えられます。
+4018|ライブラリが大きいと時間がかかることがあります。終わるまで KoLib を開いたままにしてください。このウィンドウは隠して、ほかの作業を続けられます。ライブラリの上部のバーで進み具合がわかります。
+4019|このフォントにはダウンロードできるものがありません。
+4020|ダウンロードできませんでした。インターネット接続を確認してください。
+4021|バックアップ
+4022|この端末に空きがありません。約 {0} 必要ですが、空きは {1} です。
+4023|この端末の空きがなくなりました。何も変更されていません。
+4024|保存先に空きがありませんでした。別の場所を選ぶか、空きを作ってください。
+4025|バックアップを読み込めませんでした。何も変更されていません。
+4026|その場所にバックアップを保存できませんでした。
+4027|保存先に空きがありません。約 {0} 必要ですが、空きは {1} です。別の場所を選ぶか、空きを作ってください。
+4028|AIモデルは含まれていないため、この端末のモデルは残ります。
+@ko
+3955|“{0}” 태그가 붙은 책은 모두 이미 그 컬렉션에 있어요.
+3956|“{1}” 컬렉션에 넣었어요: {0}.
+3957|백업 및 복원
+3958|백업
+3959|전부 백업
+3960|설정에서 책, 컬렉션, 읽기 진행, 메모, 설정을 파일 하나에 저장하세요. 다시 설치한 뒤 복원하면 모든 게 예전 그대로 돌아와요.
+3961|글꼴 다운로드
+3962|글꼴 추가를 누르면 내 글꼴과 온라인에서 찾을 수 있는 무료 글꼴이 있는 창이 열려요. 다운로드하기 전에 글꼴을 미리 보고, 다운로드가 얼마나 남았는지도 볼 수 있어요.
+3963|태그를 컬렉션으로
+3964|서재의 태그 필터에서 태그 옆 버튼을 누르면 그 태그의 책이 모두 같은 이름의 컬렉션에 들어가요.
+3965|컬렉션 만들기
+3966|“{0}” 컬렉션을 만들까요?
+3967|“{1}” 태그가 붙은 책({0})을 같은 이름의 컬렉션에 넣어요.
+3968|컬렉션 만들기
+3969|세리프
+3970|산세리프
+3971|손글씨
+3972|고정폭
+3973|파일에서 추가
+3974|온라인에서 무료 글꼴 찾기
+3975|내 글꼴
+3976|다운로드하거나 파일에서 추가한 글꼴이 여기에 나와요.
+3977|온라인 무료 글꼴
+3978|Fontsource 제공: 누구나 쓰고 공유할 수 있는 오픈 소스 글꼴이에요.
+3979|Fontsource에 연결하지 못했어요. 인터넷 연결을 확인하세요.
+3980|굵게와 기울임
+3981|굵게만, 기울임 없음
+3982|기울임만, 굵게 없음
+3983|보통만
+3984|백업을 복원했어요
+3985|{0}에 만든 백업의 모든 내용이 돌아왔어요.
+3986|백업의 모든 내용이 돌아왔어요.
+3987|백업을 복원하지 못했어요
+3988|백업하지 못했어요
+3989|백업을 복원할 준비가 됐어요
+3990|백업을 저장했어요
+3991|백업 복원 중
+3992|KoLib 백업 중
+3993|KoLib의 모든 것을 파일 하나에 담아, 다시 설치한 뒤 되돌릴 수 있어요
+3994|탭해서 KoLib을 다시 시작하고 마무리하세요
+3995|탭해서 보기
+3996|백업하기
+3997|KoLib의 모든 것을 .zip 파일 하나에 저장해요: 책, 컬렉션, 읽기 진행, 메모, 글꼴, 설정. KoLib을 다시 설치하면 이 파일을 복원해 모든 걸 예전 그대로 되돌릴 수 있어요.
+3998|AI 모델 포함
+3999|{0} 더 늘어나요. 대신 나중에 다시 다운로드해도 돼요.
+4000|크기 계산 중…
+4001|서재가 크면 시간이 좀 걸릴 수 있어요. 끝날 때까지 KoLib을 열어 두세요. 이 창은 숨기고 다른 일을 해도 돼요.
+4002|백업에서 모든 것을 되돌려요. 지금 KoLib에 있는 것은 바뀌어요.
+4003|백업에서 복원
+4004|모두 준비됐어요. 마무리하려고 KoLib이 다시 시작돼요.
+4005|지금 다시 시작
+4006|복원 안 함
+4007|지금 다시 시작하지 않으면 다음에 KoLib을 시작할 때 복원돼요.
+4008|저장했어요({0}). 이 기기 말고 다른 안전한 곳에도 보관하세요.
+4009|끝날 때까지 KoLib을 열어 두세요. 이 창은 숨기고 다른 일을 해도 돼요. 서재 위쪽 막대에서 진행 상황을 볼 수 있어요.
+4010|KoLib 백업이 아니에요.
+4011|이 백업은 더 새로운 KoLib({0})에서 만들어졌어요. KoLib을 업데이트한 뒤 다시 시도하세요.
+4012|복원할 수 없어요
+4013|이 백업을 복원할까요?
+4014|{0}에 만듦
+4015|KoLib {0}
+4016|지금 KoLib에 있는 모든 것이 백업 내용으로 바뀌어요.
+4018|서재가 크면 시간이 좀 걸릴 수 있어요. 끝날 때까지 KoLib을 열어 두세요. 이 창은 숨기고 다른 일을 해도 돼요. 서재 위쪽 막대에서 진행 상황을 볼 수 있어요.
+4019|이 글꼴에는 다운로드할 게 없어요.
+4020|다운로드하지 못했어요. 인터넷 연결을 확인하세요.
+4021|백업
+4022|이 기기에 공간이 부족해요. 필요한 공간: 약 {0}, 남은 공간: {1}.
+4023|이 기기의 공간이 다 찼어요. 아무것도 바뀌지 않았어요.
+4024|그곳에 공간이 부족했어요. 다른 곳을 고르거나 공간을 비우세요.
+4025|백업을 읽지 못했어요. 아무것도 바뀌지 않았어요.
+4026|그곳에 백업을 저장하지 못했어요.
+4027|그곳에 공간이 부족해요. 필요한 공간: 약 {0}, 남은 공간: {1}. 다른 곳을 고르거나 공간을 비우세요.
+4028|AI 모델이 들어 있지 않아서 이 기기의 모델이 남아 있어요.
+@zh
+3955|带“{0}”标签的书都已在这个书单里。
+3956|已放入书单“{1}”：{0}。
+3957|备份和恢复
+3958|备份
+3959|全部备份
+3960|在设置里把书、书单、阅读进度、笔记和设置保存到一个文件。重新安装后恢复它，一切就和原来一样。
+3961|下载字体
+3962|“添加字体”会打开一个窗口，里面有你的字体和可在线搜索的免费字体。下载前可以先看看每种字体，还能看到下载还剩多久。
+3963|标签变书单
+3964|在书库的标签筛选中，点标签旁的按钮，就会把它的所有书放进同名书单。
+3965|新建书单
+3966|新建名为“{0}”的书单？
+3967|把带“{1}”标签的书（{0}）放进同名书单。
+3968|新建书单
+3969|衬线
+3970|无衬线
+3971|手写
+3972|等宽
+3973|从文件添加
+3974|在线搜索免费字体
+3975|你的字体
+3976|你下载或从文件添加的字体会显示在这里。
+3977|在线免费字体
+3978|来自 Fontsource：任何人都可以使用和分享的开源字体。
+3979|无法连接 Fontsource。请检查网络连接。
+3980|粗体和斜体
+3981|粗体，无斜体
+3982|斜体，无粗体
+3983|仅常规
+3984|备份已恢复
+3985|你在 {0} 做的备份内容已全部恢复。
+3986|你备份里的内容已全部恢复。
+3987|无法恢复备份
+3988|无法备份
+3989|备份已可恢复
+3990|备份已保存
+3991|正在恢复备份
+3992|正在备份 KoLib
+3993|把 KoLib 的一切存进一个文件，重新安装后可以找回
+3994|点按以重启 KoLib 并完成
+3995|点按查看
+3996|备份
+3997|把 KoLib 的一切保存到一个 .zip 文件：书、书单、阅读进度、笔记、字体和设置。重新安装 KoLib 后恢复它，一切就和原来一样。
+3998|包括 AI 模型
+3999|多 {0}。你也可以之后重新下载。
+4000|正在计算大小…
+4001|书库很大时可能要一会儿。完成前请保持 KoLib 打开。你可以隐藏这个窗口，继续做别的事。
+4002|从备份找回一切。KoLib 里现有的内容会被替换。
+4003|从备份恢复
+4004|一切就绪。KoLib 将重启以完成。
+4005|立即重启
+4006|不恢复
+4007|如果现在不重启，会在下次启动 KoLib 时恢复。
+4008|已保存，{0}。请放在安全的地方，最好也存一份到这台设备以外。
+4009|完成前请保持 KoLib 打开。你可以隐藏这个窗口，继续做别的事：书库顶部的进度条会显示进展。
+4010|这不是 KoLib 备份。
+4011|这个备份来自更新版本的 KoLib（{0}）。请更新 KoLib 后再试。
+4012|无法恢复
+4013|恢复这个备份？
+4014|创建于 {0}
+4015|KoLib {0}
+4016|KoLib 里现有的一切都会被备份里的内容替换。
+4018|书库很大时可能要一会儿。完成前请保持 KoLib 打开。你可以隐藏这个窗口，继续做别的事：书库顶部的进度条会显示进展。
+4019|这种字体没有可下载的内容。
+4020|无法下载。请检查网络连接。
+4021|备份
+4022|这台设备空间不足。大约需要 {0}，可用空间只有 {1}。
+4023|这台设备空间用完了。没有做任何更改。
+4024|那里空间不足。请换个位置，或腾出空间。
+4025|无法读取备份。没有做任何更改。
+4026|无法把备份保存到那里。
+4027|那里空间不足。大约需要 {0}，可用空间只有 {1}。请换个位置，或腾出空间。
+4028|这个备份没有 AI 模型，所以这台设备上的模型会留着。

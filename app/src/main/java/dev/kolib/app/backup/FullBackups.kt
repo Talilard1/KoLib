@@ -94,12 +94,9 @@ class FullBackups(private val app: KoLibApp) {
                     // How much room there is where it's going, where that can be told (not of every place files go).
                     val free = runCatching { Os.fstatvfs(fd.fileDescriptor).let { it.f_bavail * it.f_frsize } }.getOrNull()?.takeIf { it > 0 }
                     if (free != null && free < plan.bytes + MARGIN) {
-                        throw BackupProblem(
-                            tr(
-                                "There isn't room for it there. It needs about {0}, and there's {1} free. Choose another place, or make room.",
-                                Fmt.bytes(app, plan.bytes).orEmpty(), Fmt.bytes(app, free).orEmpty(),
-                            ),
-                        )
+                        val needs = Fmt.bytes(app, plan.bytes).orEmpty()
+                        val has = Fmt.bytes(app, free).orEmpty()
+                        throw BackupProblem(tr("There isn't room for it there. It needs about {0}, and there's {1} free. Choose another place, or make room.", needs, has))
                     }
                     val progress = Progress(false, name)
                     val info = FileOutputStream(fd.fileDescriptor).use { out ->
@@ -137,10 +134,11 @@ class FullBackups(private val app: KoLibApp) {
         }
     }
 
-    fun notRoomToRestore(bytes: Long): String = tr(
-        "There isn't room on this device. It needs about {0}, and there's {1} free.",
-        Fmt.bytes(app, bytes + MARGIN).orEmpty(), Fmt.bytes(app, freeHere()).orEmpty(),
-    )
+    fun notRoomToRestore(bytes: Long): String {
+        val needs = Fmt.bytes(app, bytes + MARGIN).orEmpty()
+        val has = Fmt.bytes(app, freeHere()).orEmpty()
+        return tr("There isn't room on this device. It needs about {0}, and there's {1} free.", needs, has)
+    }
 
     private fun failed(restoring: Boolean, name: String, e: Throwable) {
         if (e is kotlinx.coroutines.CancellationException || e is java.util.concurrent.CancellationException) {

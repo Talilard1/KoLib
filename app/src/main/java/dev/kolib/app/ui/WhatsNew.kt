@@ -34,6 +34,9 @@ import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.FontDownload
+import androidx.compose.material.icons.outlined.LibraryAdd
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.LocalLibrary
 import androidx.compose.material.icons.outlined.Animation
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -83,10 +86,18 @@ object WhatsNew {
 
     /** The notes for KoLib [version] (its name, as "3.5"); null for a version that has none. */
     fun notes(version: String): List<Note>? = when (version.substringBefore('-').substringBefore(' ').trim()) {
-        "4.0" -> listOf(
+        "3.7" -> listOf(
             Note(
                 Icons.Outlined.Speed, tr("Quicker all round"),
                 tr("Searching, sorting and opening a big library are quicker, and choosing books to send to your Kobo is many times quicker. Turning pages never waits for your place to be saved."),
+            ),
+            Note(
+                Icons.Outlined.SettingsBackupRestore, tr("Back up everything"),
+                tr("Save your books, collections, reading progress, notes and settings to one file, from Settings. Restore it after a reinstall and everything is back as it was."),
+            ),
+            Note(
+                Icons.Outlined.FontDownload, tr("Download fonts"),
+                tr("Add a font opens a window with your fonts and free fonts to search online. See each one before you download it, and how long the download has left."),
             ),
             Note(
                 Icons.Outlined.FilterList, tr("New filters"),
@@ -103,6 +114,10 @@ object WhatsNew {
             Note(
                 Icons.Outlined.FolderOpen, tr("Folder names as collections"),
                 tr("Adding a folder can put its books in collections named after the folders they're in, with those tags too. Switch it on as you add the folder."),
+            ),
+            Note(
+                Icons.Outlined.LibraryAdd, tr("Tags into collections"),
+                tr("In the library's tag filter, the button beside a tag puts all its books in a collection with the same name."),
             ),
             Note(Icons.Outlined.Animation, tr("Smoother"), tr("Covers glide to their new places when you sort or filter, and tabs fade from one to the next.")),
         )

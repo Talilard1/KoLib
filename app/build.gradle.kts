@@ -35,9 +35,8 @@ android {
         minSdk = 29
         // Keep at 36: from 37, Android drops the opt-out in the manifest that lets the readers turn a tablet's screen.
         targetSdk = 36
-        // 115 is 3.6.2's: previews of 4.0 keep it, so 3.6.2 can go back on over them. Raise it for the 4.0 release.
-        versionCode = 115
-        versionName = "4.0"
+        versionCode = 116
+        versionName = "3.7"
     }
 
     // An APK for each kind of processor, a little smaller, and a universal one that runs on any of them.

@@ -107,15 +107,15 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          ./gradlew --no-daemon assemblePreview 2>&1 | tee build.log
+          # A release (unsigned here: it's signed with the release key afterwards, away from GitHub).
+          ./gradlew --no-daemon assembleRelease 2>&1 | tee build.log
       - name: Name the APKs
         run: |
-          mkdir -p out/preview
+          mkdir -p out/release
           v=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | cut -d'"' -f2)
-          p=$(grep -o 'previewNumber = [0-9]*' app/build.gradle.kts | grep -o '[0-9]*$')
-          for f in app/build/outputs/apk/preview/*.apk; do
-            abi=$(basename "$f" .apk | sed 's/^app-//; s/-preview$//')
-            cp "$f" "out/preview/KoLib-$v-preview-$p-$abi.apk"
+          for f in app/build/outputs/apk/release/*.apk; do
+            abi=$(basename "$f" .apk | sed 's/^app-//; s/-release-unsigned$//; s/-release$//')
+            cp "$f" "out/release/KoLib-$v-$abi-unsigned.apk"
           done
           cp "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/lib/apksigner.jar out/
           (cd out && find . -name '*.apk' -exec sha256sum {} + > sha256.txt; ls -laR)

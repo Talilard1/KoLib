@@ -364,7 +364,7 @@ private fun RestoreDialog(p: Picked, backups: FullBackups, onDismiss: () -> Unit
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(tr("Everything in KoLib now is replaced by what's in the backup."))
-                if (!info.models) Text(tr("It has no AI models. The ones on this device are kept."))
+                if (!info.models) Text(tr("It has no AI models, so the ones on this device stay."))
                 Text(tr("With a big library this can take a while. Keep KoLib open until it's done. You can hide this window and carry on: a bar at the top of the library shows how it's going."))
             }
         },

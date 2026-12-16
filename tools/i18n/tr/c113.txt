@@ -1,0 +1,231 @@
+@fr
+4030|Lisez-moi
+4031|Données de KoLib
+4032|Texte des pages
+4033|{0} (original)
+4034|{0} (avant vos modifications)
+4035|{0} (texte des pages)
+4036|Modèles d’IA
+4037|Discussions avec l’IA
+4038|Base de données de la bibliothèque
+4039|Ceci est une sauvegarde de KoLib {0}, faite le {1}.
+4040|Pour tout récupérer, ouvrez KoLib, allez dans Plus, puis Sauvegarder et restaurer, et touchez Restaurer une sauvegarde.
+4041|Vous pouvez aussi ouvrir les livres et les polices sans KoLib. Ce que contient chaque dossier :
+4042|Un dossier par livre, nommé d’après son titre et son auteur, avec le livre, sa couverture et le fichier d’où il vient.
+4043|Pareil, pour vos BD.
+4044|Les polices que vous avez ajoutées au lecteur.
+4045|Les modèles d’IA, si vous avez choisi de les inclure.
+4046|Vos discussions avec l’IA.
+4047|Les fichiers propres à KoLib : vos collections, votre progression de lecture, vos notes et vos réglages. KoLib en a besoin pour restaurer cette sauvegarde.
+4048|Ne changez rien ici, pour que KoLib puisse tout restaurer.
+4049|Ne déplacez ni ne renommez rien ici, pour que KoLib puisse tout restaurer.
+@de
+4030|Liesmich
+4031|KoLib-Daten
+4032|Text der Seiten
+4033|{0} (Original)
+4034|{0} (vor deinen Änderungen)
+4035|{0} (Text der Seiten)
+4036|KI-Modelle
+4037|KI-Chats
+4038|Bibliotheksdatenbank
+4039|Das ist eine Sicherung von KoLib {0}, erstellt am {1}.
+4040|Um alles zurückzuholen, öffne KoLib, geh zu Mehr, dann Sichern und wiederherstellen, und tippe auf Aus einer Sicherung wiederherstellen.
+4041|Die Bücher und Schriftarten kannst du auch ohne KoLib öffnen. Was in jedem Ordner ist:
+4042|Ein Ordner für jedes Buch, benannt nach Titel und Autor, mit dem Buch, seinem Cover und der Datei, aus der es stammt.
+4043|Dasselbe für deine Comics.
+4044|Die Schriftarten, die du dem Reader hinzugefügt hast.
+4045|Die KI-Modelle, falls du sie mitsichern wolltest.
+4046|Deine Chats mit der KI.
+4047|KoLibs eigene Dateien: deine Sammlungen, dein Lesefortschritt, deine Notizen und Einstellungen. KoLib braucht sie, um diese Sicherung wiederherzustellen.
+4048|Ändere hier nichts, damit KoLib alles wiederherstellen kann.
+4049|Verschiebe oder benenne hier nichts um, damit KoLib alles wiederherstellen kann.
+@es
+4030|Léeme
+4031|Datos de KoLib
+4032|Texto de las páginas
+4033|{0} (original)
+4034|{0} (antes de tus cambios)
+4035|{0} (texto de las páginas)
+4036|Modelos de IA
+4037|Chats con la IA
+4038|Base de datos de la biblioteca
+4039|Esta es una copia de seguridad de KoLib {0}, hecha el {1}.
+4040|Para recuperarlo todo, abre KoLib, ve a Más, luego a Copia de seguridad y restauración, y toca Restaurar desde una copia.
+4041|También puedes abrir los libros y las fuentes sin KoLib. Lo que hay en cada carpeta:
+4042|Una carpeta por libro, con el nombre de su título y autor, con el libro, su portada y el archivo del que viene.
+4043|Lo mismo, para tus cómics.
+4044|Las fuentes que añadiste al lector.
+4045|Los modelos de IA, si elegiste incluirlos.
+4046|Tus chats con la IA.
+4047|Los archivos propios de KoLib: tus colecciones, el progreso de lectura, las notas y los ajustes. KoLib los necesita para restaurar esta copia.
+4048|No cambies nada aquí, para que KoLib pueda restaurarlo.
+4049|No muevas ni cambies el nombre de nada aquí, para que KoLib pueda restaurarlo.
+@it
+4030|Leggimi
+4031|Dati di KoLib
+4032|Testo delle pagine
+4033|{0} (originale)
+4034|{0} (prima delle tue modifiche)
+4035|{0} (testo delle pagine)
+4036|Modelli di IA
+4037|Chat con l’IA
+4038|Database della libreria
+4039|Questo è un backup di KoLib {0}, fatto il {1}.
+4040|Per riavere tutto, apri KoLib, vai su Altro, poi Backup e ripristino, e tocca Ripristina da un backup.
+4041|Puoi aprire i libri e i caratteri anche senza KoLib. Cosa c’è in ogni cartella:
+4042|Una cartella per ogni libro, con il nome del titolo e dell’autore, con il libro, la copertina e il file da cui proviene.
+4043|Lo stesso, per i tuoi fumetti.
+4044|I caratteri che hai aggiunto al lettore.
+4045|I modelli di IA, se hai scelto di includerli.
+4046|Le tue chat con l’IA.
+4047|I file di KoLib: le tue raccolte, i progressi di lettura, le note e le impostazioni. A KoLib servono per ripristinare questo backup.
+4048|Non cambiare niente qui, così KoLib può ripristinare tutto.
+4049|Non spostare né rinominare niente qui, così KoLib può ripristinare tutto.
+@nl
+4030|Leesmij
+4031|KoLib-gegevens
+4032|Tekst van de pagina’s
+4033|{0} (origineel)
+4034|{0} (voor je wijzigingen)
+4035|{0} (tekst van de pagina’s)
+4036|AI-modellen
+4037|AI-chats
+4038|Bibliotheekdatabase
+4039|Dit is een back-up van KoLib {0}, gemaakt op {1}.
+4040|Om alles terug te zetten, open je KoLib, ga je naar Meer, dan Back-up en terugzetten, en tik je op Terugzetten uit een back-up.
+4041|Je kunt de boeken en lettertypen ook zonder KoLib openen. Wat er in elke map staat:
+4042|Een map per boek, genoemd naar titel en auteur, met het boek, de omslag en het bestand waar het vandaan komt.
+4043|Hetzelfde, voor je strips.
+4044|De lettertypen die je aan de lezer hebt toegevoegd.
+4045|De AI-modellen, als je ervoor koos ze mee te nemen.
+4046|Je chats met de AI.
+4047|KoLibs eigen bestanden: je collecties, leesvoortgang, notities en instellingen. KoLib heeft ze nodig om deze back-up terug te zetten.
+4048|Verander hier niets, zodat KoLib alles kan terugzetten.
+4049|Verplaats of hernoem hier niets, zodat KoLib alles kan terugzetten.
+@pt
+4030|Leia-me
+4031|Dados do KoLib
+4032|Texto das páginas
+4033|{0} (original)
+4034|{0} (antes das suas edições)
+4035|{0} (texto das páginas)
+4036|Modelos de IA
+4037|Conversas com a IA
+4038|Banco de dados da biblioteca
+4039|Este é um backup do KoLib {0}, feito em {1}.
+4040|Para trazer tudo de volta, abra o KoLib, vá em Mais, depois em Backup e restauração, e toque em Restaurar de um backup.
+4041|Você também pode abrir os livros e as fontes sem o KoLib. O que há em cada pasta:
+4042|Uma pasta para cada livro, com o nome do título e do autor, com o livro, a capa e o arquivo de onde ele veio.
+4043|O mesmo, para seus quadrinhos.
+4044|As fontes que você adicionou ao leitor.
+4045|Os modelos de IA, se você escolheu incluí-los.
+4046|Suas conversas com a IA.
+4047|Os arquivos do próprio KoLib: suas coleções, progresso de leitura, notas e configurações. O KoLib precisa deles para restaurar este backup.
+4048|Não mude nada aqui, para que o KoLib possa restaurar tudo.
+4049|Não mova nem renomeie nada aqui, para que o KoLib possa restaurar tudo.
+@ro
+4030|Citește-mă
+4031|Datele KoLib
+4032|Textul paginilor
+4033|{0} (original)
+4034|{0} (înainte de modificările tale)
+4035|{0} (textul paginilor)
+4036|Modele AI
+4037|Conversații cu AI-ul
+4038|Baza de date a bibliotecii
+4039|Aceasta este o copie de rezervă a KoLib {0}, făcută pe {1}.
+4040|Ca să aduci totul înapoi, deschide KoLib, mergi la Mai multe, apoi la Copie de rezervă și restaurare, și atinge Restaurează dintr-o copie de rezervă.
+4041|Poți deschide cărțile și fonturile și fără KoLib. Ce conține fiecare dosar:
+4042|Un dosar pentru fiecare carte, numit după titlu și autor, cu cartea, coperta ei și fișierul din care provine.
+4043|La fel, pentru benzile tale desenate.
+4044|Fonturile pe care le-ai adăugat în cititor.
+4045|Modelele AI, dacă ai ales să le incluzi.
+4046|Conversațiile tale cu AI-ul.
+4047|Fișierele proprii ale KoLib: colecțiile, progresul lecturii, notițele și setările tale. KoLib are nevoie de ele ca să restaureze această copie.
+4048|Nu schimba nimic aici, ca KoLib să poată restaura totul.
+4049|Nu muta și nu redenumi nimic aici, ca KoLib să poată restaura totul.
+@ru
+4030|Прочти меня
+4031|Данные KoLib
+4032|Текст страниц
+4033|{0} (оригинал)
+4034|{0} (до ваших правок)
+4035|{0} (текст страниц)
+4036|Модели ИИ
+4037|Чаты с ИИ
+4038|База данных библиотеки
+4039|Это резервная копия KoLib {0}, сделанная {1}.
+4040|Чтобы всё вернуть, откройте KoLib, перейдите в «Ещё», затем «Резервная копия и восстановление» и нажмите «Восстановить из резервной копии».
+4041|Книги и шрифты можно открыть и без KoLib. Что лежит в каждой папке:
+4042|По папке на каждую книгу, с названием и автором, с самой книгой, обложкой и файлом, из которого она сделана.
+4043|То же самое для ваших комиксов.
+4044|Шрифты, которые вы добавили в читалку.
+4045|Модели ИИ, если вы решили их включить.
+4046|Ваши чаты с ИИ.
+4047|Собственные файлы KoLib: ваши коллекции, прогресс чтения, заметки и настройки. Они нужны KoLib, чтобы восстановить эту копию.
+4048|Ничего здесь не меняйте, чтобы KoLib мог всё восстановить.
+4049|Ничего здесь не перемещайте и не переименовывайте, чтобы KoLib мог всё восстановить.
+@ja
+4030|はじめにお読みください
+4031|KoLib のデータ
+4032|ページのテキスト
+4033|{0}（元のファイル）
+4034|{0}（編集前）
+4035|{0}（ページのテキスト）
+4036|AI モデル
+4037|AI とのチャット
+4038|ライブラリのデータベース
+4039|これは KoLib {0} のバックアップです（{1} に作成）。
+4040|すべてを元に戻すには、KoLib を開き、「その他」→「バックアップと復元」に進んで、「バックアップから復元」をタップします。
+4041|本とフォントは KoLib がなくても開けます。各フォルダーの中身：
+4042|本ごとのフォルダー。タイトルと著者名が付いていて、本、表紙、元のファイルが入っています。
+4043|コミックの分も同じです。
+4044|リーダーに追加したフォント。
+4045|AI モデル（含めることを選んだ場合）。
+4046|AI とのチャット。
+4047|KoLib 自身のファイル：コレクション、読書の進み具合、メモ、設定。このバックアップを復元するのに KoLib が使います。
+4048|KoLib がすべて復元できるよう、ここでは何も変更しないでください。
+4049|KoLib がすべて復元できるよう、ここでは何も移動したり名前を変えたりしないでください。
+@ko
+4030|읽어 주세요
+4031|KoLib 데이터
+4032|페이지의 텍스트
+4033|{0} (원본)
+4034|{0} (편집 전)
+4035|{0} (페이지의 텍스트)
+4036|AI 모델
+4037|AI와의 채팅
+4038|서재 데이터베이스
+4039|KoLib {0}의 백업이며, {1}에 만들었습니다.
+4040|모두 되돌리려면 KoLib를 열고 더보기, 백업 및 복원으로 간 다음 백업에서 복원을 누르세요.
+4041|책과 글꼴은 KoLib 없이도 열 수 있습니다. 각 폴더에 들어 있는 것:
+4042|책마다 제목과 저자로 이름 붙인 폴더가 있고, 그 안에 책, 표지, 원래 파일이 들어 있습니다.
+4043|만화도 마찬가지입니다.
+4044|리더에 추가한 글꼴.
+4045|AI 모델(포함하기로 한 경우).
+4046|AI와의 채팅.
+4047|KoLib 자체 파일: 컬렉션, 읽기 진행 상황, 메모, 설정. 이 백업을 복원하려면 KoLib에 필요합니다.
+4048|KoLib가 모두 복원할 수 있도록 여기서는 아무것도 바꾸지 마세요.
+4049|KoLib가 모두 복원할 수 있도록 여기서는 아무것도 옮기거나 이름을 바꾸지 마세요.
+@zh
+4030|请先阅读
+4031|KoLib 数据
+4032|页面文字
+4033|{0}（原文件）
+4034|{0}（编辑前）
+4035|{0}（页面文字）
+4036|AI 模型
+4037|AI 对话
+4038|书库数据库
+4039|这是 KoLib {0} 的备份，制作于 {1}。
+4040|要恢复全部内容，请打开 KoLib，前往“更多”，再进入“备份和恢复”，然后点按“从备份恢复”。
+4041|书籍和字体不用 KoLib 也能打开。各个文件夹里有什么：
+4042|每本书一个文件夹，以书名和作者命名，里面有书、封面和它的原始文件。
+4043|漫画也一样。
+4044|你添加到阅读器的字体。
+4045|AI 模型（如果你选择了包含它们）。
+4046|你与 AI 的对话。
+4047|KoLib 自己的文件：你的书单、阅读进度、笔记和设置。KoLib 需要它们来恢复这个备份。
+4048|为了让 KoLib 能恢复全部内容，请不要更改这里的任何东西。
+4049|为了让 KoLib 能恢复全部内容，请不要移动或重命名这里的任何东西。

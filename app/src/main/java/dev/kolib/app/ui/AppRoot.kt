@@ -842,7 +842,7 @@ fun AppRoot(
                         onStorage = { overlay = "storage" },
                         onWhatsNew = newsNotes?.let { { newsAsked = true } },
                         onAi = { showAi = true },
-                        onBackup = { fullBackups.windowOpen.value = true },
+                        onBackup = { fullBackups.openWindow(popup = false) },
                         backupDetail = dev.kolib.app.ui.backup.backupDetail(backupWork),
                     )
                     }
@@ -904,7 +904,7 @@ fun AppRoot(
                         transfers = linkTransfers,
                         onGroupComics = { ids, name -> libraryVm.groupComics(ids, name) },
                         onTakeOutOfSeries = { ids -> libraryVm.takeComicsOutOfSeries(ids) },
-                        onBackup = { dev.kolib.app.backup.FullBackups.of(appContext).windowOpen.value = true },
+                        onBackup = { dev.kolib.app.backup.FullBackups.of(appContext).openWindow(popup = true) },
                     ) }
                     Section.KOBO -> CompositionLocalProvider(
                         dev.kolib.app.ui.components.LocalKoboLibraryCovers provides koboLibraryCovers,

@@ -52,6 +52,11 @@ class FullBackups(private val app: KoLibApp) {
         copyDatabase = { app.library.copyDatabase(it) },
         versionCode = BuildConfig.VERSION_CODE,
         versionName = BuildConfig.VERSION_NAME,
+        books = {
+            // A backup started before the library has been read still names each book's folder.
+            if (!app.library.loaded) kotlinx.coroutines.runBlocking { app.library.load() }
+            app.library.books.value.associate { it.id to BookLabel(it.title, it.meta.authors, it.isComic) }
+        },
     )
 
     private val _work = MutableStateFlow<BackupWork?>(if (engine.pending()) BackupWork(true, "", AiDownload(1, 1), finished = true) else null)
@@ -59,6 +64,15 @@ class FullBackups(private val app: KoLibApp) {
 
     /** The backup window is showing (it's hidden while the work goes on, and shown again from the bar). */
     val windowOpen = MutableStateFlow(false)
+
+    /** It shows as a popup over the library, as Send to Kobo does, rather than as a screen of its own (from More). */
+    val popup = MutableStateFlow(false)
+
+    /** Shows the backup window: as a popup when it's opened from the library, or as a screen of its own. */
+    fun openWindow(popup: Boolean) {
+        this.popup.value = popup
+        windowOpen.value = true
+    }
 
     /** The backup brought back as KoLib started, to say so; null once said. */
     val restored = MutableStateFlow<BackupInfo?>(null)

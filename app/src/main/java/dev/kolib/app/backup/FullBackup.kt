@@ -27,20 +27,33 @@ data class BackupInfo(
     /** Whether the AI models are in it. */
     val models: Boolean,
 ) {
-    fun toJson(): String = JSONObject()
+    /** As the backup's first file has it; [names], where given, are where each file in it goes back to (by its name in the backup). */
+    fun toJson(names: Map<String, String>? = null): String = JSONObject()
         .put("kolib", "backup").put("format", FORMAT).put("versionCode", versionCode).put("versionName", versionName)
-        .put("made", made).put("bytes", bytes).put("books", books).put("models", models).toString()
+        .put("made", made).put("bytes", bytes).put("books", books).put("models", models)
+        .apply { if (names != null) put("names", JSONObject(names as Map<*, *>)) }
+        .toString()
 
     companion object {
-        const val FORMAT = 1
+        /** 2: files have names anyone can read ("Books/The Iliad - Homer/…"), and the first file says where each goes back. */
+        const val FORMAT = 2
 
         fun parse(text: String): BackupInfo? = runCatching {
             val o = JSONObject(text)
-            if (o.optString("kolib") != "backup" || o.optInt("format") != FORMAT) return null
+            if (o.optString("kolib") != "backup" || o.optInt("format") !in 1..FORMAT) return null
             BackupInfo(o.getInt("versionCode"), o.optString("versionName"), o.getLong("made"), o.getLong("bytes"), o.optInt("books"), o.optBoolean("models"))
+        }.getOrNull()
+
+        /** Where each file in a backup goes back to, by its name in the backup; null where its files have the app's own names (the first 3.7's). */
+        fun pathsIn(text: String): Map<String, String>? = runCatching {
+            val o = JSONObject(text).optJSONObject("names") ?: return null
+            o.keys().asSequence().associateWith { o.getString(it) }
         }.getOrNull()
     }
 }
+
+/** A book in the library, as its folder in a backup is named: its title and who wrote it, and whether it's a comic. */
+class BookLabel(val title: String, val authors: List<String>, val comic: Boolean)
 
 /** Something that can't be backed up or brought back, said as the user is told it. */
 class BackupProblem(message: String) : IOException(message)
@@ -64,8 +77,10 @@ class FullBackup(
     private val versionCode: Int,
     private val versionName: String,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** The library's books by id, to name their folders in a backup. */
+    private val books: () -> Map<String, BookLabel> = { emptyMap() },
 ) {
-    /** One file to back up: where it goes in the .zip, and where it is now. */
+    /** One file to back up: where it is in the app's folder ("files/library/…"), and the file itself. */
     class Item(val name: String, val file: File)
 
     /** What a backup would hold, and how big it is. */
@@ -120,16 +135,17 @@ class FullBackup(
             ) + plan.items
             val total = items.sumOf { it.file.length() }
             val info = BackupInfo(versionCode, versionName, clock(), total, books, models)
+            // Each file by a name anyone can read, opened without KoLib; the first file says where each goes back to.
+            val names = readableNames(items.map { it.name }, books())
             var done = 0L
             val zip = ZipOutputStream(BufferedOutputStream(out, BUFFER))
             zip.setLevel(1)
             zip.putNextEntry(ZipEntry(MANIFEST))
-            zip.write(info.toJson().toByteArray())
+            zip.write(info.toJson(names.entries.associate { (path, name) -> name to path }).toByteArray())
             zip.closeEntry()
-            for (root in ROOTS) {
-                zip.putNextEntry(ZipEntry("$root/"))
-                zip.closeEntry()
-            }
+            zip.putNextEntry(ZipEntry(tr("Read me") + ".txt"))
+            zip.write(readMe(info, names.values).toByteArray())
+            zip.closeEntry()
             val buffer = ByteArray(BUFFER)
             for (item in items) {
                 if (!active()) throw java.util.concurrent.CancellationException()
@@ -142,7 +158,7 @@ class FullBackup(
                 input.use { src ->
                     // What's packed already (books, pictures, models) is only stored: packing it again gains nothing.
                     zip.setLevel(if (item.name.substringAfterLast('.').lowercase() in PACKED) 0 else 1)
-                    zip.putNextEntry(ZipEntry(item.name).apply { time = item.file.lastModified() })
+                    zip.putNextEntry(ZipEntry(names.getValue(item.name)).apply { time = item.file.lastModified() })
                     while (true) {
                         val n = src.read(buffer)
                         if (n < 0) break
@@ -188,13 +204,17 @@ class FullBackup(
             val buffer = ByteArray(BUFFER)
             ZipInputStream(BufferedInputStream(input, BUFFER)).use { zip ->
                 val first = zip.nextEntry
-                info = first?.takeIf { it.name == MANIFEST }?.let { BackupInfo.parse(zip.readBytes().decodeToString()) }
+                val manifest = first?.takeIf { it.name == MANIFEST }?.let { zip.readBytes().decodeToString() }
+                info = manifest?.let { BackupInfo.parse(it) }
                 val known = info ?: throw BackupProblem(tr("This isn't a KoLib backup."))
+                // Where each file goes back to; a backup without them has the app's own names.
+                val paths = BackupInfo.pathsIn(manifest)
                 if (tooNew(known)) throw BackupProblem(tr("This backup was made by a newer KoLib ({0}). Update KoLib, then try again.", known.versionName))
                 while (true) {
                     if (!active()) throw java.util.concurrent.CancellationException()
                     val entry = zip.nextEntry ?: break
-                    val target = targetFor(top, entry.name) ?: continue
+                    val path = if (paths == null) entry.name else paths[entry.name] ?: continue
+                    val target = targetFor(top, path) ?: continue
                     if (entry.isDirectory) {
                         target.mkdirs()
                         continue
@@ -210,7 +230,7 @@ class FullBackup(
                             if (!active()) throw java.util.concurrent.CancellationException()
                         }
                         // The settings and the database are on the storage itself before it's said they're ready.
-                        if (!entry.name.startsWith("files/")) out.fd.sync()
+                        if (!path.startsWith("files/")) out.fd.sync()
                     }
                     if (entry.time > 0) target.setLastModified(entry.time)
                 }
@@ -251,6 +271,124 @@ class FullBackup(
             "epub", "kepub", "cbz", "cbr", "cb7", "zip", "jpg", "jpeg", "png", "webp", "gif", "pdf", "gguf", "bin", "onnx", "tflite",
             "woff", "woff2", "mp3", "m4a", "ogg", "mp4", "7z", "rar", "gz", "xz", "zst", "traineddata", "docx", "mobi", "azw3",
         )
+
+        /** A book's folder and file names: at most this long, so a backup unpacks anywhere. */
+        private const val MOST = 80
+        private val reserved = Regex("(?i)(con|prn|aux|nul|com[0-9]|lpt[0-9])(\\..*)?")
+
+        /** [text] as a file's name: nothing a file name can't have, one line, not too long. */
+        internal fun fileName(text: String): String {
+            var s = text.replace(": ", " - ").replace('"', '\'')
+            s = buildString {
+                for (c in s) when {
+                    c < ' ' || c == '\u007f' -> append(' ')
+                    c == '/' || c == '\\' || c == ':' -> append('-')
+                    c in "*?<>|" -> {}
+                    else -> append(c)
+                }
+            }
+            s = s.replace(Regex("\\s+"), " ").trim().trimEnd('.', ' ')
+            if (s.length > MOST) s = s.take(MOST).trimEnd('.', ' ', '-', ',')
+            if (reserved.matches(s)) s = "_$s"
+            return s
+        }
+
+        /** A book's folder in a backup: "The Iliad - Homer", or just the title where who wrote it isn't known. */
+        internal fun bookName(label: BookLabel): String {
+            val title = fileName(label.title).ifEmpty { tr("Untitled") }
+            val unknown = setOf("unknown", "unknown author", tr("Unknown").lowercase())
+            val by = fileName(label.authors.map { it.trim() }.filter { it.isNotEmpty() && it.lowercase() !in unknown }.distinct().joinToString(" & "))
+            return fileName(if (by.isNotEmpty()) "$title - $by" else title)
+        }
+
+        /** [wanted], or "wanted (2)" and so on where that's [taken] (letters' case aside, as some storage has it). */
+        private fun unique(wanted: String, taken: MutableSet<String>): String {
+            val dot = wanted.lastIndexOf('.').takeIf { it > wanted.lastIndexOf('/') + 1 } ?: wanted.length
+            var name = wanted
+            var n = 2
+            while (!taken.add(name.lowercase())) name = wanted.substring(0, dot) + " ($n)" + wanted.substring(dot).also { n++ }
+            return name
+        }
+
+        /**
+         * The name each file of the app's ([paths], as "files/library/…") has in a backup, one anyone can read: the
+         * books in "Books" (and comics in "Comics"), a folder to each, named by its title and who wrote it, with the book,
+         * its cover and the file it came from; the fonts, the AI's models and chats, and the Kobo's database backups,
+         * each in a folder of their own; and the rest, the library's database and the settings with it, in "KoLib data".
+         */
+        internal fun readableNames(paths: List<String>, books: Map<String, BookLabel>): Map<String, String> {
+            val data = tr("KoLib data")
+            val takenFolders = HashSet<String>()
+            val folders = HashMap<String, Pair<String, String>>()
+            val taken = HashSet<String>()
+            val out = LinkedHashMap<String, String>()
+            fun folderOf(id: String, label: BookLabel): Pair<String, String> = folders.getOrPut(id) {
+                val top = if (label.comic) tr("Comics") else tr("Books")
+                val name = bookName(label)
+                var folder = "$top/$name"
+                var n = 2
+                while (!takenFolders.add(folder.lowercase())) folder = "$top/$name (${n++})"
+                folder to name
+            }
+            for (path in paths) {
+                val parts = path.split('/')
+                val rest = { from: Int -> parts.drop(from).joinToString("/") }
+                val label = if (parts.size >= 4 && parts[0] == "files" && parts[1] == "library") books[parts[2]] else null
+                val wanted = when {
+                    label != null -> {
+                        val (folder, name) = folderOf(parts[2], label)
+                        val file = parts[3]
+                        val ext = file.substringAfter('.', "")
+                        "$folder/" + when {
+                            parts.size > 4 && file == "ocr" -> tr("Text from the pages") + "/" + rest(4)
+                            parts.size > 4 -> rest(3)
+                            file == "book.epub" -> "$name.epub"
+                            file.startsWith("source.") && ext.equals("epub", true) -> tr("{0} (original)", name) + ".epub"
+                            file.startsWith("source.") -> "$name.$ext"
+                            file == "cover.jpg" -> tr("Cover") + ".jpg"
+                            file.startsWith("original-cover.") -> tr("Original cover") + ".$ext"
+                            file == "original.epub" -> tr("{0} (before your edits)", name) + ".epub"
+                            file == "scan.epub" -> tr("{0} (text from the pages)", name) + ".epub"
+                            else -> file
+                        }
+                    }
+                    parts.size >= 3 && parts[0] == "files" && parts[1] == "fonts" -> tr("Fonts") + "/" + rest(2)
+                    parts.size >= 3 && parts[0] == "files" && parts[1] == "models" -> tr("AI models") + "/" + rest(2)
+                    parts.size >= 4 && parts[0] == "files" && parts[1] == "ai" && parts[2] == "chats" -> tr("AI chats") + "/" + rest(3)
+                    parts.size >= 3 && parts[0] == "files" && parts[1] == "backups" -> tr("Database backups") + "/" + rest(2)
+                    parts.size >= 2 && parts[0] == "databases" -> "$data/" + tr("Library database") + "/" + rest(1)
+                    parts.size >= 2 && parts[0] == "shared_prefs" -> "$data/" + tr("Settings") + "/" + rest(1)
+                    parts.size >= 2 && parts[0] == "files" -> "$data/" + rest(1)
+                    else -> "$data/$path"
+                }
+                out[path] = unique(wanted, taken)
+            }
+            return out
+        }
+
+        /** What's in a backup, and how to bring it back, for anyone who opens it: its first file but one. */
+        internal fun readMe(info: BackupInfo, names: Collection<String>): String {
+            val tops = names.mapTo(HashSet()) { it.substringBefore('/') }
+            val lines = mutableListOf(
+                tr("This is a backup of KoLib {0}, made on {1}.", info.versionName, dev.kolib.app.ui.components.Fmt.dateTime(info.made).orEmpty()),
+                "",
+                tr("To bring everything back, open KoLib, go to More, then Back up and restore, and tap Restore from a backup."),
+                "",
+                tr("You can open the books and fonts without KoLib too. What each folder holds:"),
+            )
+            for ((top, what) in listOf(
+                tr("Books") to tr("A folder for each book, named by its title and author, with the book, its cover and the file it came from."),
+                tr("Comics") to tr("The same, for your comics."),
+                tr("Fonts") to tr("The fonts you added to the reader."),
+                tr("AI models") to tr("The AI models, if you chose to include them."),
+                tr("AI chats") to tr("Your chats with the AI."),
+                tr("Database backups") to tr("Copies of the Kobo's library, saved before each change") + ".",
+                tr("KoLib data") to tr("KoLib's own files: your collections, reading progress, notes and settings. KoLib needs them to restore this backup."),
+            )) if (top in tops) lines += "- $top: $what"
+            lines += ""
+            lines += tr("Don't move or rename anything in here, so KoLib can restore it.")
+            return lines.joinToString("\n") + "\n"
+        }
 
         /** Where a file of the backup called [name] goes under [top]; null for anything not of the app's folders. */
         internal fun targetFor(top: File, name: String): File? {

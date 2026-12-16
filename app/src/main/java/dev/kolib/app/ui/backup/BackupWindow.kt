@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -65,16 +66,18 @@ import dev.kolib.app.ui.components.FullScreenWindow
 import kotlinx.coroutines.launch
 
 /**
- * The backup window when it's open, wherever it was opened from (Settings, or the bar at the top of the library), and
- * a word once a backup has been brought back. Goes once in the app's screen.
+ * The backup window when it's open, wherever it was opened from (More, the library's menu, or the bar at the top of
+ * the library: from the library it's a popup), and a word once a backup has been brought back. Goes once in the app's
+ * screen.
  */
 @Composable
 fun BackupHost() {
     val context = LocalContext.current
     val backups = remember { FullBackups.of(context) }
     val open by backups.windowOpen.collectAsState()
+    val popup by backups.popup.collectAsState()
     val restored by backups.restored.collectAsState()
-    if (open) BackupWindow(backups, onHide = { backups.windowOpen.value = false })
+    if (open) BackupWindow(backups, onHide = { backups.windowOpen.value = false }, popup = popup)
     restored?.let { info ->
         AlertDialog(
             onDismissRequest = { backups.restored.value = null },
@@ -130,7 +133,7 @@ fun BackupStrip(modifier: Modifier = Modifier) {
         val w = last ?: return@AnimatedVisibility
         Surface(
             color = if (w.error != null) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
-            modifier = Modifier.fillMaxWidth().clickable { backups.windowOpen.value = true }.testTag("backup-strip"),
+            modifier = Modifier.fillMaxWidth().clickable { backups.openWindow(popup = true) }.testTag("backup-strip"),
         ) {
             val on = if (w.error != null) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
             Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp)) {
@@ -170,10 +173,10 @@ private class Picked(val uri: Uri, val info: BackupInfo?)
  * Backing up everything in KoLib to one .zip, and bringing a backup back: how big one would be, where it goes (not
  * somewhere without room for it), how it's going (with its speed and time left, as the AI's downloads have), and,
  * before one's brought back, what that means. It can be hidden while it works; a bar at the top of the library
- * shows how it's going then.
+ * shows how it's going then. Opened from the library it's a [popup], as Send to Kobo is; from More, a screen of its own.
  */
 @Composable
-fun BackupWindow(backups: FullBackups, onHide: () -> Unit) {
+fun BackupWindow(backups: FullBackups, onHide: () -> Unit, popup: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val work by backups.work.collectAsState()
@@ -195,67 +198,90 @@ fun BackupWindow(backups: FullBackups, onHide: () -> Unit) {
         if (uri != null) scope.launch { picked = Picked(uri, backups.read(uri)) }
     }
 
-    FullScreenWindow(tr("Back up and restore"), onBack = onHide, modifier = Modifier.testTag("backup-window"), backTag = "backup-back", maxWidth = 760.dp) {
-        Column(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            val w = work
-            if (w != null) Working(w, backups, onHide)
-            else {
-                Card(Icons.Outlined.Backup, tr("Back up")) {
-                    Text(
-                        tr("Saves everything in KoLib to one .zip file: your books, collections, reading progress, notes, fonts and settings. If you reinstall KoLib, restore it and everything is back as it was."),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    val p = plan
-                    if (p != null && p.modelsBytes > 0) {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .toggleable(models, role = Role.Switch, onValueChange = { models = it })
-                                .padding(vertical = 8.dp)
-                                .testTag("backup-models"),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(tr("Include AI models"), style = MaterialTheme.typography.titleSmall)
-                                Text(
-                                    tr("{0} more. You can download them again instead.", Fmt.bytes(context, p.modelsBytes).orEmpty()),
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Switch(checked = models, onCheckedChange = null)
+    val sections: @Composable () -> Unit = {
+        val w = work
+        if (w != null) Working(w, backups, onHide, popup)
+        else {
+            Card(Icons.Outlined.Backup, tr("Back up"), boxed = !popup) {
+                Text(
+                    tr("Saves everything in KoLib to one .zip file: your books, collections, reading progress, notes, fonts and settings. If you reinstall KoLib, restore it and everything is back as it was."),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                val p = plan
+                if (p != null && p.modelsBytes > 0) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .toggleable(models, role = Role.Switch, onValueChange = { models = it })
+                            .padding(vertical = 8.dp)
+                            .testTag("backup-models"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(tr("Include AI models"), style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                tr("{0} more. You can download them again instead.", Fmt.bytes(context, p.modelsBytes).orEmpty()),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
-                    }
-                    Text(
-                        if (p == null) tr("Working out the size…") else tr("About {0}", Fmt.bytes(context, p.bytes).orEmpty()),
-                        style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("backup-size"),
-                    )
-                    Text(
-                        tr("With a big library this can take a while. Keep KoLib open until it's done. You can hide this window and carry on."),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Button(onClick = { save.launch(FullBackups.suggestedName()) }, enabled = p != null, modifier = Modifier.testTag("backup-start")) {
-                        Text(tr("Back up"))
+                        Spacer(Modifier.width(12.dp))
+                        Switch(checked = models, onCheckedChange = null)
                     }
                 }
-                Card(Icons.Outlined.Restore, tr("Restore")) {
-                    Text(
-                        tr("Brings back everything from a backup. What's in KoLib now is replaced."),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    OutlinedButton(
-                        onClick = { open.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) },
-                        modifier = Modifier.testTag("backup-restore"),
-                    ) { Text(tr("Restore from a backup")) }
+                Text(
+                    if (p == null) tr("Working out the size…") else tr("About {0}", Fmt.bytes(context, p.bytes).orEmpty()),
+                    style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("backup-size"),
+                )
+                Text(
+                    tr("With a big library this can take a while. Keep KoLib open until it's done. You can hide this window and carry on."),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(onClick = { save.launch(FullBackups.suggestedName()) }, enabled = p != null, modifier = Modifier.testTag("backup-start")) {
+                    Text(tr("Back up"))
                 }
+            }
+            Card(Icons.Outlined.Restore, tr("Restore"), boxed = !popup) {
+                Text(
+                    tr("Brings back everything from a backup. What's in KoLib now is replaced."),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                OutlinedButton(
+                    onClick = { open.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) },
+                    modifier = Modifier.testTag("backup-restore"),
+                ) { Text(tr("Restore from a backup")) }
+            }
+        }
+    }
+
+    if (popup) {
+        dev.kolib.app.ui.components.AlertDialog(
+            onDismissRequest = onHide,
+            modifier = Modifier.testTag("backup-popup"),
+            icon = { Icon(Icons.Outlined.SettingsBackupRestore, null) },
+            title = { Text(tr("Back up and restore")) },
+            text = {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    sections()
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = onHide, modifier = Modifier.testTag("backup-close")) {
+                    Text(if (work?.running == true) tr("Hide") else tr("Close"))
+                }
+            },
+        )
+    } else {
+        FullScreenWindow(tr("Back up and restore"), onBack = onHide, modifier = Modifier.testTag("backup-window"), backTag = "backup-back", maxWidth = 760.dp) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                sections()
             }
         }
     }
@@ -263,10 +289,11 @@ fun BackupWindow(backups: FullBackups, onHide: () -> Unit) {
     picked?.let { p -> RestoreDialog(p, backups, onDismiss = { picked = null }) }
 }
 
+/** A part of the window, with its heading: on a card of its own, or ([boxed] false, in the popup) just under its heading. */
 @Composable
-private fun Card(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun Card(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, boxed: Boolean = true, content: @Composable () -> Unit) {
+    val part: @Composable () -> Unit = {
+        Column(Modifier.padding(if (boxed) 16.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(10.dp))
@@ -275,11 +302,13 @@ private fun Card(icon: androidx.compose.ui.graphics.vector.ImageVector, title: S
             content()
         }
     }
+    if (boxed) Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) { part() }
+    else part()
 }
 
 /** A backup at work, or what came of it. */
 @Composable
-private fun Working(w: BackupWork, backups: FullBackups, onHide: () -> Unit) {
+private fun Working(w: BackupWork, backups: FullBackups, onHide: () -> Unit, popup: Boolean = false) {
     val context = LocalContext.current
     Card(
         when {
@@ -289,6 +318,7 @@ private fun Working(w: BackupWork, backups: FullBackups, onHide: () -> Unit) {
             else -> Icons.Outlined.Backup
         },
         headline(w),
+        boxed = !popup,
     ) {
         if (w.name.isNotEmpty()) Text("“${w.name}”", style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         when {
@@ -320,7 +350,8 @@ private fun Working(w: BackupWork, backups: FullBackups, onHide: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onHide, modifier = Modifier.testTag("backup-hide")) { Text(tr("Hide")) }
+                    // The popup has its own Hide, at the bottom.
+                    if (!popup) Button(onClick = onHide, modifier = Modifier.testTag("backup-hide")) { Text(tr("Hide")) }
                     TextButton(onClick = { backups.stop() }, modifier = Modifier.testTag("backup-stop")) { Text(tr("Stop")) }
                 }
             }

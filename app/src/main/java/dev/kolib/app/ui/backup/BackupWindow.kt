@@ -106,7 +106,7 @@ private fun headline(w: BackupWork): String = when {
 private fun percent(w: BackupWork): String? =
     w.progress.takeIf { w.running && !it.checking && it.total > 0 }?.let { "${(it.bytes * 100 / it.total).coerceIn(0, 100)}%" }
 
-/** A line for Settings about the backups: how one at work is going, or what they're for. */
+/** A line under Back up and restore in More: how a backup at work is going, or what backups are for. */
 fun backupDetail(w: BackupWork?): String = when {
     w == null -> tr("Everything in KoLib in one file, to bring back after a reinstall")
     else -> listOfNotNull(headline(w), percent(w)).joinToString(" · ")

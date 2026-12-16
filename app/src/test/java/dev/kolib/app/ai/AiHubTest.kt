@@ -254,8 +254,8 @@ class AiHubTest {
     }
 
     /**
-     * A small model guesses ahead for the bigger Qwen3.5 models where one's downloaded and there's memory for both (the
-     * quickest of them, where both are here), not when it's turned off; and the model's opened again once it's there.
+     * A small model guesses ahead for the bigger Qwen3.5 models where one's downloaded and there's memory for both, not
+     * when it's turned off; and the model's opened again once it's there.
      */
     @Test
     fun aSmallModelGuessesAheadForTheBiggerQwenModels() {
@@ -268,9 +268,11 @@ class AiHubTest {
         assertTrue(hub.helpable())
         runBlocking { hub.use { it.contextTokens } }
         assertEquals(1, opened.size)
-        val slower = AiModels.byId("qwen3.5-0.8b")!!
-        install(slower)
-        assertEquals(hub.models.file(slower), hub.helperFor())
+        // The 0.8B's bigger file leaves too little room beside the 9B here; the one made for the chips fits.
+        val bigger = AiModels.byId("qwen3.5-0.8b")!!
+        install(bigger)
+        assertNull(hub.helperFor())
+        assertTrue(AiModels.roomForHelper(AiModels.byId("qwen3.5-4b-chips")!!, bigger, 11_200_000_000L))
         install(AiModels.helper)
         assertEquals(hub.models.file(AiModels.helper), hub.helperFor())
         // With a helper now, the model's opened again (with it).

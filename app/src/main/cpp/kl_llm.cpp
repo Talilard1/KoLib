@@ -50,10 +50,12 @@ constexpr int HELPER_WINDOW = 768;
 // After this many rounds in a row with no guess right, the helper rests for this many tokens.
 constexpr int GUESS_MISSES = 3;
 constexpr int GUESS_PAUSE = 8;
-// Each way is timed for this many steps at least before the quicker is picked, and the other is tried again every
-// TRY_OTHER steps. A step's time counts this much less with each newer step of the same way.
+// Each way is timed for this many steps at least before the quicker is picked. The other is tried again after
+// TRY_OTHER steps, and each time it's still the slower, it waits twice as long before the next try (TRY_MOST at most).
+// A step's time counts this much less with each newer step of the same way.
 constexpr int TIMED_LEAST = 4;
 constexpr int TRY_OTHER = 16;
+constexpr int TRY_MOST = 256;
 constexpr double TIME_FADE = 0.85;
 
 void quiet_log(enum ggml_log_level level, const char * text, void *) {
@@ -375,16 +377,18 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
         int64_t written_ns = 0;  // the time the guesses it agreed with took to write out, which isn't the step's
         bool chose = false;
         bool guessing = false;
+        bool trying = false;  // trying the slower way again
         if (pause > 0) {
             pause--;
         } else if (room > 0 && e->warm.load() < 2 && e->guess.load()) {
             chose = true;
             const int64_t step = e->steps++;
             if (e->guess_steps < TIMED_LEAST || e->plain_steps < TIMED_LEAST) {
-                guessing = e->plain_steps >= TIMED_LEAST || step % 4 != 3;
+                guessing = e->guess_steps < TIMED_LEAST;
             } else {
-                const bool quicker = e->guess_ns * e->plain_tokens < e->plain_ns * e->guess_tokens;
-                guessing = quicker != (step % TRY_OTHER == 0);
+                trying = step >= e->next_try;
+                guessing = e->guessing_quicker() != trying;
+                if (trying) e->next_try = step + e->try_every;
             }
             if (guessing) {
                 stream.assign(e->kept.begin(), e->kept.end());
@@ -406,6 +410,7 @@ Result answer_guessing(Engine * e, common_sampler * sampler, int max_tokens, con
                 e->plain_tokens = e->plain_tokens * TIME_FADE + (double) tokens;
                 e->plain_steps++;
             }
+            if (trying) e->try_every = e->guessing_quicker() == guessing ? TRY_OTHER : std::min(e->try_every * 2, TRY_MOST);
         };
         const llama_pos at = (llama_pos) e->kept.size();
         batch.n_tokens = 0;

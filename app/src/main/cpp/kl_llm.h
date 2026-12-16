@@ -59,6 +59,9 @@ struct Engine {
     double guess_ns = 0, guess_tokens = 0, plain_ns = 0, plain_tokens = 0;
     int guess_steps = 0, plain_steps = 0;
     int64_t steps = 0;
+    int64_t next_try = 0;    // the step at which the slower way is tried again
+    int try_every = 16;      // how many steps from one try of the slower way to the next
+    bool guessing_quicker() const { return guess_ns * plain_tokens < plain_ns * guess_tokens; }
     // A token's time in microseconds, timed with guesses and without; 0 until that way has been timed.
     int64_t guess_us() const { return guess_tokens > 0 ? (int64_t) (guess_ns / guess_tokens / 1000) : 0; }
     int64_t plain_us() const { return plain_tokens > 0 ? (int64_t) (plain_ns / plain_tokens / 1000) : 0; }

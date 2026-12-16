@@ -32,7 +32,8 @@ cmake -S "$ROOT/third_party/llama.cpp" -B "$BUILD" -G Ninja \
   -DHEXAGON_SDK_ROOT="$SDK" ${HEXAGON_TOOLS_ROOT:+-DHEXAGON_TOOLS_ROOT=$HEXAGON_TOOLS_ROOT} \
   -DLLAMA_BUILD_COMMON=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
   -DLLAMA_BUILD_SERVER=OFF -DLLAMA_OPENSSL=OFF
-cmake --build "$BUILD" --target ggml-hexagon ${KL_HEX_JOBS:+-j $KL_HEX_JOBS}
+# The AI chip's own parts are projects of their own, one for each generation of chip (they don't come with the first).
+cmake --build "$BUILD" --target ggml-hexagon htp-v73 htp-v75 htp-v79 htp-v81 htp-v85 ${KL_HEX_JOBS:+-j $KL_HEX_JOBS}
 
 mkdir -p "$OUT"
 rm -f "$OUT"/libggml-hexagon.so "$OUT"/libggml-htp-*.so

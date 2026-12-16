@@ -1059,7 +1059,7 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         val store = dev.kolib.app.ai.SpeedStore(context)
         val hub = AiHub(
             context, scope, canRunHere = { true }, deviceMemory = { 7_400_000_000L }, deviceSpeed = { dev.kolib.app.ai.Device.Speed.FAST },
-            findAccelerators = { listOf("QUALCOMM Adreno(TM) 830") },
+            findAccelerators = { listOf(dev.kolib.app.ai.Chip(0, "GPUOpenCL", "QUALCOMM Adreno(TM) 830")) },
             openLocal = { _, tokens -> FakeEngine(tokens) { "An answer." } },
             testLocal = { file, tokens, _, step ->
                 step(dev.kolib.app.ai.TestStep.CPU_OPEN)
@@ -1105,6 +1105,56 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         // On Automatic, it runs on the graphics chip now: what that can cost is said.
         compose.onNodeWithTag("ai-gpu-catches").performScrollTo().assertExists()
         compose.onNodeWithTag("ai-retest").assertTextEquals(tr("Test the speed again"))
+    }
+
+    /**
+     * On a Snapdragon with an AI chip, it's a choice of its own, and the speed test times it too: here it's the
+     * quickest, so Automatic uses it, and what that can cost is said.
+     */
+    @Test
+    @Config(qualifiers = TABLET)
+    fun theAiChipIsTestedToo() {
+        val store = dev.kolib.app.ai.SpeedStore(context)
+        val steps = java.util.Collections.synchronizedList(ArrayList<dev.kolib.app.ai.TestStep>())
+        val hub = AiHub(
+            context, scope, canRunHere = { true }, deviceMemory = { 12_000_000_000L }, deviceSpeed = { dev.kolib.app.ai.Device.Speed.FAST },
+            findAccelerators = { listOf(dev.kolib.app.ai.Chip(0, "GPUOpenCL", "QUALCOMM Adreno(TM) 830"), dev.kolib.app.ai.Chip(1, "HTP0", "Hexagon")) },
+            openLocal = { _, tokens -> FakeEngine(tokens) { "An answer." } },
+            testLocal = { file, tokens, _, step ->
+                dev.kolib.app.ai.TestStep.entries.forEach { step(it); steps += it }
+                store.put(file, dev.kolib.app.ai.Speeds(47f, 7.8f, 811f, 22f, dev.kolib.app.ai.GpuResult.OK, 900f, 31f, dev.kolib.app.ai.GpuResult.OK))
+                FakeEngine(tokens) { "An answer." }
+            },
+        )
+        val model = AiModels.byId("gemma-4-e2b")!!
+        hub.models.dir.mkdirs()
+        RandomAccessFile(hub.models.file(model), "rw").use { it.setLength(model.bytes) }
+        hub.settingsStore.set(hub.settings.value.copy(source = "model:${model.id}"))
+        app.ai = hub
+        compose.mainClock.autoAdvance = true
+        compose.setContent { AppSurface(ThemeChoice.SYSTEM) { AiSetupDialog(onDismiss = {}, hub = hub) } }
+        compose.waitForIdle()
+        compose.onNodeWithTag("ai-runs-npu").performScrollTo().assertExists()
+        compose.onNodeWithTag("ai-npu-catches").assertDoesNotExist()
+        compose.onNodeWithTag("ai-retest").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(
+            tr("KoLib runs the model on the processor, then on the graphics chip and then on the AI chip, to see which is quickest. It takes a minute or so, so please wait while it runs."),
+        ).assertExists()
+        compose.onNodeWithTag("ai-test-start").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("ai-test-done")).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(dev.kolib.app.ai.TestStep.entries, steps.toList())
+        val inWindow = androidx.compose.ui.test.hasAnyAncestor(hasTestTag("ai-speed-test"))
+        compose.onNode(hasText(tr("The AI chip: the quickest for this model.")) and inWindow).assertExists()
+        compose.onNode(hasText(tr("AI chip: reads {0} tokens a second, writes {1}.", "900", "31")) and inWindow).assertExists()
+        shoot("94d_ai_chip_tested")
+        compose.onNodeWithTag("ai-test-done").performClick()
+        compose.waitForIdle()
+        // On Automatic, it runs on the AI chip now: what that can cost is said, and not the graphics chip's.
+        compose.onNodeWithText(tr("The AI chip: the quickest for this model.")).assertExists()
+        compose.onNodeWithTag("ai-npu-catches").performScrollTo().assertExists()
+        compose.onNodeWithTag("ai-gpu-catches").assertDoesNotExist()
+        shoot("94e_ai_chip_runs_on")
     }
 
 

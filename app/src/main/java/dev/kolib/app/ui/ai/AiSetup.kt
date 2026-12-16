@@ -73,7 +73,9 @@ import dev.kolib.app.ai.AiSettings
 import dev.kolib.app.ai.Runners
 import dev.kolib.app.ai.Runner
 import dev.kolib.app.ai.TestStep
+import dev.kolib.app.ai.Chip
 import dev.kolib.app.ai.GpuResult
+import dev.kolib.app.ai.Speeds
 import dev.kolib.app.ai.Device
 import dev.kolib.app.ai.Fit
 import dev.kolib.app.ai.ModelSearch
@@ -569,13 +571,15 @@ internal fun StorageBar(shares: List<StorageShare>, total: Long, free: Long, mod
 }
 
 /**
- * What runs the model: whichever of the processor and the graphics chip is quicker for it (once its speed's been
- * tested: only when asked, after a word on what that takes), or the one chosen; how fast each was, and the last answer.
+ * What runs the model: whichever of the processor and the chips is quickest for it (once its speed's been tested: only
+ * when asked, after a word on what that takes), or the one chosen; how fast each was, and the last answer.
  */
 @Composable
 private fun RunsOn(hub: AiHub, settings: AiSettings) {
     // Found off the screen's thread: it loads the AI's libraries, and the graphics chip's driver.
-    val chips by androidx.compose.runtime.produceState(emptyList<String>(), hub) { value = hub.findChips() }
+    val chips by androidx.compose.runtime.produceState(emptyList<Chip>(), hub) { value = hub.findChips() }
+    val graphics = chips.firstOrNull { it.runner == Runner.GPU }
+    val aiChip = chips.firstOrNull { it.runner == Runner.NPU }
     val testing by hub.testing.collectAsState()
     val test by hub.speedTest.collectAsState()
     val on by hub.runningOn.collectAsState()
@@ -591,26 +595,26 @@ private fun RunsOn(hub: AiHub, settings: AiSettings) {
         tr("Automatic"),
         when {
             chips.isEmpty() -> tr("The processor: this device has no graphics chip KoLib can use.")
-            tested == null || tested.gpu == GpuResult.UNTESTED -> tr("The processor, until you test the speed: then whichever is quicker.")
-            tested.best == Runner.GPU -> tr("The graphics chip: the quicker for this model.")
-            else -> tr("The processor: the quicker for this model.")
+            tested == null || !tested.chipsTested -> tr("The processor, until you test the speed: then whichever is quicker.")
+            else -> quickest(tested.best, aiChip != null)
         },
         settings.hardware == Runners.AUTO, true, "ai-runs-auto",
     ) { choose(Runners.AUTO) }
     HardwareRow(tr("Processor"), tr("Runs every model."), settings.hardware == Runners.CPU, true, "ai-runs-cpu") { choose(Runners.CPU) }
     HardwareRow(
         tr("Graphics chip"),
-        chips.firstOrNull() ?: tr("None on this device that KoLib can use."),
-        settings.hardware == Runners.GPU, chips.isNotEmpty(), "ai-runs-gpu",
+        graphics?.about ?: tr("None on this device that KoLib can use."),
+        settings.hardware == Runners.GPU, graphics != null, "ai-runs-gpu",
     ) { choose(Runners.GPU) }
-    val warning = when (tested?.gpu) {
-        GpuResult.WRONG -> tr("The graphics chip's answers came out wrong with this model, so Automatic uses the processor.")
-        GpuResult.FAILED -> tr("The graphics chip couldn't open this model, so it runs on the processor.")
-        GpuResult.STOPPED -> tr("KoLib closed while the graphics chip ran this model, so it runs on the processor.")
-        else -> null
-    }
+    // Only on a Snapdragon that has one.
+    if (aiChip != null) HardwareRow(
+        tr("AI chip"), tr("The Snapdragon's own chip for AI. New in KoLib: test the speed to see how it does."),
+        settings.hardware == Runners.NPU, true, "ai-runs-npu",
+    ) { choose(Runners.NPU) }
     Column(Modifier.padding(start = 12.dp, end = 12.dp)) {
-        warning?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp)) }
+        warnings(tested).forEach {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
+        }
         val small = MaterialTheme.typography.bodySmall
         val quiet = MaterialTheme.colorScheme.onSurfaceVariant
         if (tested != null && tested.cpuRead > 0f) {
@@ -619,9 +623,16 @@ private fun RunsOn(hub: AiHub, settings: AiSettings) {
         if (tested != null && tested.gpuRead > 0f) {
             Text(tr("Graphics chip: reads {0} tokens a second, writes {1}.", rate(tested.gpuRead), rate(tested.gpuWrite)), style = small, color = quiet)
         }
+        if (tested != null && tested.npuRead > 0f) {
+            Text(tr("AI chip: reads {0} tokens a second, writes {1}.", rate(tested.npuRead), rate(tested.npuWrite)), style = small, color = quiet)
+        }
         on?.let { runner ->
             Text(
-                if (runner == Runner.GPU) tr("Running on the graphics chip now.") else tr("Running on the processor now."),
+                when (runner) {
+                    Runner.GPU -> tr("Running on the graphics chip now.")
+                    Runner.NPU -> tr("Running on the AI chip now.")
+                    Runner.CPU -> tr("Running on the processor now.")
+                },
                 style = small, color = quiet, modifier = Modifier.padding(top = 4.dp),
             )
         }
@@ -632,17 +643,49 @@ private fun RunsOn(hub: AiHub, settings: AiSettings) {
                 style = small, color = quiet,
             )
         }
-        // The graphics chip's catches, while it's what runs the model (or is to).
-        val onTheChip = on == Runner.GPU || settings.hardware == Runners.GPU || (settings.hardware == Runners.AUTO && tested?.best == Runner.GPU)
-        if (chips.isNotEmpty() && onTheChip) {
+        // A chip's catches, while it's what runs the model (or is to).
+        val going = Runners.wanted(settings.hardware, tested)
+        if (graphics != null && (on == Runner.GPU || going == Runner.GPU)) {
             Text(gpuCatches(), style = small, color = quiet, modifier = Modifier.padding(top = 6.dp).testTag("ai-gpu-catches"))
+        }
+        if (aiChip != null && (on == Runner.NPU || going == Runner.NPU)) {
+            Text(npuCatches(), style = small, color = quiet, modifier = Modifier.padding(top = 6.dp).testTag("ai-npu-catches"))
         }
         if (chips.isNotEmpty()) OutlinedButton(
             onClick = { asking = true }, enabled = !testing && file != null, modifier = Modifier.padding(top = 6.dp).testTag("ai-retest"),
         ) { Text(if (tested == null || tested.cpuRead <= 0f) tr("Test the speed") else tr("Test the speed again")) }
     }
-    if (asking) SpeedTestAsk(onTest = { asking = false; hub.testSpeed() }, onCancel = { asking = false })
-    test?.let { SpeedTestWindow(it, tested, onDone = { hub.speedTestSeen() }) }
+    if (asking) SpeedTestAsk(aiChip != null, onTest = { asking = false; hub.testSpeed() }, onCancel = { asking = false })
+    test?.let { SpeedTestWindow(it, tested, aiChip != null, onDone = { hub.speedTestSeen() }) }
+}
+
+/** Which of them is quickest for the model, as Automatic says: of two (no AI chip), the quicker. */
+@Composable
+private fun quickest(best: Runner, aiChip: Boolean): String = when {
+    !aiChip -> if (best == Runner.GPU) tr("The graphics chip: the quicker for this model.") else tr("The processor: the quicker for this model.")
+    best == Runner.NPU -> tr("The AI chip: the quickest for this model.")
+    best == Runner.GPU -> tr("The graphics chip: the quickest for this model.")
+    else -> tr("The processor: the quickest for this model.")
+}
+
+/** What went wrong with a chip in the speed test, or since, for this model: a line each. */
+@Composable
+private fun warnings(speeds: Speeds?): List<String> {
+    if (speeds == null) return emptyList()
+    val out = ArrayList<String>()
+    when (speeds.gpu) {
+        GpuResult.WRONG -> out += tr("The graphics chip's answers came out wrong with this model, so Automatic uses the processor.")
+        GpuResult.FAILED -> out += tr("The graphics chip couldn't open this model, so it runs on the processor.")
+        GpuResult.STOPPED -> out += tr("KoLib closed while the graphics chip ran this model, so it runs on the processor.")
+        else -> {}
+    }
+    when (speeds.npu) {
+        GpuResult.WRONG -> out += tr("The AI chip's answers came out wrong with this model, so Automatic won't use it.")
+        GpuResult.FAILED -> out += tr("The AI chip couldn't open this model, so Automatic won't use it.")
+        GpuResult.STOPPED -> out += tr("KoLib closed while the AI chip ran this model, so Automatic won't use it.")
+        else -> {}
+    }
+    return out
 }
 
 /** What running a model on the graphics chip can cost. */
@@ -650,16 +693,26 @@ private fun RunsOn(hub: AiHub, settings: AiSettings) {
 private fun gpuCatches() =
     tr("On the graphics chip, there may be a slight hitch while the model loads: when you open a book, say, or on the first look up. On devices from before 2024, it will probably make all of KoLib lag badly: there, choose Processor.")
 
-/** Asked before a speed test: what it does, that it takes a few moments, and what the graphics chip can cost. */
+/** What running a model on the AI chip can cost. */
 @Composable
-private fun SpeedTestAsk(onTest: () -> Unit, onCancel: () -> Unit) {
+private fun npuCatches() =
+    tr("KoLib's use of the AI chip is new. It loads a model more slowly than the processor does, and if KoLib ever closes while it runs, KoLib goes back to the processor for that model.")
+
+/** Asked before a speed test: what it does, that it takes a few moments, and what the chips can cost. */
+@Composable
+private fun SpeedTestAsk(aiChip: Boolean, onTest: () -> Unit, onCancel: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(tr("Test the speed?")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(tr("KoLib runs the model on the processor and then on the graphics chip, to see which is quicker. It takes a few moments, so please wait while it runs."))
-                Text(tr("If the graphics chip is quicker, Automatic uses it.") + " " + gpuCatches())
+                if (aiChip) {
+                    Text(tr("KoLib runs the model on the processor, then on the graphics chip and then on the AI chip, to see which is quickest. It takes a minute or so, so please wait while it runs."))
+                    Text(tr("Automatic then uses the quickest.") + " " + gpuCatches())
+                } else {
+                    Text(tr("KoLib runs the model on the processor and then on the graphics chip, to see which is quicker. It takes a few moments, so please wait while it runs."))
+                    Text(tr("If the graphics chip is quicker, Automatic uses it.") + " " + gpuCatches())
+                }
             }
         },
         confirmButton = { TextButton(onClick = onTest, modifier = Modifier.testTag("ai-test-start")) { Text(tr("Test")) } },
@@ -672,7 +725,7 @@ private fun SpeedTestAsk(onTest: () -> Unit, onCancel: () -> Unit) {
  * run, and nothing else can use it meanwhile). Then what it found.
  */
 @Composable
-private fun SpeedTestWindow(test: AiHub.SpeedTest, speeds: dev.kolib.app.ai.Speeds?, onDone: () -> Unit) {
+private fun SpeedTestWindow(test: AiHub.SpeedTest, speeds: Speeds?, aiChip: Boolean, onDone: () -> Unit) {
     AlertDialog(
         onDismissRequest = { if (test.done) onDone() },
         properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = test.done, dismissOnClickOutside = false),
@@ -689,15 +742,25 @@ private fun SpeedTestWindow(test: AiHub.SpeedTest, speeds: dev.kolib.app.ai.Spee
                                 TestStep.CPU_RUN -> tr("Timing the processor…")
                                 TestStep.GPU_OPEN -> tr("Opening the model on the graphics chip…")
                                 TestStep.GPU_RUN -> tr("Timing the graphics chip…")
+                                TestStep.NPU_OPEN -> tr("Opening the model on the AI chip…")
+                                TestStep.NPU_RUN -> tr("Timing the AI chip…")
                                 TestStep.READY -> tr("Getting the model ready…")
                             },
                         )
                         // Each step creeps on towards its end over about as long as it takes, so the bar keeps moving.
-                        val (end, takes) = when (test.step) {
+                        val (end, takes) = if (!aiChip) when (test.step) {
                             TestStep.CPU_OPEN -> 0.15f to 3_000
                             TestStep.CPU_RUN -> 0.55f to 15_000
                             TestStep.GPU_OPEN -> 0.7f to 4_000
-                            TestStep.GPU_RUN -> 0.92f to 6_000
+                            TestStep.GPU_RUN, TestStep.NPU_OPEN, TestStep.NPU_RUN -> 0.92f to 6_000
+                            TestStep.READY -> 0.98f to 3_000
+                        } else when (test.step) {
+                            TestStep.CPU_OPEN -> 0.1f to 3_000
+                            TestStep.CPU_RUN -> 0.4f to 15_000
+                            TestStep.GPU_OPEN -> 0.5f to 4_000
+                            TestStep.GPU_RUN -> 0.62f to 6_000
+                            TestStep.NPU_OPEN -> 0.8f to 10_000
+                            TestStep.NPU_RUN -> 0.92f to 6_000
                             TestStep.READY -> 0.98f to 3_000
                         }
                         val progress by androidx.compose.animation.core.animateFloatAsState(
@@ -710,13 +773,9 @@ private fun SpeedTestWindow(test: AiHub.SpeedTest, speeds: dev.kolib.app.ai.Spee
                     else -> {
                         if (speeds != null && speeds.cpuRead > 0f) Text(tr("Processor: reads {0} tokens a second, writes {1}.", rate(speeds.cpuRead), rate(speeds.cpuWrite)))
                         if (speeds != null && speeds.gpuRead > 0f) Text(tr("Graphics chip: reads {0} tokens a second, writes {1}.", rate(speeds.gpuRead), rate(speeds.gpuWrite)))
-                        val verdict = when (speeds?.gpu) {
-                            GpuResult.WRONG -> tr("The graphics chip's answers came out wrong with this model, so Automatic uses the processor.")
-                            GpuResult.FAILED -> tr("The graphics chip couldn't open this model, so it runs on the processor.")
-                            null, GpuResult.UNTESTED -> null
-                            else -> if (speeds.best == Runner.GPU) tr("The graphics chip: the quicker for this model.") else tr("The processor: the quicker for this model.")
-                        }
-                        verdict?.let { Text(it, modifier = Modifier.padding(top = 8.dp)) }
+                        if (speeds != null && speeds.npuRead > 0f) Text(tr("AI chip: reads {0} tokens a second, writes {1}.", rate(speeds.npuRead), rate(speeds.npuWrite)))
+                        warnings(speeds).forEach { Text(it, modifier = Modifier.padding(top = 8.dp)) }
+                        if (speeds != null && speeds.chipsTested) Text(quickest(speeds.best, aiChip), modifier = Modifier.padding(top = 8.dp))
                     }
                 }
             }

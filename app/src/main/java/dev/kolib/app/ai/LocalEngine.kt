@@ -5,12 +5,12 @@ import dev.kolib.app.log.AppLog
 import dev.kolib.app.tr
 import java.io.File
 
-/** The graphics chip couldn't open a model (the processor still may). */
+/** A chip (the graphics chip or the AI chip) couldn't open a model (the processor still may). */
 class GpuException(message: String) : AiException(message)
 
 /**
- * A model in a file on this device, run by llama.cpp on the [runner] it was opened on. On the graphics chip, [guard]
- * hears work start and end, so that if the chip takes KoLib down, the next opening knows.
+ * A model in a file on this device, run by llama.cpp on the [runner] it was opened on. On a chip, [guard] hears work
+ * start and end, so that if the chip takes KoLib down, the next opening knows.
  */
 class LocalEngine private constructor(
     private var handle: Long,
@@ -33,11 +33,11 @@ class LocalEngine private constructor(
     val lastReadTokens: Int get() = handle.let { if (it == 0L) 0 else LlamaNative.lastRead(it) }
 
     private inline fun <T> guarded(work: () -> T): T {
-        if (runner == Runner.GPU) guard(true)
+        if (runner != Runner.CPU) guard(true)
         try {
             return work()
         } finally {
-            if (runner == Runner.GPU) guard(false)
+            if (runner != Runner.CPU) guard(false)
         }
     }
 
@@ -108,7 +108,7 @@ class LocalEngine private constructor(
     override fun gentle(on: Boolean) {
         val h = handle
         // On the graphics chip, which draws the screen too, it rests longer between steps.
-        if (h != 0L) LlamaNative.setGentle(h, if (!on) 0 else if (runner == Runner.GPU) 30 else 3)
+        if (h != 0L) LlamaNative.setGentle(h, if (!on) 0 else if (runner != Runner.CPU) 30 else 3)
     }
 
     /** The projector file the model looks at pictures with, once it's been given it. */
@@ -263,22 +263,22 @@ class LocalEngine private constructor(
     }
 
     companion object {
-        /** The graphics chips models can run on here, by name: none where llama.cpp found none it can use. */
-        fun accelerators(context: Context): List<String> =
-            if (!LlamaNative.available(context)) emptyList()
-            else String(LlamaNative.accelerators(), Charsets.UTF_8).lines().filter { it.isNotBlank() }
-                .map { line -> line.substringAfter('\t').trim().ifEmpty { line.substringBefore('\t').trim() } }
+        /** The chips models can run on here besides the processor: none where llama.cpp found none it can use. */
+        fun chips(context: Context): List<Chip> =
+            if (!LlamaNative.available(context)) emptyList() else Chip.list(String(LlamaNative.accelerators(), Charsets.UTF_8))
 
         /**
          * Opens the model in [file], holding up to [wantContext] tokens (or as many as the model was made for, if
-         * that's fewer), on [runner]. Throws [GpuException] where the graphics chip can't open it.
+         * that's fewer), on [runner]. Throws [GpuException] where the chip can't open it (or there's no such chip).
          */
         fun open(context: Context, file: File, wantContext: Int, runner: Runner = Runner.CPU, guard: (Boolean) -> Unit = {}): LocalEngine {
             if (!LlamaNative.available(context)) throw AiException(tr("This device can't run AI models itself. You can still use a server of your own."))
             if (!file.isFile) throw AiException(tr("The model's file is missing. Download it again."))
-            val gpu = runner == Runner.GPU
-            val copy = if (gpu) {
-                AppLog.i("AI", "Opening ${file.name} (${file.length() / 1_000_000} MB) on the graphics chip")
+            val onChip = runner != Runner.CPU
+            val chip = if (onChip) chips(context).firstOrNull { it.runner == runner } else null
+            if (onChip && chip == null) throw GpuException(cantOpen(runner))
+            val copy = if (onChip) {
+                AppLog.i("AI", "Opening ${file.name} (${file.length() / 1_000_000} MB) on ${chip!!.name} (${chip.about})")
                 false
             } else {
                 val copied = LlamaNative.copiedSize(file.absolutePath)
@@ -291,16 +291,16 @@ class LocalEngine private constructor(
                     )
                 }
             }
-            if (gpu) guard(true)
+            if (onChip) guard(true)
             val handle = try {
-                LlamaNative.load(file.absolutePath, wantContext, Device.threads(), Device.readingThreads(), copy, if (gpu) 0 else -1)
+                LlamaNative.load(file.absolutePath, wantContext, Device.threads(), Device.readingThreads(), copy, chip?.index ?: -1)
             } finally {
-                if (gpu) guard(false)
+                if (onChip) guard(false)
             }
             if (handle == 0L) {
                 val why = String(LlamaNative.loadError(), Charsets.UTF_8)
                 AppLog.w("AI", "Opening ${file.name} failed: $why")
-                if (gpu) throw GpuException(tr("The graphics chip couldn't open this model."))
+                if (onChip) throw GpuException(cantOpen(runner))
                 throw AiException(
                     if (why == "memory") tr("There isn't enough free memory for this model. Close other apps, or choose a smaller model.")
                     else tr("This model couldn't be opened. Its file may be damaged, or it's a kind KoLib can't run."),
@@ -309,6 +309,10 @@ class LocalEngine private constructor(
             val held = String(LlamaNative.describe(handle), Charsets.UTF_8).substringAfterLast('\n').trim().toIntOrNull() ?: wantContext
             return LocalEngine(handle, held, runner, guard)
         }
+
+        /** What's said when [runner]'s chip can't open a model. */
+        private fun cantOpen(runner: Runner) =
+            if (runner == Runner.NPU) tr("The AI chip couldn't open this model.") else tr("The graphics chip couldn't open this model.")
     }
 }
 

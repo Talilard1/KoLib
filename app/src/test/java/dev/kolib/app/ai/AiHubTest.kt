@@ -59,7 +59,7 @@ class AiHubTest {
         var fail = false
         val hub = AiHub(
             context, scope, canRunHere = { true }, deviceMemory = { 7_400_000_000L }, deviceSpeed = { Device.Speed.FAST },
-            findAccelerators = { listOf("A graphics chip") },
+            findAccelerators = { listOf(Chip(0, "GPUOpenCL", "A graphics chip")) },
             openLocal = { file, tokens -> opened += file to tokens; FakeEngine(tokens).also { engines += it } },
             testLocal = { _, tokens, choice, step ->
                 choices += choice

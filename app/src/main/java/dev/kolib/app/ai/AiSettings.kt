@@ -38,7 +38,7 @@ data class AiSettings(
     val preload: Boolean = false,
     /** Instructions kept under names, to switch between. */
     val presets: List<PromptPreset> = emptyList(),
-    /** What runs a model on the device: "auto" (whichever is quicker for it), "cpu" or "gpu" (see Runners). */
+    /** What runs a model on the device: "auto" (whichever is quickest for it), "cpu", "gpu" or "npu" (see Runners). */
     val hardware: String = "auto",
     /**
      * The AI may look things up online. Off, it's given no way to reach the internet at all, and nothing it can do

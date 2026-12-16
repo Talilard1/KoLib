@@ -9,8 +9,8 @@ import dev.kolib.app.tr
 import org.json.JSONObject
 import java.io.File
 
-/** What runs a model on the device: its processor, or (all of it) its graphics chip. */
-enum class Runner { CPU, GPU }
+/** What runs a model on the device: its processor, or (all of it) its graphics chip, or a Snapdragon's AI chip. */
+enum class Runner { CPU, GPU, NPU }
 
 /** How far a speed test has got (see [Runners.test]). */
 enum class TestStep {
@@ -22,11 +22,15 @@ enum class TestStep {
     GPU_OPEN,
     /** Timing the graphics chip. */
     GPU_RUN,
+    /** Opening the model on the AI chip. */
+    NPU_OPEN,
+    /** Timing the AI chip. */
+    NPU_RUN,
     /** Opening the model on what's to run it from now on. */
     READY,
 }
 
-/** How the graphics chip did with a model. */
+/** How a chip (the graphics chip, or the AI chip) did with a model. */
 enum class GpuResult {
     /** Not tried yet. */
     UNTESTED,
@@ -40,29 +44,76 @@ enum class GpuResult {
     STOPPED,
 }
 
+/** A chip a model can run on besides the processor: its [index] among them all, its [name] and what it [about] is. */
+data class Chip(val index: Int, val name: String, val about: String) {
+    /** A Snapdragon's AI chip (llama.cpp calls its Hexagon NPU "HTP"), or else a graphics chip. */
+    val runner: Runner get() = if (name.startsWith("HTP")) Runner.NPU else Runner.GPU
+
+    companion object {
+        /** The chips in llama.cpp's list: a line each, its name and a tab and what it is. */
+        fun list(lines: String): List<Chip> =
+            lines.lines().filter { it.isNotBlank() }.mapIndexed { i, line ->
+                Chip(i, line.substringBefore('\t').trim(), line.substringAfter('\t', "").trim().ifEmpty { line.substringBefore('\t').trim() })
+            }
+    }
+}
+
 /**
- * How fast a model runs on the device's processor and on its graphics chip, in tokens a second: reading text in, and
- * writing. Zero where it wasn't measured.
+ * How fast a model runs on the device's processor, its graphics chip and its AI chip, in tokens a second: reading
+ * text in, and writing. Zero where it wasn't measured.
  */
 data class Speeds(
     val cpuRead: Float = 0f, val cpuWrite: Float = 0f, val gpuRead: Float = 0f, val gpuWrite: Float = 0f,
     val gpu: GpuResult = GpuResult.UNTESTED,
+    val npuRead: Float = 0f, val npuWrite: Float = 0f, val npu: GpuResult = GpuResult.UNTESTED,
 ) {
     /** How long a typical question takes, in seconds: reading 1,500 tokens (a book's pages and the question) and writing 150. */
     private fun seconds(read: Float, write: Float) = if (read <= 0f || write <= 0f) Float.MAX_VALUE else 1500f / read + 150f / write
 
-    /** What runs the model best: the graphics chip only where it worked and is clearly quicker. */
-    val best: Runner get() = if (gpu == GpuResult.OK && seconds(gpuRead, gpuWrite) < seconds(cpuRead, cpuWrite) * 0.9f) Runner.GPU else Runner.CPU
+    /** What runs the model best: a chip only where it worked and is clearly quicker than the processor; the quicker chip of two. */
+    val best: Runner get() {
+        var pick = Runner.CPU
+        var time = seconds(cpuRead, cpuWrite) * 0.9f
+        if (gpu == GpuResult.OK) seconds(gpuRead, gpuWrite).let { if (it < time) { pick = Runner.GPU; time = it } }
+        if (npu == GpuResult.OK) seconds(npuRead, npuWrite).let { if (it < time) { pick = Runner.NPU; time = it } }
+        return pick
+    }
+
+    /** How [chip] did (the processor always runs a model). */
+    fun result(chip: Runner): GpuResult = when (chip) {
+        Runner.CPU -> GpuResult.OK
+        Runner.GPU -> gpu
+        Runner.NPU -> npu
+    }
+
+    /** Whether any chip's been tested. */
+    val chipsTested: Boolean get() = gpu != GpuResult.UNTESTED || npu != GpuResult.UNTESTED
+
+    /** These, with how [chip] did: [result], reading at [read] and writing at [write] tokens a second. */
+    fun with(chip: Runner, result: GpuResult, read: Float = 0f, write: Float = 0f): Speeds = when (chip) {
+        Runner.CPU -> copy(cpuRead = read, cpuWrite = write)
+        Runner.GPU -> copy(gpu = result, gpuRead = read, gpuWrite = write)
+        Runner.NPU -> copy(npu = result, npuRead = read, npuWrite = write)
+    }
+
+    /** These, with [chip] marked as [result], its speeds as they were. */
+    fun marked(chip: Runner, result: GpuResult): Speeds = when (chip) {
+        Runner.CPU -> this
+        Runner.GPU -> copy(gpu = result)
+        Runner.NPU -> copy(npu = result)
+    }
 
     fun json(): String = JSONObject().put("cr", cpuRead.toDouble()).put("cw", cpuWrite.toDouble())
-        .put("gr", gpuRead.toDouble()).put("gw", gpuWrite.toDouble()).put("g", gpu.name).toString()
+        .put("gr", gpuRead.toDouble()).put("gw", gpuWrite.toDouble()).put("g", gpu.name)
+        .put("nr", npuRead.toDouble()).put("nw", npuWrite.toDouble()).put("n", npu.name).toString()
 
     companion object {
         fun of(json: String?): Speeds? = runCatching {
             val o = JSONObject(json ?: return null)
+            fun result(key: String) = runCatching { GpuResult.valueOf(o.optString(key)) }.getOrDefault(GpuResult.UNTESTED)
             Speeds(
                 o.optDouble("cr").toFloat(), o.optDouble("cw").toFloat(), o.optDouble("gr").toFloat(), o.optDouble("gw").toFloat(),
-                runCatching { GpuResult.valueOf(o.optString("g")) }.getOrDefault(GpuResult.UNTESTED),
+                result("g"), o.optDouble("nr", 0.0).toFloat(), o.optDouble("nw", 0.0).toFloat(), result("n"),
             )
         }.getOrNull()
     }
@@ -70,7 +121,7 @@ data class Speeds(
 
 /**
  * The speed tests' results, by model file (its name and size): kept to through updates of KoLib (a model's tested
- * only when the user asks). Also marks the graphics chip at work, so that if it takes KoLib down, the next opening knows.
+ * only when the user asks). Also marks a chip at work, so that if it takes KoLib down, the next opening knows.
  */
 class SpeedStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("ai_speeds", Context.MODE_PRIVATE)
@@ -87,14 +138,22 @@ class SpeedStore(context: Context) {
         prefs.edit().remove(key(file)).remove("trying").apply()
     }
 
-    /** Marks the graphics chip as at work on [file] (or done). Written at once: if it takes KoLib down, it's still there. */
-    fun trying(file: File, on: Boolean) {
+    /**
+     * Marks [chip] as at work on [file] (or, null, none). Written at once: if it takes KoLib down, it's still there.
+     */
+    fun trying(file: File, chip: Runner?) {
         val edit = prefs.edit()
-        if (on) edit.putString("trying", key(file)) else edit.remove("trying")
+        if (chip != null) edit.putString("trying", key(file) + "|" + chip.name) else edit.remove("trying")
         edit.commit()
     }
 
-    fun wasTrying(file: File): Boolean = prefs.getString("trying", null) == key(file)
+    /** The chip that was at work on [file] when KoLib last stopped, if one was. (Before the AI chip, it was the graphics chip.) */
+    fun wasTrying(file: File): Runner? {
+        val marked = prefs.getString("trying", null) ?: return null
+        if (marked == key(file)) return Runner.GPU
+        if (!marked.startsWith(key(file) + "|")) return null
+        return runCatching { Runner.valueOf(marked.substringAfterLast('|')) }.getOrNull()
+    }
 }
 
 /**
@@ -113,54 +172,65 @@ fun lastExitCrashed(context: Context): Boolean {
     }
 }
 
-/** Opening a model on what the user chose to run it on: the processor, the graphics chip, or whichever is quicker. */
+/** Opening a model on what the user chose to run it on: the processor, a chip, or whichever is quickest. */
 object Runners {
-    /** Which to use: "auto" (the quicker for each model, once its speed's been tested; till then, the processor), "cpu" or "gpu". */
+    /** Which to use: "auto" (the quickest for each model, once its speed's been tested; till then, the processor), "cpu", "gpu" or "npu". */
     const val AUTO = "auto"
     const val CPU = "cpu"
     const val GPU = "gpu"
+    const val NPU = "npu"
+
+    /** What [choice] asks for, with [known] speeds: the chip chosen, or the quickest, or the processor. */
+    fun wanted(choice: String, known: Speeds?): Runner = when (choice) {
+        CPU -> Runner.CPU
+        GPU -> Runner.GPU
+        NPU -> Runner.NPU
+        else -> known?.best ?: Runner.CPU
+    }
 
     /**
-     * Opens [file] to hold [tokens] where [choice] says. Automatic, it's the quicker, once the speed's been tested (see
-     * [test]); till then, the processor, which runs every model. (It's never tested by itself: it takes a while, and the
-     * graphics chip can make an older device lag.) On the graphics chip, a model it can't open, or one it took KoLib
-     * down with before, is opened on the processor instead.
+     * Opens [file] to hold [tokens] where [choice] says. Automatic, it's the quickest, once the speed's been tested (see
+     * [test]); till then, the processor, which runs every model. (It's never tested by itself: it takes a while, and a
+     * chip can make an older device lag.) On a chip, a model it can't open, or one it took KoLib down with before, is
+     * opened on the processor instead.
      */
     fun open(context: Context, file: File, tokens: Int, choice: String, store: SpeedStore): LocalEngine {
-        val chips = LocalEngine.accelerators(context)
-        if (store.wasTrying(file)) {
-            store.trying(file, false)
+        val chips = LocalEngine.chips(context)
+        store.wasTrying(file)?.let { chip ->
+            store.trying(file, null)
             if (lastExitCrashed(context)) {
-                AppLog.w("AI", "KoLib stopped last time while the graphics chip ran ${file.name}: it isn't used for it again")
-                store.put(file, (store.get(file) ?: Speeds()).copy(gpu = GpuResult.STOPPED))
+                AppLog.w("AI", "KoLib stopped last time while the ${name(chip)} ran ${file.name}: it isn't used for it again")
+                store.put(file, (store.get(file) ?: Speeds()).marked(chip, GpuResult.STOPPED))
             }
         }
         val known = store.get(file)
-        val guard: (Boolean) -> Unit = { on -> store.trying(file, on) }
-        val gpu = when {
-            chips.isEmpty() || choice == CPU -> false
-            // Asked for, it's tried, unless it took KoLib down with this model.
-            choice == GPU -> known?.gpu != GpuResult.STOPPED
-            else -> known != null && known.best == Runner.GPU
-        }
-        if (!gpu) return LocalEngine.open(context, file, tokens, Runner.CPU)
+        val wanted = wanted(choice, known)
+        // Asked for, a chip's tried, unless it took KoLib down with this model.
+        val chip = wanted.takeIf { it != Runner.CPU && chips.any { c -> c.runner == it } && known?.result(it) != GpuResult.STOPPED }
+            ?: return LocalEngine.open(context, file, tokens, Runner.CPU)
         return try {
-            LocalEngine.open(context, file, tokens, Runner.GPU, guard)
+            LocalEngine.open(context, file, tokens, chip) { on -> store.trying(file, if (on) chip else null) }
         } catch (e: GpuException) {
-            AppLog.w("AI", "The graphics chip couldn't open ${file.name}; it's opened on the processor")
-            store.put(file, (store.get(file) ?: Speeds()).copy(gpu = GpuResult.FAILED))
+            AppLog.w("AI", "The ${name(chip)} couldn't open ${file.name}; it's opened on the processor")
+            store.put(file, (store.get(file) ?: Speeds()).marked(chip, GpuResult.FAILED))
             LocalEngine.open(context, file, tokens, Runner.CPU)
         }
     }
 
+    /** What the log calls [chip]. */
+    private fun name(chip: Runner) = when (chip) {
+        Runner.CPU -> "processor"
+        Runner.GPU -> "graphics chip"
+        Runner.NPU -> "AI chip"
+    }
+
     /**
-     * Runs [file] on the processor and then on the graphics chip (whatever's chosen: it's what Automatic goes by), keeps
-     * how each did, and returns it opened as [choice] has it now. On the processor first: if the graphics chip takes
-     * KoLib down, what the processor did is kept. [onStep] hears how far it's got.
+     * Runs [file] on the processor and then on each chip there is (whatever's chosen: it's what Automatic goes by),
+     * keeps how each did, and returns it opened as [choice] has it now. On the processor first: if a chip takes KoLib
+     * down, what the processor did is kept. [onStep] hears how far it's got. One model's open at a time.
      */
     fun test(context: Context, file: File, tokens: Int, choice: String, store: SpeedStore, onStep: (TestStep) -> Unit = {}): LocalEngine {
-        AppLog.i("AI", "Testing ${file.name} on the processor and the graphics chip")
-        val guard: (Boolean) -> Unit = { on -> store.trying(file, on) }
+        AppLog.i("AI", "Testing ${file.name} on the processor and its chips")
         store.forget(file)
         onStep(TestStep.CPU_OPEN)
         val cpu = LocalEngine.open(context, file, tokens, Runner.CPU)
@@ -172,51 +242,64 @@ object Runners {
             throw e
         }
         if (onCpu == null) {
-            // Nothing to measure the graphics chip against: the processor it is, untested.
+            // Nothing to measure the chips against: the processor it is, untested.
             AppLog.w("AI", "The speed test didn't run on the processor")
+            cpu.close()
             throw AiException(tr("The test couldn't finish."))
         }
         var speeds = Speeds(onCpu.read, onCpu.write)
         store.put(file, speeds)
-        // With no graphics chip to try, the processor's all there is.
-        if (LocalEngine.accelerators(context).isEmpty()) return cpu
+        val chips = LocalEngine.chips(context)
+        val toTry = listOf(Runner.GPU, Runner.NPU).filter { r -> chips.any { it.runner == r } }
+        // With no chip to try, the processor's all there is.
+        if (toTry.isEmpty()) return cpu
         cpu.close()
-        onStep(TestStep.GPU_OPEN)
-        val gpu = try {
-            LocalEngine.open(context, file, tokens, Runner.GPU, guard)
-        } catch (e: GpuException) {
-            store.put(file, speeds.copy(gpu = GpuResult.FAILED))
-            AppLog.w("AI", "The graphics chip couldn't open ${file.name}")
-            onStep(TestStep.READY)
-            return LocalEngine.open(context, file, tokens, Runner.CPU)
+        // The last chip measured, kept open in case it's the one to use.
+        var last: LocalEngine? = null
+        for (chip in toTry) {
+            onStep(if (chip == Runner.GPU) TestStep.GPU_OPEN else TestStep.NPU_OPEN)
+            last?.close()
+            last = null
+            val engine = try {
+                LocalEngine.open(context, file, tokens, chip) { on -> store.trying(file, if (on) chip else null) }
+            } catch (e: GpuException) {
+                AppLog.w("AI", "The ${name(chip)} couldn't open ${file.name}")
+                speeds = speeds.marked(chip, GpuResult.FAILED)
+                store.put(file, speeds)
+                continue
+            }
+            onStep(if (chip == Runner.GPU) TestStep.GPU_RUN else TestStep.NPU_RUN)
+            val measured = try {
+                measure(engine)
+            } catch (e: Throwable) {
+                engine.close()
+                throw e
+            }
+            speeds = when {
+                measured == null -> speeds.marked(chip, GpuResult.FAILED)
+                !sane(onCpu.said, measured.said) -> speeds.with(chip, GpuResult.WRONG, measured.read, measured.write)
+                else -> speeds.with(chip, GpuResult.OK, measured.read, measured.write)
+            }
+            store.put(file, speeds)
+            last = engine
         }
-        onStep(TestStep.GPU_RUN)
-        val onGpu = try {
-            measure(gpu)
-        } catch (e: Throwable) {
-            gpu.close()
-            throw e
-        }
-        speeds = when {
-            onGpu == null -> speeds.copy(gpu = GpuResult.FAILED)
-            !sane(onCpu.said, onGpu.said) -> speeds.copy(gpuRead = onGpu.read, gpuWrite = onGpu.write, gpu = GpuResult.WRONG)
-            else -> speeds.copy(gpuRead = onGpu.read, gpuWrite = onGpu.write, gpu = GpuResult.OK)
-        }
-        store.put(file, speeds)
         AppLog.i(
-            "AI", "Speed test of ${file.name}: processor reads %.0f, writes %.1f tokens a second; graphics chip reads %.0f, writes %.1f (%s): %s"
-                .format(speeds.cpuRead, speeds.cpuWrite, speeds.gpuRead, speeds.gpuWrite, speeds.gpu, speeds.best),
+            "AI", "Speed test of ${file.name}: processor reads %.0f, writes %.1f tokens a second; graphics chip reads %.0f, writes %.1f (%s); AI chip reads %.0f, writes %.1f (%s): %s"
+                .format(speeds.cpuRead, speeds.cpuWrite, speeds.gpuRead, speeds.gpuWrite, speeds.gpu, speeds.npuRead, speeds.npuWrite, speeds.npu, speeds.best),
         )
-        // Opened now as it's chosen: asked for, the graphics chip, if it opened the model at all.
-        val onTheChip = when (choice) {
-            CPU -> false
-            GPU -> speeds.gpu != GpuResult.FAILED
-            else -> speeds.best == Runner.GPU
-        }
-        if (onTheChip) return gpu
-        gpu.close()
+        // Opened now as it's chosen: asked for, a chip, if it opened the model at all.
+        val wanted = wanted(choice, speeds)
+        val use = wanted.takeIf { it != Runner.CPU && speeds.result(it) != GpuResult.FAILED && speeds.result(it) != GpuResult.UNTESTED } ?: Runner.CPU
+        val open = last
+        if (open != null && open.runner == use) return open
+        open?.close()
         onStep(TestStep.READY)
-        return LocalEngine.open(context, file, tokens, Runner.CPU)
+        if (use == Runner.CPU) return LocalEngine.open(context, file, tokens, Runner.CPU)
+        return try {
+            LocalEngine.open(context, file, tokens, use) { on -> store.trying(file, if (on) use else null) }
+        } catch (e: GpuException) {
+            LocalEngine.open(context, file, tokens, Runner.CPU)
+        }
     }
 
     /** What a speed test found: tokens a second, reading and writing, and what the model said. */
@@ -245,8 +328,8 @@ object Runners {
     }
 
     /**
-     * Whether what the graphics chip wrote is right: counting, as asked, or the same as the processor wrote. A chip
-     * whose sums go wrong writes nonsense, or nothing.
+     * Whether what a chip wrote is right: counting, as asked, or the same as the processor wrote. A chip whose sums go
+     * wrong writes nonsense, or nothing.
      */
     fun sane(cpu: String, gpu: String): Boolean {
         val g = cleanAnswer(gpu)

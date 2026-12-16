@@ -63,8 +63,8 @@ class AiHub(
     canRunHere: () -> Boolean = { LlamaNative.present(context) },
     deviceMemory: () -> Long = { Device.memory(context) },
     deviceSpeed: () -> Device.Speed = { Device.speed() },
-    /** The graphics chips models can run on (it loads the AI's libraries). (Tests put their own in.) */
-    private val findAccelerators: () -> List<String> = { LocalEngine.accelerators(context) },
+    /** The chips models can run on besides the processor (it loads the AI's libraries). (Tests put their own in.) */
+    private val findAccelerators: () -> List<Chip> = { LocalEngine.chips(context) },
     /**
      * Opens a model file to hold so many tokens (by default, on what the settings say to run it on); and the user's
      * server. (Tests put their own in.)
@@ -256,13 +256,13 @@ class AiHub(
     val speedTest: StateFlow<SpeedTest?> = speedTestNow
 
     /**
-     * The graphics chips on this device that models can run on, by name: none if there aren't any. Finding them loads
-     * the AI's libraries, so not on the screen's thread (see [findChips]).
+     * The chips on this device that models can run on besides the processor (its graphics chip, and a Snapdragon's AI
+     * chip): none if there aren't any. Finding them loads the AI's libraries, so not on the screen's thread (see [findChips]).
      */
-    val chips: List<String> by lazy { if (onDevice) runCatching { findAccelerators() }.getOrDefault(emptyList()) else emptyList() }
+    val chips: List<Chip> by lazy { if (onDevice) runCatching { findAccelerators() }.getOrDefault(emptyList()) else emptyList() }
 
     /** [chips], found off the screen's thread. */
-    suspend fun findChips(): List<String> = withContext(Dispatchers.Default) { chips }
+    suspend fun findChips(): List<Chip> = withContext(Dispatchers.Default) { chips }
 
     private val runningOnNow = MutableStateFlow<Runner?>(null)
     /** What the model that's open runs on; null with none open (or a server answering). */

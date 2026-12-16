@@ -34,7 +34,7 @@ jobs:
       - name: Compile, and the tests asked for
         run: |
           set -o pipefail
-          T=$(printf '%s' "$MSG" | grep -o '\[tests:[^]]*\]' | sed 's/^\[tests://; s/\]$//' | tr ',' '\n' | sed '/^$/d; s/^/--tests /' | tr '\n' ' ')
+          T=$( (printf '%s' "$MSG" | grep -o '\[tests:[^]]*\]' || true) | sed 's/^\[tests://; s/\]$//' | tr ',' '\n' | sed '/^$/d; s/^/--tests /' | tr '\n' ' ')
           echo "tests: $T"
           if [ -n "$T" ]; then
             ./gradlew --no-daemon :app:testDebugUnitTest $T 2>&1 | tee quick.log

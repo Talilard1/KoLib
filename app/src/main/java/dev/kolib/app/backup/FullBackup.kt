@@ -275,7 +275,7 @@ class FullBackup(
             "woff", "woff2", "mp3", "m4a", "ogg", "mp4", "7z", "rar", "gz", "xz", "zst", "traineddata", "docx", "mobi", "azw3",
         )
 
-        /** A book's folder and file names: at most this long, so a backup unpacks anywhere. */
+        /** A collection's folder and a book's names: at most this long, so a backup unpacks anywhere. */
         private const val MOST = 80
         private val reserved = Regex("(?i)(con|prn|aux|nul|com[0-9]|lpt[0-9])(\\..*)?")
 

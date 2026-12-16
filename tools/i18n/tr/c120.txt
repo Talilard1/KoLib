@@ -1,0 +1,22 @@
+@fr
+4111|Quand les dictionnaires de cet appareil n’ont pas un mot, ou qu’il n’y en a aucun pour la langue du livre, Wiktionary est consulté par internet. Seul le mot est envoyé, et il est expliqué en anglais.
+@de
+4111|Wenn die Wörterbücher auf diesem Gerät ein Wort nicht haben oder es keines für die Sprache des Buchs gibt, wird Wiktionary über das Internet gefragt. Nur das Wort wird gesendet, und es wird auf Englisch erklärt.
+@es
+4111|Cuando los diccionarios de este dispositivo no tienen una palabra, o no hay ninguno para el idioma del libro, se consulta Wiktionary por internet. Solo se envía la palabra, y se explica en inglés.
+@it
+4111|Quando i dizionari su questo dispositivo non hanno una parola, o non ce n’è uno per la lingua del libro, si consulta Wiktionary via internet. Viene inviata solo la parola, e la spiegazione è in inglese.
+@nl
+4111|Als de woordenboeken op dit apparaat een woord niet hebben, of er geen is voor de taal van het boek, wordt Wiktionary via internet gevraagd. Alleen het woord wordt verstuurd, en het wordt in het Engels uitgelegd.
+@pt
+4111|Quando os dicionários deste aparelho não têm uma palavra, ou não há nenhum para o idioma do livro, o Wiktionary é consultado pela internet. Só a palavra é enviada, e ela é explicada em inglês.
+@ro
+4111|Când dicționarele de pe acest dispozitiv nu au un cuvânt, sau nu există niciunul pentru limba cărții, Wiktionary e întrebat pe internet. Se trimite doar cuvântul, iar explicația e în engleză.
+@ru
+4111|Если в словарях на этом устройстве нет слова или для языка книги нет словаря, слово ищется в Wiktionary через интернет. Отправляется только слово, а объяснение будет на английском.
+@ja
+4111|この端末の辞書に単語がないときや、本の言語の辞書がないときは、インターネット経由でWiktionaryに問い合わせます。送るのは単語だけで、説明は英語になります。
+@ko
+4111|이 기기의 사전에 단어가 없거나 책 언어의 사전이 없으면 인터넷으로 Wiktionary에 물어봐요. 단어만 보내고, 설명은 영어로 나와요.
+@zh
+4111|当此设备上的词典没有某个词，或没有这本书语言的词典时，会通过互联网查询 Wiktionary。只发送这个词，解释为英文。

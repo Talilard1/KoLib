@@ -3254,7 +3254,6 @@
 "Couldn't save the dictionary.": "사전을 저장하지 못했어요.",
 "Download a dictionary to look words up without the internet. They're made from Wiktionary, the free dictionary, and stay on this device. They explain words in the language the AI answers in, chosen above, where they can.": "사전을 다운로드하면 인터넷 없이 단어를 찾아볼 수 있어요. 사전은 자유 사전인 위키낱말사전으로 만들어지고 이 기기에 저장돼요. 가능하면 위에서 고른 AI 답변 언어로 단어를 설명해요.",
 "Explained in {0}": "{0}로 설명",
-"For a book in a language with no dictionary on this device, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "이 기기에 사전이 없는 언어의 책은 인터넷으로 Wiktionary에 물어봐요. 단어만 보내고, 설명은 영어로 나와요.",
 "Get one": "사전 받기",
 "Look words up online too": "온라인에서도 단어 찾기",
 "Same as KoLib ({0})": "KoLib과 같게 ({0})",
@@ -3272,5 +3271,6 @@
 "{0} on this device": "이 기기에 {0}",
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov, Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© Wiktionary 기여자",
-"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "AI는 어디서나 이 언어로 답해요: 채팅, 장 요약, 단어 찾기, 이야기 속 정보. 오프라인 사전은 위키낱말사전에 단어가 충분하면 이 언어로, 아니면 영어로 단어를 설명해요."
+"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "AI는 어디서나 이 언어로 답해요: 채팅, 장 요약, 단어 찾기, 이야기 속 정보. 오프라인 사전은 위키낱말사전에 단어가 충분하면 이 언어로, 아니면 영어로 단어를 설명해요.",
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "이 기기의 사전에 단어가 없거나 책 언어의 사전이 없으면 인터넷으로 Wiktionary에 물어봐요. 단어만 보내고, 설명은 영어로 나와요."
 }

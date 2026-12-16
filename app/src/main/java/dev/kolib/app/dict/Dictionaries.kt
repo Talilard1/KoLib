@@ -41,7 +41,7 @@ object Dictionaries {
     fun pack(words: String, explainedIn: String): DictionaryPack? = all.firstOrNull { it.words == words && it.explainedIn == explainedIn }
 
     /** The languages a Wiktionary explains words in (enough of them for at least one of KoLib's languages). */
-    val explaining: List<String> by lazy { languages.filter { l -> all.any { it.explainedIn == l && it.entries >= ENOUGH } } }
+    val explaining: List<String> by lazy { languages.filter { l -> all.any { it.explainedIn == l && it.entries >= ENOUGH && it.id !in WRONG } } }
 
     /**
      * Fewer entries than this, and a dictionary misses too many words to be worth it: German words explained in
@@ -50,11 +50,18 @@ object Dictionaries {
     const val ENOUGH = 20_000
 
     /**
+     * Ones whose words came out wrong when they were made, so they're never offered: the Japanese Wiktionary's own
+     * words are listed under their first character ("家畜商" under "家"), and the Chinese one has its words in
+     * traditional characters only ("貓", not "猫").
+     */
+    private val WRONG = setOf("ja-ja", "zh-zh")
+
+    /**
      * The one offered for words in [words] when they're to be explained in [explainIn]: in that language if its
      * Wiktionary has enough of them ([ENOUGH]), otherwise in English.
      */
     fun offered(words: String, explainIn: String): DictionaryPack? =
-        pack(words, code(explainIn))?.takeIf { it.entries >= ENOUGH || it.explainedIn == "en" } ?: pack(words, "en")
+        pack(words, code(explainIn))?.takeIf { it.explainedIn == "en" || (it.entries >= ENOUGH && it.id !in WRONG) } ?: pack(words, "en")
 
     /** The ones offered when words are to be explained in [explainIn], one for each of KoLib's languages. */
     fun offered(explainIn: String): List<DictionaryPack> = languages.mapNotNull { offered(it, explainIn) }

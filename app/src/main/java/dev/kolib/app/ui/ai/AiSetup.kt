@@ -442,7 +442,7 @@ private fun DictionarySettings(hub: AiHub, settings: AiSettings) {
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(tr("Look words up online too"), style = MaterialTheme.typography.titleSmall)
             Text(
-                tr("For a book in a language with no dictionary on this device, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English."),
+                tr("When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

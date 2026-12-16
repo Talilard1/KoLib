@@ -3257,7 +3257,6 @@
 "Couldn't save the dictionary.": "辞書を保存できませんでした。",
 "Download a dictionary to look words up without the internet. They're made from Wiktionary, the free dictionary, and stay on this device. They explain words in the language the AI answers in, chosen above, where they can.": "辞書をダウンロードすると、インターネットなしで単語を調べられます。辞書は自由な辞書ウィクショナリーから作られ、この端末に保存されます。できる限り、上で選んだAIの回答の言語で単語を説明します。",
 "Explained in {0}": "{0}で説明",
-"For a book in a language with no dictionary on this device, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "この端末に辞書がない言語の本では、インターネット経由でWiktionaryに問い合わせます。送るのは単語だけで、説明は英語になります。",
 "Get one": "辞書を入手",
 "Look words up online too": "オンラインでも単語を調べる",
 "Same as KoLib ({0})": "KoLibと同じ（{0}）",
@@ -3275,5 +3274,6 @@
 "{0} on this device": "この端末に{0}",
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov、Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© Wiktionaryの寄稿者",
-"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "AIはどこでもこの言語で答えます：チャット、章の要約、単語の検索、物語の設定。オフライン辞書は、ウィクショナリーに十分な語数があればこの言語で、なければ英語で単語を説明します。"
+"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "AIはどこでもこの言語で答えます：チャット、章の要約、単語の検索、物語の設定。オフライン辞書は、ウィクショナリーに十分な語数があればこの言語で、なければ英語で単語を説明します。",
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "この端末の辞書に単語がないときや、本の言語の辞書がないときは、インターネット経由でWiktionaryに問い合わせます。送るのは単語だけで、説明は英語になります。"
 }

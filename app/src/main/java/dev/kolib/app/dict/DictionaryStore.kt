@@ -243,15 +243,23 @@ class DictionaryStore(
                 val forms = dict.forms(word).filter { it !in own }
                 if (own.isEmpty() && forms.isEmpty()) continue
                 val ownRead = own.mapNotNull { WiktionaryEntry.read(dict.entry(it)) }
-                val formsRead = forms.mapNotNull { i -> WiktionaryEntry.read(dict.entry(i))?.let { dict.word(i) to it } }
+                val sizes = HashMap<String, Int>()
+                // A word is a form of a word in its own script: "집" isn't a form of the hanja "執" that's read "집".
+                val script = script(word)
+                val formsRead = forms.filter { i -> script(dict.word(i)).let { it == null || script == null || it == script } }.mapNotNull { i ->
+                    val html = dict.entry(i)
+                    WiktionaryEntry.read(html)?.let { read -> dict.word(i).also { w -> sizes[w] = (sizes[w] ?: 0) + html.length } to read }
+                }
                 // Its own entries that only say what it's a form of ("plural of house"), and the word they say.
                 val onlyForms = ownRead.isNotEmpty() && ownRead.all { it.formOf != null }
                 val namedLemma = ownRead.firstNotNullOfOrNull { it.formOf }
                 // The words it's a form of, the likeliest first: one whose entry lists it among its forms, then the
-                // one most like it ("comió": "comer" before "comerse"), then the one most often pointed to.
+                // commonest, as the one Wiktionary says most about ("went": "go" before the old "wend"), then the one
+                // most like it, then the one most often pointed to.
                 val byWord = formsRead.groupBy { it.first }
                 val ranked = byWord.entries.sortedWith(
                     compareByDescending<Map.Entry<String, List<Pair<String, WiktionaryEntry.Read>>>> { e -> e.value.any { word in it.second.forms } }
+                        .thenByDescending { e -> sizes[e.key] ?: 0 }
                         .thenByDescending { e -> sameStart(e.key, word) }
                         .thenByDescending { e -> forms.count { dict.word(it) == e.key } }
                         .thenBy { e -> e.key.length },
@@ -290,6 +298,12 @@ class DictionaryStore(
 
         override fun skip(n: Long): Long = super.skip(n).also { read += it }
     }
+}
+
+/** The script [word]'s first letter is written in (Latin, Cyrillic, Han, Hangul…). */
+private fun script(word: String): Character.UnicodeScript? {
+    val c = word.codePoints().filter { Character.isLetter(it) }.findFirst()
+    return if (c.isPresent) Character.UnicodeScript.of(c.asInt) else null
 }
 
 /** How many letters [a] and [b] start with alike ("comer", "comió": 3), small and capital letters alike. */

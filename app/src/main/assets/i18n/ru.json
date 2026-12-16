@@ -3265,7 +3265,6 @@
 "Couldn't save the dictionary.": "Не удалось сохранить словарь.",
 "Download a dictionary to look words up without the internet. They're made from Wiktionary, the free dictionary, and stay on this device. They explain words in the language the AI answers in, chosen above, where they can.": "Скачайте словарь, чтобы искать слова без интернета. Словари сделаны из Викисловаря, свободного словаря, и хранятся на этом устройстве. Они объясняют слова на языке ответов ИИ, выбранном выше, где это возможно.",
 "Explained in {0}": "Объяснения: {0}",
-"For a book in a language with no dictionary on this device, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Для книги на языке, для которого на этом устройстве нет словаря, слово ищется в Wiktionary через интернет. Отправляется только слово, а объяснение будет на английском.",
 "Get one": "Скачать словарь",
 "Look words up online too": "Искать слова и в интернете",
 "Same as KoLib ({0})": "Как в KoLib ({0})",
@@ -3283,5 +3282,6 @@
 "{0} on this device": "{0} на этом устройстве",
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov, Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© участники Wiktionary",
-"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "ИИ отвечает на этом языке везде: в чатах, пересказах глав, поиске слов и сведениях о сюжете. Офлайн-словари объясняют слова на этом языке, где в Викисловаре их достаточно, а иначе на английском."
+"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "ИИ отвечает на этом языке везде: в чатах, пересказах глав, поиске слов и сведениях о сюжете. Офлайн-словари объясняют слова на этом языке, где в Викисловаре их достаточно, а иначе на английском.",
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Если в словарях на этом устройстве нет слова или для языка книги нет словаря, слово ищется в Wiktionary через интернет. Отправляется только слово, а объяснение будет на английском."
 }

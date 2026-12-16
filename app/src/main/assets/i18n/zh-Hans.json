@@ -3255,7 +3255,6 @@
 "Couldn't save the dictionary.": "无法保存词典。",
 "Download a dictionary to look words up without the internet. They're made from Wiktionary, the free dictionary, and stay on this device. They explain words in the language the AI answers in, chosen above, where they can.": "下载词典后，无需联网也能查词。词典由自由词典维基词典制作，保存在此设备上。它们会尽量用上面选择的 AI 回答语言来解释词语。",
 "Explained in {0}": "用{0}解释",
-"For a book in a language with no dictionary on this device, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "对于此设备上没有词典的语言的书，会通过互联网查询 Wiktionary。只发送这个词，解释为英文。",
 "Get one": "获取词典",
 "Look words up online too": "也在线查词",
 "Same as KoLib ({0})": "与 KoLib 相同（{0}）",
@@ -3273,5 +3272,6 @@
 "{0} on this device": "此设备上 {0}",
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov，Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© Wiktionary 贡献者",
-"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "AI 在所有地方都用这种语言回答：聊天、章节摘要、查词和故事设定。如果维基词典收录的词足够多，离线词典就用这种语言解释词语，否则用英语。"
+"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "AI 在所有地方都用这种语言回答：聊天、章节摘要、查词和故事设定。如果维基词典收录的词足够多，离线词典就用这种语言解释词语，否则用英语。",
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "当此设备上的词典没有某个词，或没有这本书语言的词典时，会通过互联网查询 Wiktionary。只发送这个词，解释为英文。"
 }

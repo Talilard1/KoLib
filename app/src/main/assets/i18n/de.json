@@ -3208,7 +3208,6 @@
 "Couldn't save the dictionary.": "Das Wörterbuch konnte nicht gespeichert werden.",
 "Download a dictionary to look words up without the internet. They're made from Wiktionary, the free dictionary, and stay on this device. They explain words in the language the AI answers in, chosen above, where they can.": "Lade ein Wörterbuch herunter, um Wörter ohne Internet nachzuschlagen. Sie stammen aus Wiktionary, dem freien Wörterbuch, und bleiben auf diesem Gerät. Sie erklären Wörter, wo möglich, in der oben gewählten Sprache der KI-Antworten.",
 "Explained in {0}": "Erklärt auf {0}",
-"For a book in a language with no dictionary on this device, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Bei einem Buch in einer Sprache ohne Wörterbuch auf diesem Gerät wird Wiktionary über das Internet gefragt. Nur das Wort wird gesendet, und es wird auf Englisch erklärt.",
 "Get one": "Wörterbuch holen",
 "Look words up online too": "Wörter auch online nachschlagen",
 "Same as KoLib ({0})": "Wie KoLib ({0})",
@@ -3226,5 +3225,6 @@
 "{0} on this device": "{0} auf diesem Gerät",
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov, mit Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© die Wiktionary-Mitwirkenden",
-"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "Die KI antwortet überall in dieser Sprache: in Chats, Kapitelzusammenfassungen, beim Nachschlagen von Wörtern und beim Hintergrund. Die Offline-Wörterbücher erklären Wörter in dieser Sprache, wo Wiktionary genug davon hat, sonst auf Englisch."
+"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "Die KI antwortet überall in dieser Sprache: in Chats, Kapitelzusammenfassungen, beim Nachschlagen von Wörtern und beim Hintergrund. Die Offline-Wörterbücher erklären Wörter in dieser Sprache, wo Wiktionary genug davon hat, sonst auf Englisch.",
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Wenn die Wörterbücher auf diesem Gerät ein Wort nicht haben oder es keines für die Sprache des Buchs gibt, wird Wiktionary über das Internet gefragt. Nur das Wort wird gesendet, und es wird auf Englisch erklärt."
 }

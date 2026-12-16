@@ -30,6 +30,10 @@ class DictionariesTest {
         // KoLib's own names for its languages.
         assertEquals("pt-pt", Dictionaries.offered("pt", "pt-BR")!!.id)
         assertEquals("ja-zh", Dictionaries.offered("ja", "zh-Hans")!!.id)
+        // The Japanese and Chinese Wiktionaries' own dictionaries came out wrong, so their words are explained in English.
+        assertEquals("ja-en", Dictionaries.offered("ja", "ja")!!.id)
+        assertEquals("zh-en", Dictionaries.offered("zh", "zh-Hans")!!.id)
+        assertEquals("en-ja", Dictionaries.offered("en", "ja")!!.id)
         assertTrue("fr" in Dictionaries.explaining)
         assertTrue("ko" !in Dictionaries.explaining && "ro" !in Dictionaries.explaining)
     }

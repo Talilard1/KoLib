@@ -3199,7 +3199,6 @@
 "Couldn't save the dictionary.": "Impossible d’enregistrer le dictionnaire.",
 "Download a dictionary to look words up without the internet. They're made from Wiktionary, the free dictionary, and stay on this device. They explain words in the language the AI answers in, chosen above, where they can.": "Téléchargez un dictionnaire pour chercher des mots sans internet. Ils viennent du Wiktionnaire, le dictionnaire libre, et restent sur cet appareil. Ils expliquent les mots dans la langue des réponses de l’IA, choisie plus haut, quand c’est possible.",
 "Explained in {0}": "Expliqué en {0}",
-"For a book in a language with no dictionary on this device, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Pour un livre dans une langue sans dictionnaire sur cet appareil, Wiktionary est consulté par internet. Seul le mot est envoyé, et il est expliqué en anglais.",
 "Get one": "En télécharger un",
 "Look words up online too": "Chercher aussi les mots en ligne",
 "Same as KoLib ({0})": "Comme KoLib ({0})",
@@ -3217,5 +3216,6 @@
 "{0} on this device": "{0} sur cet appareil",
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov, avec Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© les contributeurs de Wiktionary",
-"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "L’IA répond dans cette langue partout : discussions, résumés de chapitres, recherche de mots et univers du livre. Les dictionnaires hors ligne expliquent les mots dans cette langue quand le Wiktionnaire en a assez, et en anglais sinon."
+"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "L’IA répond dans cette langue partout : discussions, résumés de chapitres, recherche de mots et univers du livre. Les dictionnaires hors ligne expliquent les mots dans cette langue quand le Wiktionnaire en a assez, et en anglais sinon.",
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Quand les dictionnaires de cet appareil n’ont pas un mot, ou qu’il n’y en a aucun pour la langue du livre, Wiktionary est consulté par internet. Seul le mot est envoyé, et il est expliqué en anglais."
 }

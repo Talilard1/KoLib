@@ -3208,7 +3208,6 @@
 "Couldn't save the dictionary.": "Dicționarul nu a putut fi salvat.",
 "Download a dictionary to look words up without the internet. They're made from Wiktionary, the free dictionary, and stay on this device. They explain words in the language the AI answers in, chosen above, where they can.": "Descarcă un dicționar ca să cauți cuvinte fără internet. Sunt făcute din Wikționar, dicționarul liber, și rămân pe acest dispozitiv. Explică cuvintele în limba răspunsurilor AI-ului, aleasă mai sus, unde se poate.",
 "Explained in {0}": "Explicat în {0}",
-"For a book in a language with no dictionary on this device, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Pentru o carte într-o limbă fără dicționar pe acest dispozitiv, Wiktionary e întrebat pe internet. Se trimite doar cuvântul, iar explicația e în engleză.",
 "Get one": "Descarcă unul",
 "Look words up online too": "Caută cuvinte și online",
 "Same as KoLib ({0})": "La fel ca KoLib ({0})",
@@ -3226,5 +3225,6 @@
 "{0} on this device": "{0} pe acest dispozitiv",
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov, cu Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© contribuitorii Wiktionary",
-"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "AI-ul răspunde în această limbă peste tot: conversații, rezumate de capitole, căutarea cuvintelor și povestea. Dicționarele offline explică cuvintele în această limbă unde Wikționarul are destule, iar în rest în engleză."
+"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "AI-ul răspunde în această limbă peste tot: conversații, rezumate de capitole, căutarea cuvintelor și povestea. Dicționarele offline explică cuvintele în această limbă unde Wikționarul are destule, iar în rest în engleză.",
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Când dicționarele de pe acest dispozitiv nu au un cuvânt, sau nu există niciunul pentru limba cărții, Wiktionary e întrebat pe internet. Se trimite doar cuvântul, iar explicația e în engleză."
 }

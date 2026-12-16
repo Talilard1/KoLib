@@ -129,7 +129,8 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
             dict = Dict.Off
             return@LaunchedEffect
         }
-        // The dictionaries on the device first; Wiktionary online for a language with none here, if it's to be asked.
+        // The dictionaries on the device first; Wiktionary online, if it's to be asked, for a language with none here
+        // or a word they don't have (some Wiktionaries' dictionaries miss common words: the German one has no "gehen").
         val (here, any) = withContext(Dispatchers.IO) { hub.dictionaries.covers(language) to hub.dictionaries.installed().isNotEmpty() }
         if (!here && !ai.dictionary) {
             dict = if (any) Dict.Missing else Dict.Off
@@ -141,11 +142,11 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
                 .onFailure { AppLog.w("Dictionary", "Couldn't look the word up", it) }.getOrNull() else null
             when {
                 found != null -> Dict.Found(found)
-                here -> Dict.None
+                here && !ai.dictionary -> Dict.None
                 else -> try {
                     Wiktionary.lookUp(word, language)?.let { Dict.Found(it) } ?: Dict.None
                 } catch (e: Exception) {
-                    Dict.Unreachable
+                    if (here) Dict.None else Dict.Unreachable
                 }
             }
         }
@@ -317,7 +318,9 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
                             for (entry in d.result.entries) {
                                 if (left <= 0) break
                                 if (entry.partOfSpeech.isNotBlank()) {
-                                    Text(entry.partOfSpeech.lowercase(), style = MaterialTheme.typography.labelLarge, fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                                    // English kinds of word in small letters ("noun"), as before; other Wiktionaries' as they write them
+                                    // (German nouns keep their capital: "Substantiv").
+                                    Text(if (d.result.edition == "en") entry.partOfSpeech.lowercase() else entry.partOfSpeech, style = MaterialTheme.typography.labelLarge, fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                                 }
                                 entry.senses.take(left).forEachIndexed { i, sense ->
                                     Text(if (entry.senses.size > 1) "${i + 1}. $sense" else sense, style = MaterialTheme.typography.bodyMedium)

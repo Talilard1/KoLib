@@ -3202,7 +3202,6 @@
 "Couldn't save the dictionary.": "Kon het woordenboek niet opslaan.",
 "Download a dictionary to look words up without the internet. They're made from Wiktionary, the free dictionary, and stay on this device. They explain words in the language the AI answers in, chosen above, where they can.": "Download een woordenboek om woorden zonder internet op te zoeken. Ze komen uit WikiWoordenboek, het vrije woordenboek, en blijven op dit apparaat. Ze leggen woorden waar mogelijk uit in de taal van de AI-antwoorden, hierboven gekozen.",
 "Explained in {0}": "Uitgelegd in het {0}",
-"For a book in a language with no dictionary on this device, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Voor een boek in een taal zonder woordenboek op dit apparaat wordt Wiktionary via internet gevraagd. Alleen het woord wordt verstuurd, en het wordt in het Engels uitgelegd.",
 "Get one": "Downloaden",
 "Look words up online too": "Woorden ook online opzoeken",
 "Same as KoLib ({0})": "Zelfde als KoLib ({0})",
@@ -3220,5 +3219,6 @@
 "{0} on this device": "{0} op dit apparaat",
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov, met Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© de bijdragers aan Wiktionary",
-"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "De AI antwoordt overal in deze taal: chats, hoofdstuksamenvattingen, woorden opzoeken en achtergrond. De offline woordenboeken leggen woorden in deze taal uit als WikiWoordenboek er genoeg heeft, en anders in het Engels."
+"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "De AI antwoordt overal in deze taal: chats, hoofdstuksamenvattingen, woorden opzoeken en achtergrond. De offline woordenboeken leggen woorden in deze taal uit als WikiWoordenboek er genoeg heeft, en anders in het Engels.",
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Als de woordenboeken op dit apparaat een woord niet hebben, of er geen is voor de taal van het boek, wordt Wiktionary via internet gevraagd. Alleen het woord wordt verstuurd, en het wordt in het Engels uitgelegd."
 }

@@ -1,5 +1,6 @@
 package dev.kolib.app.dict
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -15,9 +16,10 @@ class RealDictionariesTest {
     private val words = mapOf(
         "en" to listOf("house", "brooded", "running", "went"),
         "fr" to listOf("maison", "mangé", "allait"),
+        // The German Wiktionary's dictionary has no "ging" or "gehen", and the Italian one no "casa".
         "de" to listOf("Haus", "ging", "Häuser"),
         "es" to listOf("casa", "comió", "casas"),
-        "it" to listOf("casa", "mangiato", "case"),
+        "it" to listOf("mangiato", "case", "casa"),
         "nl" to listOf("huis", "liep", "huizen"),
         "pt" to listOf("casa", "comeu", "casas"),
         "ro" to listOf("casă", "casa", "case"),
@@ -27,16 +29,10 @@ class RealDictionariesTest {
         "zh" to listOf("猫", "貓", "房子"),
     )
 
-    private val dump = mapOf(
-        "it-it" to listOf("casa"),
-        "de-de" to listOf("ging", "gehen"),
-        "ja-ja" to listOf("猫", "家", "食べた"),
-        "zh-zh" to listOf("猫"),
-        "zh-en" to listOf("猫"),
-        "ko-en" to listOf("집"),
-        "en-en" to listOf("went"),
-        "ru-ru" to listOf("дома"),
-        "nl-nl" to listOf("huizen"),
+    // What some words are a form of; null: a word of its own, not a form of another.
+    private val lemmas = mapOf(
+        "en-en went" to "go",
+        "ko-en 집" to null,
     )
 
     @Test
@@ -70,6 +66,8 @@ class RealDictionariesTest {
                         if (i == 0) missed += "$id $word"
                         continue
                     }
+                    val key = "$id $word"
+                    if (key in lemmas) assertEquals(key, lemmas[key], r.formOf)
                     println("  $word → ${r.word}${r.formOf?.let { " (form of $it: ${r.form})" } ?: ""} in ${r.edition} ($ms ms)")
                     for (e in r.entries) {
                         println("    ${e.partOfSpeech}")
@@ -78,16 +76,6 @@ class RealDictionariesTest {
                         assertTrue("$id $word: a sense too long", e.senses.all { it.length <= 401 })
                     }
                     if (i == 0 && r.entries.none { it.senses.isNotEmpty() } && r.formOf == null) missed += "$id $word (empty)"
-                }
-                // What the dictionary has for the words that came out wrong, to see why.
-                StarDict(java.io.File(dir, pack.id)).use { dict ->
-                    for (word in dump[pack.id].orEmpty()) {
-                        val own = dict.find(word)
-                        val forms = dict.forms(word)
-                        println("DUMP ${pack.id} $word: own ${own.size}, forms ${forms.size} ${forms.take(12).map { dict.word(it) }}")
-                        for (i in own.take(3)) println("  OWN ${dict.word(i)}: ${dict.entry(i).take(2500)}")
-                        for (i in forms.take(3)) println("  FORM ${dict.word(i)}: ${dict.entry(i).take(1200)}")
-                    }
                 }
                 store.delete(pack)
             }

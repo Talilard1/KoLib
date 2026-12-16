@@ -3216,7 +3216,6 @@
 "Couldn't save the dictionary.": "Impossibile salvare il dizionario.",
 "Download a dictionary to look words up without the internet. They're made from Wiktionary, the free dictionary, and stay on this device. They explain words in the language the AI answers in, chosen above, where they can.": "Scarica un dizionario per cercare le parole senza internet. Sono fatti da Wikizionario, il dizionario libero, e restano su questo dispositivo. Spiegano le parole nella lingua delle risposte dell’IA, scelta sopra, quando possono.",
 "Explained in {0}": "Spiegato in {0}",
-"For a book in a language with no dictionary on this device, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Per un libro in una lingua senza dizionario su questo dispositivo, si consulta Wiktionary via internet. Viene inviata solo la parola, e la spiegazione è in inglese.",
 "Get one": "Scaricane uno",
 "Look words up online too": "Cerca le parole anche online",
 "Same as KoLib ({0})": "Come KoLib ({0})",
@@ -3234,5 +3233,6 @@
 "{0} on this device": "{0} su questo dispositivo",
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov, con Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© i contributori di Wiktionary",
-"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "L’IA risponde in questa lingua ovunque: chat, riassunti dei capitoli, ricerca di parole e informazioni sulla storia. I dizionari offline spiegano le parole in questa lingua quando Wikizionario ne ha abbastanza, altrimenti in inglese."
+"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "L’IA risponde in questa lingua ovunque: chat, riassunti dei capitoli, ricerca di parole e informazioni sulla storia. I dizionari offline spiegano le parole in questa lingua quando Wikizionario ne ha abbastanza, altrimenti in inglese.",
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Quando i dizionari su questo dispositivo non hanno una parola, o non ce n’è uno per la lingua del libro, si consulta Wiktionary via internet. Viene inviata solo la parola, e la spiegazione è in inglese."
 }

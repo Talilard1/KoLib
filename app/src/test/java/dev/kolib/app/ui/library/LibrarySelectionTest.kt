@@ -187,7 +187,7 @@ class LibrarySelectionTest {
         compose.onNodeWithContentDescription("Stop choosing").performClick()
         compose.runOnIdle { assertFalse(browse.choosingCollections) }
         // Add, in the Collections tab: a new collection, or books or a folder into one.
-        compose.onNode(hasText("Add") and hasClickAction()).performClick()
+        compose.onNodeWithText("Add", useUnmergedTree = true).performClick()
         compose.onNodeWithText("Books to a collection").assertExists()
         compose.onNodeWithText("A folder to a collection").assertExists()
         compose.onRoot().captureRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/library_collections_add_phone.png")

@@ -119,6 +119,32 @@ enum class ComicSelecting { SERIES, ISSUES }
 class LibraryBrowseState {
     /** Puts every book with a tag in a collection of the tag's name, from the tag picker (null: not offered there). */
     var makeCollection: ((String) -> Unit)? = null
+    /** What can be done with the library's collections (null: not offered, as in previews and tests). */
+    var collectionActions: CollectionActions? = null
+
+    // ---- managing collections ----
+    /** Collections are being chosen in the Collections tab, to rename or delete them. */
+    var choosingCollections by mutableStateOf(false)
+    /** The collections chosen, by key (the name in lower case): their names. */
+    val pickedCollections = mutableStateMapOf<String, String>()
+    /** Books waiting for the collection they're to go into to be chosen (from the bar for chosen books, or a book's page). */
+    var collectionFor by mutableStateOf<List<String>?>(null)
+    /** The window for a new collection and its books is open. */
+    var newCollection by mutableStateOf(false)
+    /** The collection being renamed. */
+    var renamingCollection by mutableStateOf<String?>(null)
+    /** The collections being deleted (asked first). */
+    var deletingCollections by mutableStateOf<List<String>?>(null)
+
+    fun stopChoosingCollections() {
+        choosingCollections = false
+        pickedCollections.clear()
+    }
+
+    /** Chooses a collection, or lets it go, while choosing them. */
+    fun toggleCollection(key: String, name: String) {
+        if (pickedCollections.remove(key) == null) pickedCollections[key] = name
+    }
     var query by mutableStateOf("")
     /** The modern top's search box is open (it is, too, while there's a search, of books or comics). */
     var searchOpen by mutableStateOf(false)
@@ -459,3 +485,22 @@ fun libraryOnScreen(browse: LibraryBrowseState, visible: List<dev.kolib.app.libr
     }
     return dev.kolib.app.ui.ai.LibraryOnScreen(describe, visible.map { it.id }, open)
 }
+
+/**
+ * What can be done with the library's collections, from the Collections tab, the bar for chosen books and a book's
+ * page. Collections are kept with the books: one with no books in it isn't kept.
+ */
+class CollectionActions(
+    /** Every collection name the app knows (the library's and the Kobo's), A to Z. */
+    val names: () -> List<String>,
+    /** Collection names the Kobo has, in lower case. */
+    val onKobo: () -> Set<String>,
+    /** Puts books (by id) in a collection, a new one or one there already. */
+    val add: (ids: List<String>, name: String) -> Unit,
+    val rename: (old: String, new: String) -> Unit,
+    /** Deletes collections; with the second, their books go from the library too. */
+    val delete: (names: List<String>, deleteBooks: Boolean) -> Unit,
+    /** Adds books from this device: files, or a folder, then the collection they go into. */
+    val addFiles: () -> Unit,
+    val addFolder: () -> Unit,
+)

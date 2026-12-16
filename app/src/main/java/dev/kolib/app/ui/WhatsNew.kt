@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Usb
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Devices
@@ -79,6 +80,7 @@ object WhatsNew {
      */
     fun seenBefore(version: String): String? = when (version.substringBefore('-').substringBefore(' ').trim()) {
         "3.5.1" -> tr("These came in 3.5. If you're updating from 3.5 and have seen them already, you can skip this.")
+        "3.7.1" -> tr("The first two are new in 3.7.1. The rest came in 3.7, so if you're updating from 3.7 you've seen them already.")
         else -> null
     }
 
@@ -90,6 +92,17 @@ object WhatsNew {
 
     /** The notes for KoLib [version] (its name, as "3.5"); null for a version that has none. */
     fun notes(version: String): List<Note>? = when (version.substringBefore('-').substringBefore(' ').trim()) {
+        // 3.7.1's own, then 3.7's: many will come to it from 3.6.2.
+        "3.7.1" -> listOf(
+            Note(
+                Icons.Outlined.CollectionsBookmark, tr("Rename and delete collections"),
+                tr("In the Collections tab, tap Choose, or hold a collection, to rename or delete it. Deleting a collection keeps its books, unless you say to delete them too."),
+            ),
+            Note(
+                Icons.Outlined.LibraryAdd, tr("Add books to collections"),
+                tr("Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection, or open a book and tap Add to a collection."),
+            ),
+        ) + notes("3.7").orEmpty()
         "3.7" -> listOf(
             Note(
                 Icons.Outlined.Speed, tr("Quicker all round"),

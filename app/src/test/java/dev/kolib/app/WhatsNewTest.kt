@@ -130,6 +130,21 @@ class WhatsNewTest {
         assertEquals(null, WhatsNew.notes("4.0"))
     }
 
+    /** 3.7.1's notes: its own two about collections first, then 3.7's, and it says which are new. */
+    @Test
+    fun the371NotesAreItsOwnThen37s() {
+        val notes = WhatsNew.notes("3.7.1")!!.map { it.title }
+        val of37 = WhatsNew.notes("3.7")!!.map { it.title }
+        assertEquals(
+            listOf("Rename and delete collections", "Add books to collections").map { dev.kolib.app.tr(it) },
+            notes.take(2),
+        )
+        assertEquals(of37, notes.drop(2))
+        assertTrue(notes.take(2).none { it in of37 })
+        assertTrue(WhatsNew.seenBefore("3.7.1") != null)
+        assertEquals(null, WhatsNew.setupSeenBefore("3.7.1"))
+    }
+
     /** The first thing it says is that the layout's been reworked. */
     @Test
     fun theReworkedLayoutComesFirst() {

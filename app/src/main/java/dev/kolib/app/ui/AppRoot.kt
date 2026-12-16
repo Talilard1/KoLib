@@ -183,6 +183,7 @@ fun AppRoot(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val folderScan by libraryVm.folderScan.collectAsStateWithLifecycle()
+    val folderInto by libraryVm.folderInto.collectAsStateWithLifecycle()
     val books by libraryVm.books.collectAsStateWithLifecycle()
     val readingHere by libraryVm.readingHere.books.collectAsStateWithLifecycle()
     val koboCollections by libraryVm.koboCollections.collectAsStateWithLifecycle()
@@ -482,6 +483,61 @@ fun AppRoot(
             AppLog.e("Library", "No folder picker available", e)
             localMessage = tr("This device has no folder picker.")
         }
+    }
+    // Books or a folder from this device, into a collection: chosen first, then the collection they go into.
+    var filesForCollection by remember { mutableStateOf<List<android.net.Uri>?>(null) }
+    var folderForCollection by remember { mutableStateOf<android.net.Uri?>(null) }
+    val collectionFilePicker = rememberLauncherForActivityResult(dev.kolib.app.ui.components.PickFiles()) { uris ->
+        if (uris.isNotEmpty()) filesForCollection = uris
+    }
+    val collectionFolderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) folderForCollection = uri
+    }
+    libraryBrowse.collectionActions = remember(libraryVm) {
+        dev.kolib.app.ui.library.CollectionActions(
+            names = libraryVm::collectionNames,
+            onKobo = libraryVm::koboCollectionKeys,
+            add = libraryVm::addToCollection,
+            rename = libraryVm::renameCollection,
+            delete = libraryVm::deleteCollections,
+            addFiles = {
+                try {
+                    collectionFilePicker.launch(dev.kolib.app.convert.BookFormats.mimeTypes)
+                } catch (e: ActivityNotFoundException) {
+                    AppLog.e("Library", "No file picker available", e)
+                    localMessage = tr("This device has no file picker.")
+                }
+            },
+            addFolder = {
+                try {
+                    collectionFolderPicker.launch(libraryVm.booksFolder)
+                } catch (e: ActivityNotFoundException) {
+                    AppLog.e("Library", "No folder picker available", e)
+                    localMessage = tr("This device has no folder picker.")
+                }
+            },
+        )
+    }
+    if (filesForCollection != null || folderForCollection != null) {
+        val files = filesForCollection
+        val folder = folderForCollection
+        dev.kolib.app.ui.library.ChooseCollectionDialog(
+            title = when {
+                folder != null -> tr("Which collection does the folder go into?")
+                files?.size == 1 -> tr("Which collection does the book go into?")
+                else -> tr("Which collection do the {0} go into?", Fmt.plural(files?.size ?: 0, "book"))
+            },
+            names = remember(books) { libraryVm.collectionNames() },
+            onKobo = remember(books) { libraryVm.koboCollectionKeys() },
+            books = books,
+            onChoose = { name ->
+                filesForCollection = null
+                folderForCollection = null
+                if (folder != null) libraryVm.scanFolder(folder, into = name)
+                else if (files != null) libraryVm.importUris(files, into = name)
+            },
+            onDismiss = { filesForCollection = null; folderForCollection = null },
+        )
     }
     val addFromKobo = {
         section = Section.KOBO
@@ -1313,13 +1369,14 @@ fun AppRoot(
             var folderNames by remember { mutableStateOf(libraryVm.folderNames) }
             dev.kolib.app.ui.library.FolderScanDialog(
                 scan = scan,
+                into = folderInto,
                 onAdd = {
                     libraryVm.addFoundBooks(folderNames)
                     libraryVm.forgetFolderScan()
                 },
                 folderNames = folderNames,
                 onFolderNames = { folderNames = it; libraryVm.folderNames = it },
-                onChooseAnother = addFolder,
+                onChooseAnother = { if (folderInto != null) libraryBrowse.collectionActions?.addFolder?.invoke() else addFolder() },
                 onDismiss = libraryVm::forgetFolderScan,
             )
         }

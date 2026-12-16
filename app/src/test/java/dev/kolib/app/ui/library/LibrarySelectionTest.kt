@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import dev.kolib.app.TestLanguage
 import dev.kolib.app.fake.FakeKobo
@@ -61,7 +62,16 @@ class LibrarySelectionTest {
         lib to LibraryCovers(lib)
     }
 
+    private val added = ArrayList<Pair<List<String>, String>>()
+
+    /** What the app gives the library for collections, with adding noted down here. */
+    private fun collections(lib: Library) = CollectionActions(
+        names = { lib.allCollections() }, onKobo = { emptySet() }, add = { ids, name -> added += ids to name },
+        rename = { _, _ -> }, delete = { _, _ -> }, addFiles = {}, addFolder = {},
+    )
+
     private fun show(browse: LibraryBrowseState, lib: Library, covers: LibraryCovers) {
+        if (browse.collectionActions == null) browse.collectionActions = collections(lib)
         compose.setContent {
             AppSurface {
                 LibraryScreen(
@@ -103,13 +113,30 @@ class LibrarySelectionTest {
         assertEquals(listOf(ids.toSet()), unread.map { it.toSet() })
         // As many as fit on a phone's bar, and the rest a tap away, under More.
         compose.runOnIdle { browse.selecting = true; ids.forEach { browse.picked[it] = true } }
-        for (tag in listOf("selection-send", "selection-mark-read", "selection-mark-unread", "selection-sync-reading", "selection-save", "selection-remove")) {
+        for (tag in listOf("selection-send", "selection-collection", "selection-mark-read", "selection-mark-unread", "selection-sync-reading", "selection-save", "selection-remove")) {
             compose.onNodeWithTag(tag, useUnmergedTree = true).assertExists()
         }
         compose.onNode(hasText("More") and hasClickAction()).performClick()
         compose.onNodeWithText("Duplicate").assertExists()
         compose.onNodeWithText("Combine").assertExists()
         compose.onRoot().captureRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/library_choosing_phone_more.png")
+    }
+
+    @Test
+    fun chosenBooksGoIntoACollectionFromTheBar() {
+        val (lib, covers) = library()
+        val ids = lib.books.value.map { it.id }
+        val browse = LibraryBrowseState().apply { selecting = true; ids.take(2).forEach { picked[it] = true } }
+        show(browse, lib, covers)
+        compose.onNodeWithTag("selection-collection").performClick()
+        compose.onNodeWithText("Add 2 books to a collection").assertExists()
+        compose.onNodeWithTag("collection-new-name").performTextInput("Greek")
+        compose.onNodeWithTag("collection-choose").performClick()
+        compose.runOnIdle {
+            assertEquals(listOf(ids.take(2).toSet() to "Greek"), added.map { it.first.toSet() to it.second })
+            assertFalse(browse.selecting)
+            assertEquals(null, browse.collectionFor)
+        }
     }
 
     @Test
@@ -150,7 +177,7 @@ class LibrarySelectionTest {
         compose.onAllNodesWithTag("selection-more", useUnmergedTree = true).assertCountEquals(0)
         // All chosen: Deselect all in Select all's place, and Invert beside it.
         val tags = listOf(
-            "deselect-all", "invert-selection", "selection-send", "selection-mark-read", "selection-mark-unread", "selection-sync-reading",
+            "deselect-all", "invert-selection", "selection-send", "selection-collection", "selection-mark-read", "selection-mark-unread", "selection-sync-reading",
             "selection-save", "selection-duplicate", "selection-combine", "selection-remove",
         )
         for (tag in tags) {

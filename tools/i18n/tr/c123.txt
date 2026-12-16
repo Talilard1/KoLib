@@ -1,0 +1,583 @@
+@fr
+4122|Ce livre est déjà dans « {0} ».
+4123|Ces livres sont déjà dans « {0} ».
+4124|Impossible de modifier les collections : {0}
+4125|« {0} » renommée en « {1} ».
+4126|Collection « {0} » supprimée, ainsi que ses livres ({1}).
+4127|{0} collections supprimées, ainsi que leurs livres ({1}).
+4128|Collection « {0} » supprimée. Ses livres sont toujours dans votre bibliothèque.
+4129|{0} collections supprimées. Leurs livres sont toujours dans votre bibliothèque.
+4130|Dans quelle collection mettre le dossier ?
+4131|Dans quelle collection mettre le livre ?
+4132|Dans quelle collection mettre ces livres ({0}) ?
+4133|Les deux premières nouveautés arrivent avec la 3.7.1. Les autres sont venues avec la 3.7 : si vous passez de la 3.7, vous les avez déjà vues.
+4134|Renommer et supprimer des collections
+4135|Dans l’onglet Collections, touchez Choisir, ou maintenez une collection, pour la renommer ou la supprimer. Supprimer une collection garde ses livres, sauf si vous demandez de les supprimer aussi.
+4136|Ajouter des livres aux collections
+4137|Ajouter, dans l’onglet Collections, crée une collection et vous laisse choisir ses livres, ou ajoute des fichiers ou un dossier directement dans une collection. Dans la bibliothèque, choisissez des livres et touchez Collection, ou ouvrez un livre et touchez Ajouter à une collection.
+4138|Ajouter à une collection ({0})
+4139|Une nouvelle collection
+4140|La Kobo garde ce nom pour elle. Essayez-en un autre.
+4141|Une collection nommée « {0} » existe déjà. Les livres iront dedans.
+4142|sur votre Kobo
+4143|Aucun livre pour l’instant
+4144|Nouvelle collection
+4145|Choisissez ses livres
+4146|Choisissez-en au moins un
+4147|Sélection : {0}
+4148|Chercher par titre, auteur ou série
+4149|Votre bibliothèque n’a pas encore de livres.
+4150|Aucun livre ne correspond.
+4151|Renommer « {0} »
+4152|Une collection nommée « {0} » existe déjà. Les deux n’en feront plus qu’une.
+4153|Sur votre Kobo, ses livres iront dans « {0} » dès que la Kobo aura une collection de ce nom.
+4154|Supprimer la collection « {0} » ?
+4155|Supprimer {0} collections ?
+4156|Ses livres ({0}) restent dans votre bibliothèque, simplement plus dans cette collection.
+4157|Leurs livres ({0}) restent dans votre bibliothèque, simplement plus dans ces collections.
+4158|L’un d’eux est aussi dans une autre collection.
+4159|{0} d’entre eux sont aussi dans d’autres collections.
+4160|Voulez-vous aussi supprimer les livres de votre bibliothèque ?
+4161|Supprimer aussi les livres
+4162|Garder les livres
+4163|1 livre trouvé. Il ira dans la collection « {0} ». S’il est déjà dans votre bibliothèque, c’est cet exemplaire qui ira dedans.
+4164|{0} livres trouvés. Ils iront dans la collection « {1} ». Ceux déjà dans votre bibliothèque iront dedans sans être ajoutés une seconde fois.
+4165|Touchez les collections voulues
+4166|Aucune collection pour l’instant. Pour en créer une, touchez Ajouter.
+4167|Aucune sélection
+4168|Arrêter de choisir
+4169|Des livres dans une collection
+4170|Un dossier dans une collection
+4171|Nommez-la, puis choisissez ses livres
+4172|Choisissez les fichiers, puis la collection
+4173|Tous les livres qu’il contient, puis la collection
+@de
+4122|Dieses Buch ist schon in „{0}“.
+4123|Diese Bücher sind schon in „{0}“.
+4124|Die Sammlungen konnten nicht geändert werden: {0}
+4125|„{0}“ in „{1}“ umbenannt.
+4126|Sammlung „{0}“ und ihre Bücher gelöscht ({1}).
+4127|{0} Sammlungen und ihre Bücher gelöscht ({1}).
+4128|Sammlung „{0}“ gelöscht. Ihre Bücher sind weiter in deiner Bibliothek.
+4129|{0} Sammlungen gelöscht. Ihre Bücher sind weiter in deiner Bibliothek.
+4130|In welche Sammlung kommt der Ordner?
+4131|In welche Sammlung kommt das Buch?
+4132|In welche Sammlung kommen die Bücher ({0})?
+4133|Die ersten beiden sind neu in 3.7.1. Der Rest kam mit 3.7. Wenn du von 3.7 aktualisierst, kennst du sie schon.
+4134|Sammlungen umbenennen und löschen
+4135|Tippe im Tab „Sammlungen“ auf „Auswählen“ oder halte eine Sammlung gedrückt, um sie umzubenennen oder zu löschen. Wenn du eine Sammlung löschst, bleiben ihre Bücher in der Bibliothek, außer du sagst, dass sie auch weg sollen.
+4136|Bücher zu Sammlungen hinzufügen
+4137|„Hinzufügen“ im Tab „Sammlungen“ erstellt eine neue Sammlung, deren Bücher du auswählst, oder fügt Dateien oder einen Ordner direkt in eine Sammlung ein. Wähle in der Bibliothek Bücher aus und tippe auf „Sammlung“, oder öffne ein Buch und tippe auf „Zu einer Sammlung hinzufügen“.
+4138|Zu einer Sammlung hinzufügen ({0})
+4139|Eine neue Sammlung
+4140|Diesen Namen nutzt der Kobo selbst. Versuch einen anderen.
+4141|Es gibt schon eine Sammlung namens „{0}“. Die Bücher kommen dort hinein.
+4142|auf deinem Kobo
+4143|Noch keine Bücher
+4144|Neue Sammlung
+4145|Wähle ihre Bücher aus
+4146|Wähle mindestens eins aus
+4147|{0} ausgewählt
+4148|Nach Titel, Autor oder Serie suchen
+4149|Deine Bibliothek hat noch keine Bücher.
+4150|Keine passenden Bücher.
+4151|„{0}“ umbenennen
+4152|Es gibt schon eine Sammlung namens „{0}“. Aus beiden wird eine.
+4153|Auf deinem Kobo kommen ihre Bücher in „{0}“, sobald der Kobo eine Sammlung mit diesem Namen hat.
+4154|Sammlung „{0}“ löschen?
+4155|{0} Sammlungen löschen?
+4156|Ihre Bücher ({0}) bleiben in deiner Bibliothek, nur nicht mehr in dieser Sammlung.
+4157|Ihre Bücher ({0}) bleiben in deiner Bibliothek, nur nicht mehr in diesen Sammlungen.
+4158|Eins davon ist auch in einer anderen Sammlung.
+4159|{0} davon sind auch in anderen Sammlungen.
+4160|Möchtest du die Bücher auch aus deiner Bibliothek löschen?
+4161|Bücher auch löschen
+4162|Bücher behalten
+4163|1 Buch gefunden. Es kommt in die Sammlung „{0}“. Wenn es schon in deiner Bibliothek ist, kommt dieses Exemplar hinein.
+4164|{0} Bücher gefunden. Sie kommen in die Sammlung „{1}“. Bücher, die schon in deiner Bibliothek sind, kommen hinein, ohne doppelt hinzugefügt zu werden.
+4165|Tippe auf die gewünschten Sammlungen
+4166|Noch keine Sammlungen. Tippe auf „Hinzufügen“, um eine zu erstellen.
+4167|Nichts ausgewählt
+4168|Auswahl beenden
+4169|Bücher in eine Sammlung
+4170|Einen Ordner in eine Sammlung
+4171|Gib ihr einen Namen, dann wähle ihre Bücher aus
+4172|Wähle die Dateien aus, dann die Sammlung
+4173|Jedes Buch darin, dann die Sammlung
+@es
+4122|Ese libro ya está en «{0}».
+4123|Esos libros ya están en «{0}».
+4124|No se pudieron cambiar las colecciones: {0}
+4125|«{0}» se llama ahora «{1}».
+4126|Se eliminaron la colección «{0}» y sus libros ({1}).
+4127|Se eliminaron {0} colecciones y sus libros ({1}).
+4128|Se eliminó la colección «{0}». Sus libros siguen en tu biblioteca.
+4129|Se eliminaron {0} colecciones. Sus libros siguen en tu biblioteca.
+4130|¿En qué colección va la carpeta?
+4131|¿En qué colección va el libro?
+4132|¿En qué colección van los libros ({0})?
+4133|Las dos primeras son nuevas en la 3.7.1. El resto llegó con la 3.7, así que si actualizas desde la 3.7 ya las has visto.
+4134|Cambiar nombre y eliminar colecciones
+4135|En la pestaña Colecciones, toca Elegir o mantén pulsada una colección para cambiarle el nombre o eliminarla. Al eliminar una colección, sus libros se quedan en tu biblioteca, salvo que digas que se eliminen también.
+4136|Añadir libros a colecciones
+4137|Añadir, en la pestaña Colecciones, crea una colección nueva y te deja elegir sus libros, o añade archivos o una carpeta directamente a una colección. En la biblioteca, elige libros y toca Colección, o abre un libro y toca Añadir a una colección.
+4138|Añadir a una colección ({0})
+4139|Una colección nueva
+4140|El Kobo usa ese nombre para sí mismo. Prueba otro.
+4141|Ya hay una colección llamada «{0}». Los libros irán a ella.
+4142|en tu Kobo
+4143|Aún sin libros
+4144|Nueva colección
+4145|Elige sus libros
+4146|Elige al menos uno
+4147|Elegidos: {0}
+4148|Buscar por título, autor o serie
+4149|Tu biblioteca aún no tiene libros.
+4150|Ningún libro coincide.
+4151|Cambiar el nombre de «{0}»
+4152|Ya hay una colección llamada «{0}». Las dos pasan a ser una.
+4153|En tu Kobo, sus libros irán a «{0}» cuando el Kobo tenga una colección con ese nombre.
+4154|¿Eliminar la colección «{0}»?
+4155|¿Eliminar {0} colecciones?
+4156|Sus libros ({0}) siguen en tu biblioteca, solo que fuera de esta colección.
+4157|Sus libros ({0}) siguen en tu biblioteca, solo que fuera de estas colecciones.
+4158|Uno de ellos también está en otra colección.
+4159|{0} de ellos también están en otras colecciones.
+4160|¿Quieres eliminar también los libros de tu biblioteca?
+4161|Eliminar también los libros
+4162|Conservar los libros
+4163|1 libro encontrado. Irá a la colección «{0}». Si ya está en tu biblioteca, irá esa copia.
+4164|{0} libros encontrados. Irán a la colección «{1}». Los que ya están en tu biblioteca irán a ella sin añadirse otra vez.
+4165|Toca las colecciones que quieras
+4166|Aún no hay colecciones. Para crear una, toca Añadir.
+4167|Ninguna elegida
+4168|Dejar de elegir
+4169|Libros a una colección
+4170|Una carpeta a una colección
+4171|Ponle nombre y luego elige sus libros
+4172|Elige los archivos y luego la colección
+4173|Todos los libros que contiene y luego la colección
+@it
+4122|Quel libro è già in «{0}».
+4123|Quei libri sono già in «{0}».
+4124|Impossibile cambiare le raccolte: {0}
+4125|«{0}» rinominata in «{1}».
+4126|Eliminati la raccolta «{0}» e i suoi libri ({1}).
+4127|Eliminate {0} raccolte e i loro libri ({1}).
+4128|Raccolta «{0}» eliminata. I suoi libri sono ancora nella tua libreria.
+4129|{0} raccolte eliminate. I loro libri sono ancora nella tua libreria.
+4130|In quale raccolta va la cartella?
+4131|In quale raccolta va il libro?
+4132|In quale raccolta vanno i libri ({0})?
+4133|Le prime due sono nuove nella 3.7.1. Le altre sono arrivate con la 3.7: se aggiorni dalla 3.7, le hai già viste.
+4134|Rinomina ed elimina le raccolte
+4135|Nella scheda Raccolte, tocca Scegli, o tieni premuta una raccolta, per rinominarla o eliminarla. Se elimini una raccolta, i suoi libri restano nella tua libreria, a meno che tu non dica di eliminarli.
+4136|Aggiungi libri alle raccolte
+4137|Aggiungi, nella scheda Raccolte, crea una nuova raccolta e ti fa scegliere i suoi libri, oppure aggiunge file o una cartella direttamente in una raccolta. Nella libreria, scegli dei libri e tocca Raccolta, oppure apri un libro e tocca Aggiungi a una raccolta.
+4138|Aggiungi a una raccolta ({0})
+4139|Una nuova raccolta
+4140|Il Kobo usa questo nome per sé. Provane un altro.
+4141|C’è già una raccolta chiamata «{0}». I libri andranno lì.
+4142|sul tuo Kobo
+4143|Ancora nessun libro
+4144|Nuova raccolta
+4145|Scegli i suoi libri
+4146|Scegline almeno uno
+4147|Scelti: {0}
+4148|Cerca per titolo, autore o serie
+4149|La tua libreria non ha ancora libri.
+4150|Nessun libro corrisponde.
+4151|Rinomina «{0}»
+4152|C’è già una raccolta chiamata «{0}». Le due diventano una.
+4153|Sul tuo Kobo, i suoi libri andranno in «{0}» quando il Kobo avrà una raccolta con quel nome.
+4154|Eliminare la raccolta «{0}»?
+4155|Eliminare {0} raccolte?
+4156|I suoi libri ({0}) restano nella tua libreria, solo non più in questa raccolta.
+4157|I loro libri ({0}) restano nella tua libreria, solo non più in queste raccolte.
+4158|Uno di loro è anche in un’altra raccolta.
+4159|{0} di loro sono anche in altre raccolte.
+4160|Vuoi eliminare i libri anche dalla tua libreria?
+4161|Elimina anche i libri
+4162|Tieni i libri
+4163|1 libro trovato. Andrà nella raccolta «{0}». Se è già nella tua libreria, ci andrà quella copia.
+4164|{0} libri trovati. Andranno nella raccolta «{1}». Quelli già nella tua libreria ci andranno senza essere aggiunti di nuovo.
+4165|Tocca le raccolte che vuoi
+4166|Ancora nessuna raccolta. Per crearne una, tocca Aggiungi.
+4167|Nessuna scelta
+4168|Smetti di scegliere
+4169|Libri in una raccolta
+4170|Una cartella in una raccolta
+4171|Dalle un nome, poi scegli i suoi libri
+4172|Scegli i file, poi la raccolta
+4173|Ogni libro che contiene, poi la raccolta
+@nl
+4122|Dat boek zit al in ‘{0}’.
+4123|Die boeken zitten al in ‘{0}’.
+4124|Kon de collecties niet wijzigen: {0}
+4125|‘{0}’ hernoemd naar ‘{1}’.
+4126|De collectie ‘{0}’ en de boeken erin zijn verwijderd ({1}).
+4127|{0} collecties en de boeken erin zijn verwijderd ({1}).
+4128|De collectie ‘{0}’ is verwijderd. De boeken staan nog in je bibliotheek.
+4129|{0} collecties verwijderd. De boeken staan nog in je bibliotheek.
+4130|In welke collectie komt de map?
+4131|In welke collectie komt het boek?
+4132|In welke collectie komen de boeken ({0})?
+4133|De eerste twee zijn nieuw in 3.7.1. De rest kwam in 3.7, dus als je bijwerkt vanaf 3.7, heb je die al gezien.
+4134|Collecties hernoemen en verwijderen
+4135|Tik op het tabblad Collecties op Kiezen, of houd een collectie ingedrukt, om haar te hernoemen of te verwijderen. Als je een collectie verwijdert, blijven de boeken in je bibliotheek, tenzij je zegt dat die ook weg moeten.
+4136|Boeken aan collecties toevoegen
+4137|Toevoegen op het tabblad Collecties maakt een nieuwe collectie waarvoor je de boeken kiest, of zet bestanden of een map meteen in een collectie. Kies in de bibliotheek boeken en tik op Collectie, of open een boek en tik op Aan een collectie toevoegen.
+4138|Aan een collectie toevoegen ({0})
+4139|Een nieuwe collectie
+4140|Die naam gebruikt de Kobo zelf. Probeer een andere.
+4141|Er is al een collectie met de naam ‘{0}’. De boeken gaan daarin.
+4142|op je Kobo
+4143|Nog geen boeken
+4144|Nieuwe collectie
+4145|Kies de boeken erin
+4146|Kies er minstens één
+4147|{0} gekozen
+4148|Zoeken op titel, auteur of serie
+4149|Je bibliotheek heeft nog geen boeken.
+4150|Geen boeken gevonden.
+4151|‘{0}’ hernoemen
+4152|Er is al een collectie met de naam ‘{0}’. De twee worden één.
+4153|Op je Kobo gaan de boeken in ‘{0}’ zodra de Kobo een collectie met die naam heeft.
+4154|De collectie ‘{0}’ verwijderen?
+4155|{0} collecties verwijderen?
+4156|De boeken erin ({0}) blijven in je bibliotheek, alleen niet meer in deze collectie.
+4157|De boeken erin ({0}) blijven in je bibliotheek, alleen niet meer in deze collecties.
+4158|Eén ervan zit ook in een andere collectie.
+4159|{0} ervan zitten ook in andere collecties.
+4160|Wil je de boeken ook uit je bibliotheek verwijderen?
+4161|Boeken ook verwijderen
+4162|Boeken houden
+4163|1 boek gevonden. Het gaat in de collectie ‘{0}’. Staat het al in je bibliotheek, dan gaat dat exemplaar erin.
+4164|{0} boeken gevonden. Ze gaan in de collectie ‘{1}’. Boeken die al in je bibliotheek staan, gaan erin zonder opnieuw te worden toegevoegd.
+4165|Tik op de collecties die je wilt
+4166|Nog geen collecties. Tik op Toevoegen om er een te maken.
+4167|Niets gekozen
+4168|Stoppen met kiezen
+4169|Boeken in een collectie
+4170|Een map in een collectie
+4171|Geef haar een naam en kies dan de boeken
+4172|Kies de bestanden en dan de collectie
+4173|Elk boek erin, en dan de collectie
+@pt
+4122|Esse livro já está em “{0}”.
+4123|Esses livros já estão em “{0}”.
+4124|Não foi possível mudar as coleções: {0}
+4125|“{0}” agora se chama “{1}”.
+4126|A coleção “{0}” e os livros dela foram excluídos ({1}).
+4127|{0} coleções e os livros delas foram excluídos ({1}).
+4128|A coleção “{0}” foi excluída. Os livros dela continuam na sua biblioteca.
+4129|{0} coleções foram excluídas. Os livros delas continuam na sua biblioteca.
+4130|Em qual coleção a pasta vai entrar?
+4131|Em qual coleção o livro vai entrar?
+4132|Em qual coleção os livros ({0}) vão entrar?
+4133|As duas primeiras são novas na 3.7.1. As outras vieram na 3.7, então, se você está atualizando da 3.7, já as viu.
+4134|Renomear e excluir coleções
+4135|Na aba Coleções, toque em Escolher, ou mantenha uma coleção pressionada, para renomeá-la ou excluí-la. Ao excluir uma coleção, os livros dela continuam na sua biblioteca, a menos que você diga para excluí-los também.
+4136|Adicionar livros a coleções
+4137|Adicionar, na aba Coleções, cria uma coleção nova e deixa você escolher os livros dela, ou adiciona arquivos ou uma pasta direto em uma coleção. Na biblioteca, escolha livros e toque em Coleção, ou abra um livro e toque em Adicionar a uma coleção.
+4138|Adicionar a uma coleção ({0})
+4139|Uma coleção nova
+4140|O Kobo usa esse nome para si mesmo. Tente outro.
+4141|Já existe uma coleção chamada “{0}”. Os livros vão para ela.
+4142|no seu Kobo
+4143|Ainda sem livros
+4144|Nova coleção
+4145|Escolha os livros dela
+4146|Escolha pelo menos um
+4147|Escolhidos: {0}
+4148|Pesquisar por título, autor ou série
+4149|Sua biblioteca ainda não tem livros.
+4150|Nenhum livro corresponde.
+4151|Renomear “{0}”
+4152|Já existe uma coleção chamada “{0}”. As duas viram uma só.
+4153|No seu Kobo, os livros dela vão para “{0}” assim que o Kobo tiver uma coleção com esse nome.
+4154|Excluir a coleção “{0}”?
+4155|Excluir {0} coleções?
+4156|Os livros dela ({0}) continuam na sua biblioteca, só que fora desta coleção.
+4157|Os livros delas ({0}) continuam na sua biblioteca, só que fora destas coleções.
+4158|Um deles também está em outra coleção.
+4159|{0} deles também estão em outras coleções.
+4160|Quer excluir os livros da sua biblioteca também?
+4161|Excluir os livros também
+4162|Manter os livros
+4163|1 livro encontrado. Ele vai para a coleção “{0}”. Se já estiver na sua biblioteca, essa cópia vai para ela.
+4164|{0} livros encontrados. Eles vão para a coleção “{1}”. Os que já estão na sua biblioteca vão para ela sem ser adicionados de novo.
+4165|Toque nas coleções que você quer
+4166|Ainda não há coleções. Para criar uma, toque em Adicionar.
+4167|Nenhuma escolhida
+4168|Parar de escolher
+4169|Livros para uma coleção
+4170|Uma pasta para uma coleção
+4171|Dê um nome e depois escolha os livros dela
+4172|Escolha os arquivos e depois a coleção
+4173|Todos os livros dela e depois a coleção
+@ro
+4122|Cartea e deja în „{0}”.
+4123|Cărțile sunt deja în „{0}”.
+4124|Nu s-au putut schimba colecțiile: {0}
+4125|„{0}” a fost redenumită „{1}”.
+4126|Am șters colecția „{0}” și cărțile ei ({1}).
+4127|Am șters {0} {0:colecție|colecții|de colecții} și cărțile lor ({1}).
+4128|Am șters colecția „{0}”. Cărțile ei sunt în continuare în biblioteca ta.
+4129|Am șters {0} {0:colecție|colecții|de colecții}. Cărțile lor sunt în continuare în biblioteca ta.
+4130|În ce colecție intră dosarul?
+4131|În ce colecție intră cartea?
+4132|În ce colecție intră cărțile ({0})?
+4133|Primele două sunt noi în 3.7.1. Restul au venit în 3.7, deci dacă actualizezi de la 3.7, le-ai văzut deja.
+4134|Redenumește și șterge colecții
+4135|În fila Colecții, atinge Alege sau ține apăsat pe o colecție ca s-o redenumești sau s-o ștergi. Când ștergi o colecție, cărțile ei rămân în biblioteca ta, dacă nu spui să le ștergi și pe ele.
+4136|Adaugă cărți în colecții
+4137|Adaugă, în fila Colecții, creează o colecție nouă și te lasă să-i alegi cărțile, sau adaugă fișiere ori un dosar direct într-o colecție. În bibliotecă, alege cărți și atinge Colecție, sau deschide o carte și atinge Adaugă într-o colecție.
+4138|Adaugă într-o colecție ({0})
+4139|O colecție nouă
+4140|Kobo folosește numele acesta pentru el. Încearcă altul.
+4141|Există deja o colecție numită „{0}”. Cărțile intră în ea.
+4142|pe Kobo-ul tău
+4143|Încă nicio carte
+4144|Colecție nouă
+4145|Alege-i cărțile
+4146|Alege măcar una
+4147|Alese: {0}
+4148|Caută după titlu, autor sau serie
+4149|Biblioteca ta nu are încă nicio carte.
+4150|Nicio carte nu se potrivește.
+4151|Redenumește „{0}”
+4152|Există deja o colecție numită „{0}”. Cele două devin una.
+4153|Pe Kobo, cărțile ei intră în „{0}” când Kobo are o colecție cu numele acesta.
+4154|Ștergi colecția „{0}”?
+4155|Ștergi {0} {0:colecție|colecții|de colecții}?
+4156|Cărțile ei ({0}) rămân în biblioteca ta, doar că nu mai sunt în colecția asta.
+4157|Cărțile lor ({0}) rămân în biblioteca ta, doar că nu mai sunt în colecțiile astea.
+4158|Una dintre ele e și în altă colecție.
+4159|{0} dintre ele sunt și în alte colecții.
+4160|Vrei să ștergi cărțile și din biblioteca ta?
+4161|Șterge și cărțile
+4162|Păstrează cărțile
+4163|S-a găsit o carte. Intră în colecția „{0}”. Dacă e deja în biblioteca ta, intră exemplarul acela.
+4164|S-au găsit {0} {0:carte|cărți|de cărți}. Intră în colecția „{1}”. Cele care sunt deja în biblioteca ta intră în ea fără să fie adăugate din nou.
+4165|Atinge colecțiile pe care le vrei
+4166|Încă nu există colecții. Ca să creezi una, atinge Adaugă.
+4167|Nimic ales
+4168|Oprește alegerea
+4169|Cărți într-o colecție
+4170|Un dosar într-o colecție
+4171|Dă-i un nume, apoi alege-i cărțile
+4172|Alege fișierele, apoi colecția
+4173|Toate cărțile din el, apoi colecția
+@ru
+4122|Эта книга уже в «{0}».
+4123|Эти книги уже в «{0}».
+4124|Не удалось изменить коллекции: {0}
+4125|«{0}» переименована в «{1}».
+4126|Коллекция «{0}» удалена вместе с книгами ({1}).
+4127|Удалено коллекций: {0}, вместе с книгами ({1}).
+4128|Коллекция «{0}» удалена. Её книги остались в библиотеке.
+4129|Удалено коллекций: {0}. Их книги остались в библиотеке.
+4130|В какую коллекцию добавить папку?
+4131|В какую коллекцию добавить книгу?
+4132|В какую коллекцию добавить книги ({0})?
+4133|Первые два пункта — новое в 3.7.1. Остальное появилось в 3.7, так что если вы обновляетесь с 3.7, вы это уже видели.
+4134|Переименование и удаление коллекций
+4135|На вкладке «Коллекции» нажмите «Выбрать» или удерживайте коллекцию, чтобы переименовать или удалить её. При удалении коллекции её книги остаются в библиотеке, если вы не попросите удалить и их.
+4136|Добавление книг в коллекции
+4137|Кнопка «Добавить» на вкладке «Коллекции» создаёт новую коллекцию, для которой вы выбираете книги, или сразу добавляет в коллекцию файлы или папку. В библиотеке выберите книги и нажмите «Коллекция» или откройте книгу и нажмите «Добавить в коллекцию».
+4138|Добавить в коллекцию ({0})
+4139|Новая коллекция
+4140|Это имя Kobo использует сам. Попробуйте другое.
+4141|Коллекция «{0}» уже есть. Книги попадут в неё.
+4142|на вашем Kobo
+4143|Пока нет книг
+4144|Новая коллекция
+4145|Выберите книги для неё
+4146|Выберите хотя бы одну
+4147|Выбрано: {0}
+4148|Поиск по названию, автору или серии
+4149|В вашей библиотеке пока нет книг.
+4150|Подходящих книг нет.
+4151|Переименовать «{0}»
+4152|Коллекция «{0}» уже есть. Две коллекции станут одной.
+4153|На Kobo её книги попадут в «{0}», когда на Kobo появится коллекция с таким названием.
+4154|Удалить коллекцию «{0}»?
+4155|Удалить {0} {0:коллекцию|коллекции|коллекций}?
+4156|Её книги ({0}) останутся в библиотеке, просто не в этой коллекции.
+4157|Их книги ({0}) останутся в библиотеке, просто не в этих коллекциях.
+4158|Одна из них есть и в другой коллекции.
+4159|{0} из них есть и в других коллекциях.
+4160|Удалить эти книги и из библиотеки?
+4161|Удалить и книги
+4162|Оставить книги
+4163|Найдена 1 книга. Она попадёт в коллекцию «{0}». Если она уже есть в библиотеке, в коллекцию попадёт этот экземпляр.
+4164|Найдено книг: {0}. Они попадут в коллекцию «{1}». Те, что уже есть в библиотеке, попадут в неё без повторного добавления.
+4165|Нажмите на нужные коллекции
+4166|Коллекций пока нет. Чтобы создать коллекцию, нажмите «Добавить».
+4167|Ничего не выбрано
+4168|Закончить выбор
+4169|Книги в коллекцию
+4170|Папку в коллекцию
+4171|Назовите её, затем выберите книги
+4172|Выберите файлы, затем коллекцию
+4173|Все книги из папки, затем коллекция
+@ja
+4122|その本はすでに「{0}」に入っています。
+4123|それらの本はすでに「{0}」に入っています。
+4124|コレクションを変更できませんでした：{0}
+4125|「{0}」の名前を「{1}」に変更しました。
+4126|コレクション「{0}」とその本（{1}）を削除しました。
+4127|{0} 件のコレクションとその本（{1}）を削除しました。
+4128|コレクション「{0}」を削除しました。本はライブラリに残っています。
+4129|{0} 件のコレクションを削除しました。本はライブラリに残っています。
+4130|フォルダをどのコレクションに入れますか？
+4131|本をどのコレクションに入れますか？
+4132|本（{0}）をどのコレクションに入れますか？
+4133|最初の 2 つは 3.7.1 の新機能です。残りは 3.7 で追加されたものなので、3.7 から更新した場合はすでにご覧になっています。
+4134|コレクションの名前変更と削除
+4135|コレクションタブで「選ぶ」をタップするか、コレクションを長押しすると、名前を変更したり削除したりできます。コレクションを削除しても、本も削除するよう選ばない限り、本はライブラリに残ります。
+4136|コレクションに本を追加
+4137|コレクションタブの「追加」で、新しいコレクションを作って入れる本を選んだり、ファイルやフォルダを直接コレクションに入れたりできます。ライブラリでは、本を選んで「コレクション」をタップするか、本を開いて「コレクションに追加」をタップします。
+4138|コレクションに追加（{0}）
+4139|新しいコレクション
+4140|その名前は Kobo 自体が使っています。別の名前にしてください。
+4141|「{0}」というコレクションがすでにあります。本はそこに入ります。
+4142|Kobo にあり
+4143|まだ本がありません
+4144|新しいコレクション
+4145|入れる本を選ぶ
+4146|1 冊以上選んでください
+4147|{0} 件選択中
+4148|タイトル、著者、シリーズで検索
+4149|ライブラリにはまだ本がありません。
+4150|一致する本はありません。
+4151|「{0}」の名前を変更
+4152|「{0}」というコレクションがすでにあります。2 つは 1 つになります。
+4153|Kobo に「{0}」という名前のコレクションができると、Kobo でも本がそこに入ります。
+4154|コレクション「{0}」を削除しますか？
+4155|{0} 件のコレクションを削除しますか？
+4156|本（{0}）はライブラリに残ります。このコレクションから外れるだけです。
+4157|本（{0}）はライブラリに残ります。これらのコレクションから外れるだけです。
+4158|そのうち 1 冊は別のコレクションにも入っています。
+4159|そのうち {0} 冊は別のコレクションにも入っています。
+4160|本もライブラリから削除しますか？
+4161|本も削除
+4162|本は残す
+4163|1 冊見つかりました。コレクション「{0}」に入ります。すでにライブラリにある場合は、その本が入ります。
+4164|{0} 冊見つかりました。コレクション「{1}」に入ります。すでにライブラリにある本は、もう一度追加されずにそこに入ります。
+4165|選びたいコレクションをタップしてください
+4166|コレクションはまだありません。作るには「追加」をタップします。
+4167|何も選んでいません
+4168|選択を終了
+4169|本をコレクションに
+4170|フォルダをコレクションに
+4171|名前を付けてから、入れる本を選びます
+4172|ファイルを選んでから、コレクションを選びます
+4173|フォルダ内のすべての本。そのあとコレクションを選びます
+@ko
+4122|그 책은 이미 “{0}”에 있어요.
+4123|그 책들은 이미 “{0}”에 있어요.
+4124|컬렉션을 바꾸지 못했어요: {0}
+4125|“{0}”의 이름을 “{1}”(으)로 바꿨어요.
+4126|“{0}” 컬렉션과 그 책을 삭제했어요({1}).
+4127|컬렉션 {0}개와 그 책을 삭제했어요({1}).
+4128|“{0}” 컬렉션을 삭제했어요. 책은 서재에 그대로 있어요.
+4129|컬렉션 {0}개를 삭제했어요. 책은 서재에 그대로 있어요.
+4130|폴더를 어느 컬렉션에 넣을까요?
+4131|책을 어느 컬렉션에 넣을까요?
+4132|책({0})을 어느 컬렉션에 넣을까요?
+4133|처음 두 가지는 3.7.1에서 새로 생겼어요. 나머지는 3.7에서 생긴 것이라 3.7에서 업데이트한다면 이미 보셨을 거예요.
+4134|컬렉션 이름 바꾸기와 삭제
+4135|컬렉션 탭에서 선택을 탭하거나 컬렉션을 길게 눌러 이름을 바꾸거나 삭제하세요. 컬렉션을 삭제해도 책까지 삭제하라고 하지 않으면 책은 서재에 남아요.
+4136|컬렉션에 책 추가
+4137|컬렉션 탭의 추가로 새 컬렉션을 만들고 넣을 책을 고르거나, 파일이나 폴더를 바로 컬렉션에 넣을 수 있어요. 서재에서는 책을 고르고 컬렉션을 탭하거나, 책을 열고 컬렉션에 추가를 탭하세요.
+4138|컬렉션에 추가({0})
+4139|새 컬렉션
+4140|그 이름은 Kobo가 따로 쓰는 이름이에요. 다른 이름을 써 보세요.
+4141|“{0}” 컬렉션이 이미 있어요. 책은 그 컬렉션에 들어가요.
+4142|Kobo에 있음
+4143|아직 책 없음
+4144|새 컬렉션
+4145|넣을 책 고르기
+4146|한 권 이상 고르세요
+4147|{0}개 선택됨
+4148|제목, 저자, 시리즈로 검색
+4149|서재에 아직 책이 없어요.
+4150|맞는 책이 없어요.
+4151|“{0}” 이름 바꾸기
+4152|“{0}” 컬렉션이 이미 있어요. 둘이 하나로 합쳐져요.
+4153|Kobo에 “{0}” 컬렉션이 생기면 Kobo에서도 책이 그 컬렉션에 들어가요.
+4154|“{0}” 컬렉션을 삭제할까요?
+4155|컬렉션 {0}개를 삭제할까요?
+4156|책({0})은 서재에 남아요. 이 컬렉션에서만 빠져요.
+4157|책({0})은 서재에 남아요. 이 컬렉션들에서만 빠져요.
+4158|그중 한 권은 다른 컬렉션에도 있어요.
+4159|그중 {0}권은 다른 컬렉션에도 있어요.
+4160|서재에서 책도 삭제할까요?
+4161|책도 삭제
+4162|책은 남기기
+4163|책 1권을 찾았어요. “{0}” 컬렉션에 들어가요. 이미 서재에 있으면 그 책이 들어가요.
+4164|책 {0}권을 찾았어요. “{1}” 컬렉션에 들어가요. 이미 서재에 있는 책은 다시 추가하지 않고 그 컬렉션에 넣어요.
+4165|원하는 컬렉션을 탭하세요
+4166|아직 컬렉션이 없어요. 만들려면 추가를 탭하세요.
+4167|선택한 것 없음
+4168|선택 그만하기
+4169|컬렉션에 책 넣기
+4170|컬렉션에 폴더 넣기
+4171|이름을 정한 뒤 넣을 책을 고르세요
+4172|파일을 고른 뒤 컬렉션을 고르세요
+4173|폴더 안의 모든 책을 넣고 컬렉션을 고르세요
+@zh
+4122|这本书已在“{0}”中。
+4123|这些书已在“{0}”中。
+4124|无法更改书单：{0}
+4125|已将“{0}”重命名为“{1}”。
+4126|已删除书单“{0}”及其中的书（{1}）。
+4127|已删除 {0} 个书单及其中的书（{1}）。
+4128|已删除书单“{0}”。其中的书仍在你的书库中。
+4129|已删除 {0} 个书单。其中的书仍在你的书库中。
+4130|要把文件夹放进哪个书单？
+4131|要把这本书放进哪个书单？
+4132|要把这些书（{0}）放进哪个书单？
+4133|前两项是 3.7.1 的新功能。其余的来自 3.7，如果你是从 3.7 更新的，已经见过了。
+4134|重命名和删除书单
+4135|在“书单”标签页中，点按“选择”或长按一个书单，即可重命名或删除它。删除书单时，书会留在书库中，除非你选择把书也删除。
+4136|把书加入书单
+4137|“书单”标签页中的“添加”可以新建书单并选择其中的书，也可以把文件或文件夹直接放进书单。在书库中，选择书后点按“书单”，或打开一本书后点按“添加到书单”。
+4138|添加到书单（{0}）
+4139|新书单
+4140|这个名称是 Kobo 自己用的。请换一个。
+4141|已有名为“{0}”的书单。书会放进这个书单。
+4142|在你的 Kobo 上
+4143|还没有书
+4144|新建书单
+4145|选择其中的书
+4146|至少选择一本
+4147|已选 {0} 个
+4148|按书名、作者或系列搜索
+4149|你的书库中还没有书。
+4150|没有匹配的书。
+4151|重命名“{0}”
+4152|已有名为“{0}”的书单。两个会合并为一个。
+4153|在 Kobo 上，等 Kobo 有了名为“{0}”的书单后，这些书就会放进去。
+4154|删除书单“{0}”？
+4155|删除 {0} 个书单？
+4156|其中的书（{0}）仍会留在你的书库中，只是不再在这个书单里。
+4157|其中的书（{0}）仍会留在你的书库中，只是不再在这些书单里。
+4158|其中 1 本也在另一个书单里。
+4159|其中 {0} 本也在其他书单里。
+4160|要把这些书也从书库中删除吗？
+4161|把书也删除
+4162|保留这些书
+4163|找到 1 本书。它会放进书单“{0}”。如果它已在你的书库中，就放进书库中的那一本。
+4164|找到 {0} 本书。它们会放进书单“{1}”。已在你书库中的书会直接放进去，不会再添加一次。
+4165|点按你想选的书单
+4166|还没有书单。要新建，请点按“添加”。
+4167|未选择
+4168|停止选择
+4169|把书放进书单
+4170|把文件夹放进书单
+4171|先命名，再选择其中的书
+4172|先选择文件，再选择书单
+4173|文件夹中的每本书，然后选择书单

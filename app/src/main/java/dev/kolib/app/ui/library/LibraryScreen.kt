@@ -299,6 +299,8 @@ fun LibraryScreen(
         SideEffect { host.library = libraryOnScreen(browse, visible, selected?.id) }
         DisposableEffect(host) { onDispose { host.library = null } }
     }
+    // Choosing a collection for books, a new collection, renaming and deleting them: the same on a phone.
+    CollectionDialogs(browse, books, covers)
     if (phoneLayout()) {
         PhoneLibraryScreen(
             books = books, visible = visible, covers = covers, browse = browse, selected = selected, job = job,
@@ -366,26 +368,49 @@ fun LibraryScreen(
         if (askSyncAll != null && onBoth.isNotEmpty()) {
             IconButton(onClick = askSyncAll, modifier = Modifier.testTag("library-sync-reading").tourPlace("library-sync")) { Icon(Icons.Outlined.Sync, tr("Sync reading with the Kobo")) }
         }
+        // In the Collections tab, Add makes collections, and books from this device go into one.
+        val collectionAdd = browse.collectionActions.takeIf { browse.tab == 1 }
         Box {
             // On a short screen, where the tabs share the row, just its sign.
             if (short) FilledIconButton(onClick = { addMenu = true }, modifier = Modifier.tourPlace("library-add")) {
-                Icon(Icons.Filled.Add, tr("Add books"))
+                Icon(Icons.Filled.Add, if (collectionAdd != null) tr("Add") else tr("Add books"))
             } else GoldButton(onClick = { addMenu = true }, modifier = Modifier.tourPlace("library-add")) {
                 Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(tr("Add books"))
+                Text(if (collectionAdd != null) tr("Add") else tr("Add books"))
             }
             DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
-                DropdownMenuItem(
-                    text = { Text(tr("Files from this device")) },
-                    leadingIcon = { Icon(Icons.Outlined.FileOpen, null) },
-                    onClick = { addMenu = false; onAddFiles() },
-                )
-                DropdownMenuItem(
-                    text = { Text(tr("A folder of books")) },
-                    leadingIcon = { Icon(Icons.Outlined.FolderOpen, null) },
-                    onClick = { addMenu = false; onAddFolder() },
-                )
+                if (collectionAdd != null) {
+                    DropdownMenuItem(
+                        text = { Text(tr("New collection")) },
+                        leadingIcon = { Icon(Icons.Outlined.CollectionsBookmark, null) },
+                        onClick = { addMenu = false; browse.newCollection = true },
+                        modifier = Modifier.testTag("library-add-collection"),
+                    )
+                    DropdownMenuItem(
+                        text = { Text(tr("Books to a collection")) },
+                        leadingIcon = { Icon(Icons.Outlined.FileOpen, null) },
+                        onClick = { addMenu = false; collectionAdd.addFiles() },
+                        modifier = Modifier.testTag("library-add-files-collection"),
+                    )
+                    DropdownMenuItem(
+                        text = { Text(tr("A folder to a collection")) },
+                        leadingIcon = { Icon(Icons.Outlined.FolderOpen, null) },
+                        onClick = { addMenu = false; collectionAdd.addFolder() },
+                        modifier = Modifier.testTag("library-add-folder-collection"),
+                    )
+                } else {
+                    DropdownMenuItem(
+                        text = { Text(tr("Files from this device")) },
+                        leadingIcon = { Icon(Icons.Outlined.FileOpen, null) },
+                        onClick = { addMenu = false; onAddFiles() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(tr("A folder of books")) },
+                        leadingIcon = { Icon(Icons.Outlined.FolderOpen, null) },
+                        onClick = { addMenu = false; onAddFolder() },
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text(if (koboConnected) tr("Books from the Kobo") else tr("Books from the Kobo (connect it first)")) },
                     leadingIcon = { Icon(Icons.Outlined.Usb, null) },
@@ -525,6 +550,7 @@ fun LibraryScreen(
                         readingLive = koboLive,
                         onContinueFromKobo = onContinueFromKobo?.let { f -> { k: KoboBook -> f(book.id, k) } },
                         onSyncReading = askSync?.let { f -> { f(listOf(book.id)) } },
+                        onAddToCollection = browse.collectionActions?.let { { browse.collectionFor = listOf(book.id) } },
                         onCollection = { name ->
                             if (inCollection != null) {
                                 // Another of its collections opens, the book still beside it.
@@ -779,6 +805,7 @@ private fun LibraryBrowser(
                     count = browse.picked.size, chosen = chosen, stop = { browse.stopSelecting() },
                     onSend = onSend, onMarkFinished = onMarkFinished, onMarkUnread = onMarkUnread, onSyncReading = onSyncReading,
                     onExport = onExport, onDuplicate = onDuplicate, onMerge = onMerge, onRemove = { confirmRemove = it },
+                    onCollection = browse.collectionActions?.let { { ids: List<String> -> browse.collectionFor = ids } },
                 ),
             )
         }
@@ -805,11 +832,15 @@ internal fun librarySelectionActions(
     onDuplicate: (List<String>) -> Unit,
     onMerge: (List<String>) -> Unit,
     onRemove: (List<String>) -> Unit,
+    onCollection: ((List<String>) -> Unit)? = null,
 ): List<BarAction> {
     val any = count > 0
     val link = dev.kolib.app.ui.link.LocalLinkActions.current
     return listOfNotNull(
         BarAction(Icons.AutoMirrored.Filled.Send, tr("To Kobo"), { onSend(chosen()) }, enabled = any, main = true, tag = "selection-send", longLabel = tr("Send to Kobo")),
+        onCollection?.let { add ->
+            BarAction(Icons.Outlined.CollectionsBookmark, tr("Collection"), { add(chosen()) }, enabled = any, tag = "selection-collection", longLabel = tr("Add to a collection"))
+        },
         BarAction(Icons.Outlined.DoneAll, dev.kolib.app.trc("mark", "Read"), { onMarkFinished(chosen()); stop() }, enabled = any, tag = "selection-mark-read", longLabel = tr("Mark as read")),
         BarAction(Icons.Outlined.RemoveDone, dev.kolib.app.trc("mark", "Unread"), { onMarkUnread(chosen()); stop() }, enabled = any, tag = "selection-mark-unread", longLabel = tr("Mark as unread")),
         onSyncReading?.let { sync ->
@@ -1187,6 +1218,8 @@ fun LibraryDetailPane(
     onSearch: ((String) -> Unit)? = null,
     /** What [onBack] goes back to. */
     backLabel: String = tr("Library"),
+    /** Puts the book in a collection (a new one, or one there already). */
+    onAddToCollection: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var confirmDelete by remember { mutableStateOf(false) }
@@ -1349,18 +1382,14 @@ fun LibraryDetailPane(
         Spacer(Modifier.height(24.dp))
         Text(tr("Kobo collections"), style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(6.dp))
-        if (book.collections.isEmpty()) {
+        if (book.collections.isEmpty() && onAddToCollection == null) {
             Text(tr("Not in any collection. To add it to one, tap Edit details."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                book.collections.forEach { name ->
-                    AssistChip(
-                        onClick = { onCollection(name) },
-                        label = { Text(name) },
-                        leadingIcon = { Icon(Icons.Outlined.CollectionsBookmark, null, Modifier.size(18.dp)) },
-                    )
-                }
+            if (book.collections.isEmpty()) {
+                Text(tr("Not in any collection yet."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(6.dp))
             }
+            BookCollectionChips(book.collections, onCollection, onAddToCollection)
         }
         if (meta.tags.isNotEmpty()) {
             Spacer(Modifier.height(16.dp))

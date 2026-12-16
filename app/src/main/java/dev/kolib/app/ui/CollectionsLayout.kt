@@ -2,6 +2,10 @@ package dev.kolib.app.ui
 
 import dev.kolib.app.ui.components.TabBackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -161,17 +165,26 @@ fun CollectionList(
     modifier: Modifier,
     state: LazyListState = rememberLazyListState(),
     opens: Boolean = true,
+    picked: Set<String>? = null,
+    onHold: ((String) -> Unit)? = null,
+    headingAction: (@Composable () -> Unit)? = null,
 ) {
     // On a phone, room under the last for the Add books button.
     dev.kolib.app.ui.components.FastScrolled(state, modifier.fillMaxHeight()) {
     LazyColumn(Modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(bottom = if (dev.kolib.app.ui.components.phoneLayout()) 104.dp else 24.dp)) {
         item {
-            Text(
-                heading,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp),
-            )
+            Row(
+                Modifier.padding(start = 20.dp, end = if (headingAction != null) 8.dp else 20.dp, top = if (headingAction != null) 8.dp else 16.dp, bottom = if (headingAction != null) 0.dp else 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    heading,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                headingAction?.invoke()
+            }
         }
         items(rows, key = { it.key }) { e ->
             if (e.key == NO_COLLECTION_KEY) HorizontalDivider(Modifier.padding(vertical = 4.dp))
@@ -179,7 +192,9 @@ fun CollectionList(
                 headlineContent = { Text(e.name) },
                 supportingContent = { Text(Fmt.plural(e.count, "book") + (e.note ?: "")) },
                 leadingContent = {
-                    Icon(
+                    // While collections are being chosen, a box shows each one's (the books in none can't be).
+                    if (picked != null && e.key != NO_COLLECTION_KEY) Checkbox(checked = e.key in picked, onCheckedChange = null)
+                    else Icon(
                         when {
                             e.key == NO_COLLECTION_KEY -> Icons.Outlined.Inventory2
                             e.hidden -> Icons.Outlined.VisibilityOff
@@ -188,13 +203,18 @@ fun CollectionList(
                         null,
                     )
                 },
-                trailingContent = if (opens) ({ Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }) else null,
+                trailingContent = if (opens && picked == null) ({ Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }) else null,
                 colors = ListItemDefaults.colors(
                     containerColor = if (e.key == selectedKey) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
                 ),
                 // Beside what it shows, the list is a set of tabs, one of them open; on its own, each line goes on to its books.
-                modifier = if (opens) Modifier.clickable { onSelect(e.key) }
-                else Modifier.selectable(selected = e.key == selectedKey, role = Role.Tab, onClick = { onSelect(e.key) }),
+                modifier = when {
+                    picked != null -> if (e.key == NO_COLLECTION_KEY) Modifier
+                    else Modifier.toggleable(value = e.key in picked, role = Role.Checkbox, onValueChange = { onSelect(e.key) })
+                    onHold != null && e.key != NO_COLLECTION_KEY -> Modifier.combinedClickable(onLongClick = { onHold(e.key) }, onClick = { onSelect(e.key) })
+                    opens -> Modifier.clickable { onSelect(e.key) }
+                    else -> Modifier.selectable(selected = e.key == selectedKey, role = Role.Tab, onClick = { onSelect(e.key) })
+                },
             )
         }
     }

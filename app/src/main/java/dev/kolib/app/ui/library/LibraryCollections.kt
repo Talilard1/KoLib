@@ -35,6 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import dev.kolib.app.kobo.KoboBook
 import dev.kolib.app.library.LibraryBook
 import dev.kolib.app.library.LibraryCovers
@@ -113,6 +117,18 @@ internal fun LibraryCollectionsTab(
             CollectionRow(c.key, c.name, c.books.size, if (onKobo > 0) tr(" · {0} on the Kobo", onKobo) else null)
         }
     }
+    val actions = browse.collectionActions
+    val choosing = browse.choosingCollections && actions != null
+    // Back, or another tab, stops choosing.
+    dev.kolib.app.ui.components.TabBackHandler(enabled = choosing) { browse.stopChoosingCollections() }
+    val showing = dev.kolib.app.ui.components.LocalTabShowing.current
+    androidx.compose.runtime.LaunchedEffect(showing) { if (!showing) browse.stopChoosingCollections() }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { browse.stopChoosingCollections() } }
+    // A collection that's gone (renamed, deleted, its books in others now) is no longer chosen.
+    androidx.compose.runtime.LaunchedEffect(collections) {
+        val keys = collections.map { it.key }.toSet()
+        browse.pickedCollections.keys.filter { it !in keys }.forEach { browse.pickedCollections.remove(it) }
+    }
     CollectionsLayout(
         hasCollection = chosen != null,
         hasBook = book != null,
@@ -120,19 +136,48 @@ internal fun LibraryCollectionsTab(
         onCloseCollection = { browse.collectionKey = null; browse.collectionBookId = null },
         onCloseBook = { browse.collectionBookId = null },
         list = { modifier, panes ->
-            CollectionList(
-                rows,
-                heading = if (count == 0) tr("No collections yet. To add a book to one, tap Edit details.") else tr("{0} in your library", Fmt.plural(count, "collection")),
-                selectedKey = chosen?.key,
-                onSelect = { key ->
-                    // With the books and a book both in view, a tap on the open collection changes nothing.
-                    if (key != browse.collectionKey || panes != CollectionPanes.THREE) browse.collectionBookId = null
-                    browse.collectionKey = key
-                },
-                modifier = modifier,
-                state = browse.collectionScroll.list,
-                opens = panes == CollectionPanes.ONE,
-            )
+            Column(modifier) {
+                if (choosing) CollectionsChosenBar(
+                    chosen = browse.pickedCollections.values.sortedWith(String.CASE_INSENSITIVE_ORDER),
+                    onRename = { browse.renamingCollection = it },
+                    onDelete = { browse.deletingCollections = it },
+                    onStop = { browse.stopChoosingCollections() },
+                )
+                CollectionList(
+                    rows,
+                    heading = when {
+                        choosing -> tr("Tap the collections you want")
+                        count == 0 -> tr("No collections yet. To make one, tap Add.")
+                        else -> tr("{0} in your library", Fmt.plural(count, "collection"))
+                    },
+                    selectedKey = if (choosing) null else chosen?.key,
+                    onSelect = { key ->
+                        if (choosing) {
+                            collections.firstOrNull { it.key == key }?.let { browse.toggleCollection(it.key, it.name) }
+                            return@CollectionList
+                        }
+                        // With the books and a book both in view, a tap on the open collection changes nothing.
+                        if (key != browse.collectionKey || panes != CollectionPanes.THREE) browse.collectionBookId = null
+                        browse.collectionKey = key
+                    },
+                    modifier = Modifier.weight(1f),
+                    state = browse.collectionScroll.list,
+                    opens = panes == CollectionPanes.ONE,
+                    picked = if (choosing) browse.pickedCollections.keys.toSet() else null,
+                    // A long press starts choosing, with that collection chosen.
+                    onHold = if (actions != null && !choosing) ({ key ->
+                        collections.firstOrNull { it.key == key }?.let {
+                            browse.choosingCollections = true
+                            browse.toggleCollection(it.key, it.name)
+                        }
+                    }) else null,
+                    headingAction = if (actions != null && !choosing && count > 0) ({
+                        androidx.compose.material3.TextButton(onClick = { browse.choosingCollections = true }, modifier = Modifier.testTag("collections-choose")) {
+                            Text(tr("Choose"))
+                        }
+                    }) else null,
+                )
+            }
         },
         books = { onBack ->
             if (chosen != null) CollectionShelf(chosen, shown, covers, browse, koboConnected, reading, here, book?.id, onBack, onSend)
@@ -252,6 +297,49 @@ private fun CollectionShelf(
                     )
                 }
             }
+            }
+        }
+    }
+}
+
+/**
+ * Over the collections while choosing them: how many are chosen, Rename (for one) and Delete, and a way to stop.
+ */
+@Composable
+private fun CollectionsChosenBar(chosen: List<String>, onRename: (String) -> Unit, onDelete: (List<String>) -> Unit, onStop: () -> Unit) {
+    androidx.compose.material3.Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp),
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (chosen.isEmpty()) tr("None chosen") else tr("{0} chosen", chosen.size),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onStop) { Icon(androidx.compose.material.icons.Icons.Outlined.Close, tr("Stop choosing")) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(bottom = 4.dp)) {
+                androidx.compose.material3.TextButton(
+                    onClick = { chosen.singleOrNull()?.let(onRename) },
+                    enabled = chosen.size == 1,
+                    modifier = Modifier.testTag("collections-rename"),
+                ) {
+                    Icon(androidx.compose.material.icons.Icons.Outlined.DriveFileRenameOutline, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(tr("Rename"))
+                }
+                androidx.compose.material3.TextButton(
+                    onClick = { onDelete(chosen) },
+                    enabled = chosen.isNotEmpty(),
+                    modifier = Modifier.testTag("collections-delete"),
+                ) {
+                    Icon(androidx.compose.material.icons.Icons.Outlined.Delete, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(tr("Delete"))
+                }
             }
         }
     }

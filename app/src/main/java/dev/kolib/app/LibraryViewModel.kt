@@ -22,6 +22,7 @@ import dev.kolib.app.ui.cover.SavedCover
 import dev.kolib.app.library.BookSource
 import dev.kolib.app.library.ComicSeries
 import dev.kolib.app.library.FolderTags
+import dev.kolib.app.library.CollectionEdits
 import dev.kolib.app.library.ImportOutcome
 import dev.kolib.app.library.Library
 import dev.kolib.app.library.LibraryBook
@@ -172,12 +173,16 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
 
     fun consumeMessage() = _message.update { null }
 
-    /** Books chosen with the file picker or shared from another app. */
-    fun importUris(uris: List<Uri>) {
+    /**
+     * Books chosen with the file picker or shared from another app. With [into], they go in that collection (from the
+     * Collections tab), the ones the library has already too.
+     */
+    fun importUris(uris: List<Uri>, into: String? = null) {
         if (uris.isEmpty()) return
         val resolver = getApplication<Application>().contentResolver
         startJob(JobKind.ADD_FILES, tr("Adding books"), uris.size) { report ->
             val comics = ArrayList<Pair<String, String?>>()
+            val added = ArrayList<String>()
             for (uri in uris) {
                 if (!isActive) break
                 val name = displayName(uri) ?: uri.lastPathSegment ?: "book"
@@ -189,6 +194,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                         hold = true,
                     )
                     if (outcome is ImportOutcome.Added && outcome.book.isComic) comics += outcome.book.id to null
+                    if (into != null) ((outcome as? ImportOutcome.Added)?.book ?: (outcome as? ImportOutcome.AlreadyThere)?.existing)?.let { added += it.id }
                     // Already there: kept aside, to ask whether it replaces that book or is added as well.
                     if (outcome is ImportOutcome.AlreadyThere) outcome.held?.let { file ->
                         _duplicates.update {
@@ -207,6 +213,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             seriesForAdded(comics)
+            if (into != null && added.isNotEmpty()) putInCollection(added, CollectionEdits.spelling(into, library.allCollections()))
         }
     }
 
@@ -274,8 +281,16 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         get() = prefs.getString("books_folder", null)?.let(Uri::parse)
         private set(value) = prefs.edit().putString("books_folder", value?.toString()).apply()
 
-    /** Looks through [tree], a folder chosen in Android's folder picker, and the folders in it for books. */
-    fun scanFolder(tree: Uri) {
+    /** The collection the books of the folder being looked through go into (chosen in the Collections tab), if any. */
+    private val _folderInto = MutableStateFlow<String?>(null)
+    val folderInto: StateFlow<String?> = _folderInto.asStateFlow()
+
+    /**
+     * Looks through [tree], a folder chosen in Android's folder picker, and the folders in it for books. With [into],
+     * they're to go in that collection when they're added.
+     */
+    fun scanFolder(tree: Uri, into: String? = null) {
+        _folderInto.value = into?.trim()?.takeIf { it.isNotEmpty() }
         val resolver = getApplication<Application>().contentResolver
         // Kept, so the folder can be looked through again another time.
         runCatching { resolver.takePersistableUriPermission(tree, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
@@ -319,6 +334,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun addFoundBooks(useFolderNames: Boolean = folderNames) {
         val scan = _folderScan.value as? dev.kolib.app.library.FolderScan.Found ?: return
+        val into = _folderInto.value
         if (scan.books.isEmpty()) return
         if (runningJob?.isActive == true) {
             _message.value = tr("Busy adding or sending books. Try again when it's done.")
@@ -330,6 +346,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             val comics = ArrayList<Pair<String, String?>>()
             // Each book (new or there already) and the folders it was in, for their names as tags and collections.
             val tagged = ArrayList<Pair<String, String>>()
+            val added = ArrayList<String>()
             for (b in scan.books) {
                 if (!isActive) break
                 report(b.name) { _ ->
@@ -339,6 +356,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
                         source = BookSource.FILE,
                     )
                     if (outcome is ImportOutcome.Added && outcome.book.isComic) comics += outcome.book.id to b.folder
+                    if (into != null) ((outcome as? ImportOutcome.Added)?.book ?: (outcome as? ImportOutcome.AlreadyThere)?.existing)?.let { added += it.id }
                     if (useFolderNames && b.folder != null) {
                         val book = (outcome as? ImportOutcome.Added)?.book ?: (outcome as? ImportOutcome.AlreadyThere)?.existing
                         if (book != null && !book.isComic) tagged += book.id to b.folder
@@ -348,6 +366,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             }
             seriesForAdded(comics, rootFolder = scan.folder)
             if (tagged.isNotEmpty()) useFolderNames(tagged)
+            if (into != null && added.isNotEmpty()) putInCollection(added, CollectionEdits.spelling(into, library.allCollections()))
         }
     }
 
@@ -376,6 +395,102 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             _message.value = if (added == 0) tr("Every book tagged “{0}” is in that collection already.", tag)
             else tr("Put {0} in the collection “{1}”.", Fmt.plural(added, "book"), name)
         }
+    }
+
+    // ---- managing collections (the Collections tab, the bar for chosen books, a book's page) ------------------------
+
+    /** Every collection name the app knows, the library's and the Kobo's, A to Z. */
+    fun collectionNames(): List<String> = library.allCollections().sortedWith(String.CASE_INSENSITIVE_ORDER)
+
+    /** Collection names the Kobo has (as last seen), in lower case. */
+    fun koboCollectionKeys(): Set<String> = library.koboCollections.value.mapTo(HashSet()) { it.trim().lowercase() }
+
+    /**
+     * Puts the books [ids] in the collection [name]: one the library or the Kobo has already, in whatever capitals it
+     * has, or a new one. Books on the Kobo go into it there too, once the Kobo has a collection of that name.
+     */
+    fun addToCollection(ids: Collection<String>, name: String) {
+        if (ids.isEmpty() || CollectionEdits.problem(name) != null) return
+        viewModelScope.launch {
+            val spelled = CollectionEdits.spelling(name, library.allCollections())
+            val added = putInCollection(ids, spelled) ?: return@launch
+            _message.value = when {
+                added > 0 -> tr("Put {0} in the collection “{1}”.", Fmt.plural(added, "book"), spelled)
+                ids.size == 1 -> tr("That book is in “{0}” already.", spelled)
+                else -> tr("Those books are in “{0}” already.", spelled)
+            }
+        }
+    }
+
+    /** Puts [ids] in [name] (spelt as it's to be kept); how many weren't in it, or null when it failed (and was told). */
+    private suspend fun putInCollection(ids: Collection<String>, name: String): Int? {
+        val wanted = ids.toHashSet()
+        return try {
+            val changed = library.changeCollections { b -> if (b.id in wanted) CollectionEdits.add(b.collections, name) else null }
+            koboCollectionsChanged(changed)
+            changed.size
+        } catch (e: Exception) {
+            AppLog.e("Library", "Couldn't put books in the collection “$name”", e)
+            _message.value = tr("Couldn't change the collections: {0}", e.message ?: e.javaClass.simpleName)
+            null
+        }
+    }
+
+    /**
+     * Calls the collection [old] [new] instead, for every book in it. When the library has a collection called [new]
+     * already, the two become one.
+     */
+    fun renameCollection(old: String, new: String) {
+        val name = new.trim()
+        if (CollectionEdits.problem(name) != null || name == old.trim()) return
+        viewModelScope.launch {
+            // Into one the Kobo or the library has already, in its capitals (unless only the capitals are changing).
+            val spelled = if (name.equals(old.trim(), ignoreCase = true)) name else CollectionEdits.spelling(name, library.allCollections())
+            try {
+                val changed = library.changeCollections { b -> CollectionEdits.rename(b.collections, old, spelled) }
+                koboCollectionsChanged(changed)
+                _message.value = tr("Renamed “{0}” to “{1}”.", old.trim(), spelled)
+            } catch (e: Exception) {
+                AppLog.e("Library", "Couldn't rename the collection “$old”", e)
+                _message.value = tr("Couldn't change the collections: {0}", e.message ?: e.javaClass.simpleName)
+            }
+        }
+    }
+
+    /**
+     * Deletes the collections [names]: their books stay in the library, no longer in them. With [deleteBooks], the
+     * books go from the library as well (their copies on the Kobo aren't touched).
+     */
+    fun deleteCollections(names: List<String>, deleteBooks: Boolean) {
+        if (names.isEmpty()) return
+        viewModelScope.launch {
+            val books = CollectionEdits.booksIn(library.books.value, names)
+            try {
+                if (deleteBooks) {
+                    val ids = books.map { it.id }
+                    ids.forEach { ocr.stop(it) }
+                    library.delete(ids)
+                    koboApp.readingHere.forget(ids)
+                } else {
+                    val changed = library.changeCollections { b -> CollectionEdits.remove(b.collections, names) }
+                    koboCollectionsChanged(changed)
+                }
+                _message.value = when {
+                    deleteBooks && names.size == 1 -> tr("Deleted the collection “{0}” and its {1}.", names[0], Fmt.plural(books.size, "book"))
+                    deleteBooks -> tr("Deleted {0} collections and their {1}.", names.size, Fmt.plural(books.size, "book"))
+                    names.size == 1 -> tr("Deleted the collection “{0}”. Its books are still in your library.", names[0])
+                    else -> tr("Deleted {0} collections. Their books are still in your library.", names.size)
+                }
+            } catch (e: Exception) {
+                AppLog.e("Library", "Couldn't delete the collections", e)
+                _message.value = tr("Couldn't change the collections: {0}", e.message ?: e.javaClass.simpleName)
+            }
+        }
+    }
+
+    /** Books on the Kobo whose collections changed have theirs changed there too, if it's connected. */
+    private fun koboCollectionsChanged(changed: List<LibraryBook>) {
+        if (changed.any { it.koboPath != null }) koboApp.koboSyncRequests.tryEmit(null)
     }
 
     private suspend fun useFolderNames(tagged: List<Pair<String, String>>) {
@@ -460,6 +575,7 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
     fun forgetFolderScan() {
         scanning?.cancel()
         _folderScan.value = null
+        _folderInto.value = null
     }
 
     private val _duplicates = MutableStateFlow<List<HeldDuplicate>>(emptyList())

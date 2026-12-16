@@ -945,6 +945,31 @@ class Library(context: Context, val root: File = File(context.filesDir, "library
         runCatching { EpubFile.open(epubFile(id)).use { epub -> epub.findCover()?.let { epub.readBytes(it.path) } } }.getOrNull()
     }
 
+    /**
+     * Changes the collections of many books at once (putting books in one, renaming one, deleting one): [change] gives
+     * a book's new collections, or null to leave it. Collections aren't kept in the book files, so the files and their
+     * copies on the Kobo stay as they are; the Kobo's collections follow the next time it's connected. Returns the
+     * books that changed.
+     */
+    suspend fun changeCollections(change: (LibraryBook) -> List<String>?): List<LibraryBook> = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val now = System.currentTimeMillis()
+            val changed = _books.value.mapNotNull { b ->
+                val wanted = change(b) ?: return@mapNotNull null
+                val clean = wanted.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
+                if (clean == b.collections) null else b.copy(collections = clean, editedAt = now)
+            }
+            if (changed.isNotEmpty()) {
+                // (One transaction for them all: written one at a time, each takes a moment of its own.)
+                db.inTransaction { changed.forEach { db.upsert(it) } }
+                val byId = changed.associateBy { it.id }
+                changeBooks { list -> list.map { byId[it.id] ?: it } }
+                AppLog.i("Library", "Changed the collections of ${changed.size} book(s).")
+            }
+            changed
+        }
+    }
+
     suspend fun delete(ids: Collection<String>) = withContext(Dispatchers.IO) {
         lock.withLock {
             db.delete(ids)

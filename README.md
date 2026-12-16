@@ -137,6 +137,8 @@ See what a word means without leaving the page: the AI says what it means, and w
   you've read, and a button to carry on.
 - Edit titles, authors, series, tags and covers. Find a cover online, or make one from 123 designs in
   43 colour schemes.
+- Sort books into collections: make one and choose its books, add files or a folder straight into one,
+  and rename or delete them. Deleting a collection keeps its books unless you say otherwise.
 - Convert Word, PDF, MOBI, FB2, text and comic files to EPUB, and turn scanned PDFs into text, all on
   your device.
 - Edit a book's text: find and replace, chapter tools, clean-ups, and splitting or combining books.

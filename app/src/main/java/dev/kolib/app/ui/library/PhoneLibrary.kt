@@ -279,6 +279,7 @@ internal fun PhoneLibraryScreen(
                 back()
                 onDelete(listOf(selected.id))
             },
+            onAddToCollection = browse.collectionActions?.let { { browse.collectionFor = listOf(selected.id) } },
             onCollection = { name ->
                 if (inCollection) {
                     browse.collectionKey = name.trim().lowercase()
@@ -545,9 +546,9 @@ internal fun PhoneLibraryScreen(
             }
         }
 
-        if (!browse.selecting && browse.comicSelecting == null && books.isNotEmpty()) {
+        if (!browse.selecting && browse.comicSelecting == null && !browse.choosingCollections && books.isNotEmpty()) {
             GoldFab(
-                text = tr("Add books"),
+                text = if (browse.tab == 1 && browse.collectionActions != null) tr("Add") else tr("Add books"),
                 icon = Icons.Filled.Add,
                 expanded = atTop,
                 onClick = { addSheet = true },
@@ -563,6 +564,7 @@ internal fun PhoneLibraryScreen(
                     count = browse.picked.size, chosen = chosen, stop = { browse.stopSelecting() },
                     onSend = onSend, onMarkFinished = onMarkFinished, onMarkUnread = onMarkUnread, onSyncReading = onSyncReading,
                     onExport = onExport, onDuplicate = onDuplicate, onMerge = onMerge, onRemove = { confirmRemove = it },
+                    onCollection = browse.collectionActions?.let { { ids: List<String> -> browse.collectionFor = ids } },
                 ),
                 Modifier.align(Alignment.BottomCenter),
                 moreTag = "selection-more",
@@ -580,6 +582,8 @@ internal fun PhoneLibraryScreen(
             onNewBook = onNewBook,
             onNewComic = onNewComic,
             onAddSamples = onAddSamples,
+            collections = browse.collectionActions.takeIf { browse.tab == 1 },
+            onNewCollection = { browse.newCollection = true },
         )
     }
     if (showHelp) SearchHelpDialog(onPick = { browse.query = it; showHelp = false }, onDismiss = { showHelp = false })
@@ -603,12 +607,21 @@ private fun AddBooksSheet(
     onNewBook: () -> Unit,
     onNewComic: () -> Unit = {},
     onAddSamples: (() -> Unit)? = null,
+    /** In the Collections tab: books from this device go into a collection, and a new collection can be made. */
+    collections: CollectionActions? = null,
+    onNewCollection: () -> Unit = {},
 ) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
-        Text(tr("Add books"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
-        SheetItem(Icons.Outlined.FileOpen, tr("Files from this device"), tr("EPUB, PDF, MOBI, Word and more")) { onDismiss(); onAddFiles() }
-        SheetItem(Icons.Outlined.FolderOpen, tr("A folder of books"), tr("Every book in it, and in the folders inside it")) { onDismiss(); onAddFolder() }
+        Text(if (collections != null) tr("Add") else tr("Add books"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
+        if (collections != null) {
+            SheetItem(Icons.Outlined.CollectionsBookmark, tr("New collection"), tr("Name it, then choose its books")) { onDismiss(); onNewCollection() }
+            SheetItem(Icons.Outlined.FileOpen, tr("Books to a collection"), tr("Choose the files, then the collection")) { onDismiss(); collections.addFiles() }
+            SheetItem(Icons.Outlined.FolderOpen, tr("A folder to a collection"), tr("Every book in it, then the collection")) { onDismiss(); collections.addFolder() }
+        } else {
+            SheetItem(Icons.Outlined.FileOpen, tr("Files from this device"), tr("EPUB, PDF, MOBI, Word and more")) { onDismiss(); onAddFiles() }
+            SheetItem(Icons.Outlined.FolderOpen, tr("A folder of books"), tr("Every book in it, and in the folders inside it")) { onDismiss(); onAddFolder() }
+        }
         SheetItem(Icons.Outlined.Usb, tr("Books from the Kobo"), if (koboConnected) null else tr("Connect your Kobo first")) { onDismiss(); onAddFromKobo() }
         SheetItem(Icons.AutoMirrored.Outlined.NoteAdd, tr("Write a new book")) { onDismiss(); onNewBook() }
         SheetItem(Icons.Outlined.AddPhotoAlternate, tr("Make a comic from pictures")) { onDismiss(); onNewComic() }
@@ -669,6 +682,8 @@ internal fun PhoneBookPage(
     koboNotice: KoboNotice? = null,
     /** What's being sent to or taken in from the user's other devices (a book is sent from this page). */
     transfers: List<dev.kolib.app.link.Transfer> = emptyList(),
+    /** Puts the book in a collection (a new one, or one there already). */
+    onAddToCollection: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val meta = book.meta
@@ -862,18 +877,14 @@ internal fun PhoneBookPage(
             Spacer(Modifier.height(16.dp))
             Text(tr("Kobo collections"), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(6.dp))
-            if (book.collections.isEmpty()) {
+            if (book.collections.isEmpty() && onAddToCollection == null) {
                 Text(tr("Not in any collection. To add it to one, tap Edit details."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    book.collections.forEach { name ->
-                        AssistChip(
-                            onClick = { onCollection(name) },
-                            label = { Text(name) },
-                            leadingIcon = { Icon(Icons.Outlined.CollectionsBookmark, null, Modifier.size(18.dp)) },
-                        )
-                    }
+                if (book.collections.isEmpty()) {
+                    Text(tr("Not in any collection yet."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(6.dp))
                 }
+                BookCollectionChips(book.collections, onCollection, onAddToCollection)
             }
             if (meta.tags.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))

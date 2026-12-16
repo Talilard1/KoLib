@@ -53,6 +53,8 @@ fun FolderScanDialog(
     onDismiss: () -> Unit,
     folderNames: Boolean = false,
     onFolderNames: ((Boolean) -> Unit)? = null,
+    /** The collection the books go into, when the folder was chosen for one. */
+    into: String? = null,
 ) {
     val found = scan as? FolderScan.Found
     AlertDialog(
@@ -68,9 +70,12 @@ fun FolderScanDialog(
                 }
                 is FolderScan.Found -> Column {
                     Text(
-                        when (scan.books.size) {
-                            0 -> tr("No books found in this folder.")
-                            1 -> tr("1 book found. It's skipped if it's already in your library.")
+                        when {
+                            scan.books.isEmpty() -> tr("No books found in this folder.")
+                            // Into a collection: a book the library has already goes into it too, not added again.
+                            into != null && scan.books.size == 1 -> tr("1 book found. It goes into the collection “{0}”. If it's in your library already, that copy goes into it.", into)
+                            into != null -> tr("{0} books found. They go into the collection “{1}”. Ones already in your library go into it without being added again.", scan.books.size, into)
+                            scan.books.size == 1 -> tr("1 book found. It's skipped if it's already in your library.")
                             else -> tr("{0} books found. Ones already in your library are skipped.", scan.books.size)
                         },
                     )

@@ -32,6 +32,9 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile, and the tests asked for
+        env:
+          # The real offline dictionaries RealDictionariesTest downloads and looks words up in, with [real].
+          KL_REAL_DICTIONARIES: ${{ contains(github.event.head_commit.message, '[real]') && 'fr-fr,de-de,es-es,it-it,nl-nl,pt-pt,ru-ru,ja-ja,zh-zh,ko-en,ro-en,fr-en,ja-en,en-fr,en-en' || '' }}
         run: |
           set -o pipefail
           T=$( (printf '%s' "$MSG" | grep -o '\[tests:[^]]*\]' || true) | sed 's/^\[tests://; s/\]$//' | tr ',' '\n' | sed '/^$/d; s/^/--tests /' | tr '\n' ' ')

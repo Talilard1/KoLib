@@ -1,0 +1,99 @@
+@fr
+4114|Des réponses plus rapides
+4115|Activez Deviner la suite dans les réglages de l’IA : le modèle devine ses prochains mots et les vérifie tous d’un coup. Les modèles Qwen3.5 et Gemma 4 ont pour cela leur propre petit devin.
+4116|La puce IA du téléphone
+4117|Sur les téléphones Snapdragon, l’IA peut aussi tourner sur la puce IA. Testez la vitesse dans les réglages de l’IA, et Automatique utilise la plus rapide. Ménager l’appareil quand il chauffe la ralentit quand votre téléphone chauffe.
+4118|Dictionnaires hors ligne
+4119|Rechercher peut utiliser un dictionnaire sur votre appareil, tiré du Wiktionnaire, dans chacune des 12 langues de KoLib. Téléchargez-en un dans les réglages de l’IA, sous Dictionnaire. Il se télécharge une seule fois.
+4120|L’IA dans votre langue
+4121|Choisissez la langue dans laquelle l’IA répond, en haut des réglages de l’IA. Les chats, les résumés de chapitre, Rechercher et l’univers la suivent tous.
+@de
+4114|Schnellere Antworten
+4115|Schalte Vorausraten in den KI-Einstellungen ein: Das Modell rät seine nächsten Wörter und prüft sie alle auf einmal. Qwen3.5- und Gemma-4-Modelle bekommen dafür ihren eigenen kleinen Rater.
+4116|Der KI-Chip des Handys
+4117|Auf Snapdragon-Handys kann die KI auch auf dem KI-Chip laufen. Teste die Geschwindigkeit in den KI-Einstellungen, dann nutzt Automatisch den schnellsten. Gerät schonen, wenn es warm wird bremst sie, wenn dein Handy warm wird.
+4118|Offline-Wörterbücher
+4119|Nachschlagen kann ein Wörterbuch auf deinem Gerät nutzen, aus dem Wiktionary, in jeder der 12 Sprachen von KoLib. Hol dir eins in den KI-Einstellungen unter Wörterbuch. Es wird nur einmal heruntergeladen.
+4120|Die KI in deiner Sprache
+4121|Wähle oben in den KI-Einstellungen, in welcher Sprache die KI antwortet. Chats, Kapitelzusammenfassungen, Nachschlagen und Hintergrund folgen ihr alle.
+@es
+4114|Respuestas más rápidas
+4115|Activa Adivinar por adelantado en los ajustes de la IA: el modelo adivina sus próximas palabras y las comprueba todas de una vez. Los modelos Qwen3.5 y Gemma 4 tienen para ello su propio pequeño adivinador.
+4116|El chip de IA del teléfono
+4117|En los teléfonos Snapdragon, la IA también puede funcionar en el chip de IA. Prueba la velocidad en los ajustes de la IA, y Automático usa el más rápido. Ir con calma cuando el dispositivo se calienta la frena cuando tu teléfono se calienta.
+4118|Diccionarios sin conexión
+4119|Consultar puede usar un diccionario en tu dispositivo, hecho a partir de Wiktionary, en cualquiera de los 12 idiomas de KoLib. Consigue uno en los ajustes de la IA, en Diccionario. Se descarga una sola vez.
+4120|La IA en tu idioma
+4121|Elige el idioma en que responde la IA, arriba en los ajustes de la IA. Los chats, los resúmenes de capítulos, Consultar y el trasfondo lo siguen todos.
+@it
+4114|Risposte più rapide
+4115|Attiva Indovinare in anticipo nelle impostazioni dell’IA: il modello indovina le sue prossime parole e le controlla tutte in una volta. I modelli Qwen3.5 e Gemma 4 hanno per questo il loro piccolo indovino.
+4116|Il chip IA del telefono
+4117|Sui telefoni Snapdragon l’IA può girare anche sul chip IA. Fai il test di velocità nelle impostazioni dell’IA, e Automatico usa il più veloce. Andarci piano quando il dispositivo è caldo la rallenta quando il telefono si scalda.
+4118|Dizionari offline
+4119|Cerca può usare un dizionario sul dispositivo, ricavato da Wiktionary, in ognuna delle 12 lingue di KoLib. Scaricane uno nelle impostazioni dell’IA, sotto Dizionario. Si scarica una volta sola.
+4120|L’IA nella tua lingua
+4121|Scegli la lingua in cui risponde l’IA, in cima alle impostazioni dell’IA. Le chat, i riassunti dei capitoli, Cerca e Nella storia la seguono tutti.
+@nl
+4114|Sneller antwoord
+4115|Zet Vooruit raden aan in de AI-instellingen: het model raadt zijn volgende woorden en controleert ze allemaal in één keer. Qwen3.5- en Gemma 4-modellen krijgen daarvoor hun eigen kleine rader.
+4116|De AI-chip van je telefoon
+4117|Op telefoons met Snapdragon kan de AI ook op de AI-chip draaien. Test de snelheid in de AI-instellingen, en Automatisch gebruikt de snelste. Rustig aan als het apparaat warm is remt hem af als je telefoon warm wordt.
+4118|Offline woordenboeken
+4119|Opzoeken kan een woordenboek op je apparaat gebruiken, gemaakt van Wiktionary, in elk van de 12 talen van KoLib. Haal er een in de AI-instellingen, onder Woordenboek. Je downloadt het maar één keer.
+4120|De AI in jouw taal
+4121|Kies bovenaan de AI-instellingen in welke taal de AI antwoordt. Chats, hoofdstuksamenvattingen, Opzoeken en Achtergrond volgen die allemaal.
+@pt
+4114|Respostas mais rápidas
+4115|Ative Adivinhar à frente nas configurações da IA: o modelo adivinha as próximas palavras e confere todas de uma vez. Os modelos Qwen3.5 e Gemma 4 têm para isso o seu próprio pequeno adivinho.
+4116|O chip de IA do celular
+4117|Em celulares Snapdragon, a IA também pode rodar no chip de IA. Teste a velocidade nas configurações da IA, e a Automática usa o mais rápido. Pegar leve quando o aparelho esquentar a deixa mais lenta quando o celular esquenta.
+4118|Dicionários offline
+4119|Consultar pode usar um dicionário no seu aparelho, feito a partir do Wiktionary, em qualquer um dos 12 idiomas do KoLib. Baixe um nas configurações da IA, em Dicionário. Ele é baixado uma vez só.
+4120|A IA no seu idioma
+4121|Escolha o idioma em que a IA responde, no topo das configurações da IA. As conversas, os resumos de capítulos, Consultar e Na história seguem esse idioma.
+@ro
+4114|Răspunsuri mai rapide
+4115|Pornește Ghicește înainte în setările AI: modelul își ghicește următoarele cuvinte și le verifică pe toate deodată. Modelele Qwen3.5 și Gemma 4 primesc pentru asta propriul lor mic ghicitor.
+4116|Cipul AI al telefonului
+4117|Pe telefoanele Snapdragon, AI-ul poate rula și pe cipul AI. Testează viteza în setările AI, iar Automat îl folosește pe cel mai rapid. Mai încet când dispozitivul e cald îl încetinește când telefonul se încălzește.
+4118|Dicționare offline
+4119|Caută poate folosi un dicționar de pe dispozitiv, făcut din Wiktionary, în oricare dintre cele 12 limbi ale KoLib. Ia unul din setările AI, la Dicționar. Se descarcă o singură dată.
+4120|AI-ul în limba ta
+4121|Alege limba în care răspunde AI-ul, sus în setările AI. Conversațiile, rezumatele capitolelor, Caută și În poveste o urmează toate.
+@ru
+4114|Ответы быстрее
+4115|Включите «Угадывать наперёд» в настройках ИИ: модель угадывает следующие слова и проверяет их все разом. У моделей Qwen3.5 и Gemma 4 для этого есть свой маленький угадыватель.
+4116|Чип ИИ в телефоне
+4117|На телефонах со Snapdragon ИИ может работать и на чипе ИИ. Проверьте скорость в настройках ИИ, и «Автоматически» выберет самый быстрый. «Щадить устройство, когда оно нагревается» замедляет его, когда телефон греется.
+4118|Словари без интернета
+4119|«Словарь» может брать слова из словаря на устройстве, сделанного из Викисловаря, на любом из 12 языков KoLib. Скачайте его в настройках ИИ, в разделе «Словарь». Скачивается один раз.
+4120|ИИ на вашем языке
+4121|Выберите язык ответов ИИ вверху настроек ИИ. Чаты, пересказы глав, «Словарь» и «В сюжете» следуют ему.
+@ja
+4114|回答がもっと速く
+4115|AI設定で「先読み」をオンにすると、モデルが次の数語を予想してまとめて確かめるので、回答が速くなります。Qwen3.5 と Gemma 4 のモデルには専用の小さな予想役があります。
+4116|スマホのAIチップ
+4117|Snapdragon のスマホでは、AIをAIチップでも動かせます。AI設定で速度をテストすると、「自動」がいちばん速いものを使います。「端末が熱いときは控えめにする」をオンにすると、スマホが熱くなったときに遅くします。
+4118|オフライン辞書
+4119|「調べる」で、端末に入れた Wiktionary の辞書を使えます。KoLib の12の言語すべてに対応しています。AI設定の「辞書」から入手できます。ダウンロードは一度だけです。
+4120|あなたの言語で答えるAI
+4121|AI設定のいちばん上で、AIが答える言語を選べます。チャット、章の要約、「調べる」、「物語では」のすべてがその言語になります。
+@ko
+4114|더 빨라진 답변
+4115|AI 설정에서 미리 짐작하기를 켜면 모델이 다음 몇 단어를 짐작하고 한 번에 확인해요. Qwen3.5와 Gemma 4 모델에는 이를 위한 전용 작은 짐작기가 있어요.
+4116|휴대폰의 AI 칩
+4117|Snapdragon 휴대폰에서는 AI를 AI 칩에서도 실행할 수 있어요. AI 설정에서 속도를 시험하면 자동이 가장 빠른 쪽을 써요. 기기가 뜨거울 때는 살살 하기를 켜면 휴대폰이 뜨거워질 때 느려져요.
+4118|오프라인 사전
+4119|찾아보기에서 기기에 있는 Wiktionary 사전을 쓸 수 있어요. KoLib의 12개 언어 모두 있어요. AI 설정의 사전에서 받을 수 있고, 한 번만 내려받으면 돼요.
+4120|내 언어로 답하는 AI
+4121|AI 설정 맨 위에서 AI가 답할 언어를 고르세요. 채팅, 챕터 요약, 찾아보기, 이야기 속이 모두 그 언어를 따라요.
+@zh
+4114|回答更快了
+4115|在 AI 设置中打开“提前猜测”：模型会猜出接下来的几个词，再一次性核对。Qwen3.5 和 Gemma 4 模型有各自专用的小猜测器。
+4116|手机的 AI 芯片
+4117|在骁龙手机上，AI 也可以在 AI 芯片上运行。在 AI 设置中测一下速度，“自动”就会使用最快的那个。打开“设备发热时放慢一些”后，手机变热时它会放慢。
+4118|离线词典
+4119|“查询”可以使用设备上的词典，取自维基词典，KoLib 的 12 种语言都有。在 AI 设置的“词典”下获取，只需下载一次。
+4120|用你的语言回答的 AI
+4121|在 AI 设置的最上方选择 AI 回答所用的语言。对话、章节摘要、“查询”和“故事设定”都会跟着它。

@@ -80,7 +80,7 @@ class ModelStore(val dir: File) {
             try {
                 // The whole file again, though only the rest was asked for: start over.
                 if (answer.code == 200 && have > 0) have = 0
-                else if (answer.code != 200 && answer.code != 206) throw IOException(tr("The download failed (error {0}).", answer.code))
+                else if (answer.code != 200 && answer.code != 206) throw failed(answer.code, model.url)
                 RandomAccessFile(part, "rw").use { out ->
                     out.setLength(have)
                     out.seek(have)
@@ -135,7 +135,7 @@ class ModelStore(val dir: File) {
         if (freeBytes() < model.bytes - have + SPARE) throw IOException(tr("There isn't enough free storage for this model."))
         val source = open(model.url, 0)
         val header = try {
-            if (source.code != 200 && source.code != 206) throw IOException(tr("The download failed (error {0}).", source.code))
+            if (source.code != 200 && source.code != 206) throw failed(source.code, model.url)
             GgufHeader.read(source.body.buffered(1 shl 16))
         } finally {
             runCatching { source.close() }
@@ -163,7 +163,7 @@ class ModelStore(val dir: File) {
                 }
                 val answer = open(model.url, piece.from + (start - piece.to))
                 try {
-                    if (answer.code != 206) throw IOException(tr("The download failed (error {0}).", answer.code))
+                    if (answer.code != 206) throw failed(answer.code, model.url)
                     out.seek(have)
                     while (have < end) {
                         if (!stillWanted()) throw StoppedException()
@@ -259,8 +259,48 @@ class ModelStore(val dir: File) {
         /** Storage left free after a download. */
         private const val SPARE = 200L * 1024 * 1024
 
-        /** Over the network: follows where the file has moved to, asking for the same place in it each time. */
+        /**
+         * How long to wait before asking again when the server has a short problem (it answers with an error from 500
+         * up, or "too many at once", or doesn't answer in time): Hugging Face does now and then, for a moment.
+         */
+        @Volatile internal var waits = longArrayOf(2_000L, 5_000L, 10_000L)
+
+        /**
+         * Over the network: follows where the file has moved to, asking for the same place in it each time. When the
+         * server has a short problem, asks again a few times (see [waits]) before giving up.
+         */
         fun fetch(url: String, from: Long): Answer {
+            for (wait in waits) {
+                val answer = try {
+                    once(url, from)
+                } catch (e: java.net.SocketTimeoutException) {
+                    null
+                } catch (e: java.net.ConnectException) {
+                    null
+                }
+                if (answer != null && !busy(answer.code)) return answer
+                answer?.let { runCatching { it.close() } }
+                Thread.sleep(wait)
+            }
+            return once(url, from)
+        }
+
+        /** Whether [code] says the server has a short problem, so asking again later may well work. */
+        fun busy(code: Int): Boolean = code == 429 || (code in 500..599 && code != 501 && code != 505)
+
+        /** What to say when a download from [url] got [code]: a server with a short problem (asked again already) or another. */
+        fun failed(code: Int, url: String): IOException = IOException(
+            when {
+                !busy(code) -> tr("The download failed (error {0}).", code)
+                fromHuggingFace(url) -> tr("Hugging Face isn't answering right now. Try again in a minute.")
+                else -> tr("The server isn't answering right now. Try again in a minute.")
+            },
+        )
+
+        private fun fromHuggingFace(url: String): Boolean =
+            runCatching { URL(url).host.lowercase() }.getOrNull()?.let { it == "huggingface.co" || it.endsWith(".huggingface.co") || it == "hf.co" || it.endsWith(".hf.co") } == true
+
+        private fun once(url: String, from: Long): Answer {
             var at = url
             repeat(6) {
                 val c = (URL(at).openConnection() as HttpURLConnection).apply {

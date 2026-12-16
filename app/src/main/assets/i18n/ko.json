@@ -3272,5 +3272,15 @@
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov, Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© Wiktionary 기여자",
 "The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "AI는 어디서나 이 언어로 답해요: 채팅, 장 요약, 단어 찾기, 이야기 속 정보. 오프라인 사전은 위키낱말사전에 단어가 충분하면 이 언어로, 아니면 영어로 단어를 설명해요.",
-"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "이 기기의 사전에 단어가 없거나 책 언어의 사전이 없으면 인터넷으로 Wiktionary에 물어봐요. 단어만 보내고, 설명은 영어로 나와요."
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "이 기기의 사전에 단어가 없거나 책 언어의 사전이 없으면 인터넷으로 Wiktionary에 물어봐요. 단어만 보내고, 설명은 영어로 나와요.",
+"Answers come quicker": "더 빨라진 답변",
+"Choose the language the AI answers in, at the top of the AI settings. Chats, chapter summaries, Look up and lore all follow it.": "AI 설정 맨 위에서 AI가 답할 언어를 고르세요. 채팅, 챕터 요약, 찾아보기, 이야기 속이 모두 그 언어를 따라요.",
+"Hugging Face isn't answering right now. Try again in a minute.": "지금 Hugging Face가 응답하지 않습니다. 1분 후에 다시 시도해 주세요.",
+"Look up can use a dictionary on your device, made from Wiktionary, in any of KoLib's 12 languages. Get one in the AI settings, under Dictionary. It's a one-time download.": "찾아보기에서 기기에 있는 Wiktionary 사전을 쓸 수 있어요. KoLib의 12개 언어 모두 있어요. AI 설정의 사전에서 받을 수 있고, 한 번만 내려받으면 돼요.",
+"Offline dictionaries": "오프라인 사전",
+"On Snapdragon phones the AI can run on the AI chip too. Test the speed in the AI settings, and Automatic uses the quickest. Go easy when the device is warm slows it down when your phone heats up.": "Snapdragon 휴대폰에서는 AI를 AI 칩에서도 실행할 수 있어요. AI 설정에서 속도를 시험하면 자동이 가장 빠른 쪽을 써요. 기기가 뜨거울 때는 살살 하기를 켜면 휴대폰이 뜨거워질 때 느려져요.",
+"The AI in your language": "내 언어로 답하는 AI",
+"The phone's AI chip": "휴대폰의 AI 칩",
+"The server isn't answering right now. Try again in a minute.": "지금 서버가 응답하지 않습니다. 1분 후에 다시 시도해 주세요.",
+"Turn on Guess ahead in the AI settings: the model guesses its next few words and checks them all in one go. Qwen3.5 and Gemma 4 models get their own small guesser for it.": "AI 설정에서 미리 짐작하기를 켜면 모델이 다음 몇 단어를 짐작하고 한 번에 확인해요. Qwen3.5와 Gemma 4 모델에는 이를 위한 전용 작은 짐작기가 있어요."
 }

@@ -162,7 +162,8 @@ See what a word means without leaving the page: the AI says what it means, and w
 - Give a book its own settings, and keep different ones for portrait and landscape. Turn your device
   and the reader switches over. The clock, battery and page headings stay clear of the camera hole.
 - Look up a word without leaving the page: a small card shows its dictionary entry, with Google,
-  Wikipedia and your dictionary apps a tap away.
+  Wikipedia and your dictionary apps a tap away. Download a dictionary for any of KoLib's 12 languages
+  and it works offline.
 - A comic reader modelled on [Mihon](https://github.com/mihonapp/mihon)'s: paged or a long strip, left
   to right or right to left, cropped borders, colour filters, and series that read straight on from one
   comic into the next.
@@ -188,6 +189,9 @@ See what a word means without leaving the page: the AI says what it means, and w
   alone and it nods off.
 - Change what the AI is told, save it as a preset, and switch presets from the chat. Each character
   remembers the instructions you last gave it.
+- It answers in the language you choose, from chats and chapter summaries to looking words up and lore.
+- Answers come quicker: the model guesses its next few words and checks them all in one go, and on
+  Snapdragon phones it can run on the phone's AI chip.
 - KoLib suggests the models that suit your device best, and can have one ready as soon as it opens. You
   can also search Hugging Face for other models, add your own, or use a server of your own.
 - In the text editor, it can fix spelling, tidy formatting, rewrite what you select or carry on writing.
@@ -239,7 +243,7 @@ Tested with a Kobo Clara 2E. Other Kobo e-readers store books the same way and s
 ## Privacy
 
 Your books stay on your devices and your Kobo. KoLib only goes online when you search for a cover, look a word up
-in Wiktionary (when there's no dictionary for its language on the device), download a dictionary, OCR language data
+in Wiktionary (when the dictionaries on the device don't have it, if you let it), download a dictionary, OCR language data
 or an AI model, or search Hugging Face for one, and once a day to ask GitHub whether there's a new version (you can
 turn that off in Settings).
 
@@ -263,7 +267,8 @@ attach the log (Kobo → Device → Open log). The log leaves out your books' ti
 - [Tesseract](https://github.com/tesseract-ocr/tesseract) and [Tesseract4Android](https://github.com/adaptech-cz/Tesseract4Android):
   OCR.
 - [llama.cpp](https://github.com/ggml-org/llama.cpp): runs AI models on the device. The models
-  offered are Gemma 4 (Google) and Qwen3.5 (Alibaba), downloaded from Hugging Face.
+  offered are Gemma 4 (Google) and Qwen3.5 (Alibaba), downloaded from Hugging Face, with their guessers
+  from [AtomicChat](https://huggingface.co/AtomicChat) and [prithivMLmods](https://huggingface.co/prithivMLmods).
 - [Wiktionary](https://www.wiktionary.org/): dictionary entries, offline from the dictionaries made by
   [wiktionary_stardict](https://github.com/xxyzz/wiktionary_stardict), unpacked with
   [zstd-jni](https://github.com/luben/zstd-jni).

@@ -3275,5 +3275,15 @@
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov、Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© Wiktionaryの寄稿者",
 "The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "AIはどこでもこの言語で答えます：チャット、章の要約、単語の検索、物語の設定。オフライン辞書は、ウィクショナリーに十分な語数があればこの言語で、なければ英語で単語を説明します。",
-"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "この端末の辞書に単語がないときや、本の言語の辞書がないときは、インターネット経由でWiktionaryに問い合わせます。送るのは単語だけで、説明は英語になります。"
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "この端末の辞書に単語がないときや、本の言語の辞書がないときは、インターネット経由でWiktionaryに問い合わせます。送るのは単語だけで、説明は英語になります。",
+"Answers come quicker": "回答がもっと速く",
+"Choose the language the AI answers in, at the top of the AI settings. Chats, chapter summaries, Look up and lore all follow it.": "AI設定のいちばん上で、AIが答える言語を選べます。チャット、章の要約、「調べる」、「物語では」のすべてがその言語になります。",
+"Hugging Face isn't answering right now. Try again in a minute.": "Hugging Face が今は応答していません。1 分後にもう一度お試しください。",
+"Look up can use a dictionary on your device, made from Wiktionary, in any of KoLib's 12 languages. Get one in the AI settings, under Dictionary. It's a one-time download.": "「調べる」で、端末に入れた Wiktionary の辞書を使えます。KoLib の12の言語すべてに対応しています。AI設定の「辞書」から入手できます。ダウンロードは一度だけです。",
+"Offline dictionaries": "オフライン辞書",
+"On Snapdragon phones the AI can run on the AI chip too. Test the speed in the AI settings, and Automatic uses the quickest. Go easy when the device is warm slows it down when your phone heats up.": "Snapdragon のスマホでは、AIをAIチップでも動かせます。AI設定で速度をテストすると、「自動」がいちばん速いものを使います。「端末が熱いときは控えめにする」をオンにすると、スマホが熱くなったときに遅くします。",
+"The AI in your language": "あなたの言語で答えるAI",
+"The phone's AI chip": "スマホのAIチップ",
+"The server isn't answering right now. Try again in a minute.": "サーバーが今は応答していません。1 分後にもう一度お試しください。",
+"Turn on Guess ahead in the AI settings: the model guesses its next few words and checks them all in one go. Qwen3.5 and Gemma 4 models get their own small guesser for it.": "AI設定で「先読み」をオンにすると、モデルが次の数語を予想してまとめて確かめるので、回答が速くなります。Qwen3.5 と Gemma 4 のモデルには専用の小さな予想役があります。"
 }

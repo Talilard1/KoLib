@@ -1,0 +1,33 @@
+@fr
+4112|Hugging Face ne répond pas pour le moment. Réessayez dans une minute.
+4113|Le serveur ne répond pas pour le moment. Réessayez dans une minute.
+@de
+4112|Hugging Face antwortet gerade nicht. Versuche es in einer Minute noch einmal.
+4113|Der Server antwortet gerade nicht. Versuche es in einer Minute noch einmal.
+@es
+4112|Hugging Face no responde en este momento. Vuelve a intentarlo en un minuto.
+4113|El servidor no responde en este momento. Vuelve a intentarlo en un minuto.
+@it
+4112|Hugging Face non risponde al momento. Riprova tra un minuto.
+4113|Il server non risponde al momento. Riprova tra un minuto.
+@nl
+4112|Hugging Face reageert nu niet. Probeer het over een minuut opnieuw.
+4113|De server reageert nu niet. Probeer het over een minuut opnieuw.
+@pt
+4112|O Hugging Face não está respondendo agora. Tente de novo em um minuto.
+4113|O servidor não está respondendo agora. Tente de novo em um minuto.
+@ro
+4112|Hugging Face nu răspunde acum. Încearcă din nou peste un minut.
+4113|Serverul nu răspunde acum. Încearcă din nou peste un minut.
+@ru
+4112|Hugging Face сейчас не отвечает. Попробуйте ещё раз через минуту.
+4113|Сервер сейчас не отвечает. Попробуйте ещё раз через минуту.
+@ja
+4112|Hugging Face が今は応答していません。1 分後にもう一度お試しください。
+4113|サーバーが今は応答していません。1 分後にもう一度お試しください。
+@ko
+4112|지금 Hugging Face가 응답하지 않습니다. 1분 후에 다시 시도해 주세요.
+4113|지금 서버가 응답하지 않습니다. 1분 후에 다시 시도해 주세요.
+@zh
+4112|Hugging Face 暂时没有响应。请一分钟后再试。
+4113|服务器暂时没有响应。请一分钟后再试。

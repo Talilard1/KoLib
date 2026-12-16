@@ -39,6 +39,10 @@ import androidx.compose.material.icons.outlined.LibraryAdd
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.LocalLibrary
 import androidx.compose.material.icons.outlined.Animation
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
@@ -106,6 +110,22 @@ object WhatsNew {
             Note(
                 Icons.AutoMirrored.Outlined.ManageSearch, tr("A quicker, smarter AI"),
                 tr("Chats answer sooner, as the AI rereads less each time, and answers show bold, lists and headings. Models on your own server can search the book and look things up too."),
+            ),
+            Note(
+                Icons.Outlined.Bolt, tr("Answers come quicker"),
+                tr("Turn on Guess ahead in the AI settings: the model guesses its next few words and checks them all in one go. Qwen3.5 and Gemma 4 models get their own small guesser for it."),
+            ),
+            Note(
+                Icons.Outlined.Memory, tr("The phone's AI chip"),
+                tr("On Snapdragon phones the AI can run on the AI chip too. Test the speed in the AI settings, and Automatic uses the quickest. Go easy when the device is warm slows it down when your phone heats up."),
+            ),
+            Note(
+                Icons.Outlined.Translate, tr("Offline dictionaries"),
+                tr("Look up can use a dictionary on your device, made from Wiktionary, in any of KoLib's 12 languages. Get one in the AI settings, under Dictionary. It's a one-time download."),
+            ),
+            Note(
+                Icons.Outlined.Language, tr("The AI in your language"),
+                tr("Choose the language the AI answers in, at the top of the AI settings. Chats, chapter summaries, Look up and lore all follow it."),
             ),
             Note(
                 Icons.Outlined.LocalLibrary, tr("Ask about your library"),

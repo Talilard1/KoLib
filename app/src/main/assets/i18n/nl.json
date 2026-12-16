@@ -3220,5 +3220,15 @@
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov, met Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© de bijdragers aan Wiktionary",
 "The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "De AI antwoordt overal in deze taal: chats, hoofdstuksamenvattingen, woorden opzoeken en achtergrond. De offline woordenboeken leggen woorden in deze taal uit als WikiWoordenboek er genoeg heeft, en anders in het Engels.",
-"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Als de woordenboeken op dit apparaat een woord niet hebben, of er geen is voor de taal van het boek, wordt Wiktionary via internet gevraagd. Alleen het woord wordt verstuurd, en het wordt in het Engels uitgelegd."
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Als de woordenboeken op dit apparaat een woord niet hebben, of er geen is voor de taal van het boek, wordt Wiktionary via internet gevraagd. Alleen het woord wordt verstuurd, en het wordt in het Engels uitgelegd.",
+"Answers come quicker": "Sneller antwoord",
+"Choose the language the AI answers in, at the top of the AI settings. Chats, chapter summaries, Look up and lore all follow it.": "Kies bovenaan de AI-instellingen in welke taal de AI antwoordt. Chats, hoofdstuksamenvattingen, Opzoeken en Achtergrond volgen die allemaal.",
+"Hugging Face isn't answering right now. Try again in a minute.": "Hugging Face reageert nu niet. Probeer het over een minuut opnieuw.",
+"Look up can use a dictionary on your device, made from Wiktionary, in any of KoLib's 12 languages. Get one in the AI settings, under Dictionary. It's a one-time download.": "Opzoeken kan een woordenboek op je apparaat gebruiken, gemaakt van Wiktionary, in elk van de 12 talen van KoLib. Haal er een in de AI-instellingen, onder Woordenboek. Je downloadt het maar één keer.",
+"Offline dictionaries": "Offline woordenboeken",
+"On Snapdragon phones the AI can run on the AI chip too. Test the speed in the AI settings, and Automatic uses the quickest. Go easy when the device is warm slows it down when your phone heats up.": "Op telefoons met Snapdragon kan de AI ook op de AI-chip draaien. Test de snelheid in de AI-instellingen, en Automatisch gebruikt de snelste. Rustig aan als het apparaat warm is remt hem af als je telefoon warm wordt.",
+"The AI in your language": "De AI in jouw taal",
+"The phone's AI chip": "De AI-chip van je telefoon",
+"The server isn't answering right now. Try again in a minute.": "De server reageert nu niet. Probeer het over een minuut opnieuw.",
+"Turn on Guess ahead in the AI settings: the model guesses its next few words and checks them all in one go. Qwen3.5 and Gemma 4 models get their own small guesser for it.": "Zet Vooruit raden aan in de AI-instellingen: het model raadt zijn volgende woorden en controleert ze allemaal in één keer. Qwen3.5- en Gemma 4-modellen krijgen daarvoor hun eigen kleine rader."
 }

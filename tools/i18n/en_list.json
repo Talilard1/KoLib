@@ -4110,5 +4110,15 @@
 "The dictionary's download is broken.",
 "A form of “{0}”",
 "The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.",
-"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English."
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.",
+"Hugging Face isn't answering right now. Try again in a minute.",
+"The server isn't answering right now. Try again in a minute.",
+"Answers come quicker",
+"Turn on Guess ahead in the AI settings: the model guesses its next few words and checks them all in one go. Qwen3.5 and Gemma 4 models get their own small guesser for it.",
+"The phone's AI chip",
+"On Snapdragon phones the AI can run on the AI chip too. Test the speed in the AI settings, and Automatic uses the quickest. Go easy when the device is warm slows it down when your phone heats up.",
+"Offline dictionaries",
+"Look up can use a dictionary on your device, made from Wiktionary, in any of KoLib's 12 languages. Get one in the AI settings, under Dictionary. It's a one-time download.",
+"The AI in your language",
+"Choose the language the AI answers in, at the top of the AI settings. Chats, chapter summaries, Look up and lore all follow it."
 ]

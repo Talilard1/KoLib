@@ -123,6 +123,7 @@ class WhatsNewTest {
         val notes = WhatsNew.notes("3.7")!!.map { it.title }
         assertTrue(notes.isNotEmpty())
         assertTrue(dev.kolib.app.tr("Back up everything") in notes)
+        assertTrue(dev.kolib.app.tr("Offline dictionaries") in notes)
         assertEquals(notes, WhatsNew.notes("3.7-preview-1")!!.map { it.title })
         assertTrue(notes.none { it in WhatsNew.notes("3.6.2")!!.map { n -> n.title } })
         assertEquals(null, WhatsNew.seenBefore("3.7"))

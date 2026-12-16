@@ -97,7 +97,7 @@ class DictionaryStore(
             try {
                 // The whole file again, though only the rest was asked for: start over.
                 if (answer.code == 200 && have > 0) have = 0
-                else if (answer.code != 200 && answer.code != 206) throw IOException(tr("The download failed (error {0}).", answer.code))
+                else if (answer.code != 200 && answer.code != 206) throw ModelStore.failed(answer.code, pack.url)
                 RandomAccessFile(part, "rw").use { out ->
                     out.setLength(have)
                     out.seek(have)

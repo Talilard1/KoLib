@@ -150,7 +150,7 @@ class Updater(
                     _state.value = State.Downloading(release, 0, release.apkBytes)
                     val answer = open(url, 0)
                     try {
-                        if (answer.code != 200) throw IOException(tr("The download failed (error {0}).", answer.code))
+                        if (answer.code != 200) throw ModelStore.failed(answer.code, url)
                         part.outputStream().use { to ->
                             val buffer = ByteArray(1 shl 16)
                             var have = 0L

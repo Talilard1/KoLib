@@ -3283,5 +3283,15 @@
 "© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc.": "© 2015 Luben Karavelov, Zstandard © Meta Platforms, Inc.",
 "© the Wiktionary contributors": "© участники Wiktionary",
 "The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.": "ИИ отвечает на этом языке везде: в чатах, пересказах глав, поиске слов и сведениях о сюжете. Офлайн-словари объясняют слова на этом языке, где в Викисловаре их достаточно, а иначе на английском.",
-"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Если в словарях на этом устройстве нет слова или для языка книги нет словаря, слово ищется в Wiktionary через интернет. Отправляется только слово, а объяснение будет на английском."
+"When the dictionaries on this device don't have a word, or there's none for the book's language, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English.": "Если в словарях на этом устройстве нет слова или для языка книги нет словаря, слово ищется в Wiktionary через интернет. Отправляется только слово, а объяснение будет на английском.",
+"Answers come quicker": "Ответы быстрее",
+"Choose the language the AI answers in, at the top of the AI settings. Chats, chapter summaries, Look up and lore all follow it.": "Выберите язык ответов ИИ вверху настроек ИИ. Чаты, пересказы глав, «Словарь» и «В сюжете» следуют ему.",
+"Hugging Face isn't answering right now. Try again in a minute.": "Hugging Face сейчас не отвечает. Попробуйте ещё раз через минуту.",
+"Look up can use a dictionary on your device, made from Wiktionary, in any of KoLib's 12 languages. Get one in the AI settings, under Dictionary. It's a one-time download.": "«Словарь» может брать слова из словаря на устройстве, сделанного из Викисловаря, на любом из 12 языков KoLib. Скачайте его в настройках ИИ, в разделе «Словарь». Скачивается один раз.",
+"Offline dictionaries": "Словари без интернета",
+"On Snapdragon phones the AI can run on the AI chip too. Test the speed in the AI settings, and Automatic uses the quickest. Go easy when the device is warm slows it down when your phone heats up.": "На телефонах со Snapdragon ИИ может работать и на чипе ИИ. Проверьте скорость в настройках ИИ, и «Автоматически» выберет самый быстрый. «Щадить устройство, когда оно нагревается» замедляет его, когда телефон греется.",
+"The AI in your language": "ИИ на вашем языке",
+"The phone's AI chip": "Чип ИИ в телефоне",
+"The server isn't answering right now. Try again in a minute.": "Сервер сейчас не отвечает. Попробуйте ещё раз через минуту.",
+"Turn on Guess ahead in the AI settings: the model guesses its next few words and checks them all in one go. Qwen3.5 and Gemma 4 models get their own small guesser for it.": "Включите «Угадывать наперёд» в настройках ИИ: модель угадывает следующие слова и проверяет их все разом. У моделей Qwen3.5 и Gemma 4 для этого есть свой маленький угадыватель."
 }

@@ -12,7 +12,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowEnvironment
 import java.io.File
 
 /** Where KoLib's files are, what moving them somewhere else would be, and settling in there as KoLib starts. */
@@ -29,6 +28,7 @@ class FilePlacesTest {
     fun setUp() {
         context.getSharedPreferences("file_place", Context.MODE_PRIVATE).edit().clear().commit()
         FilePlaces.forget()
+        FilePlaces.foldersAllowed = false
         books.mkdirs()
     }
 
@@ -36,7 +36,7 @@ class FilePlacesTest {
     fun tearDown() {
         context.getSharedPreferences("file_place", Context.MODE_PRIVATE).edit().clear().commit()
         FilePlaces.forget()
-        ShadowEnvironment.setIsExternalStorageManager(false)
+        FilePlaces.foldersAllowed = null
         File(context.cacheDir.parentFile, "drive").deleteRecursively()
         FilePlaces.PARTS.forEach { File(phone, it).deleteRecursively() }
     }
@@ -66,7 +66,7 @@ class FilePlacesTest {
 
         FileMove(check.from, check.to).copy()
         FilePlaces.change(context, FilePlace.FOLDER, books, null, check.from)
-        ShadowEnvironment.setIsExternalStorageManager(true)
+        FilePlaces.foldersAllowed = true
 
         // KoLib starts again.
         val from = FilePlaces.settle(context)
@@ -91,7 +91,7 @@ class FilePlacesTest {
     fun withoutAccessToTheFolderTheyreAwayAndNothingIsTakenForGone() {
         File(books, FilePlaces.FOLDER_NAME).put("library/b1/book.epub")
         FilePlaces.change(context, FilePlace.FOLDER, books, null, from = null)
-        ShadowEnvironment.setIsExternalStorageManager(false)
+        FilePlaces.foldersAllowed = false
         assertNull(FilePlaces.settle(context))
         assertTrue(FilePlaces.away)
         // They can't be moved from there, but KoLib can use another place.

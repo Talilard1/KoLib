@@ -25,7 +25,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowEnvironment
 import java.io.File
 
 /** Choosing where KoLib stores the books: from Settings and Storage, a window with the phone, the SD card or a folder. */
@@ -43,11 +42,12 @@ class FilePlaceWindowTest {
     fun setUp() {
         app.getSharedPreferences("file_place", Context.MODE_PRIVATE).edit().clear().commit()
         FilePlaces.forget()
+        FilePlaces.foldersAllowed = false
     }
 
     @After
     fun tearDown() {
-        ShadowEnvironment.setIsExternalStorageManager(false)
+        FilePlaces.foldersAllowed = null
         File(app.filesDir, "library/b1").deleteRecursively()
         FilePlaces.forget()
     }
@@ -82,7 +82,7 @@ class FilePlaceWindowTest {
         compose.onNodeWithText("Cancel").performClick()
         compose.waitForIdle()
 
-        ShadowEnvironment.setIsExternalStorageManager(true)
+        FilePlaces.foldersAllowed = true
         compose.onNodeWithTag("file-place-books-folder").performScrollTo().performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Move your books?").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("file-place-move").assertExists()

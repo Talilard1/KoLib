@@ -107,9 +107,12 @@ object FilePlaces {
         return r.isDirectory && r.canWrite() && (place(context) != FilePlace.FOLDER || canUseFolders(context))
     }
 
+    /** Set only by tests, in place of asking Android whether KoLib has All files access. */
+    internal var foldersAllowed: Boolean? = null
+
     /** Whether KoLib may keep files in a folder of the person's choosing: Android's "All files access" (before Android 11, storage). */
     fun canUseFolders(context: Context): Boolean =
-        if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
+        foldersAllowed ?: if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
         else context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
     /**

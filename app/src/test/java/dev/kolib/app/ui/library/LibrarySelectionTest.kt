@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -160,8 +161,9 @@ class LibrarySelectionTest {
         compose.onNodeWithTag("collection-rename").performClick()
         compose.runOnIdle { assertEquals(listOf("History" to "Histories"), renamed); assertFalse(browse.choosingCollections) }
         // Two chosen with a long press and a tap: Rename's for one at a time, and Delete asks about the books.
-        compose.onNodeWithText("Homer").performTouchInput { longClick() }
-        compose.onNodeWithText("Epics").performClick()
+        // The rows in the list, not the open collection's shelf beside it.
+        compose.onNode(hasText("Homer") and hasText("2 books")).performTouchInput { longClick() }
+        compose.onNode(hasText("Epics") and hasText("2 books")).performClick()
         compose.onNodeWithText("2 chosen").assertExists()
         compose.onNodeWithTag("collections-rename").assertIsNotEnabled()
         compose.onNodeWithTag("collections-delete").performClick()
@@ -169,6 +171,34 @@ class LibrarySelectionTest {
         compose.onRoot().captureRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/library_collections_delete.png")
         compose.onNodeWithTag("collection-delete-only").performClick()
         compose.runOnIdle { assertEquals(listOf(listOf("Epics", "Homer") to false), deleted); assertFalse(browse.choosingCollections) }
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-port-xxhdpi")
+    fun onAPhoneCollectionsAreChosenAndMadeToo() {
+        val (lib, covers) = library()
+        runBlocking { lib.changeCollections { b -> if (b.title == "The Histories") listOf("History") else listOf("Homer", "Epics") } }
+        val browse = LibraryBrowseState().apply { tab = 1 }
+        show(browse, lib, covers)
+        compose.onNodeWithTag("collections-choose").performClick()
+        compose.onNodeWithText("History").performClick()
+        compose.onNodeWithText("1 chosen").assertExists()
+        compose.onRoot().captureRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/library_collections_choosing_phone.png")
+        compose.onNodeWithContentDescription("Stop choosing").performClick()
+        compose.runOnIdle { assertFalse(browse.choosingCollections) }
+        // Add, in the Collections tab: a new collection, or books or a folder into one.
+        compose.onNode(hasText("Add") and hasClickAction()).performClick()
+        compose.onNodeWithText("Books to a collection").assertExists()
+        compose.onNodeWithText("A folder to a collection").assertExists()
+        compose.onRoot().captureRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/library_collections_add_phone.png")
+        compose.onNodeWithText("New collection").performClick()
+        compose.onNodeWithTag("collection-name").performTextInput("Myths")
+        compose.onNodeWithText("The Iliad").performClick()
+        compose.onNodeWithText("1 chosen").assertExists()
+        compose.onRoot().captureRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/library_new_collection_phone.png")
+        compose.onNodeWithTag("collection-make").performClick()
+        val iliad = lib.books.value.first { it.title == "The Iliad" }.id
+        compose.runOnIdle { assertEquals(listOf(listOf(iliad) to "Myths"), added); assertEquals("myths", browse.collectionKey) }
     }
 
     @Test

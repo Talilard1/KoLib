@@ -111,6 +111,11 @@ class LocalEngine private constructor(
         if (h != 0L) LlamaNative.setGentle(h, if (!on) 0 else if (runner != Runner.CPU) 30 else 3)
     }
 
+    override fun warmth(level: Warmth) {
+        val h = handle
+        if (h != 0L) LlamaNative.setWarmth(h, level.ordinal)
+    }
+
     /** The projector file the model looks at pictures with, once it's been given it. */
     private var eyes: File? = null
 
@@ -256,10 +261,19 @@ class LocalEngine private constructor(
     }
 
     @Synchronized
+    /** Whether a small model guesses ahead for this one now (see AiModels.helpersFor). */
+    val helping: Boolean get() = handle.let { it != 0L && LlamaNative.helping(it) }
+
     override fun close() {
         val h = handle
         handle = 0L
-        if (h != 0L) LlamaNative.unload(h)
+        if (h != 0L) {
+            val (guessed, right) = LlamaNative.guesses(h).let { it.getOrElse(0) { 0L } to it.getOrElse(1) { 0L } }
+            if (guessed > 0) AppLog.i("AI", "The helper guessed $guessed tokens ahead; ${right * 100 / guessed}% were right")
+            val note = String(LlamaNative.helperNote(h), Charsets.UTF_8)
+            if (note.isNotEmpty()) AppLog.w("AI", "The helper stopped guessing: $note")
+            LlamaNative.unload(h)
+        }
     }
 
     companion object {
@@ -271,7 +285,10 @@ class LocalEngine private constructor(
          * Opens the model in [file], holding up to [wantContext] tokens (or as many as the model was made for, if
          * that's fewer), on [runner]. Throws [GpuException] where the chip can't open it (or there's no such chip).
          */
-        fun open(context: Context, file: File, wantContext: Int, runner: Runner = Runner.CPU, guard: (Boolean) -> Unit = {}): LocalEngine {
+        fun open(
+            context: Context, file: File, wantContext: Int, runner: Runner = Runner.CPU, helper: File? = null,
+            guard: (Boolean) -> Unit = {},
+        ): LocalEngine {
             if (!LlamaNative.available(context)) throw AiException(tr("This device can't run AI models itself. You can still use a server of your own."))
             if (!file.isFile) throw AiException(tr("The model's file is missing. Download it again."))
             val onChip = runner != Runner.CPU
@@ -293,7 +310,7 @@ class LocalEngine private constructor(
             }
             if (onChip) guard(true)
             val handle = try {
-                LlamaNative.load(file.absolutePath, wantContext, Device.threads(), Device.readingThreads(), copy, chip?.index ?: -1)
+                LlamaNative.load(file.absolutePath, wantContext, Device.threads(), Device.readingThreads(), copy, chip?.index ?: -1, helper?.absolutePath)
             } finally {
                 if (onChip) guard(false)
             }
@@ -305,6 +322,10 @@ class LocalEngine private constructor(
                     if (why == "memory") tr("There isn't enough free memory for this model. Close other apps, or choose a smaller model.")
                     else tr("This model couldn't be opened. Its file may be damaged, or it's a kind KoLib can't run."),
                 )
+            }
+            if (helper != null) {
+                if (LlamaNative.helping(handle)) AppLog.i("AI", "${helper.name} guesses ahead for it")
+                else AppLog.w("AI", "${helper.name} couldn't guess ahead for it: ${String(LlamaNative.helperNote(handle), Charsets.UTF_8)}")
             }
             val held = String(LlamaNative.describe(handle), Charsets.UTF_8).substringAfterLast('\n').trim().toIntOrNull() ?: wantContext
             return LocalEngine(handle, held, runner, guard)

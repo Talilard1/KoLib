@@ -1,0 +1,275 @@
+@fr
+4052|La puce IA n’a pas pu ouvrir ce modèle.
+4053|Notes sur {0} des {1} chapitres lus. Les autres attendent que l’appareil refroidisse.
+4054|Ménager l’appareil quand il chauffe
+4055|Quand l’appareil chauffe, l’IA utilise moins de cœurs, et les notes sur le livre attendent qu’il refroidisse. Les réponses arrivent alors un peu plus lentement.
+4056|Puce IA
+4057|La puce du Snapdragon dédiée à l’IA. Nouveau dans KoLib : testez la vitesse pour voir ce qu’elle donne.
+4058|Puce IA : lit {0} jetons par seconde, en écrit {1}.
+4059|Tourne sur la puce IA en ce moment.
+4060|La puce IA : la plus rapide pour ce modèle.
+4061|La puce graphique : la plus rapide pour ce modèle.
+4062|Le processeur : le plus rapide pour ce modèle.
+4063|Les réponses de la puce IA étaient fausses avec ce modèle, donc Automatique ne l’utilisera pas.
+4064|La puce IA n’a pas pu ouvrir ce modèle, donc Automatique ne l’utilisera pas.
+4065|KoLib s’est fermé pendant que la puce IA faisait tourner ce modèle, donc Automatique ne l’utilisera pas.
+4066|L’utilisation de la puce IA par KoLib est nouvelle. Elle charge un modèle plus lentement que le processeur, et si KoLib se ferme pendant qu’elle tourne, KoLib revient au processeur pour ce modèle.
+4067|KoLib fait tourner le modèle sur le processeur, puis sur la puce graphique, puis sur la puce IA, pour voir lequel est le plus rapide. Cela prend environ une minute, alors patientez pendant le test.
+4068|Automatique utilise ensuite le plus rapide.
+4069|Ouverture du modèle sur la puce IA…
+4070|Chronométrage de la puce IA…
+4071|Fait pour la puce graphique et la puce IA : un peu plus petit, et plus rapide sur elles.
+4072|Laisser un petit modèle deviner la suite
+4073|Qwen3.5 0.8B devine les quelques mots suivants, et Qwen3.5 4B ou 9B les vérifie tous d’un coup. Quand les suppositions sont justes, les réponses arrivent plus vite. Il faut le télécharger à part ({0}).
+4074|Devine la suite en ce moment.
+4075|Utilisé seulement avec Qwen3.5 4B et 9B, sur les appareils qui ont assez de place pour les deux.
+@de
+4052|Der KI-Chip konnte dieses Modell nicht öffnen.
+4053|Notizen zu {0} von {1} gelesenen Kapiteln. Der Rest wartet, bis das Gerät abgekühlt ist.
+4054|Gerät schonen, wenn es warm wird
+4055|Wenn das Gerät warm wird, nutzt die KI weniger Kerne, und Buchnotizen warten, bis es abgekühlt ist. Antworten kommen dann etwas langsamer.
+4056|KI-Chip
+4057|Der eigene KI-Chip des Snapdragon. Neu in KoLib: Teste die Geschwindigkeit, um zu sehen, wie er sich schlägt.
+4058|KI-Chip: liest {0} Tokens pro Sekunde, schreibt {1}.
+4059|Läuft gerade auf dem KI-Chip.
+4060|Der KI-Chip: für dieses Modell der schnellste.
+4061|Der Grafikchip: für dieses Modell der schnellste.
+4062|Der Prozessor: für dieses Modell der schnellste.
+4063|Die Antworten des KI-Chips waren bei diesem Modell falsch, daher nutzt Automatisch ihn nicht.
+4064|Der KI-Chip konnte dieses Modell nicht öffnen, daher nutzt Automatisch ihn nicht.
+4065|KoLib wurde geschlossen, während der KI-Chip dieses Modell ausführte, daher nutzt Automatisch ihn nicht.
+4066|Dass KoLib den KI-Chip nutzt, ist neu. Er lädt ein Modell langsamer als der Prozessor, und falls KoLib einmal geschlossen wird, während er läuft, kehrt KoLib für dieses Modell zum Prozessor zurück.
+4067|KoLib lässt das Modell auf dem Prozessor, dann auf dem Grafikchip und dann auf dem KI-Chip laufen, um zu sehen, was am schnellsten ist. Das dauert etwa eine Minute, also warte bitte, bis der Test fertig ist.
+4068|Automatisch nutzt dann den schnellsten.
+4069|Das Modell wird auf dem KI-Chip geöffnet …
+4070|Der KI-Chip wird gemessen …
+4071|Für den Grafik- und den KI-Chip gemacht: etwas kleiner und auf ihnen schneller.
+4072|Ein kleines Modell vorausraten lassen
+4073|Qwen3.5 0.8B rät die nächsten paar Wörter, und Qwen3.5 4B oder 9B prüft sie alle in einem Schritt. Wenn richtig geraten wurde, kommen Antworten schneller. Es braucht einen eigenen Download ({0}).
+4074|Rät gerade voraus.
+4075|Nur mit Qwen3.5 4B und 9B, auf Geräten mit genug Platz für beide.
+@es
+4052|El chip de IA no pudo abrir este modelo.
+4053|Notas de {0} de {1} capítulos leídos. El resto espera a que el dispositivo se enfríe.
+4054|Ir con calma cuando el dispositivo se calienta
+4055|Cuando el dispositivo se calienta, la IA usa menos núcleos y las notas del libro esperan a que se enfríe. Mientras tanto, las respuestas llegan un poco más despacio.
+4056|Chip de IA
+4057|El chip propio del Snapdragon para IA. Nuevo en KoLib: prueba la velocidad para ver qué tal va.
+4058|Chip de IA: lee {0} tokens por segundo y escribe {1}.
+4059|Funcionando ahora con el chip de IA.
+4060|El chip de IA: el más rápido para este modelo.
+4061|El chip gráfico: el más rápido para este modelo.
+4062|El procesador: el más rápido para este modelo.
+4063|Las respuestas del chip de IA salieron mal con este modelo, así que Automático no lo usará.
+4064|El chip de IA no pudo abrir este modelo, así que Automático no lo usará.
+4065|KoLib se cerró mientras el chip de IA ejecutaba este modelo, así que Automático no lo usará.
+4066|El uso del chip de IA en KoLib es nuevo. Carga un modelo más despacio que el procesador, y si KoLib llega a cerrarse mientras funciona, KoLib vuelve al procesador para ese modelo.
+4067|KoLib hace funcionar el modelo con el procesador, luego con el chip gráfico y luego con el chip de IA, para ver cuál es más rápido. Tarda más o menos un minuto, así que espera mientras se hace la prueba.
+4068|Después, Automático usa el más rápido.
+4069|Abriendo el modelo con el chip de IA…
+4070|Midiendo el chip de IA…
+4071|Hecho para el chip gráfico y el de IA: un poco más pequeño y más rápido en ellos.
+4072|Dejar que un modelo pequeño se adelante
+4073|Qwen3.5 0.8B adivina las siguientes palabras, y Qwen3.5 4B o 9B las comprueba todas de una vez. Cuando acierta, las respuestas llegan antes. Necesita su propia descarga ({0}).
+4074|Adelantándose ahora.
+4075|Solo se usa con Qwen3.5 4B y 9B, en dispositivos con espacio para los dos.
+@it
+4052|Il chip IA non è riuscito ad aprire questo modello.
+4053|Note su {0} dei {1} capitoli letti. Il resto aspetta che il dispositivo si raffreddi.
+4054|Andarci piano quando il dispositivo è caldo
+4055|Quando il dispositivo si scalda, l’IA usa meno core e le note sul libro aspettano che si raffreddi. Intanto le risposte arrivano un po’ più lente.
+4056|Chip IA
+4057|Il chip del Snapdragon dedicato all’IA. Novità in KoLib: prova la velocità per vedere come va.
+4058|Chip IA: legge {0} token al secondo, ne scrive {1}.
+4059|Ora gira sul chip IA.
+4060|Il chip IA: il più veloce per questo modello.
+4061|Il chip grafico: il più veloce per questo modello.
+4062|Il processore: il più veloce per questo modello.
+4063|Le risposte del chip IA erano sbagliate con questo modello, quindi Automatico non lo userà.
+4064|Il chip IA non è riuscito ad aprire questo modello, quindi Automatico non lo userà.
+4065|KoLib si è chiuso mentre il chip IA faceva girare questo modello, quindi Automatico non lo userà.
+4066|L’uso del chip IA in KoLib è nuovo. Carica un modello più lentamente del processore, e se KoLib si chiude mentre gira, KoLib torna al processore per quel modello.
+4067|KoLib fa girare il modello sul processore, poi sul chip grafico e poi sul chip IA, per vedere quale è più veloce. Ci vuole circa un minuto, quindi aspetta mentre il test è in corso.
+4068|Poi Automatico usa il più veloce.
+4069|Apertura del modello sul chip IA…
+4070|Misurazione del chip IA…
+4071|Fatto per il chip grafico e il chip IA: un po’ più piccolo, e più veloce su di loro.
+4072|Lascia che un modello piccolo indovini in anticipo
+4073|Qwen3.5 0.8B indovina le prossime parole, e Qwen3.5 4B o 9B le controlla tutte in una volta. Quando indovina, le risposte arrivano prima. Serve un download a parte ({0}).
+4074|Ora indovina in anticipo.
+4075|Usato solo con Qwen3.5 4B e 9B, sui dispositivi con spazio per entrambi.
+@nl
+4052|De AI-chip kon dit model niet openen.
+4053|Notities bij {0} van {1} gelezen hoofdstukken. De rest wacht tot het apparaat is afgekoeld.
+4054|Rustig aan als het apparaat warm is
+4055|Als het apparaat warm wordt, gebruikt de AI minder kernen en wachten boeknotities tot het is afgekoeld. Antwoorden komen dan iets langzamer.
+4056|AI-chip
+4057|De eigen AI-chip van de Snapdragon. Nieuw in KoLib: test de snelheid om te zien hoe hij het doet.
+4058|AI-chip: leest {0} tokens per seconde, schrijft er {1}.
+4059|Draait nu op de AI-chip.
+4060|De AI-chip: de snelste voor dit model.
+4061|De grafische chip: de snelste voor dit model.
+4062|De processor: de snelste voor dit model.
+4063|De antwoorden van de AI-chip kwamen er bij dit model verkeerd uit, dus Automatisch gebruikt hem niet.
+4064|De AI-chip kon dit model niet openen, dus Automatisch gebruikt hem niet.
+4065|KoLib sloot terwijl de AI-chip dit model draaide, dus Automatisch gebruikt hem niet.
+4066|Dat KoLib de AI-chip gebruikt, is nieuw. Hij laadt een model langzamer dan de processor, en als KoLib ooit sluit terwijl hij draait, gaat KoLib voor dat model terug naar de processor.
+4067|KoLib laat het model op de processor, daarna op de grafische chip en daarna op de AI-chip draaien, om te zien wat het snelst is. Dat duurt ongeveer een minuut, dus wacht tot de test klaar is.
+4068|Automatisch gebruikt daarna de snelste.
+4069|Model openen op de AI-chip…
+4070|De AI-chip meten…
+4071|Gemaakt voor de grafische chip en de AI-chip: iets kleiner, en sneller daarop.
+4072|Een klein model vooruit laten raden
+4073|Qwen3.5 0.8B raadt de volgende paar woorden, en Qwen3.5 4B of 9B controleert ze allemaal in één keer. Als het goed geraden is, komen antwoorden sneller. Het heeft een eigen download nodig ({0}).
+4074|Raadt nu vooruit.
+4075|Alleen met Qwen3.5 4B en 9B, op apparaten met ruimte voor allebei.
+@pt
+4052|O chip de IA não conseguiu abrir este modelo.
+4053|Notas de {0} dos {1} capítulos lidos. O resto espera o aparelho esfriar.
+4054|Pegar leve quando o aparelho esquentar
+4055|Quando o aparelho esquenta, a IA usa menos núcleos e as notas do livro esperam ele esfriar. Nesse meio-tempo, as respostas chegam um pouco mais devagar.
+4056|Chip de IA
+4057|O chip próprio do Snapdragon para IA. Novo no KoLib: teste a velocidade para ver como ele se sai.
+4058|Chip de IA: lê {0} tokens por segundo e escreve {1}.
+4059|Rodando no chip de IA agora.
+4060|O chip de IA: o mais rápido para este modelo.
+4061|O chip gráfico: o mais rápido para este modelo.
+4062|O processador: o mais rápido para este modelo.
+4063|As respostas do chip de IA saíram erradas com este modelo, então o Automático não vai usá-lo.
+4064|O chip de IA não conseguiu abrir este modelo, então o Automático não vai usá-lo.
+4065|O KoLib fechou enquanto o chip de IA rodava este modelo, então o Automático não vai usá-lo.
+4066|O uso do chip de IA pelo KoLib é novo. Ele carrega um modelo mais devagar que o processador, e se o KoLib fechar enquanto ele roda, o KoLib volta para o processador com esse modelo.
+4067|O KoLib roda o modelo no processador, depois no chip gráfico e depois no chip de IA, para ver qual é mais rápido. Leva mais ou menos um minuto, então aguarde enquanto o teste roda.
+4068|Depois o Automático usa o mais rápido.
+4069|Abrindo o modelo no chip de IA…
+4070|Medindo o chip de IA…
+4071|Feito para o chip gráfico e o de IA: um pouco menor e mais rápido neles.
+4072|Deixar um modelo pequeno adivinhar adiante
+4073|O Qwen3.5 0.8B adivinha as próximas palavras, e o Qwen3.5 4B ou 9B confere todas de uma vez. Quando ele acerta, as respostas chegam mais rápido. Precisa de um download próprio ({0}).
+4074|Adivinhando adiante agora.
+4075|Só é usado com Qwen3.5 4B e 9B, em aparelhos com espaço para os dois.
+@ro
+4052|Cipul AI nu a putut deschide acest model.
+4053|Note pentru {0} din {1} capitole citite. Restul așteaptă să se răcească dispozitivul.
+4054|Mai încet când dispozitivul e cald
+4055|Când dispozitivul se încălzește, AI-ul folosește mai puține nuclee, iar notele despre carte așteaptă să se răcească. Răspunsurile vin atunci puțin mai încet.
+4056|Cip AI
+4057|Cipul Snapdragonului dedicat AI. Nou în KoLib: testează viteza ca să vezi cum se descurcă.
+4058|Cip AI: citește {0} tokeni pe secundă, scrie {1}.
+4059|Rulează acum pe cipul AI.
+4060|Cipul AI: cel mai rapid pentru acest model.
+4061|Cipul grafic: cel mai rapid pentru acest model.
+4062|Procesorul: cel mai rapid pentru acest model.
+4063|Răspunsurile cipului AI au ieșit greșit cu acest model, așa că Automat nu îl va folosi.
+4064|Cipul AI nu a putut deschide acest model, așa că Automat nu îl va folosi.
+4065|KoLib s-a închis în timp ce cipul AI rula acest model, așa că Automat nu îl va folosi.
+4066|Folosirea cipului AI în KoLib e nouă. Încarcă un model mai încet decât procesorul, iar dacă KoLib se închide cât rulează, KoLib revine la procesor pentru acel model.
+4067|KoLib rulează modelul pe procesor, apoi pe cipul grafic și apoi pe cipul AI, ca să vadă care e cel mai rapid. Durează cam un minut, așa că te rugăm să aștepți cât rulează testul.
+4068|Apoi Automat îl folosește pe cel mai rapid.
+4069|Se deschide modelul pe cipul AI…
+4070|Se măsoară cipul AI…
+4071|Făcut pentru cipul grafic și cipul AI: puțin mai mic și mai rapid pe ele.
+4072|Lasă un model mic să ghicească înainte
+4073|Qwen3.5 0.8B ghicește următoarele câteva cuvinte, iar Qwen3.5 4B sau 9B le verifică pe toate deodată. Când ghicește bine, răspunsurile vin mai repede. Are nevoie de o descărcare separată ({0}).
+4074|Ghicește înainte acum.
+4075|Folosit doar cu Qwen3.5 4B și 9B, pe dispozitivele cu loc pentru amândouă.
+@ru
+4052|Чип ИИ не смог открыть эту модель.
+4053|Заметки к {0} из {1} прочитанных глав. Остальные подождут, пока устройство остынет.
+4054|Щадить устройство, когда оно нагревается
+4055|Когда устройство нагревается, ИИ использует меньше ядер, а заметки о книге ждут, пока оно остынет. Ответы тогда приходят чуть медленнее.
+4056|Чип ИИ
+4057|Собственный чип Snapdragon для ИИ. Новинка в KoLib: проверьте скорость, чтобы узнать, как он справляется.
+4058|Чип ИИ: читает {0} токенов в секунду, пишет {1}.
+4059|Сейчас работает на чипе ИИ.
+4060|Чип ИИ: самый быстрый для этой модели.
+4061|Графический чип: самый быстрый для этой модели.
+4062|Процессор: самый быстрый для этой модели.
+4063|С этой моделью чип ИИ давал неверные ответы, поэтому «Автоматически» не будет его использовать.
+4064|Чип ИИ не смог открыть эту модель, поэтому «Автоматически» не будет его использовать.
+4065|KoLib закрылся, пока чип ИИ выполнял эту модель, поэтому «Автоматически» не будет его использовать.
+4066|Чип ИИ в KoLib — это новое. Он загружает модель медленнее, чем процессор, и если KoLib когда-нибудь закроется во время его работы, KoLib вернётся к процессору для этой модели.
+4067|KoLib запустит модель на процессоре, затем на графическом чипе и затем на чипе ИИ, чтобы узнать, что быстрее всего. Это займёт около минуты, поэтому подождите, пока идёт проверка.
+4068|Затем «Автоматически» использует самый быстрый.
+4069|Модель открывается на чипе ИИ…
+4070|Замеряем чип ИИ…
+4071|Сделано для графического чипа и чипа ИИ: чуть меньше и быстрее на них.
+4072|Пусть маленькая модель угадывает наперёд
+4073|Qwen3.5 0.8B угадывает следующие несколько слов, а Qwen3.5 4B или 9B проверяет их все за один раз. Когда догадки верны, ответы приходят быстрее. Нужна отдельная загрузка ({0}).
+4074|Сейчас угадывает наперёд.
+4075|Используется только с Qwen3.5 4B и 9B, на устройствах, где хватает места для обеих.
+@ja
+4052|AIチップはこのモデルを開けませんでした。
+4053|読んだ{1}章のうち{0}章にメモがあります。残りは端末が冷めてから書きます。
+4054|端末が熱いときは控えめにする
+4055|端末が熱くなると、AIは使うコアを減らし、本のメモは冷めるまで待ちます。その間、答えは少し遅くなります。
+4056|AIチップ
+4057|SnapdragonのAI専用チップです。KoLibでは新しい機能なので、速度をテストして様子を確かめてください。
+4058|AIチップ：1秒に{0}トークンを読み、{1}トークンを書きます。
+4059|現在はAIチップで動いています。
+4060|AIチップ：このモデルではいちばん速いです。
+4061|グラフィックチップ：このモデルではいちばん速いです。
+4062|プロセッサ：このモデルではいちばん速いです。
+4063|このモデルではAIチップの答えが正しく出なかったため、「自動」はAIチップを使いません。
+4064|AIチップはこのモデルを開けなかったため、「自動」はAIチップを使いません。
+4065|AIチップでこのモデルを動かしている間にKoLibが閉じたため、「自動」はAIチップを使いません。
+4066|KoLibでのAIチップの利用は新しい機能です。プロセッサよりモデルの読み込みが遅く、動いている間にKoLibが閉じた場合、そのモデルはプロセッサに戻ります。
+4067|KoLibはモデルをプロセッサ、グラフィックチップ、AIチップの順に動かし、どれがいちばん速いかを調べます。1分ほどかかりますので、テストが終わるまでお待ちください。
+4068|その後、「自動」はいちばん速いものを使います。
+4069|AIチップでモデルを開いています…
+4070|AIチップを計測しています…
+4071|グラフィックチップとAIチップ向け：少し小さく、そちらでは速く動きます。
+4072|小さなモデルに先読みさせる
+4073|Qwen3.5 0.8Bが次の数語を予想し、Qwen3.5 4Bか9Bがそれをまとめて確かめます。予想が当たると、答えが早く出ます。別にダウンロードが必要です（{0}）。
+4074|現在は先読みしています。
+4075|Qwen3.5 4Bと9Bで、両方が入る余裕のある端末でのみ使います。
+@ko
+4052|AI 칩이 이 모델을 열지 못했어요.
+4053|읽은 챕터 {1}개 중 {0}개에 노트가 있어요. 나머지는 기기가 식으면 써요.
+4054|기기가 뜨거울 때는 살살 하기
+4055|기기가 뜨거워지면 AI가 코어를 덜 쓰고, 책 노트는 식을 때까지 기다려요. 그동안은 답이 조금 느려져요.
+4056|AI 칩
+4057|스냅드래곤에 들어 있는 AI 전용 칩이에요. KoLib에서는 새 기능이니 속도를 테스트해서 어떤지 확인해 보세요.
+4058|AI 칩: 초당 {0}토큰을 읽고 {1}토큰을 써요.
+4059|지금 AI 칩에서 실행 중이에요.
+4060|AI 칩: 이 모델에는 가장 빨라요.
+4061|그래픽 칩: 이 모델에는 가장 빨라요.
+4062|프로세서: 이 모델에는 가장 빨라요.
+4063|이 모델에서 AI 칩의 답이 틀리게 나와서 자동은 AI 칩을 쓰지 않아요.
+4064|AI 칩이 이 모델을 열지 못해서 자동은 AI 칩을 쓰지 않아요.
+4065|AI 칩이 이 모델을 실행하는 동안 KoLib이 닫혀서 자동은 AI 칩을 쓰지 않아요.
+4066|KoLib에서 AI 칩을 쓰는 건 새 기능이에요. 프로세서보다 모델을 느리게 불러오고, 실행 중에 KoLib이 닫히면 그 모델은 다시 프로세서로 돌아가요.
+4067|KoLib이 모델을 프로세서, 그래픽 칩, AI 칩 순서로 돌려서 어느 쪽이 가장 빠른지 확인해요. 1분 정도 걸리니 시험이 끝날 때까지 기다려 주세요.
+4068|그다음 자동이 가장 빠른 쪽을 써요.
+4069|AI 칩에서 모델을 여는 중…
+4070|AI 칩 측정 중…
+4071|그래픽 칩과 AI 칩용: 조금 더 작고, 그 칩에서 더 빨라요.
+4072|작은 모델이 미리 짐작하게 하기
+4073|Qwen3.5 0.8B가 다음 몇 단어를 짐작하고, Qwen3.5 4B나 9B가 한 번에 모두 확인해요. 짐작이 맞으면 답이 더 빨리 나와요. 따로 다운로드해야 해요({0}).
+4074|지금 미리 짐작하는 중이에요.
+4075|Qwen3.5 4B와 9B에서만, 둘 다 들어갈 공간이 있는 기기에서 써요.
+@zh
+4052|AI 芯片无法打开这个模型。
+4053|已读的 {1} 章中，有 {0} 章写好了笔记。其余的等设备降温后再写。
+4054|设备发热时放慢一些
+4055|设备发热时，AI 会少用几个核心，读书笔记也会等设备降温后再写。这时回答会稍慢一些。
+4056|AI 芯片
+4057|骁龙自带的 AI 芯片。这是 KoLib 的新功能：测试一下速度，看看它表现如何。
+4058|AI 芯片：每秒读取 {0} 个词元，写出 {1} 个。
+4059|现在在 AI 芯片上运行。
+4060|AI 芯片：对这个模型最快。
+4061|图形芯片：对这个模型最快。
+4062|处理器：对这个模型最快。
+4063|这个模型在 AI 芯片上给出的答案不对，所以“自动”不会使用它。
+4064|AI 芯片无法打开这个模型，所以“自动”不会使用它。
+4065|AI 芯片运行这个模型时 KoLib 关闭了，所以“自动”不会使用它。
+4066|KoLib 使用 AI 芯片是新功能。它加载模型比处理器慢，如果它运行时 KoLib 关闭了，这个模型就会改回处理器运行。
+4067|KoLib 会依次在处理器、图形芯片和 AI 芯片上运行模型，看哪个最快。这大约需要一分钟，请在测试期间稍候。
+4068|之后“自动”会使用最快的那个。
+4069|正在 AI 芯片上打开模型…
+4070|正在测量 AI 芯片…
+4071|专为图形芯片和 AI 芯片制作：稍小一些，在它们上面更快。
+4072|让小模型先猜后面的内容
+4073|Qwen3.5 0.8B 会猜接下来的几个词，再由 Qwen3.5 4B 或 9B 一次性全部核对。猜对时，回答会更快出来。它需要单独下载（{0}）。
+4074|现在正在先猜后面的内容。
+4075|只用于 Qwen3.5 4B 和 9B，并且设备要有足够空间同时放下两者。

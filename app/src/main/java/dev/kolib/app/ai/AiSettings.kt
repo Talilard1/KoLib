@@ -36,6 +36,16 @@ data class AiSettings(
     val mascotButton: Boolean = false,
     /** The model is opened as KoLib opens, and reads ahead what's showing, so the first answer comes quicker. */
     val preload: Boolean = false,
+    /**
+     * As the device warms, the model goes easier (fewer cores, book notes put off till it cools; see Warmth). Off, it
+     * goes at full speed until Android itself slows the device down.
+     */
+    val easeWhenWarm: Boolean = true,
+    /**
+     * A small model guesses the next few words for the bigger Qwen3.5 models, which check them all at once, so answers
+     * come quicker (see AiHub.helperFor). It needs the small model downloaded.
+     */
+    val guessAhead: Boolean = true,
     /** Instructions kept under names, to switch between. */
     val presets: List<PromptPreset> = emptyList(),
     /** What runs a model on the device: "auto" (whichever is quickest for it), "cpu", "gpu" or "npu" (see Runners). */
@@ -110,6 +120,8 @@ class AiSettingsStore(context: Context) {
         mascot = prefs.getString("mascot", "robot").orEmpty(),
         mascotButton = prefs.getBoolean("mascot_button", false),
         preload = prefs.getBoolean("preload", false),
+        easeWhenWarm = prefs.getBoolean("ease_when_warm", true),
+        guessAhead = prefs.getBoolean("guess_ahead", true),
         hardware = prefs.getString("hardware", "auto").orEmpty().ifEmpty { "auto" },
         online = prefs.getBoolean("online", false),
         searchKey = prefs.getString("search_key", "").orEmpty(),
@@ -134,6 +146,8 @@ class AiSettingsStore(context: Context) {
             .putString("mascot", s.mascot)
             .putBoolean("mascot_button", s.mascotButton)
             .putBoolean("preload", s.preload)
+            .putBoolean("ease_when_warm", s.easeWhenWarm)
+            .putBoolean("guess_ahead", s.guessAhead)
             .putString("hardware", s.hardware)
             .putBoolean("online", s.online)
             .putString("search_key", s.searchKey)

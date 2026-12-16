@@ -40,6 +40,13 @@ class FakeEngine(
         stopped = true
     }
 
+    /** How warm it was last told the device is. */
+    @Volatile var warmth: Warmth? = null
+
+    override fun warmth(level: Warmth) {
+        warmth = level
+    }
+
     /** What was read ahead, each time. */
     val ahead = ArrayList<List<AiMessage>>()
     /** Reading ahead takes this long (ms), in steps a tenth as long, giving way when [yieldAhead] is called. */

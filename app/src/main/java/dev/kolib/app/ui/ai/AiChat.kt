@@ -1020,6 +1020,7 @@ private fun ChatOptions(session: ChatSession, place: ChatPlace, hub: AiHub, aski
                         is dev.kolib.app.ai.NotesWriter.Status.Waiting -> when (status.why) {
                             dev.kolib.app.ai.NotesWriter.Wait.CHARGER -> tr("Notes on {0} of {1} chapters read. The rest wait for the charger.", done, of)
                             dev.kolib.app.ai.NotesWriter.Wait.UNLOADED -> tr("Notes on {0} of {1} chapters read. The rest are written the next time you ask the AI something.", done, of)
+                            dev.kolib.app.ai.NotesWriter.Wait.WARM -> tr("Notes on {0} of {1} chapters read. The rest wait for the device to cool.", done, of)
                             else -> tr("Notes on {0} of {1} chapters read. The rest are written while you read.", done, of)
                         }
                         else -> if (of == 0) tr("Notes are written on each chapter as you finish it.") else tr("Notes on {0} of {1} chapters read.", done, of)

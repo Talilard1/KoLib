@@ -192,9 +192,9 @@ object Runners {
      * Opens [file] to hold [tokens] where [choice] says. Automatic, it's the quickest, once the speed's been tested (see
      * [test]); till then, the processor, which runs every model. (It's never tested by itself: it takes a while, and a
      * chip can make an older device lag.) On a chip, a model it can't open, or one it took KoLib down with before, is
-     * opened on the processor instead.
+     * opened on the processor instead. [helper]: a small model that guesses ahead for it (see LocalEngine.open).
      */
-    fun open(context: Context, file: File, tokens: Int, choice: String, store: SpeedStore): LocalEngine {
+    fun open(context: Context, file: File, tokens: Int, choice: String, store: SpeedStore, helper: File? = null): LocalEngine {
         val chips = LocalEngine.chips(context)
         store.wasTrying(file)?.let { chip ->
             store.trying(file, null)
@@ -207,13 +207,13 @@ object Runners {
         val wanted = wanted(choice, known)
         // Asked for, a chip's tried, unless it took KoLib down with this model.
         val chip = wanted.takeIf { it != Runner.CPU && chips.any { c -> c.runner == it } && known?.result(it) != GpuResult.STOPPED }
-            ?: return LocalEngine.open(context, file, tokens, Runner.CPU)
+            ?: return LocalEngine.open(context, file, tokens, Runner.CPU, helper)
         return try {
-            LocalEngine.open(context, file, tokens, chip) { on -> store.trying(file, if (on) chip else null) }
+            LocalEngine.open(context, file, tokens, chip, helper) { on -> store.trying(file, if (on) chip else null) }
         } catch (e: GpuException) {
             AppLog.w("AI", "The ${name(chip)} couldn't open ${file.name}; it's opened on the processor")
             store.put(file, (store.get(file) ?: Speeds()).marked(chip, GpuResult.FAILED))
-            LocalEngine.open(context, file, tokens, Runner.CPU)
+            LocalEngine.open(context, file, tokens, Runner.CPU, helper)
         }
     }
 

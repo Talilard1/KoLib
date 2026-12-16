@@ -75,6 +75,10 @@ class AiHub(
     private val openServer: (AiSettings) -> AiEngine = { s -> ServerEngine(s.serverAddress, s.serverKey, s.serverModel) },
     /** Where a model's file is downloaded from (from so many bytes in). */
     private val fetch: (String, Long) -> ModelStore.Answer = { url, from -> ModelStore.fetch(url, from) },
+    /** How warm the device is now (see [Warmth]). (Tests put their own in.) */
+    private val readWarmth: () -> Warmth = { Warmth.now(context) },
+    /** Calls what it's given each time Android says the device has warmed or cooled. (Tests put their own in.) */
+    private val watchWarmth: (() -> Unit) -> Unit = { changed -> Warmth.watch(context, changed) },
 ) {
 
     val settingsStore = AiSettingsStore(context)
@@ -87,10 +91,19 @@ class AiHub(
     /** The device's memory and how quick its processor is, for suggesting a model. */
     val memory: Long by lazy(deviceMemory)
     val speed: Device.Speed by lazy(deviceSpeed)
-    val suggested: AiModel get() = AiModels.bestFor(memory, speed)
+    val suggested: AiModel get() = suggested(withChips)
+
+    /** The model to suggest, on a device with a graphics or AI chip ([chips]) or without. */
+    fun suggested(chips: Boolean): AiModel = AiModels.bestFor(memory, speed, chips)
 
     /** The models to offer on this device, the best first (see [AiModels.picks]). */
-    val picks: List<AiModel> get() = AiModels.picks(memory, speed)
+    val picks: List<AiModel> get() = picks(withChips)
+
+    /** The models to offer, on a device with a graphics or AI chip ([chips]) or without. */
+    fun picks(chips: Boolean): List<AiModel> = AiModels.picks(memory, speed, chips = chips)
+
+    /** Whether the chips have been looked for and there's one: false until they have been (see [findChips]). */
+    private val withChips: Boolean get() = chipsIfFound?.isNotEmpty() == true
 
     // ---- downloads -----------------------------------------------------------------------------------
 
@@ -234,7 +247,32 @@ class AiHub(
      * (the character, its instructions, looking things up online) change nothing about it, so it isn't opened again
      * for them.
      */
-    private fun engineKey(s: AiSettings) = listOf(s.source, s.serverAddress, s.serverKey, s.serverModel, s.hardware)
+    private fun engineKey(s: AiSettings, helper: File? = helperFor(s)) =
+        listOf(s.source, s.serverAddress, s.serverKey, s.serverModel, s.hardware, helper?.path.orEmpty())
+
+    /**
+     * The small model that guesses ahead for the one chosen in [s] (see AiModels.helpersFor), opened beside it: where
+     * guessing ahead is on, the model is one of the bigger Qwen3.5 models, a helper's been downloaded, and there's
+     * memory for both.
+     */
+    fun helperFor(s: AiSettings = settings.value): File? {
+        if (!s.guessAhead || s.usesServer || !onDevice) return null
+        val model = AiModels.byId(s.modelId) ?: return null
+        val helper = AiModels.helpersFor(model).firstOrNull { models.installed(it) } ?: return null
+        if (!AiModels.roomForHelper(model, helper, memory)) return null
+        return models.file(helper)
+    }
+
+    /** Whether the model chosen in [s] is one a helper could guess ahead for, with room for it on this device. */
+    fun helpable(s: AiSettings = settings.value): Boolean {
+        if (s.usesServer || !onDevice) return false
+        val model = AiModels.byId(s.modelId) ?: return false
+        return AiModels.helpersFor(model).any { AiModels.roomForHelper(model, it, memory) }
+    }
+
+    private val helpingNow = MutableStateFlow(false)
+    /** Whether a helper guesses ahead for the model that's open now. */
+    val helping: StateFlow<Boolean> = helpingNow
     private var uses = 0L
 
     private val state = MutableStateFlow(State.IDLE)
@@ -255,11 +293,16 @@ class AiHub(
     /** The speed test under way, or done and not yet seen: null with none. */
     val speedTest: StateFlow<SpeedTest?> = speedTestNow
 
+    private val chipsFound = lazy { if (onDevice) runCatching { findAccelerators() }.getOrDefault(emptyList()) else emptyList() }
+
     /**
      * The chips on this device that models can run on besides the processor (its graphics chip, and a Snapdragon's AI
      * chip): none if there aren't any. Finding them loads the AI's libraries, so not on the screen's thread (see [findChips]).
      */
-    val chips: List<Chip> by lazy { if (onDevice) runCatching { findAccelerators() }.getOrDefault(emptyList()) else emptyList() }
+    val chips: List<Chip> by chipsFound
+
+    /** [chips], where they've been looked for already: null where they haven't. */
+    val chipsIfFound: List<Chip>? get() = if (chipsFound.isInitialized()) chipsFound.value else null
 
     /** [chips], found off the screen's thread. */
     suspend fun findChips(): List<Chip> = withContext(Dispatchers.Default) { chips }
@@ -304,20 +347,22 @@ class AiHub(
         closeNow()
         if (!ready(s)) throw AiException(tr("Choose an AI model first."))
         state.value = State.OPENING
+        val helper = helperFor(s)
         val made = if (s.usesServer) openServer(s) else {
             onHolding(true)
             try {
                 val file = modelFile(s)!!
-                openLocal?.invoke(file, contextFor()) ?: Runners.open(context, file, contextFor(), s.hardware, speeds)
+                openLocal?.invoke(file, contextFor()) ?: Runners.open(context, file, contextFor(), s.hardware, speeds, helper)
             } catch (e: Throwable) {
                 onHolding(false)
                 throw e
             }
         }
         engine = made
-        engineFor = engineKey(s)
+        engineFor = engineKey(s, helper)
         heldNow.value = !s.usesServer
         runningOnNow.value = (made as? LocalEngine)?.runner
+        helpingNow.value = (made as? LocalEngine)?.helping == true
         return made
     }
 
@@ -351,6 +396,26 @@ class AiHub(
         // Only what's asked goes at full speed: reading ahead and work in the background go gently, so the device
         // stays smooth to use while they go on.
         engine?.gentle(kind != Kind.ASKED)
+        watching
+        engine?.warmth(warmth())
+    }
+
+    /**
+     * How warm the device is, for the model to go easier as it warms (see [Warmth]): always cool when the user has
+     * turned that off.
+     */
+    fun warmth(): Warmth = if (settings.value.easeWhenWarm) runCatching(readWarmth).getOrDefault(Warmth.COOL) else Warmth.COOL
+
+    /** Once the model's first used: what it's doing takes up the change each time the device warms or cools. */
+    private val watching: Unit by lazy {
+        runCatching {
+            watchWarmth {
+                val now = warmth()
+                // Only while it's at work: then it isn't let go of before this is done.
+                synchronized(lock) { if (running != null) engine?.warmth(now) }
+            }
+        }.onFailure { AppLog.w("AI", "Can't hear how warm the device is", it) }
+        Unit
     }
 
     private fun endOf(mine: Long) {
@@ -582,7 +647,8 @@ class AiHub(
 
     /** Like [warm], for a conversation the model will be offered tools in: what [build] makes, and the tools. */
     fun warmWith(place: String? = null, build: (AiEngine) -> Pair<List<AiMessage>, List<AiTool>>) {
-        if (!ready() || resting) return
+        // Not while the device is hot: the question may never come, and it's work that can wait for it.
+        if (!ready() || resting || warmth() == Warmth.HOT) return
         lastAsked = System.currentTimeMillis()
         makeWay(forAhead = true)
         scope.launch(worker) {
@@ -611,7 +677,7 @@ class AiHub(
      * Cancelling the coroutine stops it too. Throws [AiException] if the model can't be made ready.
      */
     suspend fun <T> background(work: (AiEngine) -> T): T? = withContext(worker) {
-        if (waiting.get() > 0 || resting) return@withContext null
+        if (waiting.get() > 0 || resting || warmth() != Warmth.COOL) return@withContext null
         val mine = ++uses
         try {
             val e = open()
@@ -641,6 +707,7 @@ class AiHub(
         engineFor = null
         heldNow.value = false
         runningOnNow.value = null
+        helpingNow.value = false
         onHolding(false)
     }
 
@@ -665,7 +732,8 @@ class AiHub(
                 val step: (TestStep) -> Unit = { speedTestNow.value = SpeedTest(it) }
                 val made = testLocal?.invoke(file, contextFor(), s.hardware, step) ?: Runners.test(context, file, contextFor(), s.hardware, speeds, step)
                 engine = made
-                engineFor = engineKey(s)
+                // Tested (and opened) without a helper: where one's wanted, it's opened again with it for the next answer.
+                engineFor = engineKey(s, helper = null)
                 heldNow.value = true
                 runningOnNow.value = (made as? LocalEngine)?.runner
                 speedTestNow.value = SpeedTest(TestStep.READY, done = true)

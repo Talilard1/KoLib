@@ -213,6 +213,89 @@ class AiHubTest {
     }
 
     @Test
+    fun asTheDeviceWarmsTheModelGoesEasier() {
+        var warmth = Warmth.COOL
+        val heard = ArrayList<() -> Unit>()
+        val hub = AiHub(
+            context, scope, canRunHere = { true }, deviceMemory = { 7_400_000_000L }, deviceSpeed = { Device.Speed.FAST },
+            openLocal = { file, tokens -> opened += file to tokens; FakeEngine(tokens).also { engines += it } },
+            readWarmth = { warmth }, watchWarmth = { heard += it },
+        )
+        hub.addOwn()
+        hub.settingsStore.set(hub.settings.value.copy(source = "own:Tiny"))
+        // Cool: what's asked, read ahead and done in the background all go, told it's cool.
+        runBlocking { hub.use { it.contextTokens } }
+        assertEquals(Warmth.COOL, engines.single().warmth)
+        assertEquals(1, heard.size)
+        assertEquals("done", runBlocking { hub.background { "done" } })
+        // Warm: what's asked goes, more gently; work in the background waits for it to cool.
+        warmth = Warmth.WARM
+        assertEquals(Warmth.WARM, hub.warmth())
+        runBlocking { hub.use { it.contextTokens } }
+        assertEquals(Warmth.WARM, engines.single().warmth)
+        assertNull(runBlocking { hub.background { "done" } })
+        // Hot: no reading ahead either.
+        warmth = Warmth.HOT
+        hub.warm { listOf(AiMessage.user("ahead")) }
+        runBlocking { delay(200) }
+        assertTrue(engines.single().ahead.isEmpty())
+        // As it warms or cools mid-answer, the answer takes it up.
+        runBlocking {
+            hub.use { e ->
+                warmth = Warmth.WARM
+                heard.single()()
+                assertEquals(Warmth.WARM, (e as FakeEngine).warmth)
+            }
+        }
+        // Turned off: always at full speed.
+        hub.settingsStore.set(hub.settings.value.copy(easeWhenWarm = false))
+        assertEquals(Warmth.COOL, hub.warmth())
+        assertEquals("done", runBlocking { hub.background { "done" } })
+    }
+
+    /**
+     * A small model guesses ahead for the bigger Qwen3.5 models where one's downloaded and there's memory for both (the
+     * quickest of them, where both are here), not when it's turned off; and the model's opened again once it's there.
+     */
+    @Test
+    fun aSmallModelGuessesAheadForTheBiggerQwenModels() {
+        val hub = hub(memory = 11_200_000_000L)
+        fun install(m: AiModel) = java.io.RandomAccessFile(hub.models.file(m).also { it.parentFile?.mkdirs() }, "rw").use { it.setLength(m.bytes) }
+        val big = AiModels.byId("qwen3.5-9b-chips")!!
+        install(big)
+        hub.settingsStore.set(hub.settings.value.copy(source = "model:${big.id}"))
+        assertNull(hub.helperFor())
+        assertTrue(hub.helpable())
+        runBlocking { hub.use { it.contextTokens } }
+        assertEquals(1, opened.size)
+        val slower = AiModels.byId("qwen3.5-0.8b")!!
+        install(slower)
+        assertEquals(hub.models.file(slower), hub.helperFor())
+        install(AiModels.helper)
+        assertEquals(hub.models.file(AiModels.helper), hub.helperFor())
+        // With a helper now, the model's opened again (with it).
+        runBlocking { hub.use { it.contextTokens } }
+        assertEquals(2, opened.size)
+        // Turned off: none, and it's opened again without.
+        hub.settingsStore.set(hub.settings.value.copy(guessAhead = false))
+        assertNull(hub.helperFor())
+        runBlocking { hub.use { it.contextTokens } }
+        assertEquals(3, opened.size)
+        hub.settingsStore.set(hub.settings.value.copy(guessAhead = true))
+        // Not for a model it gains nothing on.
+        val small = AiModels.byId("qwen3.5-2b")!!
+        install(small)
+        hub.settingsStore.set(hub.settings.value.copy(source = "model:${small.id}"))
+        assertNull(hub.helperFor())
+        assertFalse(hub.helpable())
+        // Not with too little memory for both.
+        val tight = hub(memory = 7_400_000_000L)
+        tight.settingsStore.set(tight.settings.value.copy(source = "model:${big.id}"))
+        assertNull(tight.helperFor())
+        assertFalse(tight.helpable())
+    }
+
+    @Test
     fun unloadedItStaysUnloadedTillSomethingsAsked() {
         val hub = hub()
         hub.addOwn()

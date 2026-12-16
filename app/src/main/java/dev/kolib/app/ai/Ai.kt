@@ -100,6 +100,9 @@ interface AiEngine {
      */
     fun gentle(on: Boolean) {}
 
+    /** How warm the device is: the warmer, the more gently the model works, so the device can cool (see [Warmth]). */
+    fun warmth(level: Warmth) {}
+
     /** Whether the model can be given tools to call (see [chat]). */
     val canUseTools: Boolean get() = false
 

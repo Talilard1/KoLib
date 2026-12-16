@@ -192,15 +192,21 @@ fun AiSetupDialog(onDismiss: () -> Unit, hub: AiHub = (LocalContext.current.appl
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp, bottom = 4.dp).testTag("ai-picked-for"),
                 )
-                val picks = remember(hub) { hub.picks }
-                val shown = picks + AiModels.all.filter { it !in picks && (downloads[it.id] != null || hub.models.installed(it)) }
+                // On a device with a graphics or AI chip, the models in the files made for them (once they're found).
+                val chips by androidx.compose.runtime.produceState(hub.chipsIfFound, hub) { value = hub.findChips() }
+                val withChips = chips.orEmpty().isNotEmpty()
+                val picks = remember(hub, withChips) { hub.picks(withChips) }
+                val suggestedId = remember(hub, withChips) { hub.suggested(withChips).id }
+                // With a graphics or AI chip, each of the models made for them that runs here too, to try them on it.
+                val forChips = if (!withChips) emptyList() else AiModels.offered(true).filter { it.forChips && it !in picks && ModelSearch.fit(it.held, hub.memory) != Fit.TOO_BIG }
+                val shown = picks + forChips + AiModels.all.filter { it !in picks && it !in forChips && (downloads[it.id] != null || hub.models.installed(it)) }
                 shown.forEach { model ->
                     ModelRow(
                         model = model,
                         installed = remember(changed, downloads[model.id]) { hub.models.installed(model) },
                         selected = settings.modelId == model.id,
                         download = downloads[model.id],
-                        suggested = hub.suggested.id == model.id,
+                        suggested = suggestedId == model.id,
                         fit = ModelSearch.fit(model.held, hub.memory),
                         slow = model.held > AiModels.quickUpTo(hub.speed),
                         onUse = { use(hub, settings.copy(source = "model:${model.id}")) },
@@ -258,6 +264,20 @@ fun AiSetupDialog(onDismiss: () -> Unit, hub: AiHub = (LocalContext.current.appl
                     }
                     Switch(checked = settings.preload, onCheckedChange = { hub.settingsStore.set(settings.copy(preload = it)) }, modifier = Modifier.testTag("ai-preload"))
                 }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(12.dp)).clickable { hub.settingsStore.set(settings.copy(easeWhenWarm = !settings.easeWhenWarm)) },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text(tr("Go easy when the device is warm"), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            tr("When the device gets warm, the AI uses fewer cores, and book notes wait until it cools. Answers come a little slower then."),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = settings.easeWhenWarm, onCheckedChange = { hub.settingsStore.set(settings.copy(easeWhenWarm = it)) }, modifier = Modifier.testTag("ai-ease-when-warm"))
+                }
+                if (!settings.usesServer) HelperSettings(hub, settings)
                 // Whether the model is in memory now, and letting go of it to free the memory and save battery.
                 if (!settings.usesServer && hub.ready(settings)) {
                     val held by hub.held.collectAsState()
@@ -840,6 +860,7 @@ private fun ModelRow(
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(model.description, style = MaterialTheme.typography.bodySmall)
+            if (model.forChips) Text(tr("Made for the graphics and AI chips: a little smaller, and quicker on them."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             when {
                 suggested -> Text(tr("Suggested for this device"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 fit == Fit.TOO_BIG -> Text(tr("Wants more memory than this device has"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
@@ -853,6 +874,54 @@ private fun ModelRow(
             download != null && download.error == null -> TextButton(onClick = onStop) { Text(tr("Stop")) }
             download != null -> TextButton(onClick = onDownload) { Text(tr("Try again")) }
             else -> TextButton(onClick = onDownload) { Text(tr("Download")) }
+        }
+    }
+}
+
+/**
+ * Whether a small model guesses ahead for the bigger Qwen3.5 models, so their answers come quicker: it needs Qwen3.5
+ * 0.8B, downloaded as it's turned on for one of them (or with the button, where there's none yet).
+ */
+@Composable
+private fun HelperSettings(hub: AiHub, settings: AiSettings) {
+    val context = LocalContext.current
+    val downloads by hub.downloads.collectAsState()
+    val changed by hub.filesChanged.collectAsState()
+    val helping by hub.helping.collectAsState()
+    val model = AiModels.helper
+    val here = remember(changed, downloads[model.id]) { AiModels.helpers.any { hub.models.installed(it) } }
+    val helpable = remember(settings.source) { hub.helpable(settings) }
+    fun turn(on: Boolean) {
+        hub.settingsStore.set(settings.copy(guessAhead = on))
+        if (on && helpable && !here && downloads[model.id] == null) hub.download(model)
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(12.dp)).clickable { turn(!settings.guessAhead) }.testTag("ai-guess-ahead"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
+            Text(tr("Let a small model guess ahead"), style = MaterialTheme.typography.titleSmall)
+            Text(
+                tr("Qwen3.5 0.8B guesses the next few words, and Qwen3.5 4B or 9B checks them all in one go. When the guesses are right, answers come quicker. It needs its own download ({0}).", Fmt.bytes(context, model.bytes).orEmpty()),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (settings.guessAhead && here && helping) {
+                Text(tr("Guessing ahead now."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            } else if (settings.guessAhead && here && !helpable && !settings.usesServer && hub.ready(settings)) {
+                Text(tr("Only used with Qwen3.5 4B and 9B, on devices with room for both."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Switch(checked = settings.guessAhead, onCheckedChange = { turn(it) }, modifier = Modifier.testTag("ai-guess-ahead-switch"))
+    }
+    if (settings.guessAhead && !here && helpable) {
+        val download = downloads[model.id]
+        Column(Modifier.padding(start = 12.dp, top = 4.dp)) {
+            if (download == null || download.error != null) {
+                download?.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = { hub.download(model) }) { Text(if (download?.error != null) tr("Try again") else tr("Download")) }
+            } else {
+                DownloadProgress(download)
+            }
         }
     }
 }

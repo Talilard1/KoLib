@@ -50,9 +50,16 @@ internal object LlamaNative {
     external fun copiedSize(path: String): Long
     /**
      * Opens the model in [path]: on the processor ([accelerator] -1), [nThreads] writing and [nThreadsBatch]
-     * reading; or all of it on the graphics chip [accelerator] (its place among [accelerators]).
+     * reading; or all of it on the graphics chip [accelerator] (its place among [accelerators]). [helper]: a small
+     * model of the same family that guesses ahead for it, on the processor (null for none; see [helping]).
      */
-    external fun load(path: String, nCtx: Int, nThreads: Int, nThreadsBatch: Int, copyWeights: Boolean, accelerator: Int): Long
+    external fun load(path: String, nCtx: Int, nThreads: Int, nThreadsBatch: Int, copyWeights: Boolean, accelerator: Int, helper: String?): Long
+    /** Whether a helper guesses ahead for the model now. */
+    external fun helping(handle: Long): Boolean
+    /** Why there's no helper, when one was asked for and couldn't be used (or stopped being used); empty otherwise. */
+    external fun helperNote(handle: Long): ByteArray
+    /** How many of the helper's guesses the model has checked so far, and how many it agreed with. */
+    external fun guesses(handle: Long): LongArray
     external fun loadError(): ByteArray
     external fun unload(handle: Long)
     external fun stop(handle: Long)
@@ -69,6 +76,11 @@ internal object LlamaNative {
      * that long after each), so the screen stays smooth; or at full speed (0), for a question being waited for.
      */
     external fun setGentle(handle: Long, restMs: Int)
+    /**
+     * How warm the device is (a [Warmth]'s place: 0 cool, 1 warm, 2 hot): warm, it reads with writing's threads
+     * (fewer); hot, with half of them, and it rests a moment after each token so the device can cool.
+     */
+    external fun setWarmth(handle: Long, level: Int)
     /** Reading ahead gives way at its next step, keeping what it has read. */
     external fun yieldAhead(handle: Long)
     /** How many tokens the last answer or reading ahead read (what it already held, it didn't). */

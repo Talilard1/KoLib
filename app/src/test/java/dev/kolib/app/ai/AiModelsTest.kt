@@ -45,8 +45,27 @@ class AiModelsTest {
     }
 
     @Test
+    fun withAGraphicsOrAiChipTheQwenModelsComeInTheFilesMadeForThem() {
+        fun picks(gb: Int, chips: Boolean) = AiModels.picks(sold(gb), Device.Speed.FAST, chips = chips).map { it.id }
+        assertEquals(listOf("gemma-4-e2b", "gemma-4-e4b", "qwen3.5-2b-chips"), picks(8, true))
+        assertEquals(listOf("gemma-4-e2b", "qwen3.5-9b-chips", "qwen3.5-2b-chips"), picks(16, true))
+        assertEquals(listOf("gemma-4-e2b", "gemma-4-e4b", "qwen3.5-2b"), picks(8, false))
+        assertEquals("qwen3.5-0.8b-chips", AiModels.bestFor(sold(4), Device.Speed.SLOW, chips = true).id)
+        // Each model once: its file for the chips in place of its first, where it has one (the Gemma files suit both).
+        val withChips = AiModels.offered(true)
+        assertEquals(6, withChips.size)
+        assertEquals(withChips.map { it.name }.distinct(), withChips.map { it.name })
+        assertTrue(withChips.filter { it.name.startsWith("Qwen") }.all { it.forChips && it.url.endsWith("-Q4_0.gguf") })
+        assertTrue(AiModels.offered(false).none { it.forChips })
+        assertEquals(AiModels.offered(true).map { it.quality }.sorted(), AiModels.offered(true).map { it.quality })
+        // A model's two files see pictures with the same eyes, downloaded once.
+        assertEquals(AiModels.byId("qwen3.5-4b")!!.eyes, AiModels.byId("qwen3.5-4b-chips")!!.eyes)
+        assertTrue(AiModels.byId("qwen3.5-4b-chips")!!.bytes < AiModels.byId("qwen3.5-4b")!!.bytes)
+    }
+
+    @Test
     fun theModelsAreOnesAnyoneMayDownloadAndUse() {
-        assertEquals(6, AiModels.all.size)
+        assertEquals(10, AiModels.all.size)
         for (m in AiModels.all) {
             assertTrue(m.url.startsWith("https://huggingface.co/") && m.url.endsWith(".gguf"))
             assertEquals(64, m.sha256.length)
@@ -55,7 +74,8 @@ class AiModelsTest {
             assertTrue(m.description.isNotBlank())
         }
         // The simplest first.
-        assertEquals(AiModels.all.map { it.quality }.sorted(), AiModels.all.map { it.quality })
+        val first = AiModels.all.filter { !it.forChips }
+        assertEquals(first.map { it.quality }.sorted(), first.map { it.quality })
         assertEquals(AiModels.all.size, AiModels.all.map { it.id }.distinct().size)
         // The "E" models hold only part of their files in memory.
         assertTrue(AiModels.byId("gemma-4-e4b")!!.held < AiModels.byId("gemma-4-e4b")!!.bytes)
@@ -121,5 +141,24 @@ class AiModelsTest {
         assertEquals("French", Prompts.languageName("fr"))
         assertEquals("Japanese", Prompts.languageName("ja-JP"))
         assertEquals("English", Prompts.languageName(null))
+    }
+
+    /** The smallest Qwen3.5 guesses ahead for the bigger two only, the file quickest on the processor first, where there's room for both. */
+    @Test
+    fun theSmallestQwenGuessesAheadForTheBiggerOnes() {
+        val quickest = AiModels.byId("qwen3.5-0.8b-chips")!!
+        val other = AiModels.byId("qwen3.5-0.8b")!!
+        for (id in listOf("qwen3.5-4b", "qwen3.5-4b-chips", "qwen3.5-9b", "qwen3.5-9b-chips")) {
+            assertEquals(id, listOf(quickest, other), AiModels.helpersFor(AiModels.byId(id)))
+        }
+        for (id in listOf("qwen3.5-0.8b", "qwen3.5-2b", "qwen3.5-2b-chips", "gemma-4-e2b", "gemma-4-e4b")) {
+            assertEquals(id, emptyList<AiModel>(), AiModels.helpersFor(AiModels.byId(id)))
+        }
+        assertEquals(emptyList<AiModel>(), AiModels.helpersFor(null))
+        assertEquals(quickest, AiModels.helper)
+        // On an 8 GB tablet, beside the 4B but not the 9B; on a 12 GB phone, beside either.
+        assertTrue(AiModels.roomForHelper(AiModels.byId("qwen3.5-4b-chips")!!, quickest, 7_400_000_000L))
+        assertFalse(AiModels.roomForHelper(AiModels.byId("qwen3.5-9b-chips")!!, quickest, 7_400_000_000L))
+        assertTrue(AiModels.roomForHelper(AiModels.byId("qwen3.5-9b-chips")!!, quickest, 11_200_000_000L))
     }
 }

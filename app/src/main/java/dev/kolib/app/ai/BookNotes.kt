@@ -113,7 +113,7 @@ class NotesWriter(
     private val every: Long = EVERY_MS,
 ) {
     /** Why it's waiting. */
-    enum class Wait { CHARGER, AWAY, UNLOADED }
+    enum class Wait { CHARGER, AWAY, UNLOADED, WARM }
 
     sealed interface Status {
         data object Off : Status
@@ -144,8 +144,9 @@ class NotesWriter(
                 _status.value = Status.UpToDate
                 continue
             }
-            // Not while the model's been let go to save memory and battery, till something's asked of it.
-            val why = blocked() ?: Wait.UNLOADED.takeIf { hub.resting }
+            // Not while the model's been let go to save memory and battery, till something's asked of it; nor while
+            // the device is warm, till it cools.
+            val why = blocked() ?: Wait.UNLOADED.takeIf { hub.resting } ?: Wait.WARM.takeIf { hub.warmth() != Warmth.COOL }
             if (why != null || !hub.ready()) {
                 _status.value = Status.Waiting(why)
                 continue

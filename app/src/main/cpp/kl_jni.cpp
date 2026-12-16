@@ -97,11 +97,32 @@ JNIEXPORT jbyteArray JNICALL Java_dev_kolib_app_ai_LlamaNative_accelerators(JNIE
 
 JNIEXPORT jlong JNICALL Java_dev_kolib_app_ai_LlamaNative_load(
         JNIEnv * env, jobject, jstring path, jint n_ctx, jint n_threads, jint n_threads_batch, jboolean copy_weights,
-        jint accelerator) {
+        jint accelerator, jstring helper) {
     g_load_error.clear();
     kl::Engine * e = kl::load(chars(env, path), n_ctx, n_threads, n_threads_batch, copy_weights == JNI_TRUE, accelerator,
-                              g_load_error);
+                              helper ? chars(env, helper) : std::string(), g_load_error);
     return reinterpret_cast<jlong>(e);
+}
+
+JNIEXPORT jboolean JNICALL Java_dev_kolib_app_ai_LlamaNative_helping(JNIEnv *, jobject, jlong handle) {
+    if (!handle) return JNI_FALSE;
+    kl::Engine * e = engine(handle);
+    return e->helper_ctx && e->guess.load() ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jbyteArray JNICALL Java_dev_kolib_app_ai_LlamaNative_helperNote(JNIEnv * env, jobject, jlong handle) {
+    return bytes(env, handle ? engine(handle)->helper_note : std::string());
+}
+
+JNIEXPORT jlongArray JNICALL Java_dev_kolib_app_ai_LlamaNative_guesses(JNIEnv * env, jobject, jlong handle) {
+    jlong counts[2] = { 0, 0 };
+    if (handle) {
+        counts[0] = (jlong) engine(handle)->guessed;
+        counts[1] = (jlong) engine(handle)->right;
+    }
+    jlongArray out = env->NewLongArray(2);
+    if (out) env->SetLongArrayRegion(out, 0, 2, counts);
+    return out;
 }
 
 JNIEXPORT jlong JNICALL Java_dev_kolib_app_ai_LlamaNative_copiedSize(JNIEnv * env, jobject, jstring path) {
@@ -127,6 +148,10 @@ JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_setSampling(JNIEnv *, j
 
 JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_setGentle(JNIEnv *, jobject, jlong handle, jint rest_ms) {
     if (handle) engine(handle)->gentle.store(rest_ms);
+}
+
+JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_setWarmth(JNIEnv *, jobject, jlong handle, jint level) {
+    if (handle) engine(handle)->warm.store(level);
 }
 
 JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_yieldAhead(JNIEnv *, jobject, jlong handle) {

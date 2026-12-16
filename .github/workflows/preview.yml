@@ -75,6 +75,25 @@ jobs:
         if: failure()
         run: OUTCOME=failure sh .github/send-back.sh ci-out-native native.log
 
+  # A small model guessing ahead for bigger ones, tried on this computer with KoLib's own engine (see
+  # tools/llama/try-guess.sh). Only when the message has [guess].
+  guess:
+    if: contains(github.event.head_commit.message, '[guess]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Build the engine here and try it
+        run: |
+          set -o pipefail
+          sudo apt-get install -y ninja-build > /dev/null
+          sh tools/llama/try-guess.sh 2>&1 | tee guess.log
+      - name: Send back
+        if: always()
+        run: OUTCOME=${{ job.status }} sh .github/send-back.sh ci-out-guess guess.log
+
   # The AI chip's part of the engine (Snapdragon's Hexagon NPU): built in Qualcomm's toolchain image, which has the
   # Hexagon SDK. Kept between runs until llama.cpp or the script changes. A quick run builds it too if its message
   # has [hex].

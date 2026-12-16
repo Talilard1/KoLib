@@ -3,6 +3,7 @@
 #pragma once
 
 #include <atomic>
+#include <cstdint>
 #include <functional>
 #include <string>
 #include <vector>
@@ -39,6 +40,23 @@ struct Engine {
     // Work in the background, done gently so the screen stays smooth: fewer threads, smaller steps, and a rest of this
     // many milliseconds after each (0: a question being waited for, at full speed).
     std::atomic<int> gentle{0};
+    // How warm the device is, as Android says: 0 cool; 1 warm (reading uses writing's threads, fewer); 2 hot (half
+    // the threads, smaller steps, and a short rest after each token, so it can cool).
+    std::atomic<int> warm{0};
+    int warm_set = 0;                 // the warmth the threads were last set for
+    // A small model of the same family that guesses the next few tokens, which the model then checks all at once
+    // (speculative decoding): each guess it agrees with is a token it didn't need a step of its own for. Null without one.
+    llama_model * helper = nullptr;
+    llama_context * helper_ctx = nullptr;
+    std::vector<int32_t> helper_kept; // the tokens the helper holds: those of kept (and the token after it) from helper_from on
+    size_t helper_from = 0;
+    std::vector<uint8_t> helper_saved; // the helper's state before it guesses, to go back to after
+    std::atomic<bool> guess{true};    // whether the helper guesses now
+    int64_t guessed = 0;              // how many guesses the model has checked, and how many it agreed with
+    int64_t right = 0;
+    std::string helper_note;          // why there's no helper, when one was asked for and couldn't be used
+    int threads_now = 1;              // the threads reading and writing use now, as [pace] set them
+    int threads_batch_now = 1;
     int last_read = 0;                // how many tokens the last call read (the rest it already held)
     int n_ctx = 0;
     int n_threads = 1;
@@ -69,8 +87,11 @@ int64_t copied_size(const std::string & path);
 // Loads the model at [path]; null (and [error] says why) if it can't be. [copy_weights]: its weights are copied into an
 // order that's faster to work through, which holds them in memory a second time (only where there's room for that).
 // [accelerator]: -1, it runs on the processor; otherwise every layer runs on that one of [accelerators].
+// [helper_path]: a small model of the same family (the same words, token for token) that guesses ahead for it, on the
+// processor; empty for none. A helper that can't be used is left out ([Engine::helper_note] says why), and the model
+// runs without it.
 Engine * load(const std::string & path, int n_ctx, int n_threads, int n_threads_batch, bool copy_weights, int accelerator,
-              std::string & error);
+              const std::string & helper_path, std::string & error);
 void unload(Engine * e);
 
 // How the next token is picked from now on, beside the temperature each call gives.

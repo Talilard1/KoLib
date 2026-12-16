@@ -1,0 +1,33 @@
+@fr
+4050|Dans aucune collection
+4051|Un dossier pour chacune de vos collections, avec ses livres nommés d’après leur titre et leur auteur, et leurs couvertures dans un dossier Couvertures. Un livre qui est dans plusieurs collections se trouve dans la première d’entre elles par ordre alphabétique, et les livres qui ne sont dans aucune collection sont dans Dans aucune collection. KoLib remet chaque livre dans toutes ses collections.
+@de
+4050|In keiner Sammlung
+4051|Ein Ordner für jede deiner Sammlungen, mit ihren Büchern, benannt nach Titel und Autor, und deren Covern in einem Ordner Cover. Ein Buch in mehreren Sammlungen liegt in der ersten davon nach dem Alphabet, und Bücher ohne Sammlung liegen in In keiner Sammlung. KoLib legt jedes Buch wieder in all seine Sammlungen.
+@es
+4050|Sin colección
+4051|Una carpeta para cada una de tus colecciones, con sus libros nombrados por título y autor, y sus portadas en una carpeta Portadas. Un libro que está en varias colecciones está en la primera de ellas por orden alfabético, y los libros que no están en ninguna colección están en Sin colección. KoLib vuelve a poner cada libro en todas sus colecciones.
+@it
+4050|In nessuna raccolta
+4051|Una cartella per ognuna delle tue raccolte, con i suoi libri chiamati per titolo e autore, e le loro copertine in una cartella Copertine. Un libro che è in più raccolte si trova nella prima in ordine alfabetico, e i libri che non sono in nessuna raccolta sono in In nessuna raccolta. KoLib rimette ogni libro in tutte le sue raccolte.
+@nl
+4050|In geen collectie
+4051|Een map voor elk van je collecties, met de boeken erin genoemd naar titel en auteur, en hun omslagen in een map Omslagen. Een boek dat in meer dan één collectie zit, staat in de eerste daarvan op alfabet, en boeken die in geen collectie zitten, staan in In geen collectie. KoLib zet elk boek terug in al zijn collecties.
+@pt
+4050|Em nenhuma coleção
+4051|Uma pasta para cada uma das suas coleções, com os livros dela nomeados por título e autor, e as capas deles numa pasta Capas. Um livro que está em mais de uma coleção fica na primeira delas em ordem alfabética, e os livros que não estão em nenhuma coleção ficam em Em nenhuma coleção. O KoLib coloca cada livro de volta em todas as suas coleções.
+@ro
+4050|În nicio colecție
+4051|Un dosar pentru fiecare colecție a ta, cu cărțile ei numite după titlu și autor, și copertele lor într-un dosar Coperți. O carte care e în mai multe colecții se află în prima dintre ele în ordine alfabetică, iar cărțile care nu sunt în nicio colecție se află în În nicio colecție. KoLib pune fiecare carte înapoi în toate colecțiile ei.
+@ru
+4050|Вне коллекций
+4051|Папка для каждой вашей коллекции, с её книгами, названными по названию и автору, и их обложками в папке «Обложки». Книга, которая есть в нескольких коллекциях, лежит в первой из них по алфавиту, а книги вне коллекций лежат в папке «Вне коллекций». KoLib вернёт каждую книгу во все её коллекции.
+@ja
+4050|コレクションなし
+4051|コレクションごとのフォルダーです。中の本は書名と著者名で名前が付いていて、表紙は「表紙」フォルダーに入っています。複数のコレクションに入っている本は、名前順で最初のコレクションに入っています。どのコレクションにも入っていない本は「コレクションなし」にあります。KoLib は復元のとき、それぞれの本をすべてのコレクションに戻します。
+@ko
+4050|컬렉션 없음
+4051|컬렉션마다 폴더가 하나씩 있고, 그 안의 책은 제목과 저자로 이름이 붙어 있으며, 표지는 표지 폴더에 있습니다. 여러 컬렉션에 들어 있는 책은 이름순으로 첫 번째 컬렉션에 있고, 어느 컬렉션에도 없는 책은 컬렉션 없음 폴더에 있습니다. KoLib는 복원할 때 각 책을 모든 컬렉션에 다시 넣습니다.
+@zh
+4050|不在任何书单中
+4051|每个书单一个文件夹，里面的书以书名和作者命名，封面放在“封面”文件夹里。在多个书单中的书放在按名称排序的第一个书单里，不在任何书单中的书放在“不在任何书单中”里。KoLib 会把每本书放回它所在的所有书单。

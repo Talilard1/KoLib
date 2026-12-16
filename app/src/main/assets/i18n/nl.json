@@ -3175,5 +3175,7 @@
 "The AI models, if you chose to include them.": "De AI-modellen, als je ervoor koos ze mee te nemen.",
 "Your chats with the AI.": "Je chats met de AI.",
 "KoLib's own files: your collections, reading progress, notes and settings. KoLib needs them to restore this backup.": "KoLibs eigen bestanden: je collecties, leesvoortgang, notities en instellingen. KoLib heeft ze nodig om deze back-up terug te zetten.",
-"Don't move or rename anything in here, so KoLib can restore it.": "Verplaats of hernoem hier niets, zodat KoLib alles kan terugzetten."
+"Don't move or rename anything in here, so KoLib can restore it.": "Verplaats of hernoem hier niets, zodat KoLib alles kan terugzetten.",
+"Not in a collection": "In geen collectie",
+"A folder for each of your collections, with its books named by title and author, and their covers in a Covers folder. A book in more than one collection is in the first of them by name, and books in no collection are in Not in a collection. KoLib puts each book back in all its collections.": "Een map voor elk van je collecties, met de boeken erin genoemd naar titel en auteur, en hun omslagen in een map Omslagen. Een boek dat in meer dan één collectie zit, staat in de eerste daarvan op alfabet, en boeken die in geen collectie zitten, staan in In geen collectie. KoLib zet elk boek terug in al zijn collecties."
 }

@@ -3227,5 +3227,7 @@
 "The AI models, if you chose to include them.": "AI 模型（如果你选择了包含它们）。",
 "Your chats with the AI.": "你与 AI 的对话。",
 "KoLib's own files: your collections, reading progress, notes and settings. KoLib needs them to restore this backup.": "KoLib 自己的文件：你的书单、阅读进度、笔记和设置。KoLib 需要它们来恢复这个备份。",
-"Don't move or rename anything in here, so KoLib can restore it.": "为了让 KoLib 能恢复全部内容，请不要移动或重命名这里的任何东西。"
+"Don't move or rename anything in here, so KoLib can restore it.": "为了让 KoLib 能恢复全部内容，请不要移动或重命名这里的任何东西。",
+"Not in a collection": "不在任何书单中",
+"A folder for each of your collections, with its books named by title and author, and their covers in a Covers folder. A book in more than one collection is in the first of them by name, and books in no collection are in Not in a collection. KoLib puts each book back in all its collections.": "每个书单一个文件夹，里面的书以书名和作者命名，封面放在“封面”文件夹里。在多个书单中的书放在按名称排序的第一个书单里，不在任何书单中的书放在“不在任何书单中”里。KoLib 会把每本书放回它所在的所有书单。"
 }

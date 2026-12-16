@@ -3188,5 +3188,7 @@
 "The AI models, if you chose to include them.": "I modelli di IA, se hai scelto di includerli.",
 "Your chats with the AI.": "Le tue chat con l’IA.",
 "KoLib's own files: your collections, reading progress, notes and settings. KoLib needs them to restore this backup.": "I file di KoLib: le tue raccolte, i progressi di lettura, le note e le impostazioni. A KoLib servono per ripristinare questo backup.",
-"Don't move or rename anything in here, so KoLib can restore it.": "Non spostare né rinominare niente qui, così KoLib può ripristinare tutto."
+"Don't move or rename anything in here, so KoLib can restore it.": "Non spostare né rinominare niente qui, così KoLib può ripristinare tutto.",
+"Not in a collection": "In nessuna raccolta",
+"A folder for each of your collections, with its books named by title and author, and their covers in a Covers folder. A book in more than one collection is in the first of them by name, and books in no collection are in Not in a collection. KoLib puts each book back in all its collections.": "Una cartella per ognuna delle tue raccolte, con i suoi libri chiamati per titolo e autore, e le loro copertine in una cartella Copertine. Un libro che è in più raccolte si trova nella prima in ordine alfabetico, e i libri che non sono in nessuna raccolta sono in In nessuna raccolta. KoLib rimette ogni libro in tutte le sue raccolte."
 }

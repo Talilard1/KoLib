@@ -4048,5 +4048,7 @@
 "Your chats with the AI.",
 "KoLib's own files: your collections, reading progress, notes and settings. KoLib needs them to restore this backup.",
 "Leave everything in here as it is, so KoLib can restore it.",
-"Don't move or rename anything in here, so KoLib can restore it."
+"Don't move or rename anything in here, so KoLib can restore it.",
+"Not in a collection",
+"A folder for each of your collections, with its books named by title and author, and their covers in a Covers folder. A book in more than one collection is in the first of them by name, and books in no collection are in Not in a collection. KoLib puts each book back in all its collections."
 ]

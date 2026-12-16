@@ -52,8 +52,11 @@ data class BackupInfo(
     }
 }
 
-/** A book in the library, as its folder in a backup is named: its title and who wrote it, and whether it's a comic. */
-class BookLabel(val title: String, val authors: List<String>, val comic: Boolean)
+/**
+ * A book in the library, as it's named in a backup: its title and who wrote it, whether it's a comic, and the
+ * collections it's in (its folder in a backup is the first of them by name).
+ */
+class BookLabel(val title: String, val authors: List<String>, val comic: Boolean, val collections: List<String> = emptyList())
 
 /** Something that can't be backed up or brought back, said as the user is told it. */
 class BackupProblem(message: String) : IOException(message)
@@ -77,7 +80,7 @@ class FullBackup(
     private val versionCode: Int,
     private val versionName: String,
     private val clock: () -> Long = System::currentTimeMillis,
-    /** The library's books by id, to name their folders in a backup. */
+    /** The library's books by id, to name them in a backup and put them in their collections. */
     private val books: () -> Map<String, BookLabel> = { emptyMap() },
 ) {
     /** One file to back up: where it is in the app's folder ("files/library/…"), and the file itself. */
@@ -310,25 +313,37 @@ class FullBackup(
             return name
         }
 
+        /** The collection a book's files go in, in a backup: the first it's in by name, so each book is there once. */
+        internal fun collectionOf(label: BookLabel): String =
+            label.collections.map { fileName(it) }.filter { it.isNotEmpty() }.minWithOrNull(compareBy(String.CASE_INSENSITIVE_ORDER) { it })
+                ?: tr("Not in a collection")
+
         /**
          * The name each file of the app's ([paths], as "files/library/…") has in a backup, one anyone can read: the
-         * books in "Books" (and comics in "Comics"), a folder to each, named by its title and who wrote it, with the book,
-         * its cover and the file it came from; the fonts, the AI's models and chats, and the Kobo's database backups,
-         * each in a folder of their own; and the rest, the library's database and the settings with it, in "KoLib data".
+         * books in "Books" (and comics in "Comics"), in a folder for each collection, each book named by its title and
+         * who wrote it, beside the file it came from, with its cover in the collection's "Covers"; a book in more than
+         * one collection is in the first of them by name, and one in none is in "Not in a collection". The fonts, the
+         * AI's models and chats, and the Kobo's database backups each have a folder of their own; the rest, each
+         * book's reader settings, the library's database and the settings with it, are in "KoLib data".
          */
         internal fun readableNames(paths: List<String>, books: Map<String, BookLabel>): Map<String, String> {
             val data = tr("KoLib data")
-            val takenFolders = HashSet<String>()
-            val folders = HashMap<String, Pair<String, String>>()
+            val takenNames = HashSet<String>()
+            val named = HashMap<String, Triple<String, String, String>>()
+            // A collection's folder, spelt the first way it's met ("Classics" and "classics" are one folder on most storage).
+            val spelt = HashMap<String, String>()
             val taken = HashSet<String>()
             val out = LinkedHashMap<String, String>()
-            fun folderOf(id: String, label: BookLabel): Pair<String, String> = folders.getOrPut(id) {
+            // Each book's name, the same for all its files, and never another's (so the reader settings in KoLib
+            // data have a folder each); then where it goes: its collection's folder, under Books or Comics.
+            fun placeOf(id: String, label: BookLabel): Triple<String, String, String> = named.getOrPut(id) {
                 val top = if (label.comic) tr("Comics") else tr("Books")
-                val name = bookName(label)
-                var folder = "$top/$name"
+                val wanted = bookName(label)
+                var name = wanted
                 var n = 2
-                while (!takenFolders.add(folder.lowercase())) folder = "$top/$name (${n++})"
-                folder to name
+                while (!takenNames.add("$top/$name".lowercase())) name = "$wanted (${n++})"
+                val collection = collectionOf(label).let { spelt.getOrPut("$top/$it".lowercase()) { it } }
+                Triple(top, "$top/$collection", name)
             }
             for (path in paths) {
                 val parts = path.split('/')
@@ -336,20 +351,21 @@ class FullBackup(
                 val label = if (parts.size >= 4 && parts[0] == "files" && parts[1] == "library") books[parts[2]] else null
                 val wanted = when {
                     label != null -> {
-                        val (folder, name) = folderOf(parts[2], label)
+                        val (top, folder, name) = placeOf(parts[2], label)
                         val file = parts[3]
                         val ext = file.substringAfter('.', "")
-                        "$folder/" + when {
-                            parts.size > 4 && file == "ocr" -> tr("Text from the pages") + "/" + rest(4)
-                            parts.size > 4 -> rest(3)
-                            file == "book.epub" -> "$name.epub"
-                            file.startsWith("source.") && ext.equals("epub", true) -> tr("{0} (original)", name) + ".epub"
-                            file.startsWith("source.") -> "$name.$ext"
-                            file == "cover.jpg" -> tr("Cover") + ".jpg"
-                            file.startsWith("original-cover.") -> tr("Original cover") + ".$ext"
-                            file == "original.epub" -> tr("{0} (before your edits)", name) + ".epub"
-                            file == "scan.epub" -> tr("{0} (text from the pages)", name) + ".epub"
-                            else -> file
+                        when {
+                            parts.size > 4 && file == "ocr" -> "$data/$top/$name/" + tr("Text from the pages") + "/" + rest(4)
+                            parts.size > 4 -> "$data/$top/$name/" + rest(3)
+                            file == "book.epub" -> "$folder/$name.epub"
+                            file.startsWith("source.") && ext.equals("epub", true) -> "$folder/" + tr("{0} (original)", name) + ".epub"
+                            file.startsWith("source.") -> "$folder/$name.$ext"
+                            file == "original.epub" -> "$folder/" + tr("{0} (before your edits)", name) + ".epub"
+                            file == "scan.epub" -> "$folder/" + tr("{0} (text from the pages)", name) + ".epub"
+                            file == "cover.jpg" -> "$folder/" + tr("Covers") + "/$name.jpg"
+                            file.startsWith("original-cover.") -> "$folder/" + tr("Covers") + "/" + tr("{0} (original)", name) + ".$ext"
+                            // KoLib's own for the book (where it was left in the reader, and the like).
+                            else -> "$data/$top/$name/$file"
                         }
                     }
                     parts.size >= 3 && parts[0] == "files" && parts[1] == "fonts" -> tr("Fonts") + "/" + rest(2)
@@ -377,7 +393,7 @@ class FullBackup(
                 tr("You can open the books and fonts without KoLib too. What each folder holds:"),
             )
             for ((top, what) in listOf(
-                tr("Books") to tr("A folder for each book, named by its title and author, with the book, its cover and the file it came from."),
+                tr("Books") to tr("A folder for each of your collections, with its books named by title and author, and their covers in a Covers folder. A book in more than one collection is in the first of them by name, and books in no collection are in Not in a collection. KoLib puts each book back in all its collections."),
                 tr("Comics") to tr("The same, for your comics."),
                 tr("Fonts") to tr("The fonts you added to the reader."),
                 tr("AI models") to tr("The AI models, if you chose to include them."),

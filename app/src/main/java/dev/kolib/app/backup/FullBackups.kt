@@ -53,9 +53,9 @@ class FullBackups(private val app: KoLibApp) {
         versionCode = BuildConfig.VERSION_CODE,
         versionName = BuildConfig.VERSION_NAME,
         books = {
-            // A backup started before the library has been read still names each book's folder.
+            // A backup started before the library has been read still names each book, and puts it in its collection.
             if (!app.library.loaded) kotlinx.coroutines.runBlocking { app.library.load() }
-            app.library.books.value.associate { it.id to BookLabel(it.title, it.meta.authors, it.isComic) }
+            app.library.books.value.associate { it.id to BookLabel(it.title, it.meta.authors, it.isComic, it.collections) }
         },
     )
 

@@ -3237,5 +3237,7 @@
 "The AI models, if you chose to include them.": "Модели ИИ, если вы решили их включить.",
 "Your chats with the AI.": "Ваши чаты с ИИ.",
 "KoLib's own files: your collections, reading progress, notes and settings. KoLib needs them to restore this backup.": "Собственные файлы KoLib: ваши коллекции, прогресс чтения, заметки и настройки. Они нужны KoLib, чтобы восстановить эту копию.",
-"Don't move or rename anything in here, so KoLib can restore it.": "Ничего здесь не перемещайте и не переименовывайте, чтобы KoLib мог всё восстановить."
+"Don't move or rename anything in here, so KoLib can restore it.": "Ничего здесь не перемещайте и не переименовывайте, чтобы KoLib мог всё восстановить.",
+"Not in a collection": "Вне коллекций",
+"A folder for each of your collections, with its books named by title and author, and their covers in a Covers folder. A book in more than one collection is in the first of them by name, and books in no collection are in Not in a collection. KoLib puts each book back in all its collections.": "Папка для каждой вашей коллекции, с её книгами, названными по названию и автору, и их обложками в папке «Обложки». Книга, которая есть в нескольких коллекциях, лежит в первой из них по алфавиту, а книги вне коллекций лежат в папке «Вне коллекций». KoLib вернёт каждую книгу во все её коллекции."
 }

@@ -3180,5 +3180,7 @@
 "The AI models, if you chose to include them.": "Modelele AI, dacă ai ales să le incluzi.",
 "Your chats with the AI.": "Conversațiile tale cu AI-ul.",
 "KoLib's own files: your collections, reading progress, notes and settings. KoLib needs them to restore this backup.": "Fișierele proprii ale KoLib: colecțiile, progresul lecturii, notițele și setările tale. KoLib are nevoie de ele ca să restaureze această copie.",
-"Don't move or rename anything in here, so KoLib can restore it.": "Nu muta și nu redenumi nimic aici, ca KoLib să poată restaura totul."
+"Don't move or rename anything in here, so KoLib can restore it.": "Nu muta și nu redenumi nimic aici, ca KoLib să poată restaura totul.",
+"Not in a collection": "În nicio colecție",
+"A folder for each of your collections, with its books named by title and author, and their covers in a Covers folder. A book in more than one collection is in the first of them by name, and books in no collection are in Not in a collection. KoLib puts each book back in all its collections.": "Un dosar pentru fiecare colecție a ta, cu cărțile ei numite după titlu și autor, și copertele lor într-un dosar Coperți. O carte care e în mai multe colecții se află în prima dintre ele în ordine alfabetică, iar cărțile care nu sunt în nicio colecție se află în În nicio colecție. KoLib pune fiecare carte înapoi în toate colecțiile ei."
 }

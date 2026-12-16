@@ -3229,5 +3229,7 @@
 "The AI models, if you chose to include them.": "AI モデル（含めることを選んだ場合）。",
 "Your chats with the AI.": "AI とのチャット。",
 "KoLib's own files: your collections, reading progress, notes and settings. KoLib needs them to restore this backup.": "KoLib 自身のファイル：コレクション、読書の進み具合、メモ、設定。このバックアップを復元するのに KoLib が使います。",
-"Don't move or rename anything in here, so KoLib can restore it.": "KoLib がすべて復元できるよう、ここでは何も移動したり名前を変えたりしないでください。"
+"Don't move or rename anything in here, so KoLib can restore it.": "KoLib がすべて復元できるよう、ここでは何も移動したり名前を変えたりしないでください。",
+"Not in a collection": "コレクションなし",
+"A folder for each of your collections, with its books named by title and author, and their covers in a Covers folder. A book in more than one collection is in the first of them by name, and books in no collection are in Not in a collection. KoLib puts each book back in all its collections.": "コレクションごとのフォルダーです。中の本は書名と著者名で名前が付いていて、表紙は「表紙」フォルダーに入っています。複数のコレクションに入っている本は、名前順で最初のコレクションに入っています。どのコレクションにも入っていない本は「コレクションなし」にあります。KoLib は復元のとき、それぞれの本をすべてのコレクションに戻します。"
 }

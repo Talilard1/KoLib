@@ -37,7 +37,8 @@ class FullBackupTest {
     private fun app(data: File): LibraryDb {
         data.put("files/library/a1/book.epub", ByteArray(300_000) { (it % 251).toByte() })
         data.put("files/library/a1/cover.jpg", ByteArray(20_000) { (it % 13).toByte() })
-        data.put("files/library/b2/book.pdf", ByteArray(50_000) { (it % 7).toByte() })
+        data.put("files/library/b2/source.pdf", ByteArray(50_000) { (it % 7).toByte() })
+        data.put("files/library/b2/comic.json", """{"page":4}""")
         data.put("files/fonts/Lora-400-1.ttf", ByteArray(9_000) { 3 })
         data.put("files/fonts/downloaded.json", """{"Lora-400-1.ttf":{"family":"Lora","weight":400,"italic":false}}""")
         data.put("files/ai/chats/one.json", """{"said":"hello"}""")
@@ -55,7 +56,7 @@ class FullBackupTest {
 
     /** The books in [app]'s folder, as the library has them. */
     private val labels = mapOf(
-        "a1" to BookLabel("The Iliad", listOf("Homer"), comic = false),
+        "a1" to BookLabel("The Iliad", listOf("Homer"), comic = false, collections = listOf("Science Fiction", "Fantasy")),
         "b2" to BookLabel("Watchmen", listOf("Unknown"), comic = true),
     )
 
@@ -119,7 +120,8 @@ class FullBackupTest {
             names.toString(),
             names.containsAll(
                 listOf(
-                    "Books/The Iliad - Homer/The Iliad - Homer.epub", "Books/The Iliad - Homer/Cover.jpg", "Comics/Watchmen/book.pdf",
+                    "Books/Fantasy/The Iliad - Homer.epub", "Books/Fantasy/Covers/The Iliad - Homer.jpg", "Comics/Not in a collection/Watchmen.pdf",
+                    "KoLib data/Comics/Watchmen/comic.json",
                     "Fonts/Lora-400-1.ttf", "AI chats/one.json", "KoLib data/reading-log.json", "KoLib data/Library database/library.db",
                     "KoLib data/Settings/reader.xml", "KoLib data/Settings/settings.xml",
                 ),
@@ -129,7 +131,7 @@ class FullBackupTest {
         assertTrue(names.none { it.startsWith("AI models/") || it.startsWith("cache/") || it.endsWith(".bak") })
         val readMe = ZipInputStream(zip.inputStream()).use { z -> generateSequence { z.nextEntry }.first { it.name == "Read me.txt" }; z.readBytes().decodeToString() }
         assertTrue(readMe, readMe.startsWith("This is a backup of KoLib 3.7, made on "))
-        assertTrue(readMe, readMe.contains("- Books: A folder for each book") && readMe.contains("- Comics: ") && readMe.contains("- KoLib data: "))
+        assertTrue(readMe, readMe.contains("- Books: A folder for each of your collections") && readMe.contains("- Comics: ") && readMe.contains("- KoLib data: "))
         assertFalse("No AI models in it, so they're not listed", readMe.contains("- AI models"))
         assertEquals(info, zip.inputStream().use { e.read(it) })
 
@@ -275,44 +277,49 @@ class FullBackupTest {
     }
 
     @Test
-    fun eachBookHasAFolderNamedByItsTitleAndAuthor() {
+    fun eachBookIsInItsCollectionNamedByItsTitleAndAuthor() {
         val books = mapOf(
-            "a" to BookLabel("The Iliad", listOf("Homer"), comic = false),
-            "b" to BookLabel("The Iliad", listOf("Homer"), comic = false),
-            "c" to BookLabel("Dune", listOf("Unknown", " "), comic = false),
+            "a" to BookLabel("The Iliad", listOf("Homer"), comic = false, collections = listOf("Myths", "Classics")),
+            "b" to BookLabel("The Iliad", listOf("Homer"), comic = false, collections = listOf("classics")),
+            "c" to BookLabel("Dune", listOf("Unknown", " "), comic = false, collections = listOf("Sci-fi: Best")),
             "d" to BookLabel("", emptyList(), comic = false),
-            "e" to BookLabel("Good Omens", listOf("Terry Pratchett", "Neil Gaiman"), comic = false),
-            "f" to BookLabel("Saga: Volume 1", listOf("Brian K. Vaughan"), comic = true),
+            "e" to BookLabel("Good Omens", listOf("Terry Pratchett", "Neil Gaiman"), comic = false, collections = listOf("Funny")),
+            "f" to BookLabel("Saga: Volume 1", listOf("Brian K. Vaughan"), comic = true, collections = listOf("Saga")),
             "g" to BookLabel("What? <Really> \"Now\"", listOf("A/B"), comic = false),
         )
         val names = FullBackup.readableNames(
             listOf(
                 "files/library/a/book.epub", "files/library/a/cover.jpg", "files/library/a/source.mobi", "files/library/a/original-cover.png",
-                "files/library/a/original.epub", "files/library/a/ocr/page-1.txt", "files/library/b/book.epub", "files/library/c/book.epub",
-                "files/library/d/book.epub", "files/library/e/book.epub", "files/library/e/source.epub", "files/library/f/book.epub",
-                "files/library/f/source.cbz", "files/library/f/scan.epub", "files/library/g/book.epub", "files/library/zz/book.epub",
-                "files/library/index.json", "files/fonts/Lora.ttf", "files/models/m.gguf", "files/ai/chats/1.json", "files/backups/x.sqlite",
-                "databases/library.db", "shared_prefs/reader.xml", "files/comic-series.json",
+                "files/library/a/original.epub", "files/library/a/ocr/page-1.txt", "files/library/a/reader.json", "files/library/b/book.epub",
+                "files/library/b/cover.jpg", "files/library/c/book.epub", "files/library/d/book.epub", "files/library/e/book.epub",
+                "files/library/e/source.epub", "files/library/f/book.epub", "files/library/f/source.cbz", "files/library/f/scan.epub",
+                "files/library/g/book.epub", "files/library/zz/book.epub", "files/library/index.json", "files/fonts/Lora.ttf",
+                "files/models/m.gguf", "files/ai/chats/1.json", "files/backups/x.sqlite", "databases/library.db", "shared_prefs/reader.xml",
+                "files/comic-series.json",
             ),
             books,
         )
         assertEquals(
             mapOf(
-                "files/library/a/book.epub" to "Books/The Iliad - Homer/The Iliad - Homer.epub",
-                "files/library/a/cover.jpg" to "Books/The Iliad - Homer/Cover.jpg",
-                "files/library/a/source.mobi" to "Books/The Iliad - Homer/The Iliad - Homer.mobi",
-                "files/library/a/original-cover.png" to "Books/The Iliad - Homer/Original cover.png",
-                "files/library/a/original.epub" to "Books/The Iliad - Homer/The Iliad - Homer (before your edits).epub",
-                "files/library/a/ocr/page-1.txt" to "Books/The Iliad - Homer/Text from the pages/page-1.txt",
-                "files/library/b/book.epub" to "Books/The Iliad - Homer (2)/The Iliad - Homer.epub",
-                "files/library/c/book.epub" to "Books/Dune/Dune.epub",
-                "files/library/d/book.epub" to "Books/Untitled/Untitled.epub",
-                "files/library/e/book.epub" to "Books/Good Omens - Terry Pratchett & Neil Gaiman/Good Omens - Terry Pratchett & Neil Gaiman.epub",
-                "files/library/e/source.epub" to "Books/Good Omens - Terry Pratchett & Neil Gaiman/Good Omens - Terry Pratchett & Neil Gaiman (original).epub",
-                "files/library/f/book.epub" to "Comics/Saga - Volume 1 - Brian K. Vaughan/Saga - Volume 1 - Brian K. Vaughan.epub",
-                "files/library/f/source.cbz" to "Comics/Saga - Volume 1 - Brian K. Vaughan/Saga - Volume 1 - Brian K. Vaughan.cbz",
-                "files/library/f/scan.epub" to "Comics/Saga - Volume 1 - Brian K. Vaughan/Saga - Volume 1 - Brian K. Vaughan (text from the pages).epub",
-                "files/library/g/book.epub" to "Books/What Really 'Now' - A-B/What Really 'Now' - A-B.epub",
+                // In two collections: in the first by name, once.
+                "files/library/a/book.epub" to "Books/Classics/The Iliad - Homer.epub",
+                "files/library/a/cover.jpg" to "Books/Classics/Covers/The Iliad - Homer.jpg",
+                "files/library/a/source.mobi" to "Books/Classics/The Iliad - Homer.mobi",
+                "files/library/a/original-cover.png" to "Books/Classics/Covers/The Iliad - Homer (original).png",
+                "files/library/a/original.epub" to "Books/Classics/The Iliad - Homer (before your edits).epub",
+                "files/library/a/ocr/page-1.txt" to "KoLib data/Books/The Iliad - Homer/Text from the pages/page-1.txt",
+                "files/library/a/reader.json" to "KoLib data/Books/The Iliad - Homer/reader.json",
+                // Another book of the same name, in the same collection (its name as the other's case had it).
+                "files/library/b/book.epub" to "Books/Classics/The Iliad - Homer (2).epub",
+                "files/library/b/cover.jpg" to "Books/Classics/Covers/The Iliad - Homer (2).jpg",
+                "files/library/c/book.epub" to "Books/Sci-fi - Best/Dune.epub",
+                "files/library/d/book.epub" to "Books/Not in a collection/Untitled.epub",
+                "files/library/e/book.epub" to "Books/Funny/Good Omens - Terry Pratchett & Neil Gaiman.epub",
+                "files/library/e/source.epub" to "Books/Funny/Good Omens - Terry Pratchett & Neil Gaiman (original).epub",
+                "files/library/f/book.epub" to "Comics/Saga/Saga - Volume 1 - Brian K. Vaughan.epub",
+                "files/library/f/source.cbz" to "Comics/Saga/Saga - Volume 1 - Brian K. Vaughan.cbz",
+                "files/library/f/scan.epub" to "Comics/Saga/Saga - Volume 1 - Brian K. Vaughan (text from the pages).epub",
+                "files/library/g/book.epub" to "Books/Not in a collection/What Really 'Now' - A-B.epub",
                 "files/library/zz/book.epub" to "KoLib data/library/zz/book.epub",
                 "files/library/index.json" to "KoLib data/library/index.json",
                 "files/fonts/Lora.ttf" to "Fonts/Lora.ttf",
@@ -354,7 +361,7 @@ class FullBackupTest {
         assertNull(BackupInfo.parse("""{"kolib":"backup","format":99}"""))
         assertNull(BackupInfo.parse("not json"))
         assertArrayEquals(info.toJson().toByteArray(), BackupInfo.parse(info.toJson())!!.toJson().toByteArray())
-        val names = mapOf("Books/The Iliad - Homer/The Iliad - Homer.epub" to "files/library/a1/book.epub")
+        val names = mapOf("Books/Fantasy/The Iliad - Homer.epub" to "files/library/a1/book.epub")
         assertEquals(info, BackupInfo.parse(info.toJson(names)))
         assertEquals(names, BackupInfo.pathsIn(info.toJson(names)))
         assertNull("The first 3.7's backups have the app's own names", BackupInfo.pathsIn(info.toJson()))

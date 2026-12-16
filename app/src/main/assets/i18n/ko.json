@@ -3287,7 +3287,6 @@
 "A folder to a collection": "컬렉션에 폴더 넣기",
 "A new collection": "새 컬렉션",
 "Add books to collections": "컬렉션에 책 추가",
-"Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection, or open a book and tap Add to a collection.": "컬렉션 탭의 추가로 새 컬렉션을 만들고 넣을 책을 고르거나, 파일이나 폴더를 바로 컬렉션에 넣을 수 있어요. 서재에서는 책을 고르고 컬렉션을 탭하거나, 책을 열고 컬렉션에 추가를 탭하세요.",
 "Add {0} to a collection": "컬렉션에 추가({0})",
 "Books to a collection": "컬렉션에 책 넣기",
 "Choose at least one": "한 권 이상 고르세요",
@@ -3333,5 +3332,6 @@
 "on your Kobo": "Kobo에 있음",
 "{0} books found. They go into the collection “{1}”. Ones already in your library go into it without being added again.": "책 {0}권을 찾았어요. “{1}” 컬렉션에 들어가요. 이미 서재에 있는 책은 다시 추가하지 않고 그 컬렉션에 넣어요.",
 "{0} chosen": "{0}개 선택됨",
-"{0} of them are in other collections too.": "그중 {0}권은 다른 컬렉션에도 있어요."
+"{0} of them are in other collections too.": "그중 {0}권은 다른 컬렉션에도 있어요.",
+"Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection (on a phone, it's under More), or open a book and tap Add to a collection.": "컬렉션 탭의 추가로 새 컬렉션을 만들고 넣을 책을 고르거나, 파일이나 폴더를 바로 컬렉션에 넣을 수 있어요. 서재에서는 책을 고르고 컬렉션을 탭하거나(휴대폰에서는 더보기 안에 있어요), 책을 열고 컬렉션에 추가를 탭하세요."
 }

@@ -3241,7 +3241,6 @@
 "A folder to a collection": "Un dosar într-o colecție",
 "A new collection": "O colecție nouă",
 "Add books to collections": "Adaugă cărți în colecții",
-"Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection, or open a book and tap Add to a collection.": "Adaugă, în fila Colecții, creează o colecție nouă și te lasă să-i alegi cărțile, sau adaugă fișiere ori un dosar direct într-o colecție. În bibliotecă, alege cărți și atinge Colecție, sau deschide o carte și atinge Adaugă într-o colecție.",
 "Add {0} to a collection": "Adaugă într-o colecție ({0})",
 "Books to a collection": "Cărți într-o colecție",
 "Choose at least one": "Alege măcar una",
@@ -3287,5 +3286,6 @@
 "on your Kobo": "pe Kobo-ul tău",
 "{0} books found. They go into the collection “{1}”. Ones already in your library go into it without being added again.": "S-au găsit {0} {0:carte|cărți|de cărți}. Intră în colecția „{1}”. Cele care sunt deja în biblioteca ta intră în ea fără să fie adăugate din nou.",
 "{0} chosen": "Alese: {0}",
-"{0} of them are in other collections too.": "{0} dintre ele sunt și în alte colecții."
+"{0} of them are in other collections too.": "{0} dintre ele sunt și în alte colecții.",
+"Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection (on a phone, it's under More), or open a book and tap Add to a collection.": "Adaugă, în fila Colecții, creează o colecție nouă și te lasă să-i alegi cărțile, sau adaugă fișiere ori un dosar direct într-o colecție. În bibliotecă, alege cărți și atinge Colecție (pe telefon, e sub Mai multe), sau deschide o carte și atinge Adaugă într-o colecție."
 }

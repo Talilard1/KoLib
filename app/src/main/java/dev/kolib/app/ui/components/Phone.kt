@@ -246,6 +246,8 @@ class BarAction(
     val tag: String? = null,
     /** Goes under More when the bar hasn't room for it (after those that come before it). */
     val canWait: Boolean = false,
+    /** One that can wait, and goes under More before the others that can, wherever it is on the bar. */
+    val waitsFirst: Boolean = false,
     /** Its name under More, where there's room for a longer one. */
     val longLabel: String = label,
 )
@@ -264,9 +266,11 @@ fun BarActions(actions: List<BarAction>, narrowest: Dp, moreTag: String? = null)
             shown = actions
             under = emptyList()
         } else {
-            // One place for More; those that can't wait first, then as many of the rest as there's room for, in order.
+            // One place for More; those that can't wait first, then as many of the rest as there's room for, in order,
+            // those that wait first last.
             val fixed = actions.filter { !it.canWait }
-            val keep = fixed + actions.filter { it.canWait }.take((slots - 1 - fixed.size).coerceAtLeast(0))
+            val waiting = actions.filter { it.canWait && !it.waitsFirst } + actions.filter { it.canWait && it.waitsFirst }
+            val keep = fixed + waiting.take((slots - 1 - fixed.size).coerceAtLeast(0))
             shown = actions.filter { it in keep }
             under = actions.filter { it !in keep }
         }

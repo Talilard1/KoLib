@@ -117,12 +117,15 @@ class LibrarySelectionTest {
         assertEquals(listOf(ids.toSet()), unread.map { it.toSet() })
         // As many as fit on a phone's bar, and the rest a tap away, under More.
         compose.runOnIdle { browse.selecting = true; ids.forEach { browse.picked[it] = true } }
-        for (tag in listOf("selection-send", "selection-collection", "selection-mark-read", "selection-mark-unread", "selection-sync-reading", "selection-remove")) {
+        for (tag in listOf("selection-send", "selection-mark-read", "selection-mark-unread", "selection-sync-reading", "selection-save", "selection-remove")) {
             compose.onNodeWithTag(tag, useUnmergedTree = true).assertExists()
         }
+        // Add to a collection is the first under More, not squeezed onto the bar.
+        compose.onAllNodesWithTag("selection-collection", useUnmergedTree = true).assertCountEquals(0)
         compose.onNode(hasText("More") and hasClickAction()).performClick()
-        compose.onNodeWithText("Save as files").assertExists()
-        compose.onNodeWithText("Duplicate").assertExists()
+        val add = compose.onNodeWithText("Add to a collection").fetchSemanticsNode().boundsInRoot
+        val duplicate = compose.onNodeWithText("Duplicate").fetchSemanticsNode().boundsInRoot
+        assert(add.top < duplicate.top) { "Add to a collection at $add, below Duplicate at $duplicate" }
         compose.onNodeWithText("Combine").assertExists()
         compose.onRoot().captureRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/library_choosing_phone_more.png")
     }
@@ -224,7 +227,7 @@ class LibrarySelectionTest {
     @Config(qualifiers = "w800dp-h411dp-land-xxhdpi")
     fun theBarIsOneLineOnAPhoneHeldSideways() {
         // Not quite room for all of them: the last of those that can wait go under More.
-        everyButtonOnOneLine("library_choosing_phone_sideways.png", mayWait = setOf("selection-save", "selection-duplicate", "selection-combine"))
+        everyButtonOnOneLine("library_choosing_phone_sideways.png", mayWait = setOf("selection-collection", "selection-duplicate", "selection-combine"))
     }
 
     /**
@@ -249,6 +252,12 @@ class LibrarySelectionTest {
         for (tag in tags - waiting.toSet()) {
             val b = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             assert(b.left >= bar.left && b.right <= bar.right + 0.5f && b.top >= bar.top && b.bottom <= bar.bottom + 0.5f) { "$tag at $b, outside the bar at $bar" }
+        }
+        // Collection, where it's on the bar, is just after Sync.
+        if ("selection-collection" !in waiting) {
+            val sync = compose.onNodeWithTag("selection-sync-reading", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val collection = compose.onNodeWithTag("selection-collection", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assert(collection.left >= sync.right - 0.5f && collection.left - sync.right < sync.width) { "Collection at $collection, not just after Sync at $sync" }
         }
         // Each button's label is under its icon.
         val read = compose.onNodeWithTag("selection-mark-read", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot

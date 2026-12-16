@@ -100,7 +100,7 @@ object WhatsNew {
             ),
             Note(
                 Icons.Outlined.LibraryAdd, tr("Add books to collections"),
-                tr("Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection, or open a book and tap Add to a collection."),
+                tr("Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection (on a phone, it's under More), or open a book and tap Add to a collection."),
             ),
         ) + notes("3.7").orEmpty()
         "3.7" -> listOf(

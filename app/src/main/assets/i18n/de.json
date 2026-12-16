@@ -3241,7 +3241,6 @@
 "A folder to a collection": "Einen Ordner in eine Sammlung",
 "A new collection": "Eine neue Sammlung",
 "Add books to collections": "Bücher zu Sammlungen hinzufügen",
-"Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection, or open a book and tap Add to a collection.": "„Hinzufügen“ im Tab „Sammlungen“ erstellt eine neue Sammlung, deren Bücher du auswählst, oder fügt Dateien oder einen Ordner direkt in eine Sammlung ein. Wähle in der Bibliothek Bücher aus und tippe auf „Sammlung“, oder öffne ein Buch und tippe auf „Zu einer Sammlung hinzufügen“.",
 "Add {0} to a collection": "Zu einer Sammlung hinzufügen ({0})",
 "Books to a collection": "Bücher in eine Sammlung",
 "Choose at least one": "Wähle mindestens eins aus",
@@ -3287,5 +3286,6 @@
 "on your Kobo": "auf deinem Kobo",
 "{0} books found. They go into the collection “{1}”. Ones already in your library go into it without being added again.": "{0} Bücher gefunden. Sie kommen in die Sammlung „{1}“. Bücher, die schon in deiner Bibliothek sind, kommen hinein, ohne doppelt hinzugefügt zu werden.",
 "{0} chosen": "{0} ausgewählt",
-"{0} of them are in other collections too.": "{0} davon sind auch in anderen Sammlungen."
+"{0} of them are in other collections too.": "{0} davon sind auch in anderen Sammlungen.",
+"Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection (on a phone, it's under More), or open a book and tap Add to a collection.": "„Hinzufügen“ im Tab „Sammlungen“ erstellt eine neue Sammlung, deren Bücher du auswählst, oder fügt Dateien oder einen Ordner direkt in eine Sammlung ein. Wähle in der Bibliothek Bücher aus und tippe auf „Sammlung“ (auf dem Handy unter „Mehr“), oder öffne ein Buch und tippe auf „Zu einer Sammlung hinzufügen“."
 }

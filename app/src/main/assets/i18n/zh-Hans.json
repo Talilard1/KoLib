@@ -3288,7 +3288,6 @@
 "A folder to a collection": "把文件夹放进书单",
 "A new collection": "新书单",
 "Add books to collections": "把书加入书单",
-"Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection, or open a book and tap Add to a collection.": "“书单”标签页中的“添加”可以新建书单并选择其中的书，也可以把文件或文件夹直接放进书单。在书库中，选择书后点按“书单”，或打开一本书后点按“添加到书单”。",
 "Add {0} to a collection": "添加到书单（{0}）",
 "Books to a collection": "把书放进书单",
 "Choose at least one": "至少选择一本",
@@ -3334,5 +3333,6 @@
 "on your Kobo": "在你的 Kobo 上",
 "{0} books found. They go into the collection “{1}”. Ones already in your library go into it without being added again.": "找到 {0} 本书。它们会放进书单“{1}”。已在你书库中的书会直接放进去，不会再添加一次。",
 "{0} chosen": "已选 {0} 个",
-"{0} of them are in other collections too.": "其中 {0} 本也在其他书单里。"
+"{0} of them are in other collections too.": "其中 {0} 本也在其他书单里。",
+"Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection (on a phone, it's under More), or open a book and tap Add to a collection.": "“书单”标签页中的“添加”可以新建书单并选择其中的书，也可以把文件或文件夹直接放进书单。在书库中，选择书后点按“书单”（在手机上位于“更多”中），或打开一本书后点按“添加到书单”。"
 }

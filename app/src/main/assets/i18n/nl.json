@@ -3235,7 +3235,6 @@
 "A folder to a collection": "Een map in een collectie",
 "A new collection": "Een nieuwe collectie",
 "Add books to collections": "Boeken aan collecties toevoegen",
-"Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection, or open a book and tap Add to a collection.": "Toevoegen op het tabblad Collecties maakt een nieuwe collectie waarvoor je de boeken kiest, of zet bestanden of een map meteen in een collectie. Kies in de bibliotheek boeken en tik op Collectie, of open een boek en tik op Aan een collectie toevoegen.",
 "Add {0} to a collection": "Aan een collectie toevoegen ({0})",
 "Books to a collection": "Boeken in een collectie",
 "Choose at least one": "Kies er minstens één",
@@ -3281,5 +3280,6 @@
 "on your Kobo": "op je Kobo",
 "{0} books found. They go into the collection “{1}”. Ones already in your library go into it without being added again.": "{0} boeken gevonden. Ze gaan in de collectie ‘{1}’. Boeken die al in je bibliotheek staan, gaan erin zonder opnieuw te worden toegevoegd.",
 "{0} chosen": "{0} gekozen",
-"{0} of them are in other collections too.": "{0} ervan zitten ook in andere collecties."
+"{0} of them are in other collections too.": "{0} ervan zitten ook in andere collecties.",
+"Add in the Collections tab makes a new collection and lets you choose its books, or adds files or a folder straight into one. In the library, choose books and tap Collection (on a phone, it's under More), or open a book and tap Add to a collection.": "Toevoegen op het tabblad Collecties maakt een nieuwe collectie waarvoor je de boeken kiest, of zet bestanden of een map meteen in een collectie. Kies in de bibliotheek boeken en tik op Collectie (op een telefoon staat die onder Meer), of open een boek en tik op Aan een collectie toevoegen."
 }

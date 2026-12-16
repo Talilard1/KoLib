@@ -817,7 +817,8 @@ private fun LibraryBrowser(
 
 /**
  * What can be done with books chosen in the library, the same in the bar along the foot of a phone or a wider screen:
- * where there isn't room for them all, syncing, sending to a device, saving, duplicating and combining go under More.
+ * where there isn't room for them all, adding to a collection goes under More first, then syncing, sending to a device, saving,
+ * duplicating and combining.
  */
 @Composable
 internal fun librarySelectionActions(
@@ -838,13 +839,17 @@ internal fun librarySelectionActions(
     val link = dev.kolib.app.ui.link.LocalLinkActions.current
     return listOfNotNull(
         BarAction(Icons.AutoMirrored.Filled.Send, tr("To Kobo"), { onSend(chosen()) }, enabled = any, main = true, tag = "selection-send", longLabel = tr("Send to Kobo")),
-        onCollection?.let { add ->
-            BarAction(Icons.Outlined.CollectionsBookmark, tr("Collection"), { add(chosen()) }, enabled = any, tag = "selection-collection", longLabel = tr("Add to a collection"))
-        },
         BarAction(Icons.Outlined.DoneAll, dev.kolib.app.trc("mark", "Read"), { onMarkFinished(chosen()); stop() }, enabled = any, tag = "selection-mark-read", longLabel = tr("Mark as read")),
         BarAction(Icons.Outlined.RemoveDone, dev.kolib.app.trc("mark", "Unread"), { onMarkUnread(chosen()); stop() }, enabled = any, tag = "selection-mark-unread", longLabel = tr("Mark as unread")),
         onSyncReading?.let { sync ->
             BarAction(Icons.Outlined.Sync, tr("Sync"), { sync(chosen()); stop() }, enabled = any, tag = "selection-sync-reading", canWait = true, longLabel = tr("Sync with Kobo"))
+        },
+        // Beside Sync where the bar has room for it, and the first under More where it hasn't (on a phone, say).
+        onCollection?.let { add ->
+            BarAction(
+                Icons.Outlined.CollectionsBookmark, tr("Collection"), { add(chosen()) }, enabled = any, tag = "selection-collection",
+                canWait = true, waitsFirst = true, longLabel = tr("Add to a collection"),
+            )
         },
         link?.let { BarAction(Icons.AutoMirrored.Outlined.SendToMobile, tr("To device"), { it.sendBooks(chosen()) }, enabled = any, tag = "selection-to-device", canWait = true, longLabel = tr("Send to device")) },
         BarAction(Icons.Outlined.SaveAlt, tr("Save"), { onExport(chosen()) }, enabled = any, tag = "selection-save", canWait = true, longLabel = tr("Save as files")),

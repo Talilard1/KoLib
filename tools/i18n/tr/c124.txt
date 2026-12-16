@@ -1,0 +1,22 @@
+@fr
+4174|Ajouter, dans l’onglet Collections, crée une collection et vous laisse choisir ses livres, ou ajoute des fichiers ou un dossier directement dans une collection. Dans la bibliothèque, choisissez des livres et touchez Collection (sur un téléphone, c’est sous Plus), ou ouvrez un livre et touchez Ajouter à une collection.
+@de
+4174|„Hinzufügen“ im Tab „Sammlungen“ erstellt eine neue Sammlung, deren Bücher du auswählst, oder fügt Dateien oder einen Ordner direkt in eine Sammlung ein. Wähle in der Bibliothek Bücher aus und tippe auf „Sammlung“ (auf dem Handy unter „Mehr“), oder öffne ein Buch und tippe auf „Zu einer Sammlung hinzufügen“.
+@es
+4174|Añadir, en la pestaña Colecciones, crea una colección nueva y te deja elegir sus libros, o añade archivos o una carpeta directamente a una colección. En la biblioteca, elige libros y toca Colección (en un teléfono, está en Más), o abre un libro y toca Añadir a una colección.
+@it
+4174|Aggiungi, nella scheda Raccolte, crea una nuova raccolta e ti fa scegliere i suoi libri, oppure aggiunge file o una cartella direttamente in una raccolta. Nella libreria, scegli dei libri e tocca Raccolta (sul telefono è in Altro), oppure apri un libro e tocca Aggiungi a una raccolta.
+@nl
+4174|Toevoegen op het tabblad Collecties maakt een nieuwe collectie waarvoor je de boeken kiest, of zet bestanden of een map meteen in een collectie. Kies in de bibliotheek boeken en tik op Collectie (op een telefoon staat die onder Meer), of open een boek en tik op Aan een collectie toevoegen.
+@pt
+4174|Adicionar, na aba Coleções, cria uma coleção nova e deixa você escolher os livros dela, ou adiciona arquivos ou uma pasta direto em uma coleção. Na biblioteca, escolha livros e toque em Coleção (no celular, fica em Mais), ou abra um livro e toque em Adicionar a uma coleção.
+@ro
+4174|Adaugă, în fila Colecții, creează o colecție nouă și te lasă să-i alegi cărțile, sau adaugă fișiere ori un dosar direct într-o colecție. În bibliotecă, alege cărți și atinge Colecție (pe telefon, e sub Mai multe), sau deschide o carte și atinge Adaugă într-o colecție.
+@ru
+4174|Кнопка «Добавить» на вкладке «Коллекции» создаёт новую коллекцию, для которой вы выбираете книги, или сразу добавляет в коллекцию файлы или папку. В библиотеке выберите книги и нажмите «Коллекция» (на телефоне — в меню «Ещё») или откройте книгу и нажмите «Добавить в коллекцию».
+@ja
+4174|コレクションタブの「追加」で、新しいコレクションを作って入れる本を選んだり、ファイルやフォルダを直接コレクションに入れたりできます。ライブラリでは、本を選んで「コレクション」をタップするか（スマートフォンでは「その他」の中）、本を開いて「コレクションに追加」をタップします。
+@ko
+4174|컬렉션 탭의 추가로 새 컬렉션을 만들고 넣을 책을 고르거나, 파일이나 폴더를 바로 컬렉션에 넣을 수 있어요. 서재에서는 책을 고르고 컬렉션을 탭하거나(휴대폰에서는 더보기 안에 있어요), 책을 열고 컬렉션에 추가를 탭하세요.
+@zh
+4174|“书单”标签页中的“添加”可以新建书单并选择其中的书，也可以把文件或文件夹直接放进书单。在书库中，选择书后点按“书单”（在手机上位于“更多”中），或打开一本书后点按“添加到书单”。

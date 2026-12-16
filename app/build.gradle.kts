@@ -122,6 +122,8 @@ android {
         // The language models' engine finds its processor-specific parts as files in the app's library folder.
         jniLibs {
             useLegacyPackaging = true
+            // What a Snapdragon's AI chip runs (it isn't the phone's processor's code): left as it was built.
+            keepDebugSymbols += "**/libggml-htp-*.so"
         }
     }
 }

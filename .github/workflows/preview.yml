@@ -75,8 +75,54 @@ jobs:
         if: failure()
         run: OUTCOME=failure sh .github/send-back.sh ci-out-native native.log
 
+  # The AI chip's part of the engine (Snapdragon's Hexagon NPU): built in Qualcomm's toolchain image, which has the
+  # Hexagon SDK. Kept between runs until llama.cpp or the script changes. A quick run builds it too if its message
+  # has [hex].
+  hexagon:
+    if: "!contains(github.event.head_commit.message, '[quick]') || contains(github.event.head_commit.message, '[hex]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - id: key
+        run: echo "key=hex-v1-$(git submodule status | sha1sum | cut -c1-12)-${{ hashFiles('tools/llama/build-hexagon.sh') }}" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: hexagon-libs
+          key: ${{ steps.key.outputs.key }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Make room for the toolchain image
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
+          df -h /
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Build the AI chip's part
+        run: |
+          set -o pipefail
+          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/workspace -w /workspace -e KL_HEX_JOBS=4 \
+            ghcr.io/snapdragon-toolchain/arm64-android:v0.8 sh tools/llama/build-hexagon.sh 2>&1 | tee hexagon.log
+          mkdir -p hexagon-libs
+          cp app/src/main/jniLibs/arm64-v8a/libggml-hexagon.so app/src/main/jniLibs/arm64-v8a/libggml-htp-*.so hexagon-libs/
+      - run: ls -la hexagon-libs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hexagon
+          path: hexagon-libs
+          retention-days: 3
+      - name: Send back the log
+        if: always()
+        run: |
+          ls -la hexagon-libs > hexagon-files.txt 2>&1 || true
+          OUTCOME=${{ job.status }} sh .github/send-back.sh ci-out-hexagon hexagon.log hexagon-files.txt
+
   apk:
-    needs: native
+    needs: [native, hexagon]
+    # Without the AI chip's part (if it didn't build), the APKs are still made: models run on the processor or the
+    # graphics chip.
+    if: "!cancelled() && needs.native.result == 'success'"
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -90,6 +136,11 @@ jobs:
         with:
           name: jniLibs
           path: app/src/main/jniLibs
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: hexagon
+          path: app/src/main/jniLibs/arm64-v8a
       - name: Preview signing key
         uses: actions/cache@v4
         with:

@@ -81,6 +81,11 @@
             android:name="libOpenCL.so"
             android:required="false" />
 
+        <!-- The library that passes work to a Snapdragon's AI chip (its Hexagon NPU), on devices that have one. -->
+        <uses-native-library
+            android:name="libcdsprpc.so"
+            android:required="false" />
+
         <!-- The app's screen. It's opened from the home screen through one of the icons below. -->
         <activity
             android:name=".KoLibActivity"

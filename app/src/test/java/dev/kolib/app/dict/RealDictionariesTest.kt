@@ -4,15 +4,13 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import java.nio.file.Files
 
 /**
  * The real dictionaries, downloaded from where KoLib downloads them, set up and looked up in the way the app does it.
  * Only on the test computer with [real] in the message (KL_REAL_DICTIONARIES lists which), as each is a real download.
+ * Plain JUnit, not Robolectric: zstd-jni won't unpack inside Robolectric's sandbox.
  */
-@RunWith(RobolectricTestRunner::class)
 class RealDictionariesTest {
     private val words = mapOf(
         "en" to listOf("house", "brooded", "running", "went"),

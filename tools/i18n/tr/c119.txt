@@ -1,0 +1,22 @@
+@fr
+4110|L’IA répond dans cette langue partout : discussions, résumés de chapitres, recherche de mots et univers du livre. Les dictionnaires hors ligne expliquent les mots dans cette langue quand le Wiktionnaire en a assez, et en anglais sinon.
+@de
+4110|Die KI antwortet überall in dieser Sprache: in Chats, Kapitelzusammenfassungen, beim Nachschlagen von Wörtern und beim Hintergrund. Die Offline-Wörterbücher erklären Wörter in dieser Sprache, wo Wiktionary genug davon hat, sonst auf Englisch.
+@es
+4110|La IA responde en este idioma en todas partes: chats, resúmenes de capítulos, consultas de palabras y trasfondo. Los diccionarios sin conexión explican las palabras en este idioma cuando Wikcionario tiene suficientes, y en inglés si no.
+@it
+4110|L’IA risponde in questa lingua ovunque: chat, riassunti dei capitoli, ricerca di parole e informazioni sulla storia. I dizionari offline spiegano le parole in questa lingua quando Wikizionario ne ha abbastanza, altrimenti in inglese.
+@nl
+4110|De AI antwoordt overal in deze taal: chats, hoofdstuksamenvattingen, woorden opzoeken en achtergrond. De offline woordenboeken leggen woorden in deze taal uit als WikiWoordenboek er genoeg heeft, en anders in het Engels.
+@pt
+4110|A IA responde neste idioma em tudo: conversas, resumos de capítulos, consultas de palavras e a história do livro. Os dicionários offline explicam as palavras neste idioma quando o Wikcionário tem o suficiente, e em inglês nos outros casos.
+@ro
+4110|AI-ul răspunde în această limbă peste tot: conversații, rezumate de capitole, căutarea cuvintelor și povestea. Dicționarele offline explică cuvintele în această limbă unde Wikționarul are destule, iar în rest în engleză.
+@ru
+4110|ИИ отвечает на этом языке везде: в чатах, пересказах глав, поиске слов и сведениях о сюжете. Офлайн-словари объясняют слова на этом языке, где в Викисловаре их достаточно, а иначе на английском.
+@ja
+4110|AIはどこでもこの言語で答えます：チャット、章の要約、単語の検索、物語の設定。オフライン辞書は、ウィクショナリーに十分な語数があればこの言語で、なければ英語で単語を説明します。
+@ko
+4110|AI는 어디서나 이 언어로 답해요: 채팅, 장 요약, 단어 찾기, 이야기 속 정보. 오프라인 사전은 위키낱말사전에 단어가 충분하면 이 언어로, 아니면 영어로 단어를 설명해요.
+@zh
+4110|AI 在所有地方都用这种语言回答：聊天、章节摘要、查词和故事设定。如果维基词典收录的词足够多，离线词典就用这种语言解释词语，否则用英语。

@@ -4108,5 +4108,6 @@
 "There isn't enough free storage for this dictionary.",
 "Couldn't save the dictionary.",
 "The dictionary's download is broken.",
-"A form of “{0}”"
+"A form of “{0}”",
+"The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise."
 ]

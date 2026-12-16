@@ -27,6 +27,18 @@ class RealDictionariesTest {
         "zh" to listOf("猫", "貓", "房子"),
     )
 
+    private val dump = mapOf(
+        "it-it" to listOf("casa"),
+        "de-de" to listOf("ging", "gehen"),
+        "ja-ja" to listOf("猫", "家", "食べた"),
+        "zh-zh" to listOf("猫"),
+        "zh-en" to listOf("猫"),
+        "ko-en" to listOf("집"),
+        "en-en" to listOf("went"),
+        "ru-ru" to listOf("дома"),
+        "nl-nl" to listOf("huizen"),
+    )
+
     @Test
     fun theRealDictionariesAreDownloadedSetUpAndLookedUpIn() {
         val ids = System.getenv("KL_REAL_DICTIONARIES").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
@@ -66,6 +78,16 @@ class RealDictionariesTest {
                         assertTrue("$id $word: a sense too long", e.senses.all { it.length <= 401 })
                     }
                     if (i == 0 && r.entries.none { it.senses.isNotEmpty() } && r.formOf == null) missed += "$id $word (empty)"
+                }
+                // What the dictionary has for the words that came out wrong, to see why.
+                StarDict(java.io.File(dir, pack.id)).use { dict ->
+                    for (word in dump[pack.id].orEmpty()) {
+                        val own = dict.find(word)
+                        val forms = dict.forms(word)
+                        println("DUMP ${pack.id} $word: own ${own.size}, forms ${forms.size} ${forms.take(12).map { dict.word(it) }}")
+                        for (i in own.take(3)) println("  OWN ${dict.word(i)}: ${dict.entry(i).take(2500)}")
+                        for (i in forms.take(3)) println("  FORM ${dict.word(i)}: ${dict.entry(i).take(1200)}")
+                    }
                 }
                 store.delete(pack)
             }

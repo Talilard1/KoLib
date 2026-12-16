@@ -415,7 +415,8 @@ private fun AnswerLanguage(hub: AiHub, settings: AiSettings) {
         }
     }
     Note(
-        if (explain in Dictionaries.explaining) tr("The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it too.")
+        if (Dictionaries.offered(explain).all { it.explainedIn == explain }) tr("The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it too.")
+        else if (explain in Dictionaries.explaining) tr("The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it where Wiktionary has enough of them, and in English otherwise.")
         else tr("The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. There's no Wiktionary in {0}, so the offline dictionaries explain words in English.", languageName(explain)),
     )
 }

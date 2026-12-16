@@ -14,8 +14,16 @@ data class AiSettings(
     val serverAddress: String = "",
     val serverKey: String = "",
     val serverModel: String = "",
-    /** The dictionary (Wiktionary) is asked when a word is looked up. */
+    /**
+     * Wiktionary is asked over the internet when a word is looked up and there's no dictionary on the device for the
+     * book's language (see DictionaryStore).
+     */
     val dictionary: Boolean = true,
+    /**
+     * The language the AI answers in, everywhere, and the dictionaries explain words in: one of KoLib's languages, or
+     * "" for the one KoLib is in (see [explainIn]).
+     */
+    val answerLanguage: String = "",
     /**
      * The instructions the chat has now, for the character it is ([mascot]); empty for the character's own (see
      * Prompts.asCharacter).
@@ -99,6 +107,12 @@ data class AiSettings(
     /** Without the character [id] (deleted): what it had is let go of. */
     fun without(id: String): AiSettings = copy(mascotNames = mascotNames - id, mascotPrompts = mascotPrompts - id)
 
+    /**
+     * The language the AI answers in (its chats, chapter summaries, look-ups and lore) and the dictionaries explain
+     * words in: the one chosen, or the one KoLib is in.
+     */
+    val explainIn: String get() = answerLanguage.ifEmpty { dev.kolib.app.L10n.language }
+
     val modelId: String? get() = source.removePrefix("model:").takeIf { source.startsWith("model:") }
     val ownName: String? get() = source.removePrefix("own:").takeIf { source.startsWith("own:") }
     val usesServer: Boolean get() = source == "server"
@@ -115,6 +129,7 @@ class AiSettingsStore(context: Context) {
         serverKey = prefs.getString("server_key", "").orEmpty(),
         serverModel = prefs.getString("server_model", "").orEmpty(),
         dictionary = prefs.getBoolean("dictionary", true),
+        answerLanguage = prefs.getString("answer_language", "").orEmpty(),
         chatPrompt = prefs.getString("chat_prompt", "").orEmpty(),
         notesOnCharge = prefs.getBoolean("notes_on_charge", false),
         mascot = prefs.getString("mascot", "robot").orEmpty(),
@@ -141,6 +156,7 @@ class AiSettingsStore(context: Context) {
             .putString("server_key", s.serverKey)
             .putString("server_model", s.serverModel)
             .putBoolean("dictionary", s.dictionary)
+            .putString("answer_language", s.answerLanguage)
             .putString("chat_prompt", s.chatPrompt)
             .putBoolean("notes_on_charge", s.notesOnCharge)
             .putString("mascot", s.mascot)

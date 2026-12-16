@@ -150,6 +150,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     // Reads CBR (RAR, RAR5) and CB7 comics, as Mihon does (libarchive; BSD licence, the Android wrapper Apache 2.0).
     implementation("me.zhanghai.android.libarchive:library:1.1.6")
+    // Unpacks the offline dictionaries, which come as .tar.zst (zstd-jni; BSD licence).
+    implementation("com.github.luben:zstd-jni:1.5.7-7@aar")
     // Text recognition in scanned pages: Tesseract, with Leptonica (Apache 2.0, BSD).
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     // Pairing two devices with a QR code: ZXing draws and reads the code, CameraX shows the camera (both Apache 2.0).
@@ -159,6 +161,7 @@ dependencies {
     implementation("androidx.camera:camera-view:1.6.2")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("com.github.luben:zstd-jni:1.5.7-7")
     testImplementation("org.xerial:sqlite-jdbc:3.53.4.0")
     testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation(composeBom)

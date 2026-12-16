@@ -13,8 +13,12 @@ data class DictEntry(val partOfSpeech: String, val senses: List<String>)
 /**
  * What the dictionary says about [word]. [formOf]: the word it was looked up under when [word] is only a form
  * of it ("brooded" → "brood"), and [form] says which form ("simple past and past participle of brood").
+ * [edition]: which Wiktionary it's from, the language it explains words in ("en" for the English one).
  */
-data class DictResult(val word: String, val language: String, val entries: List<DictEntry>, val formOf: String? = null, val form: String? = null)
+data class DictResult(
+    val word: String, val language: String, val entries: List<DictEntry>, val formOf: String? = null, val form: String? = null,
+    val edition: String = "en",
+)
 
 /**
  * Wiktionary, the free dictionary (en.wiktionary.org): words of every language, explained in English. Asked
@@ -31,8 +35,9 @@ object Wiktionary {
 
     fun url(word: String): String = "https://en.wiktionary.org/api/rest_v1/page/definition/" + URLEncoder.encode(word.replace(' ', '_'), "UTF-8").replace("+", "%20")
 
-    /** The page a reader can open for [word]. */
-    fun page(word: String): String = "https://en.wiktionary.org/wiki/" + URLEncoder.encode(word.replace(' ', '_'), "UTF-8").replace("+", "%20")
+    /** The page a reader can open for [word], in the Wiktionary that explains words in [edition]'s language. */
+    fun page(word: String, edition: String = "en"): String =
+        "https://${edition.filter { it in 'a'..'z' }.ifEmpty { "en" }}.wiktionary.org/wiki/" + URLEncoder.encode(word.replace(' ', '_'), "UTF-8").replace("+", "%20")
 
     /**
      * What to look [text] up as, most likely first: as it's written without the punctuation around it, then in

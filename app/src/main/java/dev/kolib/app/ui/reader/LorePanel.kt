@@ -52,7 +52,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.kolib.app.KoLibApp
-import dev.kolib.app.L10n
 import dev.kolib.app.ai.AiEnd
 import dev.kolib.app.ai.AiException
 import dev.kolib.app.ai.AiHub
@@ -163,24 +162,24 @@ fun LoreCard(place: ChatPlace.Book) {
 
     // What it is in the story so far, from the places it comes up: written as it's read in, or kept from before.
     val memory = place.lore
-    val said = remember(term, ai.source) { MutableStateFlow("") }
+    val said = remember(term, ai.source, ai.explainIn) { MutableStateFlow("") }
     val saidNow by said.collectAsState()
-    var working by remember(term, ai.source) { mutableStateOf(false) }
-    var failed by remember(term, ai.source) { mutableStateOf<String?>(null) }
-    var seconds by remember(term, ai.source) { mutableStateOf<Float?>(null) }
+    var working by remember(term, ai.source, ai.explainIn) { mutableStateOf(false) }
+    var failed by remember(term, ai.source, ai.explainIn) { mutableStateOf<String?>(null) }
+    var seconds by remember(term, ai.source, ai.explainIn) { mutableStateOf<Float?>(null) }
     // What was kept from before, when that's what's shown; how often it's come up now; and asked afresh (Update).
     var kept by remember(term) { mutableStateOf<LoreMemory.Kept?>(null) }
     var timesNow by remember(term) { mutableStateOf(0) }
     var afresh by remember(term) { mutableStateOf(false) }
     // The conversation just had, for a name tapped in the card to carry on from.
     var talk by remember(text) { mutableStateOf<BookAi.LoreTalk?>(null) }
-    LaunchedEffect(term, ai.source, ready, afresh) {
+    LaunchedEffect(term, ai.source, ready, afresh, ai.explainIn) {
         val r = snapshotFlow { read }.filterNotNull().first()
         val times = withContext(Dispatchers.Default) { runCatching { Lore.seen(r, term).times }.getOrDefault(0) }
         timesNow = times
         val progress = controller.bookProgress
         // Kept from before (and never from further on): there at once.
-        val before = if (afresh) null else withContext(Dispatchers.IO) { runCatching { memory.usable(term, progress, times) }.getOrNull() }
+        val before = if (afresh) null else withContext(Dispatchers.IO) { runCatching { memory.usable(term, progress, times, ai.explainIn) }.getOrNull() }
         if (before != null) {
             kept = before
             said.value = before.answer
@@ -203,7 +202,7 @@ fun LoreCard(place: ChatPlace.Book) {
             var asked: BookAi.LoreTalk? = null
             val (end, error) = hub.use { engine ->
                 val ask = BookAi.loreAsk(
-                    engine, term, r, controller.chapterTitle, percent, place.book, Prompts.languageName(L10n.language),
+                    engine, term, r, controller.chapterTitle, percent, place.book, Prompts.languageName(ai.explainIn),
                     (engine as? LocalEngine)?.readSpeed, notes, carryOn,
                 )
                 asked = ask
@@ -216,7 +215,7 @@ fun LoreCard(place: ChatPlace.Book) {
                 // Kept with the book, for the next time.
                 val answer = said.value
                 if (Prompts.readLore(answer).what.isNotBlank()) {
-                    withContext(Dispatchers.IO) { runCatching { memory.put(term, LoreMemory.Kept(answer, times, progress)) } }
+                    withContext(Dispatchers.IO) { runCatching { memory.put(term, LoreMemory.Kept(answer, times, progress, language = ai.explainIn)) } }
                 }
             }
         } catch (e: AiException) {
@@ -232,7 +231,7 @@ fun LoreCard(place: ChatPlace.Book) {
         }
     }
     // The time it's taking, counted while the answer is written.
-    var elapsed by remember(term, ai.source) { mutableStateOf(0f) }
+    var elapsed by remember(term, ai.source, ai.explainIn) { mutableStateOf(0f) }
     LaunchedEffect(working) {
         if (!working) return@LaunchedEffect
         val from = System.nanoTime()

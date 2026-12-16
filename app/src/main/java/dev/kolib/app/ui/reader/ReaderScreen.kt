@@ -351,7 +351,8 @@ internal fun ReaderScreen(
             )
         }
         // What Lore has said of its names, kept beside its notes.
-        val lore = dev.kolib.app.ai.LoreMemory(controller.notesFile?.let { java.io.File(it.parentFile, "ai-lore.json") })
+        // Answers kept before they had a language were written in the one KoLib was in.
+        val lore = dev.kolib.app.ai.LoreMemory(controller.notesFile?.let { java.io.File(it.parentFile, "ai-lore.json") }, dev.kolib.app.L10n.language)
         dev.kolib.app.ui.ai.ChatPlace.Book(controller, controller.bookLanguage, companion, notes, writer, meaning, lore)
     }
     val aiHost = dev.kolib.app.ui.ai.LocalAiHost.current

@@ -41,4 +41,21 @@ class LoreMemoryTest {
         assertNotNull(memory.usable("Tam", 0.8f, times = 9))
         assertNotNull(memory.usable("Tam", 0.9f, times = 12))
     }
+
+    @Test
+    fun anAnswerIsShownOnlyInTheLanguageItWasWrittenIn() {
+        val file = java.io.File(dir, "ai-lore-languages.json")
+        // Kept before answers had a language: taken to be in the one KoLib was in.
+        file.writeText("""{"names":{"tam":{"answer":"What it is: a boy.","times":2,"progress":0.1}}}""")
+        val memory = LoreMemory(file, "pt-BR")
+        assertNotNull(memory.usable("Tam", 0.2f, language = "pt-BR"))
+        assertNull(memory.usable("Tam", 0.2f, language = "fr"))
+        memory.put("Tam", LoreMemory.Kept("Ce que c'est : un garçon.", 3, 0.2f, language = "fr"))
+        // Both kept: each shown in its own language, and read back so.
+        val again = LoreMemory(file, "en")
+        assertEquals("Ce que c'est : un garçon.", again.usable("Tam", 0.3f, language = "fr")!!.answer)
+        assertEquals("What it is: a boy.", again.usable("Tam", 0.3f, language = "pt")!!.answer)
+        assertNull(again.usable("Tam", 0.3f, language = "en"))
+        assertNull(again.usable("Tam", 0.3f))
+    }
 }

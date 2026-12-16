@@ -15,3 +15,6 @@
 -keep class dev.kolib.app.ai.LlamaNative { *; }
 -keep interface dev.kolib.app.ai.LlamaNative$Sink { *; }
 -keepclassmembers class * implements dev.kolib.app.ai.LlamaNative$Sink { *; }
+
+# zstd-jni finds its classes and fields by name from its native code.
+-keep class com.github.luben.zstd.** { *; }

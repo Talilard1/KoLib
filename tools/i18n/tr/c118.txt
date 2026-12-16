@@ -1,0 +1,264 @@
+@fr
+4087|Décompresse les dictionnaires hors ligne quand ils sont téléchargés.
+4088|© 2015 Luben Karavelov, avec Zstandard © Meta Platforms, Inc.
+4089|Les dictionnaires hors ligne, téléchargés quand vous en demandez un, et les mots cherchés en ligne.
+4090|© les contributeurs de Wiktionary
+4091|Dictionnaire {0}
+4092|Comme KoLib ({0})
+4093|Langue des réponses
+4094|L’IA répond dans cette langue partout : discussions, résumés de chapitres, recherche de mots et univers du livre. Les dictionnaires hors ligne expliquent aussi les mots dans cette langue.
+4095|L’IA répond dans cette langue partout : discussions, résumés de chapitres, recherche de mots et univers du livre. Il n’existe pas de Wiktionnaire en {0}, donc les dictionnaires hors ligne expliquent les mots en anglais.
+4096|Téléchargez un dictionnaire pour chercher des mots sans internet. Ils viennent du Wiktionnaire, le dictionnaire libre, et restent sur cet appareil. Ils expliquent les mots dans la langue des réponses de l’IA, choisie plus haut, quand c’est possible.
+4097|Chercher aussi les mots en ligne
+4098|Pour un livre dans une langue sans dictionnaire sur cet appareil, Wiktionary est consulté par internet. Seul le mot est envoyé, et il est expliqué en anglais.
+4099|Expliqué en {0}
+4100|environ {0} mots
+4101|{0} sur cet appareil
+4102|Téléchargement de {0}
+4103|Préparation… {0} %
+4104|Il n’y a pas de dictionnaire {0} sur cet appareil.
+4105|En télécharger un
+4106|Il n’y a pas assez d’espace libre pour ce dictionnaire.
+4107|Impossible d’enregistrer le dictionnaire.
+4108|Le téléchargement du dictionnaire est endommagé.
+4109|Une forme de « {0} »
+@de
+4087|Entpackt die Offline-Wörterbücher beim Herunterladen.
+4088|© 2015 Luben Karavelov, mit Zstandard © Meta Platforms, Inc.
+4089|Die Offline-Wörterbücher, heruntergeladen, wenn du eines möchtest, und online nachgeschlagene Wörter.
+4090|© die Wiktionary-Mitwirkenden
+4091|{0}-Wörterbuch
+4092|Wie KoLib ({0})
+4093|Sprache der Antworten
+4094|Die KI antwortet überall in dieser Sprache: in Chats, Kapitelzusammenfassungen, beim Nachschlagen von Wörtern und beim Hintergrund. Auch die Offline-Wörterbücher erklären Wörter in dieser Sprache.
+4095|Die KI antwortet überall in dieser Sprache: in Chats, Kapitelzusammenfassungen, beim Nachschlagen von Wörtern und beim Hintergrund. Es gibt kein Wiktionary auf {0}, deshalb erklären die Offline-Wörterbücher Wörter auf Englisch.
+4096|Lade ein Wörterbuch herunter, um Wörter ohne Internet nachzuschlagen. Sie stammen aus Wiktionary, dem freien Wörterbuch, und bleiben auf diesem Gerät. Sie erklären Wörter, wo möglich, in der oben gewählten Sprache der KI-Antworten.
+4097|Wörter auch online nachschlagen
+4098|Bei einem Buch in einer Sprache ohne Wörterbuch auf diesem Gerät wird Wiktionary über das Internet gefragt. Nur das Wort wird gesendet, und es wird auf Englisch erklärt.
+4099|Erklärt auf {0}
+4100|etwa {0} Wörter
+4101|{0} auf diesem Gerät
+4102|{0} Download
+4103|Wird eingerichtet… {0} %
+4104|Auf diesem Gerät gibt es kein Wörterbuch für {0}.
+4105|Wörterbuch holen
+4106|Für dieses Wörterbuch ist nicht genug Speicher frei.
+4107|Das Wörterbuch konnte nicht gespeichert werden.
+4108|Der Download des Wörterbuchs ist beschädigt.
+4109|Eine Form von „{0}“
+@es
+4087|Descomprime los diccionarios sin conexión al descargarlos.
+4088|© 2015 Luben Karavelov, con Zstandard © Meta Platforms, Inc.
+4089|Los diccionarios sin conexión, que se descargan cuando pides uno, y las palabras consultadas en línea.
+4090|© los colaboradores de Wiktionary
+4091|Diccionario de {0}
+4092|Igual que KoLib ({0})
+4093|Idioma de las respuestas
+4094|La IA responde en este idioma en todas partes: chats, resúmenes de capítulos, consultas de palabras y trasfondo. Los diccionarios sin conexión también explican las palabras en este idioma.
+4095|La IA responde en este idioma en todas partes: chats, resúmenes de capítulos, consultas de palabras y trasfondo. No hay Wikcionario en {0}, así que los diccionarios sin conexión explican las palabras en inglés.
+4096|Descarga un diccionario para consultar palabras sin internet. Se hacen a partir de Wikcionario, el diccionario libre, y se quedan en este dispositivo. Explican las palabras en el idioma de las respuestas de la IA, elegido arriba, cuando pueden.
+4097|Consultar palabras también en línea
+4098|Para un libro en un idioma sin diccionario en este dispositivo, se consulta Wiktionary por internet. Solo se envía la palabra, y se explica en inglés.
+4099|Explicado en {0}
+4100|unas {0} palabras
+4101|{0} en este dispositivo
+4102|Descarga de {0}
+4103|Preparándolo… {0} %
+4104|No hay ningún diccionario de {0} en este dispositivo.
+4105|Conseguir uno
+4106|No hay suficiente espacio libre para este diccionario.
+4107|No se pudo guardar el diccionario.
+4108|La descarga del diccionario está dañada.
+4109|Una forma de «{0}»
+@it
+4087|Decomprime i dizionari offline quando vengono scaricati.
+4088|© 2015 Luben Karavelov, con Zstandard © Meta Platforms, Inc.
+4089|I dizionari offline, scaricati quando ne chiedi uno, e le parole cercate online.
+4090|© i contributori di Wiktionary
+4091|Dizionario di {0}
+4092|Come KoLib ({0})
+4093|Lingua delle risposte
+4094|L’IA risponde in questa lingua ovunque: chat, riassunti dei capitoli, ricerca di parole e informazioni sulla storia. Anche i dizionari offline spiegano le parole in questa lingua.
+4095|L’IA risponde in questa lingua ovunque: chat, riassunti dei capitoli, ricerca di parole e informazioni sulla storia. Non esiste un Wikizionario in {0}, quindi i dizionari offline spiegano le parole in inglese.
+4096|Scarica un dizionario per cercare le parole senza internet. Sono fatti da Wikizionario, il dizionario libero, e restano su questo dispositivo. Spiegano le parole nella lingua delle risposte dell’IA, scelta sopra, quando possono.
+4097|Cerca le parole anche online
+4098|Per un libro in una lingua senza dizionario su questo dispositivo, si consulta Wiktionary via internet. Viene inviata solo la parola, e la spiegazione è in inglese.
+4099|Spiegato in {0}
+4100|circa {0} parole
+4101|{0} su questo dispositivo
+4102|Download di {0}
+4103|Preparazione… {0}%
+4104|Non c’è un dizionario di {0} su questo dispositivo.
+4105|Scaricane uno
+4106|Non c’è abbastanza spazio libero per questo dizionario.
+4107|Impossibile salvare il dizionario.
+4108|Il download del dizionario è danneggiato.
+4109|Una forma di «{0}»
+@nl
+4087|Pakt de offline woordenboeken uit bij het downloaden.
+4088|© 2015 Luben Karavelov, met Zstandard © Meta Platforms, Inc.
+4089|De offline woordenboeken, gedownload als je er een wilt, en woorden die online worden opgezocht.
+4090|© de bijdragers aan Wiktionary
+4091|Woordenboek {0}
+4092|Zelfde als KoLib ({0})
+4093|Taal van de antwoorden
+4094|De AI antwoordt overal in deze taal: chats, hoofdstuksamenvattingen, woorden opzoeken en achtergrond. De offline woordenboeken leggen woorden ook in deze taal uit.
+4095|De AI antwoordt overal in deze taal: chats, hoofdstuksamenvattingen, woorden opzoeken en achtergrond. Er is geen WikiWoordenboek in het {0}, dus de offline woordenboeken leggen woorden in het Engels uit.
+4096|Download een woordenboek om woorden zonder internet op te zoeken. Ze komen uit WikiWoordenboek, het vrije woordenboek, en blijven op dit apparaat. Ze leggen woorden waar mogelijk uit in de taal van de AI-antwoorden, hierboven gekozen.
+4097|Woorden ook online opzoeken
+4098|Voor een boek in een taal zonder woordenboek op dit apparaat wordt Wiktionary via internet gevraagd. Alleen het woord wordt verstuurd, en het wordt in het Engels uitgelegd.
+4099|Uitgelegd in het {0}
+4100|ongeveer {0} woorden
+4101|{0} op dit apparaat
+4102|{0} downloaden
+4103|Instellen… {0}%
+4104|Er staat geen woordenboek {0} op dit apparaat.
+4105|Downloaden
+4106|Er is niet genoeg vrije opslag voor dit woordenboek.
+4107|Kon het woordenboek niet opslaan.
+4108|De download van het woordenboek is beschadigd.
+4109|Een vorm van ‘{0}’
+@pt
+4087|Descompacta os dicionários offline quando são baixados.
+4088|© 2015 Luben Karavelov, com Zstandard © Meta Platforms, Inc.
+4089|Os dicionários offline, baixados quando você pede um, e as palavras consultadas online.
+4090|© os colaboradores do Wiktionary
+4091|Dicionário de {0}
+4092|Igual ao KoLib ({0})
+4093|Idioma das respostas
+4094|A IA responde neste idioma em tudo: conversas, resumos de capítulos, consultas de palavras e a história do livro. Os dicionários offline também explicam as palavras neste idioma.
+4095|A IA responde neste idioma em tudo: conversas, resumos de capítulos, consultas de palavras e a história do livro. Não existe Wikcionário em {0}, então os dicionários offline explicam as palavras em inglês.
+4096|Baixe um dicionário para consultar palavras sem internet. Eles são feitos a partir do Wikcionário, o dicionário livre, e ficam neste aparelho. Explicam as palavras no idioma das respostas da IA, escolhido acima, quando possível.
+4097|Consultar palavras também online
+4098|Para um livro num idioma sem dicionário neste aparelho, o Wiktionary é consultado pela internet. Só a palavra é enviada, e ela é explicada em inglês.
+4099|Explicado em {0}
+4100|cerca de {0} palavras
+4101|{0} neste aparelho
+4102|Download de {0}
+4103|Preparando… {0}%
+4104|Não há dicionário de {0} neste aparelho.
+4105|Baixar um
+4106|Não há espaço livre suficiente para este dicionário.
+4107|Não foi possível salvar o dicionário.
+4108|O download do dicionário está corrompido.
+4109|Uma forma de “{0}”
+@ro
+4087|Despachetează dicționarele offline când sunt descărcate.
+4088|© 2015 Luben Karavelov, cu Zstandard © Meta Platforms, Inc.
+4089|Dicționarele offline, descărcate când ceri unul, și cuvintele căutate online.
+4090|© contribuitorii Wiktionary
+4091|Dicționar de {0}
+4092|La fel ca KoLib ({0})
+4093|Limba răspunsurilor
+4094|AI-ul răspunde în această limbă peste tot: conversații, rezumate de capitole, căutarea cuvintelor și povestea. Și dicționarele offline explică cuvintele în această limbă.
+4095|AI-ul răspunde în această limbă peste tot: conversații, rezumate de capitole, căutarea cuvintelor și povestea. Nu există Wikționar în {0}, așa că dicționarele offline explică cuvintele în engleză.
+4096|Descarcă un dicționar ca să cauți cuvinte fără internet. Sunt făcute din Wikționar, dicționarul liber, și rămân pe acest dispozitiv. Explică cuvintele în limba răspunsurilor AI-ului, aleasă mai sus, unde se poate.
+4097|Caută cuvinte și online
+4098|Pentru o carte într-o limbă fără dicționar pe acest dispozitiv, Wiktionary e întrebat pe internet. Se trimite doar cuvântul, iar explicația e în engleză.
+4099|Explicat în {0}
+4100|aproximativ {0} de cuvinte
+4101|{0} pe acest dispozitiv
+4102|Descărcare de {0}
+4103|Se pregătește… {0}%
+4104|Nu există un dicționar de {0} pe acest dispozitiv.
+4105|Descarcă unul
+4106|Nu e destul spațiu liber pentru acest dicționar.
+4107|Dicționarul nu a putut fi salvat.
+4108|Descărcarea dicționarului e deteriorată.
+4109|O formă a lui „{0}”
+@ru
+4087|Распаковывает офлайн-словари при загрузке.
+4088|© 2015 Luben Karavelov, Zstandard © Meta Platforms, Inc.
+4089|Офлайн-словари, которые скачиваются по вашему запросу, и слова, найденные в интернете.
+4090|© участники Wiktionary
+4091|Словарь: {0}
+4092|Как в KoLib ({0})
+4093|Язык ответов
+4094|ИИ отвечает на этом языке везде: в чатах, пересказах глав, поиске слов и сведениях о сюжете. Офлайн-словари тоже объясняют слова на этом языке.
+4095|ИИ отвечает на этом языке везде: в чатах, пересказах глав, поиске слов и сведениях о сюжете. Для языка {0} нет Викисловаря, поэтому офлайн-словари объясняют слова на английском.
+4096|Скачайте словарь, чтобы искать слова без интернета. Словари сделаны из Викисловаря, свободного словаря, и хранятся на этом устройстве. Они объясняют слова на языке ответов ИИ, выбранном выше, где это возможно.
+4097|Искать слова и в интернете
+4098|Для книги на языке, для которого на этом устройстве нет словаря, слово ищется в Wiktionary через интернет. Отправляется только слово, а объяснение будет на английском.
+4099|Объяснения: {0}
+4100|около {0} слов
+4101|{0} на этом устройстве
+4102|Загрузка {0}
+4103|Подготовка… {0}%
+4104|На этом устройстве нет словаря для языка {0}.
+4105|Скачать словарь
+4106|Для этого словаря не хватает свободного места.
+4107|Не удалось сохранить словарь.
+4108|Загруженный словарь повреждён.
+4109|Форма слова «{0}»
+@ja
+4087|オフライン辞書をダウンロードするときに展開します。
+4088|© 2015 Luben Karavelov、Zstandard © Meta Platforms, Inc.
+4089|求めたときにダウンロードされるオフライン辞書と、オンラインで調べた単語。
+4090|© Wiktionaryの寄稿者
+4091|{0}の辞書
+4092|KoLibと同じ（{0}）
+4093|回答の言語
+4094|AIはどこでもこの言語で答えます：チャット、章の要約、単語の検索、物語の設定。オフライン辞書もこの言語で単語を説明します。
+4095|AIはどこでもこの言語で答えます：チャット、章の要約、単語の検索、物語の設定。{0}のウィクショナリーはないため、オフライン辞書は英語で単語を説明します。
+4096|辞書をダウンロードすると、インターネットなしで単語を調べられます。辞書は自由な辞書ウィクショナリーから作られ、この端末に保存されます。できる限り、上で選んだAIの回答の言語で単語を説明します。
+4097|オンラインでも単語を調べる
+4098|この端末に辞書がない言語の本では、インターネット経由でWiktionaryに問い合わせます。送るのは単語だけで、説明は英語になります。
+4099|{0}で説明
+4100|約{0}語
+4101|この端末に{0}
+4102|ダウンロード {0}
+4103|準備中… {0}%
+4104|この端末に{0}の辞書がありません。
+4105|辞書を入手
+4106|この辞書に必要な空き容量が足りません。
+4107|辞書を保存できませんでした。
+4108|辞書のダウンロードが壊れています。
+4109|「{0}」の変化形
+@ko
+4087|오프라인 사전을 다운로드할 때 압축을 풀어요.
+4088|© 2015 Luben Karavelov, Zstandard © Meta Platforms, Inc.
+4089|요청할 때 다운로드되는 오프라인 사전과 온라인에서 찾아본 단어.
+4090|© Wiktionary 기여자
+4091|{0} 사전
+4092|KoLib과 같게 ({0})
+4093|답변 언어
+4094|AI는 어디서나 이 언어로 답해요: 채팅, 장 요약, 단어 찾기, 이야기 속 정보. 오프라인 사전도 이 언어로 단어를 설명해요.
+4095|AI는 어디서나 이 언어로 답해요: 채팅, 장 요약, 단어 찾기, 이야기 속 정보. {0} 위키낱말사전이 없어서 오프라인 사전은 영어로 단어를 설명해요.
+4096|사전을 다운로드하면 인터넷 없이 단어를 찾아볼 수 있어요. 사전은 자유 사전인 위키낱말사전으로 만들어지고 이 기기에 저장돼요. 가능하면 위에서 고른 AI 답변 언어로 단어를 설명해요.
+4097|온라인에서도 단어 찾기
+4098|이 기기에 사전이 없는 언어의 책은 인터넷으로 Wiktionary에 물어봐요. 단어만 보내고, 설명은 영어로 나와요.
+4099|{0}로 설명
+4100|약 {0}단어
+4101|이 기기에 {0}
+4102|다운로드 {0}
+4103|준비 중… {0}%
+4104|이 기기에 {0} 사전이 없어요.
+4105|사전 받기
+4106|이 사전을 저장할 공간이 부족해요.
+4107|사전을 저장하지 못했어요.
+4108|사전 다운로드가 손상됐어요.
+4109|“{0}”의 변화형
+@zh
+4087|下载离线词典时将其解压。
+4088|© 2015 Luben Karavelov，Zstandard © Meta Platforms, Inc.
+4089|按需下载的离线词典，以及在线查询的词语。
+4090|© Wiktionary 贡献者
+4091|{0}词典
+4092|与 KoLib 相同（{0}）
+4093|回答语言
+4094|AI 在所有地方都用这种语言回答：聊天、章节摘要、查词和故事设定。离线词典也用这种语言解释词语。
+4095|AI 在所有地方都用这种语言回答：聊天、章节摘要、查词和故事设定。没有{0}的维基词典，所以离线词典用英语解释词语。
+4096|下载词典后，无需联网也能查词。词典由自由词典维基词典制作，保存在此设备上。它们会尽量用上面选择的 AI 回答语言来解释词语。
+4097|也在线查词
+4098|对于此设备上没有词典的语言的书，会通过互联网查询 Wiktionary。只发送这个词，解释为英文。
+4099|用{0}解释
+4100|约 {0} 个词
+4101|此设备上 {0}
+4102|下载 {0}
+4103|正在准备… {0}%
+4104|此设备上没有{0}词典。
+4105|获取词典
+4106|存储空间不足，无法保存此词典。
+4107|无法保存词典。
+4108|词典下载已损坏。
+4109|“{0}”的变化形式

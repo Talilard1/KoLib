@@ -239,8 +239,9 @@ Tested with a Kobo Clara 2E. Other Kobo e-readers store books the same way and s
 ## Privacy
 
 Your books stay on your devices and your Kobo. KoLib only goes online when you search for a cover, look a word up
-in Wiktionary, download OCR language data or an AI model, or search Hugging Face for one, and once a day to ask
-GitHub whether there's a new version (you can turn that off in Settings).
+in Wiktionary (when there's no dictionary for its language on the device), download a dictionary, OCR language data
+or an AI model, or search Hugging Face for one, and once a day to ask GitHub whether there's a new version (you can
+turn that off in Settings).
 
 AI models run on your device, so nothing you read is sent anywhere. If you use a server of your own instead, what
 the AI needs to answer is sent to that server. The camera is only used to scan a pairing QR code.
@@ -263,7 +264,9 @@ attach the log (Kobo → Device → Open log). The log leaves out your books' ti
   OCR.
 - [llama.cpp](https://github.com/ggml-org/llama.cpp): runs AI models on the device. The models
   offered are Gemma 4 (Google) and Qwen3.5 (Alibaba), downloaded from Hugging Face.
-- [Wiktionary](https://en.wiktionary.org/): dictionary entries.
+- [Wiktionary](https://www.wiktionary.org/): dictionary entries, offline from the dictionaries made by
+  [wiktionary_stardict](https://github.com/xxyzz/wiktionary_stardict), unpacked with
+  [zstd-jni](https://github.com/luben/zstd-jni).
 - [ZXing](https://github.com/zxing/zxing) and [CameraX](https://developer.android.com/media/camera/camerax): QR codes
   for pairing devices.
 

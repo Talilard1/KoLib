@@ -155,7 +155,7 @@ object HtmlText {
         "oslash" to "ø", "Oslash" to "Ø", "iexcl" to "¡", "iquest" to "¿",
     )
 
-    private fun decodeEntities(t: String): String {
+    internal fun decodeEntities(t: String): String {
         if (!t.contains('&')) return t
         val sb = StringBuilder(t.length)
         var i = 0

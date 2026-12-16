@@ -66,6 +66,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import dev.kolib.app.KoLibApp
+import dev.kolib.app.AppLanguage
+import dev.kolib.app.L10n
+import dev.kolib.app.dict.Dictionaries
+import dev.kolib.app.dict.DictionaryPack
+import dev.kolib.app.ui.languageName
+import androidx.compose.material.icons.outlined.ArrowDropDown
 import dev.kolib.app.ai.AiDownload
 import dev.kolib.app.ai.AiHub
 import dev.kolib.app.ai.AiModel
@@ -140,6 +146,8 @@ fun AiSetupDialog(onDismiss: () -> Unit, hub: AiHub = (LocalContext.current.appl
                 tr("An AI model can explain a word as it's used where you're reading, summarise a chapter and answer questions about the book."),
                 style = MaterialTheme.typography.bodyMedium,
             )
+            Section(tr("Language"))
+            AnswerLanguage(hub, settings)
             Section(tr("Look"))
             Note(tr("Who the AI is on your screen. Each has its own ways of showing what it's up to, its own way of talking, and keeps the instructions you last gave it."))
             val character = chosenCharacter()
@@ -361,22 +369,117 @@ fun AiSetupDialog(onDismiss: () -> Unit, hub: AiHub = (LocalContext.current.appl
             }
 
             Section(tr("Dictionary"))
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { hub.settingsStore.set(settings.copy(dictionary = !settings.dictionary)) },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text(tr("Look words up in Wiktionary"), style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        tr("The free dictionary, over the internet. Only the word is sent."),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(checked = settings.dictionary, onCheckedChange = { hub.settingsStore.set(settings.copy(dictionary = it)) })
-            }
+            DictionarySettings(hub, settings)
         }
     }
     if (searching) ModelSearchWindow(hub, onDismiss = { searching = false })
+}
+
+/** "French dictionary": the dictionary of [pack]'s words. */
+internal fun dictionaryName(pack: DictionaryPack): String = tr("{0} dictionary", languageName(pack.words))
+
+/**
+ * The language the AI answers in everywhere (chats, chapter summaries, look-ups and lore), which the dictionaries
+ * explain words in too: one of KoLib's languages, or the one KoLib is in.
+ */
+@Composable
+private fun AnswerLanguage(hub: AiHub, settings: AiSettings) {
+    var picking by remember { mutableStateOf(false) }
+    val same = tr("Same as KoLib ({0})", AppLanguage.nativeName(L10n.language))
+    val explain = Dictionaries.code(settings.explainIn)
+    Box {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { picking = true }.padding(start = 12.dp, top = 4.dp, bottom = 4.dp).testTag("ai-language"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(tr("Answers in"), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    if (settings.answerLanguage.isEmpty()) same else AppLanguage.nativeName(settings.answerLanguage),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.Outlined.ArrowDropDown, null)
+        }
+        DropdownMenu(expanded = picking, onDismissRequest = { picking = false }) {
+            DropdownMenuItem(text = { Text(same) }, onClick = {
+                picking = false
+                hub.settingsStore.set(hub.settings.value.copy(answerLanguage = ""))
+            })
+            AppLanguage.supported.forEach { tag ->
+                DropdownMenuItem(text = { Text(AppLanguage.nativeName(tag)) }, onClick = {
+                    picking = false
+                    hub.settingsStore.set(hub.settings.value.copy(answerLanguage = tag))
+                })
+            }
+        }
+    }
+    Note(
+        if (explain in Dictionaries.explaining) tr("The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. The offline dictionaries explain words in it too.")
+        else tr("The AI answers in this language everywhere: chats, chapter summaries, looking words up and lore. There's no Wiktionary in {0}, so the offline dictionaries explain words in English.", languageName(explain)),
+    )
+}
+
+/**
+ * The offline dictionaries, one for each of KoLib's languages, to download or delete, in the language the AI answers
+ * in where there's a Wiktionary in it; and whether Wiktionary is asked online for words with none on the device.
+ */
+@Composable
+private fun DictionarySettings(hub: AiHub, settings: AiSettings) {
+    val downloads by hub.downloads.collectAsState()
+    val changed by hub.dictionariesChanged.collectAsState()
+    val explain = Dictionaries.code(settings.explainIn)
+    Note(tr("Download a dictionary to look words up without the internet. They're made from Wiktionary, the free dictionary, and stay on this device. They explain words in the language the AI answers in, chosen above, where they can."))
+    val offered = remember(explain) { Dictionaries.offered(explain) }
+    // Any downloaded before, that explain words in another language, are listed too, to delete.
+    val others = remember(changed, explain) { hub.dictionaries.installed().filter { it !in offered } }
+    for (pack in offered + others) DictionaryRow(hub, pack, downloads[hub.downloadKey(pack)], changed)
+    Row(
+        Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(12.dp)).clickable { hub.settingsStore.set(settings.copy(dictionary = !settings.dictionary)) },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(tr("Look words up online too"), style = MaterialTheme.typography.titleSmall)
+            Text(
+                tr("For a book in a language with no dictionary on this device, Wiktionary is asked over the internet. Only the word is sent, and it's explained in English."),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = settings.dictionary, onCheckedChange = { hub.settingsStore.set(settings.copy(dictionary = it)) })
+    }
+}
+
+/** One offline dictionary: its language, what it explains words in and how big it is; and its download, or Delete. */
+@Composable
+private fun DictionaryRow(hub: AiHub, pack: DictionaryPack, download: AiDownload?, changed: Int) {
+    val context = LocalContext.current
+    val installed = remember(changed, download) { hub.dictionaries.installed(pack) }
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).padding(start = 12.dp).testTag("dictionary-${pack.id}"), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(languageName(pack.words), style = MaterialTheme.typography.titleSmall)
+            val about = listOfNotNull(
+                tr("Explained in {0}", languageName(pack.explainedIn)),
+                tr("about {0} words", roughly(pack.entries)),
+                if (installed) tr("{0} on this device", Fmt.bytes(context, remember(changed) { hub.dictionaries.bytesOnDevice(pack) }).orEmpty())
+                else tr("{0} download", Fmt.bytes(context, pack.bytes).orEmpty()),
+            )
+            Text(about.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            DownloadProgress(download)
+        }
+        when {
+            download != null && download.error == null -> TextButton(onClick = { hub.stopDictionary(pack) }) { Text(tr("Stop")) }
+            installed -> TextButton(onClick = { hub.deleteDictionary(pack) }, modifier = Modifier.testTag("dictionary-delete-${pack.id}")) { Text(tr("Delete")) }
+            download?.error != null -> TextButton(onClick = { hub.downloadDictionary(pack) }) { Text(tr("Try again")) }
+            else -> TextButton(onClick = { hub.downloadDictionary(pack) }, modifier = Modifier.testTag("dictionary-download-${pack.id}")) { Text(tr("Download")) }
+        }
+    }
+}
+
+/** [n] to two figures, as it's written here: 812,474 is "810,000". */
+private fun roughly(n: Int): String {
+    var step = 1
+    while (n / step >= 100) step *= 10
+    return java.text.NumberFormat.getIntegerInstance().format((n + step / 2) / step * step)
 }
 
 /** A model found on Hugging Face while it downloads (or after its download stopped with an error). */
@@ -413,6 +516,7 @@ internal fun DownloadProgress(download: AiDownload?) {
 
 /** "1.2 GB of 2.5 GB · 12 MB/s · about 2 minutes left": as much of it as is known yet. */
 internal fun downloadLine(context: android.content.Context, download: AiDownload): String {
+    if (download.settingUp) return tr("Setting it up… {0}%", if (download.total > 0) (download.bytes * 100 / download.total).coerceIn(0, 100) else 0)
     val parts = mutableListOf(tr("{0} of {1}", Fmt.bytes(context, download.bytes).orEmpty(), Fmt.bytes(context, download.total).orEmpty()))
     if (download.speed > 0) parts += tr("{0}/s", Fmt.bytes(context, download.speed).orEmpty())
     download.left?.let { parts += downloadLeft(it) }

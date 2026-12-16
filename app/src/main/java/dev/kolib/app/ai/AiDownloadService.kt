@@ -93,6 +93,14 @@ class AiDownloadService : Service() {
         }
     }
 
+    /** What's downloading, by what it's known by among the downloads: a model, or a dictionary. */
+    private fun downloadName(key: String?): String {
+        if (key != null && key.startsWith(AiHub.DICTIONARY)) {
+            dev.kolib.app.dict.Dictionaries.byId(key.removePrefix(AiHub.DICTIONARY))?.let { return dev.kolib.app.ui.ai.dictionaryName(it) }
+        }
+        return AiModels.byId(key)?.name ?: tr("AI model")
+    }
+
     private fun notification(s: Map<String, AiDownload>): android.app.Notification {
         val entry = s.entries.firstOrNull { it.value.error == null }
         val open = PendingIntent.getActivity(
@@ -101,7 +109,7 @@ class AiDownloadService : Service() {
         )
         val b = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify_kolib)
-            .setContentTitle(tr("Downloading {0}", AiModels.byId(entry?.key)?.name ?: tr("AI model")))
+            .setContentTitle(tr("Downloading {0}", downloadName(entry?.key)))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)

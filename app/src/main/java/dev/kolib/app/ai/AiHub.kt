@@ -1,6 +1,8 @@
 package dev.kolib.app.ai
 
 import android.content.Context
+import dev.kolib.app.dict.DictionaryPack
+import dev.kolib.app.dict.DictionaryStore
 import dev.kolib.app.log.AppLog
 import dev.kolib.app.tr
 import kotlinx.coroutines.CoroutineScope
@@ -28,9 +30,11 @@ data class AiDownload(
     val error: String? = null,
     val checking: Boolean = false,
     val speed: Long = 0,
+    /** Downloaded, it's being unpacked and set up (a dictionary): [bytes] is how far that's got, out of [total]. */
+    val settingUp: Boolean = false,
 ) {
     /** How long it has still to go at [speed], in ms: null while that isn't known. */
-    val left: Long? get() = if (speed > 0 && total > bytes && error == null && !checking) (total - bytes) * 1000 / speed else null
+    val left: Long? get() = if (speed > 0 && total > bytes && error == null && !checking && !settingUp) (total - bytes) * 1000 / speed else null
 }
 
 /**
@@ -174,6 +178,73 @@ class AiHub(
         found.value = found.value - model.id
         // Still running, it lets go of its part itself as it ends.
         if (job == null || job.isCompleted) models.dropPart(model)
+    }
+
+    // ---- offline dictionaries --------------------------------------------------------------------------
+
+    /** The offline dictionaries downloaded (see Dictionaries). */
+    val dictionaries = DictionaryStore(File(context.filesDir, "dictionaries"))
+
+    /** Counts up when a dictionary is downloaded or deleted, so screens showing them look again. */
+    val dictionariesChanged = MutableStateFlow(0)
+
+    /** What [pack]'s download is known by among [downloads]. */
+    fun downloadKey(pack: DictionaryPack): String = DICTIONARY + pack.id
+
+    /** Downloads [pack] and sets it up, carrying on from where an earlier download of it stopped. */
+    @Synchronized
+    fun downloadDictionary(pack: DictionaryPack) {
+        val key = downloadKey(pack)
+        val before = downloadJobs[key]
+        if (before?.isActive == true) return
+        downloadStates.value = downloadStates.value + (key to AiDownload(dictionaries.partBytes(pack), pack.bytes))
+        val job = scope.launch(Dispatchers.IO) {
+            var last = 0L
+            val speed = DownloadSpeed()
+            try {
+                before?.join()
+                dictionaries.download(pack, open = fetch, stillWanted = { isActive }) { bytes, settingUp ->
+                    val now = System.currentTimeMillis()
+                    if (isActive && (now - last > 300 || bytes >= pack.bytes)) {
+                        last = now
+                        val going = if (settingUp) 0 else speed.add(now, bytes)
+                        downloadStates.value = downloadStates.value +
+                            (key to AiDownload(bytes, pack.bytes, checking = !settingUp && bytes >= pack.bytes, speed = going, settingUp = settingUp))
+                    }
+                }
+                downloadStates.value = downloadStates.value - key
+                dictionariesChanged.value++
+            } catch (e: ModelStore.StoppedException) {
+                dictionaries.dropPart(pack)
+                dictionariesChanged.value++
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.w("AI", "Downloading the dictionary ${pack.id} failed", e)
+                val why = (e as? IOException)?.message?.takeIf { it.isNotBlank() && !it.contains("Exception") } ?: tr("The download failed. Check the connection and try again.")
+                downloadStates.value = downloadStates.value + (key to AiDownload(dictionaries.partBytes(pack), pack.bytes, error = why))
+            }
+        }
+        downloadJobs[key] = job
+        job.invokeOnCompletion { synchronized(this) { if (downloadJobs[key] === job) downloadJobs.remove(key) } }
+        onDownloading()
+    }
+
+    /** Stops [pack]'s download, and lets go of what it had downloaded. */
+    @Synchronized
+    fun stopDictionary(pack: DictionaryPack) {
+        val key = downloadKey(pack)
+        val job = downloadJobs[key]
+        job?.cancel()
+        downloadStates.value = downloadStates.value - key
+        if (job == null || job.isCompleted) dictionaries.dropPart(pack)
+        dictionariesChanged.value++
+    }
+
+    fun deleteDictionary(pack: DictionaryPack) {
+        stopDictionary(pack)
+        dictionaries.delete(pack)
+        dictionariesChanged.value++
     }
 
     /**
@@ -866,6 +937,8 @@ class AiHub(
     }
 
     companion object {
+        /** What a dictionary's download is known by among the downloads, before its id. */
+        const val DICTIONARY = "dictionary:"
         private const val IDLE_MS = 4 * 60_000L
         /** What a model has read is kept from this many tokens: less is soon read again. */
         private const val KEEP_FROM = 600

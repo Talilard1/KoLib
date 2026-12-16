@@ -95,6 +95,8 @@ object Notices {
         Notice("libjpeg", tr("JPEG support for Tesseract. This software is based in part on the work of the Independent JPEG Group."), tr("IJG License"), tr("© 1991–2024 Thomas G. Lane, Guido Vollbeding"), "libjpeg-IJG.txt"),
         Notice("libpng", tr("PNG support for Tesseract."), tr("PNG Reference Library License 2"), tr("© 1995–2025 The PNG Reference Library Authors"), "libpng-LICENSE.txt"),
         Notice("llama.cpp", tr("Runs AI models on the device, with the libraries it includes."), tr("MIT License"), tr("© 2023–2026 The ggml authors"), "llama.cpp-MIT.txt"),
+        Notice("zstd-jni", tr("Unpacks the offline dictionaries when they're downloaded."), tr("BSD 2-Clause License"), tr("© 2015 Luben Karavelov, with Zstandard © Meta Platforms, Inc."), "zstd-jni-BSD.txt"),
+        Notice("Wiktionary", tr("The offline dictionaries, downloaded when you ask for one, and words looked up online."), "CC BY-SA 4.0", tr("© the Wiktionary contributors"), "wiktionary-CC-BY-SA.txt"),
         Notice("ZXing", tr("QR codes for pairing devices."), APACHE, tr("© ZXing authors"), "apache-2.0.txt"),
         Notice("CameraX", tr("The camera, for scanning a pairing QR code."), APACHE, tr("© The Android Open Source Project"), "apache-2.0.txt"),
         Notice(tr("Sample books"), tr("The three classics and the comic you can add to try KoLib with."), tr("Public domain texts"), tr("Lewis Carroll, Jane Austen, G. K. Chesterton"), "sample-books.txt"),

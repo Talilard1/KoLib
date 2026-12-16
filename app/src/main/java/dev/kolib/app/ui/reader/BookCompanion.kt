@@ -68,7 +68,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import dev.kolib.app.KoLibApp
-import dev.kolib.app.L10n
 import dev.kolib.app.ai.AiEnd
 import dev.kolib.app.ai.AiException
 import dev.kolib.app.ai.AiHub
@@ -106,6 +105,8 @@ class CompanionState {
     val summaryFailed = MutableStateFlow<String?>(null)
     /** Which chapter [summary] is of, and whether it's of the whole of it. */
     var summaryOf: Pair<Int, Boolean>? = null
+    /** The language [summary] is in. */
+    var summaryIn: String = ""
 
     var tab by mutableIntStateOf(0)
 }
@@ -127,8 +128,9 @@ fun ColumnScope.SummaryTab(controller: ReaderController, state: CompanionState, 
     val failed by state.summaryFailed.collectAsState()
     val busy by hub.busy.collectAsState()
     var whole by remember { mutableStateOf(controller.chapterProgress >= 0.9f) }
-    // A summary of another chapter, or of more or less of this one, isn't the one asked for now.
-    val current = state.summaryOf == (controller.chapterIndex to whole)
+    val ai by hub.settings.collectAsState()
+    // A summary of another chapter, or of more or less of this one, or in another language, isn't the one asked for now.
+    val current = state.summaryOf == (controller.chapterIndex to whole) && state.summaryIn == ai.explainIn
 
     fun start() {
         val index = controller.chapterIndex
@@ -141,6 +143,9 @@ fun ColumnScope.SummaryTab(controller: ReaderController, state: CompanionState, 
             state.summaryFailed.value = null
             state.summary.value = ""
             state.summaryOf = index to all
+            // In the language the AI answers in: one kept in another is written again.
+            val answerIn = hub.settings.value.explainIn
+            state.summaryIn = answerIn
             var written: String? = null
             app.aiStarted()
             try {
@@ -154,7 +159,7 @@ fun ColumnScope.SummaryTab(controller: ReaderController, state: CompanionState, 
                 return@launch
             }
             val model = hub.name()
-            val key = store.key(controller.bookTitle, controller.bookAuthor, path, paragraphs.sumOf { it.length }, model, L10n.language)
+            val key = store.key(controller.bookTitle, controller.bookAuthor, path, paragraphs.sumOf { it.length }, model, answerIn)
             store.get(key)?.let {
                 state.summary.value = it
                 return@launch
@@ -165,7 +170,7 @@ fun ColumnScope.SummaryTab(controller: ReaderController, state: CompanionState, 
                 val book = BookAi.Book(controller.bookTitle, controller.bookAuthor, language)
                 val (result, error) = hub.use { engine ->
                     BookAi.summarise(
-                        engine, paragraphs, chapter, book, soFar = !all, answerIn = Prompts.languageName(L10n.language),
+                        engine, paragraphs, chapter, book, soFar = !all, answerIn = Prompts.languageName(answerIn),
                         onStage = { s ->
                             state.stage.value = when {
                                 s.part == 0 -> tr("Writing the summary…")

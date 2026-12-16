@@ -1,0 +1,9 @@
+Wiktionary
+
+The dictionary entries come from Wiktionary, the free dictionary, © the Wiktionary contributors. They are shared under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The offline dictionaries are Wiktionary's entries made into StarDict files by the wiktionary_stardict project:
+https://github.com/xxyzz/wiktionary_stardict
+
+KoLib doesn't come with them: each is downloaded when you ask for it in the AI settings, and you can delete it there. Entries show as they are in Wiktionary, apart from being shortened to fit. A word looked up online is fetched from wiktionary.org.

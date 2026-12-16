@@ -61,7 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import dev.kolib.app.KoLibApp
-import dev.kolib.app.L10n
+import dev.kolib.app.log.AppLog
 import dev.kolib.app.ai.AiEnd
 import dev.kolib.app.ai.AiException
 import dev.kolib.app.ai.AiHub
@@ -97,6 +97,8 @@ private sealed interface Dict {
     data object Looking : Dict
     data object None : Dict
     data object Unreachable : Dict
+    /** There's no dictionary on the device for the book's language, and Wiktionary isn't to be asked online. */
+    data object Missing : Dict
     data class Found(val result: DictResult) : Dict
 }
 
@@ -121,17 +123,30 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
     var web by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     var dict by remember(word) { mutableStateOf<Dict>(Dict.Off) }
-    LaunchedEffect(word, ai.dictionary) {
-        if (!ai.dictionary || Wiktionary.candidates(word).isEmpty()) {
+    val dictionaries by hub.dictionariesChanged.collectAsState()
+    LaunchedEffect(word, ai.dictionary, ai.explainIn, dictionaries) {
+        if (Wiktionary.candidates(word).isEmpty()) {
             dict = Dict.Off
+            return@LaunchedEffect
+        }
+        // The dictionaries on the device first; Wiktionary online for a language with none here, if it's to be asked.
+        val (here, any) = withContext(Dispatchers.IO) { hub.dictionaries.covers(language) to hub.dictionaries.installed().isNotEmpty() }
+        if (!here && !ai.dictionary) {
+            dict = if (any) Dict.Missing else Dict.Off
             return@LaunchedEffect
         }
         dict = Dict.Looking
         dict = withContext(Dispatchers.IO) {
-            try {
-                Wiktionary.lookUp(word, language)?.let { Dict.Found(it) } ?: Dict.None
-            } catch (e: Exception) {
-                Dict.Unreachable
+            val found = if (here) runCatching { hub.dictionaries.lookUp(word, language, ai.explainIn) }
+                .onFailure { AppLog.w("Dictionary", "Couldn't look the word up", it) }.getOrNull() else null
+            when {
+                found != null -> Dict.Found(found)
+                here -> Dict.None
+                else -> try {
+                    Wiktionary.lookUp(word, language)?.let { Dict.Found(it) } ?: Dict.None
+                } catch (e: Exception) {
+                    Dict.Unreachable
+                }
             }
         }
     }
@@ -140,14 +155,14 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
     // What Lore has said of it already (written no further on than the reader is), for a name: told as the story has it.
     var known by remember(word) { mutableStateOf("") }
     // What the model was asked, kept: what it means here, if the answer leaves it out, carries on from it.
-    var asked by remember(word, ai.source) { mutableStateOf<List<dev.kolib.app.ai.AiMessage>?>(null) }
-    val said = remember(word, ai.source) { MutableStateFlow("") }
+    var asked by remember(word, ai.source, ai.explainIn) { mutableStateOf<List<dev.kolib.app.ai.AiMessage>?>(null) }
+    val said = remember(word, ai.source, ai.explainIn) { MutableStateFlow("") }
     val saidNow by said.collectAsState()
-    var working by remember(word, ai.source) { mutableStateOf(false) }
-    var failed by remember(word, ai.source) { mutableStateOf<String?>(null) }
-    var seconds by remember(word, ai.source) { mutableStateOf<Float?>(null) }
+    var working by remember(word, ai.source, ai.explainIn) { mutableStateOf(false) }
+    var failed by remember(word, ai.source, ai.explainIn) { mutableStateOf<String?>(null) }
+    var seconds by remember(word, ai.source, ai.explainIn) { mutableStateOf<Float?>(null) }
     val busy by hub.busy.collectAsState()
-    LaunchedEffect(word, ai.source, ready) {
+    LaunchedEffect(word, ai.source, ready, ai.explainIn) {
         if (!ready) return@LaunchedEffect
         working = true
         failed = null
@@ -155,10 +170,11 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
         try {
             val sentence = BookText.sentenceWith(controller.lookUpParagraph, word)
             val book = BookAi.Book(controller.bookTitle, controller.bookAuthor, language)
-            val answerIn = Prompts.languageName(L10n.language)
+            // In the language the AI answers in, chosen in the AI settings (the dictionaries explain words in it too).
+            val answerIn = Prompts.languageName(ai.explainIn)
             if (phrase && lore != null) {
                 val progress = controller.bookProgress
-                known = withContext(Dispatchers.IO) { runCatching { lore.usable(word, progress)?.let { Prompts.readLore(it.answer).what } }.getOrNull() }.orEmpty()
+                known = withContext(Dispatchers.IO) { runCatching { lore.usable(word, progress, language = ai.explainIn)?.let { Prompts.readLore(it.answer).what } }.getOrNull() }.orEmpty()
             }
             var lastWord = 0L
             val (end, error) = hub.use { engine ->
@@ -191,7 +207,7 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
     }
 
     // The time it's taking, counted while the answer is written.
-    var elapsed by remember(word, ai.source) { mutableStateOf(0f) }
+    var elapsed by remember(word, ai.source, ai.explainIn) { mutableStateOf(0f) }
     LaunchedEffect(working) {
         if (!working) return@LaunchedEffect
         val from = System.nanoTime()
@@ -205,10 +221,10 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
     // What it means in the sentence it's in: written along with its meaning, shown when asked for.
     var hereOpen by remember(word) { mutableStateOf(false) }
     // Asked for on its own when the answer left it out.
-    val hereSaid = remember(word, ai.source) { MutableStateFlow("") }
+    val hereSaid = remember(word, ai.source, ai.explainIn) { MutableStateFlow("") }
     val hereSaidNow by hereSaid.collectAsState()
-    var hereWorking by remember(word, ai.source) { mutableStateOf(false) }
-    var hereAsked by remember(word, ai.source) { mutableStateOf(false) }
+    var hereWorking by remember(word, ai.source, ai.explainIn) { mutableStateOf(false) }
+    var hereAsked by remember(word, ai.source, ai.explainIn) { mutableStateOf(false) }
     LaunchedEffect(hereOpen, working) {
         if (!hereOpen || working || hereAsked || !ready || !phrase || failed != null) return@LaunchedEffect
         if (Prompts.readLookUp(said.value).here.isNotEmpty()) return@LaunchedEffect
@@ -219,7 +235,7 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
             // Carrying on from the look-up, the model has read the sentence already: only this is new to it.
             val before = asked
             val messages = if (before != null && said.value.isNotBlank()) before + dev.kolib.app.ai.AiMessage.assistant(said.value) + Prompts.lookUpHere(word)
-            else Prompts.inSentence(word, sentence.ifBlank { word }, controller.bookTitle, controller.bookAuthor, Prompts.languageName(L10n.language), known)
+            else Prompts.inSentence(word, sentence.ifBlank { word }, controller.bookTitle, controller.bookAuthor, Prompts.languageName(ai.explainIn), known)
             hub.use { engine -> engine.generate(messages, 200, 0.2f, {}) { piece -> hereSaid.update { it + piece } } }
         } catch (e: AiException) {
             hereSaid.value = e.message.orEmpty()
@@ -283,6 +299,13 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
                     Dict.Looking -> LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
                     Dict.None -> Text(tr("No dictionary entry for “{0}”.", word.take(40)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Dict.Unreachable -> Text(tr("Couldn't reach the dictionary. Check the internet connection."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Dict.Missing -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            tr("There's no {0} dictionary on this device.", dev.kolib.app.ui.languageName(dev.kolib.app.dict.Dictionaries.code(language))),
+                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = { setup = true }) { Text(tr("Get one")) }
+                    }
                     is Dict.Found -> {
                         // The gist: what it's a form of, and the first meanings.
                         val senses = d.result.entries.sumOf { it.senses.size }
@@ -312,7 +335,7 @@ fun LookUpSheet(controller: ReaderController, settings: ReaderSettings, onSettin
                             }
                             Text(
                                 tr("From Wiktionary"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.clickable { web = "Wiktionary" to Wiktionary.page(page) }.padding(vertical = 6.dp),
+                                modifier = Modifier.clickable { web = "Wiktionary" to Wiktionary.page(page, d.result.edition) }.padding(vertical = 6.dp),
                             )
                         }
                     }

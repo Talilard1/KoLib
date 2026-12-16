@@ -82,7 +82,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.kolib.app.KoLibApp
-import dev.kolib.app.L10n
 import dev.kolib.app.ai.AiEnd
 import dev.kolib.app.ai.AiException
 import dev.kolib.app.ai.AiHub
@@ -370,7 +369,7 @@ class ChatSession(
             reading.value = 0f
             var answered: String? = null
             try {
-                val answerIn = Prompts.languageName(L10n.language)
+                val answerIn = Prompts.languageName(hub.settings.value.explainIn)
                 val instructions = hub.settings.value.instructionsNow()
                 val onText = { piece: String ->
                     reading.value = null
@@ -383,7 +382,7 @@ class ChatSession(
                 // Online, only while the user lets it: asked now, and again before each look.
                 val online = hub.settings.value.online
                 fun web(engine: dev.kolib.app.ai.AiEngine): List<dev.kolib.app.ai.AiTool> = if (!online) emptyList() else
-                    dev.kolib.app.ai.WebLookup(hub.settings.value.searchKey, L10n.language.substringBefore('-').lowercase().ifBlank { "en" })
+                    dev.kolib.app.ai.WebLookup(hub.settings.value.searchKey, dev.kolib.app.dict.Dictionaries.code(hub.settings.value.explainIn))
                         .tools(minOf(1500, engine.contextTokens / 4), engine::countTokens, allowed = { hub.settings.value.online }) { found ->
                             turn.sources.update { had -> if (had.any { it.second == found.url }) had else had + (found.title to found.url) }
                         }
@@ -459,7 +458,7 @@ class ChatSession(
     fun warm(hub: AiHub, place: ChatPlace) {
         if (asking || !hub.ready()) return
         scope.launch {
-            val answerIn = Prompts.languageName(L10n.language)
+            val answerIn = Prompts.languageName(hub.settings.value.explainIn)
             val instructions = hub.settings.value.instructionsNow()
             val history = history(place.where, null)
             // Read ahead with the tools it'll be offered, as it'll be asked.

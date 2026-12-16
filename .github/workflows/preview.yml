@@ -1,5 +1,5 @@
 # Builds and tests the preview branch. A commit whose message has [quick] is only compiled, with the tests its message
-# names as [tests:Pattern] run; any other builds the AI engine's libraries (kept between runs until app/src/main/cpp or
+# names as [tests:Pattern] run (with [real], RealDictionariesTest also downloads the real dictionaries); any other builds the AI engine's libraries (kept between runs until app/src/main/cpp or
 # llama.cpp changes), the preview APKs and runs every unit test. What each job makes is sent back encrypted, on a
 # branch of its own (see send-back.sh).
 name: Preview

@@ -2,6 +2,8 @@ package dev.kolib.app.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -49,10 +51,17 @@ fun rememberTabTap(pager: PagerState): (Int) -> Unit {
     return { index -> scope.launch { pager.animateScrollToPage(index) } }
 }
 
+/**
+ * How far a slow swipe has to go before it lands on the next tab, as a share of the width. Android's own pager wants
+ * half the screen, which felt too hard to swipe; a fifth is enough. A quick flick of any length goes over too.
+ */
+const val TAB_SWIPE_SHARE = 0.2f
+
 /** The tabs' pages, side by side: [swipe] off while something in them needs the sideways movement (choosing books). */
 @Composable
 fun TabPages(pager: PagerState, modifier: Modifier = Modifier, swipe: Boolean = true, page: @Composable (Int) -> Unit) {
-    HorizontalPager(pager, modifier, userScrollEnabled = swipe, verticalAlignment = Alignment.Top, key = { it }) { index ->
+    val fling = PagerDefaults.flingBehavior(state = pager, pagerSnapDistance = PagerSnapDistance.atMost(1), snapPositionalThreshold = TAB_SWIPE_SHARE)
+    HorizontalPager(pager, modifier, userScrollEnabled = swipe, verticalAlignment = Alignment.Top, key = { it }, flingBehavior = fling) { index ->
         CompositionLocalProvider(LocalTabShowing provides (index == pager.settledPage)) { page(index) }
     }
 }

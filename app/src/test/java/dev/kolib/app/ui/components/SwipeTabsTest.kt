@@ -85,6 +85,23 @@ class SwipeTabsTest {
     }
 
     @Test
+    fun aShortSlowSwipeIsEnoughButATinyOneIsnt() {
+        show()
+        // A quarter of the way across, slowly: Android's own pager would have slid back, these tabs go over.
+        compose.onNodeWithTag("pages").performTouchInput { swipeLeft(startX = width * 0.6f, endX = width * 0.35f, durationMillis = 1500) }
+        compose.waitForIdle()
+        assertEquals(1, tab)
+        compose.onNodeWithText("Page 1").assertExists()
+        // A nudge of under a tenth slides back.
+        compose.onNodeWithTag("pages").performTouchInput { swipeLeft(startX = width * 0.6f, endX = width * 0.52f, durationMillis = 1500) }
+        compose.waitForIdle()
+        assertEquals(1, tab)
+        compose.onNodeWithTag("pages").performTouchInput { swipeRight(startX = width * 0.35f, endX = width * 0.6f, durationMillis = 1500) }
+        compose.waitForIdle()
+        assertEquals(0, tab)
+    }
+
+    @Test
     fun tappingATabAndSettingOneFromElsewhereBothGoThere() {
         show()
         compose.onNodeWithText("Device").performClick()

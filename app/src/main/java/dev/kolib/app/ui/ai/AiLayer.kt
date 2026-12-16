@@ -36,12 +36,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Minimize
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -452,29 +448,10 @@ private fun BoxWithConstraintsScope.AiWindow(panel: AiPanel, place: ChatPlace, o
                             // Who the AI is: tapped, the characters to switch to.
                             CharacterTitle(Modifier.weight(1f))
                         }
-                        // Narrow (a phone), the settings and full screen go in a menu, so the tabs have the room.
-                        if (width < px(440f)) {
-                            var more by remember { mutableStateOf(false) }
-                            Box {
-                                IconButton(onClick = { more = true }, modifier = Modifier.testTag("ai-more")) { Icon(Icons.Filled.MoreVert, tr("More options")) }
-                                DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
-                                    DropdownMenuItem(
-                                        text = { Text(if (full) tr("Leave full screen") else tr("Full screen")) },
-                                        leadingIcon = { Icon(if (full) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen, null) },
-                                        onClick = { more = false; panel.fill(!full) }, modifier = Modifier.testTag("ai-full"),
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(tr("AI and dictionary settings")) }, leadingIcon = { Icon(Icons.Outlined.Settings, null) },
-                                        onClick = { more = false; setup = true },
-                                    )
-                                }
-                            }
-                        } else {
-                            IconButton(onClick = { setup = true }) { Icon(Icons.Outlined.Settings, tr("AI and dictionary settings")) }
-                            IconButton(onClick = { panel.fill(!full) }, modifier = Modifier.testTag("ai-full")) {
-                                if (full) Icon(Icons.Filled.FullscreenExit, tr("Leave full screen"))
-                                else Icon(Icons.Filled.Fullscreen, tr("Full screen"))
-                            }
+                        // Full screen and back, then minimise and close. The AI's settings are in the chat's options.
+                        IconButton(onClick = { panel.fill(!full) }, modifier = Modifier.testTag("ai-full")) {
+                            if (full) Icon(Icons.Filled.FullscreenExit, tr("Leave full screen"))
+                            else Icon(Icons.Filled.Fullscreen, tr("Full screen"))
                         }
                         IconButton(onClick = {
                             panel.minimise()

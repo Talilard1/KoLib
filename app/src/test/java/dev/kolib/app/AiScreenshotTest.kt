@@ -604,6 +604,9 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         // What's on the screen: the page the reader is looking at.
         c.screenForPreview = ReaderController.OnScreen("She found the key under the sundial.\nIt was addressed to her, and it had been written the week he locked the gate.", "")
         compose.onNodeWithText(tr("Ask")).performClick()
+        // The window's top: one button for full screen and no menu, on a phone as on a tablet.
+        compose.onNodeWithTag("ai-full").assertExists()
+        compose.onNodeWithTag("ai-more").assertDoesNotExist()
         // With the chat showing, what comes before a question is read ahead while it's typed.
         compose.waitUntil(10_000) { idled { synchronized(engines) { engines.any { it.ahead.isNotEmpty() } } } }
         compose.onNodeWithTag("companion-question").performTextInput("Who is Rosa?")
@@ -653,6 +656,12 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         compose.waitForIdle()
         assertEquals(listOf("Who is Tam?"), app.chat.saved.value.map { it.title })
         assertEquals(2, app.chat.saved.value.single().questions)
+        // The AI's settings are at the end of the chat's options.
+        compose.onNodeWithTag("chat-options").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("chat-settings").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("ai-setup-page").assertExists()
     }
 
     /** The chat from the library: it's told what's in it, it's the same conversation as in a book, and chats are kept. */

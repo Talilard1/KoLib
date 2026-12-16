@@ -552,7 +552,7 @@ fun ColumnScope.ChatPane(session: ChatSession, place: ChatPlace, hub: AiHub, onS
         }
         InstructionsMenu(session, place, hub, asking, onSettings)
         // What it's shown and may do, and freeing its memory: a menu, so the chat itself has the room.
-        ChatOptions(session, place, hub, asking)
+        ChatOptions(session, place, hub, asking, onSettings)
     }
     // Working through the book by meaning, where that's on: a thin bar, the details in the menu.
     (place as? ChatPlace.Book)?.meaning?.progress?.collectAsState()?.value?.let { (done, of) ->
@@ -971,11 +971,11 @@ private fun Sources(sources: List<Pair<String, String>>) {
 /**
  * The chat's options, in a menu: what the model's shown (the book, or the library's whole list), whether it may look
  * things up online (the user's choice, which the model has no way to change), the book's notes, how far it's got with
- * them and with working through the book by meaning, and freeing its memory. The menu's button is marked while it may
- * look things up online.
+ * them and with working through the book by meaning, freeing its memory, and the AI's settings. The menu's button is
+ * marked while it may look things up online.
  */
 @Composable
-private fun ChatOptions(session: ChatSession, place: ChatPlace, hub: AiHub, asking: Boolean) {
+private fun ChatOptions(session: ChatSession, place: ChatPlace, hub: AiHub, asking: Boolean, onSettings: (() -> Unit)?) {
     val context = LocalContext.current
     val settings by hub.settings.collectAsState()
     val held by hub.held.collectAsState()
@@ -1039,6 +1039,14 @@ private fun ChatOptions(session: ChatSession, place: ChatPlace, hub: AiHub, aski
                         android.widget.Toast.makeText(context, tr("Memory freed. The AI gets ready again the next time you ask it something."), android.widget.Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.testTag("chat-unload"),
+                )
+            }
+            if (onSettings != null) {
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(tr("AI and dictionary settings")) }, leadingIcon = { Icon(Icons.Outlined.Settings, null) },
+                    onClick = { open = false; onSettings() },
+                    modifier = Modifier.testTag("chat-settings"),
                 )
             }
         }

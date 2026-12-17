@@ -498,7 +498,7 @@ object Prompts {
     /** A description of a book for its details, written [style], from notes on it read with no spoilers. */
     fun describe(
         notes: String, title: String, author: String?, about: String?, online: String?, style: ReadAhead.Style, answerIn: String,
-        firstPerson: Boolean = false,
+        firstPerson: Boolean = false, voice: String? = null,
     ): List<AiMessage> = listOf(
         AiMessage.system(
             "You write descriptions of books for a reader's library. They never spoil the story. Answer in $answerIn. Use only what you're given. " +
@@ -509,7 +509,7 @@ object Prompts {
                 "Write a description of the book for its page in the library, ${style.asked} It must not spoil the story: give its premise and set up the main " +
                 "characters and what they face, only as far as the opening goes; nothing that happens later, no twists, no deaths, no secrets, nothing about " +
                 "how it ends. Write it as plain paragraphs, with *italics* only for the titles of books. " +
-                (if (firstPerson) FIRST_PERSON + " " else "") + "Write in $answerIn."
+                (if (firstPerson) (voice?.trim()?.takeIf { it.isNotEmpty() }?.let { voiceOf(it) } ?: FIRST_PERSON) + " " else "") + "Write in $answerIn."
         ),
     )
 
@@ -518,4 +518,23 @@ object Prompts {
         "telling the reader about their own story: \"I\", \"me\", \"my\". They know only what they know at the start of the story, so they give " +
         "nothing away either. Keep the way of writing asked for above. If the book has no main character, such as a book of fact, its author " +
         "speaks in the first person instead."
+
+    /**
+     * What a description is told to be, when it's told by [name], one of the book's characters, in the way they speak
+     * in the book.
+     */
+    fun voiceOf(name: String): String = "Write it in the first person, in the voice of $name, one of the book's characters, as if they're telling " +
+        "the reader about the story themselves: \"I\", \"me\", \"my\". Write it the way $name speaks and thinks in the book: their own words, " +
+        "manner and turn of phrase, and how they see the others. They know only what they know at the start of the story, so they give nothing " +
+        "away either. Keep the way of writing asked for above."
+
+    /** Asks for the main characters of [title]'s story, from [notes] on its start, for one of them to tell its description. */
+    fun characters(notes: String, title: String, author: String?): List<AiMessage> = listOf(
+        AiMessage.system("You list the characters of a story for a reader. Use only what you're given. No preamble."),
+        AiMessage.user(
+            "Notes on the start of ${book(title, author)}:\n$notes\n\n" +
+                "List the story's main characters, the ones who matter most, the most important first, at most eight. One per line, each " +
+                "just the name the book calls them by, nothing else. If it isn't a story with characters, such as a book of fact, answer only: none"
+        ),
+    )
 }

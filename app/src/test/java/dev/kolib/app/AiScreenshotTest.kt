@@ -41,6 +41,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
@@ -161,6 +162,7 @@ class AiScreenshotTest {
                             "Eleven years after her father locked its gate, Rosa climbs back into the walled garden she grew up in and finds it gone wild. " +
                                 "With Tam, a boy from the mill, she sets out to bring it back, one path at a time.\n\n" +
                                 "It's a quiet, warm story about grief and patience, and about the things people leave behind for those who come after them."
+                        system.startsWith("You list the characters") -> "Here are the main characters:\n1. Rosa\n2. Tam - a boy from the mill\n3. **Rosa's father**"
                         system.startsWith("You write descriptions of books") ->
                             "Eleven years after her father locked its gate, Rosa climbs back into the garden she grew up in. Ivy has buried the sundial and " +
                                 "brambles have closed the paths, but with Tam, a boy from the mill, she sets out to bring it back.\n\n" +
@@ -786,6 +788,22 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         assertEquals(before + 2, asked.size)
         assertTrue(asked.last().last().content.contains(dev.kolib.app.ai.Prompts.FIRST_PERSON))
         assertTrue(asked.last().last().content.contains(dev.kolib.app.ai.ReadAhead.Style.LITERARY.asked))
+        // Who tells it: one of the characters the AI finds in the book, or anyone whose name is typed.
+        compose.onNodeWithTag("describe-voice-main").assertIsSelected()
+        compose.onNodeWithTag("describe-find-characters").performScrollTo().performClick()
+        compose.waitUntil(30_000) { compose.onAllNodes(hasTestTag("describe-voice-character")).fetchSemanticsNodes().size == 3 && app.ai.busy.value == AiHub.State.IDLE }
+        assertTrue(asked.last().first().content.startsWith("You list the characters"))
+        compose.onNodeWithText("Tam").performScrollTo().performClick()
+        compose.onNodeWithTag("describe-again").performScrollTo().performClick()
+        compose.waitUntil(30_000) { compose.onAllNodes(hasTestTag("describe-use")).fetchSemanticsNodes().isNotEmpty() && app.ai.busy.value == AiHub.State.IDLE }
+        assertTrue(asked.last().last().content.contains(dev.kolib.app.ai.Prompts.voiceOf("Tam")))
+        assertFalse(asked.last().last().content.contains(dev.kolib.app.ai.Prompts.FIRST_PERSON))
+        shoot("${name}_voice")
+        compose.onNodeWithTag("describe-voice-other").performScrollTo().performClick()
+        compose.onNodeWithTag("describe-voice-name").performTextInput("The sundial")
+        compose.onNodeWithTag("describe-again").performScrollTo().performClick()
+        compose.waitUntil(30_000) { compose.onAllNodes(hasTestTag("describe-use")).fetchSemanticsNodes().isNotEmpty() && app.ai.busy.value == AiHub.State.IDLE }
+        assertTrue(asked.last().last().content.contains(dev.kolib.app.ai.Prompts.voiceOf("The sundial")))
         // Use this puts it in the description box, for Save.
         compose.onNodeWithTag("describe-use").performClick()
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("describe-window")).fetchSemanticsNodes().isEmpty() }

@@ -27,7 +27,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -65,6 +74,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/**
+ * What a description is kept under, for the way it's written, and who tells it: [teller] when it's one of the
+ * characters, the main character when that's null.
+ */
+internal fun describeKind(style: ReadAhead.Style, firstPerson: Boolean, teller: String?): String =
+    "description:${style.name}" + when {
+        !firstPerson -> ""
+        teller.isNullOrBlank() -> ":first-person"
+        else -> ":voice:" + teller.trim().lowercase()
+    }
+
 /** A way of writing a description, as it's named on its chip. */
 private fun styleName(style: ReadAhead.Style): String = when (style) {
     ReadAhead.Style.BACK_COVER -> tr("Back cover")
@@ -85,12 +105,65 @@ private fun FirstPersonSwitch(on: Boolean, enabled: Boolean, onChange: (Boolean)
         Column(Modifier.weight(1f)) {
             Text(tr("In the first person"), style = MaterialTheme.typography.titleSmall)
             Text(
-                if (on) tr("Told by the main character, in their own voice.") else tr("Off, it's written the usual way, about the book."),
+                if (on) tr("Told by a character from the book, in their own voice.") else tr("Off, it's written the usual way, about the book."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Spacer(Modifier.width(12.dp))
         Switch(checked = on, onCheckedChange = onChange, enabled = enabled, modifier = Modifier.testTag("describe-first-person"))
+    }
+}
+
+/**
+ * Who tells a first person description: the main character, one of the [characters] the AI found in the book
+ * (null until it's looked), or someone else whose name is typed.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun VoicePicker(
+    characters: List<String>?, chosen: String, other: Boolean, typed: String, enabled: Boolean,
+    onMain: () -> Unit, onCharacter: (String) -> Unit, onOther: () -> Unit, onTyped: (String) -> Unit, onFind: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 6.dp).testTag("describe-voice")) {
+        Text(tr("Told by"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = !other && chosen.isEmpty(), enabled = enabled, onClick = onMain,
+                label = { Text(tr("The main character")) }, modifier = Modifier.testTag("describe-voice-main"),
+            )
+            characters.orEmpty().forEach { name ->
+                FilterChip(
+                    selected = !other && chosen == name, enabled = enabled, onClick = { onCharacter(name) },
+                    label = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) }, modifier = Modifier.widthIn(max = 220.dp).testTag("describe-voice-character"),
+                )
+            }
+            FilterChip(
+                selected = other, enabled = enabled, onClick = onOther,
+                label = { Text(tr("Someone else")) }, modifier = Modifier.testTag("describe-voice-other"),
+            )
+        }
+        Part(other) {
+            OutlinedTextField(
+                value = typed, onValueChange = { onTyped(it.take(60)) }, enabled = enabled, singleLine = true,
+                label = { Text(tr("Their name")) },
+                supportingText = { Text(tr("Anyone in the book, as it calls them.")) },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("describe-voice-name"),
+            )
+        }
+        when {
+            characters == null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    tr("The AI can read the start of the book to find who's in it."),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onFind, enabled = enabled, modifier = Modifier.testTag("describe-find-characters")) { Text(tr("Find the characters")) }
+            }
+            characters.isEmpty() -> Text(
+                tr("The AI found no characters in this book, so its author tells it."),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
 }
 
@@ -125,11 +198,73 @@ fun AiDescriptionWindow(
     var result by remember { mutableStateOf<String?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     val noText = book.isComic || book.isScan
+    // Who tells it, in the first person: "" is the main character.
+    var voice by remember { mutableStateOf("") }
+    var otherVoice by remember { mutableStateOf(false) }
+    var typedVoice by remember { mutableStateOf("") }
+    var characters by remember { mutableStateOf<List<String>?>(null) }
+
+    fun details(): BookAi.Book {
+        val about = currentHtml?.let { EpubText.plainText(it).replace(Regex("\\s+"), " ").trim() }?.takeIf { it.isNotBlank() }
+        return BookAi.Book(title.ifBlank { book.title }, authors, book.meta.language, about, series?.takeIf { it.isNotBlank() })
+    }
+
+    fun load() = ReadAhead.chaptersOf(app.library.epubFile(book.id))
+
+    fun names(kept: String) = if (kept == ReadAhead.NO_CHARACTERS) emptyList() else ReadAhead.characterNames(kept)
+
+    // The characters found before, if they were.
+    LaunchedEffect(ready, noText) {
+        if (!ready || noText) return@LaunchedEffect
+        val kept = runCatching {
+            withContext(Dispatchers.IO) { ReadAhead.kept(hub, app.summaries, ::load, details(), ReadAhead.Spoilers.NONE, false, "characters") }
+        }.getOrNull()
+        if (kept != null && characters == null) characters = names(kept)
+    }
+
+    fun findCharacters() {
+        job?.cancel()
+        job = scope.launch {
+            failed = null
+            val model = hub.name()
+            working = tr("Getting {0} ready…", model)
+            fraction = 0f
+            app.aiStarted()
+            try {
+                val details = details()
+                val outcome = ReadAhead.write(
+                    hub, app.summaries, load = ::load, book = details, spoilers = ReadAhead.Spoilers.NONE, online = false,
+                    kind = "characters", fresh = false,
+                    onStep = { s ->
+                        working = if (s is ReadAhead.Step.Writing) tr("Finding the characters…") else stepText(s, model)
+                        fraction = stepFraction(s)
+                    },
+                ) { engine, notes, _, onStage -> ReadAhead.characters(engine, notes, details, onStage) }
+                when (outcome) {
+                    is ReadAhead.Outcome.Written -> characters = names(outcome.text)
+                    ReadAhead.Outcome.TooLittle -> failed = tr("There's too little text in this book for the AI to describe it.")
+                    ReadAhead.Outcome.TooLong -> failed = tr("This book is too long for the model.")
+                    ReadAhead.Outcome.Stopped -> Unit
+                    is ReadAhead.Outcome.Failed -> failed = outcome.why ?: tr("The model couldn't answer.")
+                }
+            } catch (e: AiException) {
+                failed = e.message
+            } catch (e: java.io.IOException) {
+                failed = tr("The book couldn't be opened.")
+            } catch (e: dev.kolib.app.epub.EpubException) {
+                failed = tr("The book couldn't be opened.")
+            } finally {
+                working = null
+                app.aiFinished(tr("The characters in “{0}”", title.ifBlank { book.title }), null)
+            }
+        }
+    }
 
     fun write(fresh: Boolean) {
         val chosen = style
         val look = online
         val me = firstPerson
+        val teller = if (!me) null else (if (otherVoice) typedVoice.trim() else voice).ifBlank { null }
         job?.cancel()
         job = scope.launch {
             failed = null
@@ -140,13 +275,12 @@ fun AiDescriptionWindow(
             fraction = 0f
             app.aiStarted()
             try {
-                val about = currentHtml?.let { EpubText.plainText(it).replace(Regex("\\s+"), " ").trim() }?.takeIf { it.isNotBlank() }
-                val details = BookAi.Book(title.ifBlank { book.title }, authors, book.meta.language, about, series?.takeIf { it.isNotBlank() })
+                val details = details()
                 val answerIn = hub.settings.value.explainIn
                 val outcome = ReadAhead.write(
                     hub, app.summaries,
-                    load = { ReadAhead.chaptersOf(app.library.epubFile(book.id)) },
-                    book = details, spoilers = ReadAhead.Spoilers.NONE, online = look, kind = "description:${chosen.name}" + (if (me) ":first-person" else ""), fresh = fresh,
+                    load = ::load,
+                    book = details, spoilers = ReadAhead.Spoilers.NONE, online = look, kind = describeKind(chosen, me, teller), fresh = fresh,
                     onStep = { s ->
                         working = if (s is ReadAhead.Step.Writing) tr("Writing the description…") else stepText(s, model)
                         fraction = stepFraction(s)
@@ -154,7 +288,7 @@ fun AiDescriptionWindow(
                 ) { engine, notes, found, onStage ->
                     ReadAhead.describe(
                         engine, notes, details, chosen, Prompts.languageName(answerIn), found, onStage,
-                        onText = { piece -> written.update { it + piece } }, temperature = if (fresh) 0.85f else 0.7f, firstPerson = me,
+                        onText = { piece -> written.update { it + piece } }, temperature = if (fresh) 0.85f else 0.7f, firstPerson = me, voice = teller,
                     )
                 }
                 when (outcome) {
@@ -216,6 +350,16 @@ fun AiDescriptionWindow(
                     }
                 }
                 FirstPersonSwitch(firstPerson, enabled = working == null) { hub.settingsStore.set(hub.settings.value.copy(describeFirstPerson = it)) }
+                Part(firstPerson) {
+                    VoicePicker(
+                        characters, voice, otherVoice, typedVoice, enabled = working == null,
+                        onMain = { voice = ""; otherVoice = false },
+                        onCharacter = { voice = it; otherVoice = false },
+                        onOther = { otherVoice = true },
+                        onTyped = { typedVoice = it },
+                        onFind = { findCharacters() },
+                    )
+                }
                 OnlineSwitch(online, enabled = working == null, onChange = { hub.settingsStore.set(hub.settings.value.copy(describeOnline = it)) }, tag = "describe-online")
                 // What it's doing, and what it's written so far.
                 PartOf(working) {

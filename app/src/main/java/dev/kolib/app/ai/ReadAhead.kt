@@ -224,20 +224,58 @@ object ReadAhead {
     /**
      * A description of [book] for its details, written [style], giving nothing away: from [notes] (read with no
      * spoilers), the description it has now ([BookAi.Book.about]) and what's said online ([online]). With [firstPerson],
-     * told by the book's main character in their own voice.
+     * told by the book's main character in their own voice, or by [voice], one of its characters, where it's given.
      */
     fun describe(
         engine: AiEngine, notes: String, book: BookAi.Book, style: Style, answerIn: String, online: String?,
-        onStage: (Stage) -> Unit, onText: (String) -> Unit, temperature: Float = 0.7f, firstPerson: Boolean = false,
+        onStage: (Stage) -> Unit, onText: (String) -> Unit, temperature: Float = 0.7f, firstPerson: Boolean = false, voice: String? = null,
     ): Pair<AiEnd, String> {
         val asked = Prompts.describe(
             WebLookup.fit(notes, engine.contextTokens / 2, engine::countTokens), book.title, book.author,
-            fitted(engine, book.about, 8, 300), fitted(engine, online, 6, 500), style, answerIn, firstPerson,
+            fitted(engine, book.about, 8, 300), fitted(engine, online, 6, 500), style, answerIn, firstPerson, voice,
         )
         val out = StringBuilder()
         val end = engine.generate(asked, DESCRIPTION, temperature, { onStage(Stage(0, 0, it)) }, { out.append(it); onText(it) })
         return end to tidy(out.toString(), book.title)
     }
+
+    /**
+     * The main characters of [book]'s story, from [notes] on its start (read with no spoilers): one name a line, the
+     * most important first, or [NO_CHARACTERS] where the book has none (a book of fact).
+     */
+    fun characters(engine: AiEngine, notes: String, book: BookAi.Book, onStage: (Stage) -> Unit): Pair<AiEnd, String> {
+        val asked = Prompts.characters(WebLookup.fit(notes, engine.contextTokens / 2, engine::countTokens), book.title, book.author)
+        val out = StringBuilder()
+        val end = engine.generate(asked, CHARACTERS, 0.2f, { onStage(Stage(0, 0, it)) }, { out.append(it) })
+        val names = characterNames(cleanAnswer(out.toString()))
+        return end to (names.joinToString("\n").ifEmpty { NO_CHARACTERS })
+    }
+
+    /** What [characters] keeps for a book with no characters to tell its description. */
+    const val NO_CHARACTERS = "-"
+
+    private const val CHARACTERS = 120
+
+    /**
+     * The names in a list of characters as a model wrote it: without numbers, bullets, what it says about each
+     * ("Harry, a boy who…") and anything that isn't a name. At most eight, each once.
+     */
+    fun characterNames(text: String): List<String> = text.lines().asSequence()
+        // A line ending in a colon heads the list ("Here are the main characters:"); it isn't one.
+        .filterNot { it.trim().endsWith(":") }
+        .map { line ->
+            var n = line.trim().replace(Regex("""^(?:[-*•·]+|\d+[.)]|\(\d+\))\s*"""), "")
+            n = n.replace(Regex("[*_\"“”]"), "")
+            n = n.split(Regex("""\s[-–—:]\s|:\s|\s\(|,\s""")).first()
+            n.trim().trimEnd('.', ',', ';', ':').trim()
+        }
+        .filter { n ->
+            n.length in 1..40 && n.any { it.isLetter() } && n.split(' ').size <= 5 &&
+                !n.equals("none", ignoreCase = true) && n != NO_CHARACTERS && !n.lowercase().startsWith("main characters")
+        }
+        .distinctBy { it.lowercase() }
+        .take(8)
+        .toList()
 
     /** A description as the model wrote it, without what's round it: a heading of the book's name, a "Description:" label. */
     fun tidy(text: String, title: String): String {
@@ -253,6 +291,18 @@ object ReadAhead {
         if (first != null) lines[0] = first.replace(Regex("(?i)^\\s*\\**description\\**\\s*:\\s*"), "")
         return lines.joinToString("\n").trim()
     }
+    /**
+     * What [write] would give at once for [book] and [kind], kept from before, or null if it would have to be written.
+     * Reads the book's chapters ([load]) for their length, so it's best called off the main thread's way.
+     */
+    suspend fun kept(hub: AiHub, store: SummaryStore, load: () -> List<Chapter>, book: BookAi.Book, spoilers: Spoilers, online: Boolean, kind: String): String? {
+        val chapters = withContext(Dispatchers.Default) { load() }
+        val length = length(chapters)
+        if (length < LEAST) return null
+        val key = store.key(book.title, book.author, "$kind:${spoilers.name}" + (if (online) ":online" else ""), length, hub.name(), hub.settings.value.explainIn)
+        return store.get(key)
+    }
+
     /** Looks a book up online: with the user's search key, in a language (its code), for a query. Changed in tests. */
     @Volatile
     var search: (String, String, String) -> List<WebLookup.Found> = { key, language, query -> WebLookup(key, language).search(query, 3) }

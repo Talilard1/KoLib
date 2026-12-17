@@ -162,6 +162,36 @@ class ReadAheadTest {
     }
 
     @Test
+    fun theCharactersAreFoundAndAnyOfThemCanTellIt() {
+        assertEquals(
+            listOf("Rosa", "Tam", "Rosa's father", "Old Mrs. Hale"),
+            ReadAhead.characterNames("Here are the main characters:\n1. Rosa\n2. Tam - a boy from the mill\n- **Rosa's father**\n* Old Mrs. Hale (the neighbour)\nrosa\n"),
+        )
+        assertEquals(listOf("Ivy"), ReadAhead.characterNames("Ivy: the narrator's sister"))
+        assertTrue(ReadAhead.characterNames("none").isEmpty())
+        assertTrue(ReadAhead.characterNames(ReadAhead.NO_CHARACTERS).isEmpty())
+        assertEquals(8, ReadAhead.characterNames((1..12).joinToString("\n") { "Person $it" }).size)
+        // Told by one of them, in their own way of speaking, in any style.
+        for (style in ReadAhead.Style.entries) {
+            val told = Prompts.describe("- notes", "The Lamp", null, null, null, style, "German", firstPerson = true, voice = "Tam").last().content
+            assertTrue(told.contains(style.asked) && told.contains(Prompts.voiceOf("Tam")) && told.endsWith("Write in German."))
+            assertFalse(told.contains(Prompts.FIRST_PERSON))
+        }
+        // Without a name, it's the main character; off, nobody tells it.
+        assertTrue(Prompts.describe("- n", "The Lamp", null, null, null, ReadAhead.Style.SHORT, "English", firstPerson = true, voice = " ").last().content.contains(Prompts.FIRST_PERSON))
+        assertFalse(Prompts.describe("- n", "The Lamp", null, null, null, ReadAhead.Style.SHORT, "English", voice = "Tam").last().content.contains("Tam"))
+        // Each teller's description is kept apart.
+        val kinds = listOf(
+            dev.kolib.app.ui.edit.describeKind(ReadAhead.Style.SHORT, false, "Tam"),
+            dev.kolib.app.ui.edit.describeKind(ReadAhead.Style.SHORT, true, null),
+            dev.kolib.app.ui.edit.describeKind(ReadAhead.Style.SHORT, true, "Tam"),
+            dev.kolib.app.ui.edit.describeKind(ReadAhead.Style.SHORT, true, "Rosa"),
+        )
+        assertEquals(kinds.size, kinds.distinct().size)
+        assertEquals("description:SHORT:first-person", kinds[1])
+    }
+
+    @Test
     fun aFirstPersonDescriptionIsWrittenApartFromTheUsualOne() = runBlocking {
         val hub = hub()
         val store = SummaryStore(File(dir, "s.json"))

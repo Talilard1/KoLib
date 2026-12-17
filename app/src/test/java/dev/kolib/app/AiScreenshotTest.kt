@@ -777,6 +777,15 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         compose.onNodeWithTag("describe-again").performClick()
         compose.waitUntil(30_000) { compose.onAllNodes(hasTestTag("describe-use")).fetchSemanticsNodes().isNotEmpty() && app.ai.busy.value == AiHub.State.IDLE }
         assertEquals(before + 1, asked.size)
+        assertFalse(asked.last().last().content.contains(dev.kolib.app.ai.Prompts.FIRST_PERSON))
+        // In the first person: told by the main character, whichever way it's written, and kept for next time.
+        compose.onNodeWithTag("describe-first-person").performScrollTo().performClick()
+        compose.waitUntil(5_000) { app.ai.settings.value.describeFirstPerson }
+        compose.onNodeWithTag("describe-again").performScrollTo().performClick()
+        compose.waitUntil(30_000) { compose.onAllNodes(hasTestTag("describe-use")).fetchSemanticsNodes().isNotEmpty() && app.ai.busy.value == AiHub.State.IDLE }
+        assertEquals(before + 2, asked.size)
+        assertTrue(asked.last().last().content.contains(dev.kolib.app.ai.Prompts.FIRST_PERSON))
+        assertTrue(asked.last().last().content.contains(dev.kolib.app.ai.ReadAhead.Style.LITERARY.asked))
         // Use this puts it in the description box, for Save.
         compose.onNodeWithTag("describe-use").performClick()
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("describe-window")).fetchSemanticsNodes().isEmpty() }
@@ -1201,6 +1210,9 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         compose.setContent { AppSurface(ThemeChoice.SYSTEM) { AiSetupDialog(onDismiss = {}, hub = hub) } }
         compose.mainClock.advanceTimeBy(1_000)
         captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/$name.png")
+        // Laid out as Settings is: a card for each part, under its heading.
+        compose.onNodeWithText(tr("AI and dictionary")).assertExists()
+        assertTrue(compose.onAllNodes(androidx.compose.ui.test.isHeading()).fetchSemanticsNodes().size >= 3)
         // Further down: how the storage is taken up, a piece of the bar for each model. (Scrolling there is animated:
         // the clock goes on by itself again for it.)
         compose.mainClock.autoAdvance = true

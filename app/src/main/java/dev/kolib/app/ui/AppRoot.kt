@@ -1822,24 +1822,8 @@ private fun SettingsPage(onBack: () -> Unit, kolibBack: Boolean = false, content
 
 /** A part of Settings: its heading, and its settings together on a card under it, rising into place ([order]: after how many others). */
 @Composable
-private fun SettingsSection(title: String, order: Int = 0, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 16.dp).rises(order)) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 12.dp, bottom = 8.dp).semantics { heading() },
-        )
-        Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), content = content)
-        }
-    }
-}
+private fun SettingsSection(title: String, order: Int = 0, content: @Composable ColumnScope.() -> Unit) =
+    dev.kolib.app.ui.components.SettingsCard(title, order, content = content)
 
 /** A setting that opens something of its own (the language, the reading setup): its icon, name and a line about it. */
 @Composable

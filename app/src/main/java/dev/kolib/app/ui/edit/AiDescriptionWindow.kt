@@ -1,5 +1,6 @@
 package dev.kolib.app.ui.edit
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -22,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -72,6 +75,25 @@ private fun styleName(style: ReadAhead.Style): String = when (style) {
     ReadAhead.Style.LIGHT -> tr("Light and fun")
 }
 
+/** Whether the description is told by the book's main character, in the first person, whichever way it's written. */
+@Composable
+private fun FirstPersonSwitch(on: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(enabled = enabled) { onChange(!on) }.padding(top = 8.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(tr("In the first person"), style = MaterialTheme.typography.titleSmall)
+            Text(
+                if (on) tr("Told by the main character, in their own voice.") else tr("Off, it's written the usual way, about the book."),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = on, onCheckedChange = onChange, enabled = enabled, modifier = Modifier.testTag("describe-first-person"))
+    }
+}
+
 /**
  * Has the AI read [book] and write a description of it that gives nothing away, in a way chosen from several,
  * for Edit details: tried again as often as wanted, and put in the description box with Use this ([onUse], with the
@@ -94,6 +116,7 @@ fun AiDescriptionWindow(
     var setup by remember { mutableStateOf(false) }
     val style = ReadAhead.Style.of(ai.describeStyle)
     val online = ai.describeOnline
+    val firstPerson = ai.describeFirstPerson
     val written = remember { MutableStateFlow("") }
     val shown by written.collectAsState()
     var working by remember { mutableStateOf<String?>(null) }
@@ -106,6 +129,7 @@ fun AiDescriptionWindow(
     fun write(fresh: Boolean) {
         val chosen = style
         val look = online
+        val me = firstPerson
         job?.cancel()
         job = scope.launch {
             failed = null
@@ -122,7 +146,7 @@ fun AiDescriptionWindow(
                 val outcome = ReadAhead.write(
                     hub, app.summaries,
                     load = { ReadAhead.chaptersOf(app.library.epubFile(book.id)) },
-                    book = details, spoilers = ReadAhead.Spoilers.NONE, online = look, kind = "description:${chosen.name}", fresh = fresh,
+                    book = details, spoilers = ReadAhead.Spoilers.NONE, online = look, kind = "description:${chosen.name}" + (if (me) ":first-person" else ""), fresh = fresh,
                     onStep = { s ->
                         working = if (s is ReadAhead.Step.Writing) tr("Writing the description…") else stepText(s, model)
                         fraction = stepFraction(s)
@@ -130,7 +154,7 @@ fun AiDescriptionWindow(
                 ) { engine, notes, found, onStage ->
                     ReadAhead.describe(
                         engine, notes, details, chosen, Prompts.languageName(answerIn), found, onStage,
-                        onText = { piece -> written.update { it + piece } }, temperature = if (fresh) 0.85f else 0.7f,
+                        onText = { piece -> written.update { it + piece } }, temperature = if (fresh) 0.85f else 0.7f, firstPerson = me,
                     )
                 }
                 when (outcome) {
@@ -191,6 +215,7 @@ fun AiDescriptionWindow(
                         )
                     }
                 }
+                FirstPersonSwitch(firstPerson, enabled = working == null) { hub.settingsStore.set(hub.settings.value.copy(describeFirstPerson = it)) }
                 OnlineSwitch(online, enabled = working == null, onChange = { hub.settingsStore.set(hub.settings.value.copy(describeOnline = it)) }, tag = "describe-online")
                 // What it's doing, and what it's written so far.
                 PartOf(working) {

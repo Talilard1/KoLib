@@ -27,6 +27,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
@@ -52,6 +54,36 @@ fun MenuGroup(heading: String?, modifier: Modifier = Modifier, order: Int = 0, c
             modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
         ) {
             Column(content = content)
+        }
+    }
+}
+
+/**
+ * A part of a page of settings (Settings itself, the AI and dictionary window): its heading, and its settings together
+ * on a card under it, with the look's corners and a fine edge, rising into place a moment after the [order] before it.
+ */
+@Composable
+fun SettingsCard(
+    title: String,
+    order: Int = 0,
+    modifier: Modifier = Modifier,
+    inner: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier.fillMaxWidth().padding(top = 16.dp).rises(order)) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 12.dp, bottom = 8.dp).semantics { heading() },
+        )
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(inner), content = content)
         }
     }
 }

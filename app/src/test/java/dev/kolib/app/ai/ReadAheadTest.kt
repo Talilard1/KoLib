@@ -146,6 +146,42 @@ class ReadAheadTest {
         assertEquals(ReadAhead.Style.SHORT, ReadAhead.Style.of("SHORT"))
     }
 
+    @Test
+    fun aDescriptionCanBeToldByTheMainCharacterInAnyStyle() {
+        for (style in ReadAhead.Style.entries) {
+            val plain = Prompts.describe("- notes", "The Lamp", null, null, null, style, "German").last().content
+            assertFalse(plain.contains("first person"))
+            val told = Prompts.describe("- notes", "The Lamp", null, null, null, style, "German", firstPerson = true).last().content
+            assertTrue(told.contains(style.asked) && told.contains("must not spoil") && told.contains(Prompts.FIRST_PERSON) && told.endsWith("Write in German."))
+        }
+        // It's kept with the other settings, off to start with.
+        val store = AiSettingsStore(context)
+        assertFalse(store.settings.value.describeFirstPerson)
+        store.set(store.settings.value.copy(describeFirstPerson = true))
+        assertTrue(AiSettingsStore(context).settings.value.describeFirstPerson)
+    }
+
+    @Test
+    fun aFirstPersonDescriptionIsWrittenApartFromTheUsualOne() = runBlocking {
+        val hub = hub()
+        val store = SummaryStore(File(dir, "s.json"))
+        val book = BookAi.Book("The Lamp", "A. Writer", "en")
+        suspend fun write(me: Boolean) = ReadAhead.write(
+            hub, store, { book(100) }, book, ReadAhead.Spoilers.NONE, false, "description:SHORT" + (if (me) ":first-person" else ""), false, {},
+        ) { e, n, f, s -> ReadAhead.describe(e, n, book, ReadAhead.Style.SHORT, "English", f, s, {}, firstPerson = me) }
+        write(false)
+        assertFalse(asked.last().last().content.contains(Prompts.FIRST_PERSON))
+        val before = asked.size
+        write(true)
+        assertTrue(asked.size > before)
+        assertTrue(asked.last().last().content.contains(Prompts.FIRST_PERSON))
+        // Each is kept: asked again, neither is written afresh.
+        val after = asked.size
+        write(false)
+        write(true)
+        assertEquals(after, asked.size)
+    }
+
     private fun gist(hub: AiHub, store: SummaryStore, chapters: List<ReadAhead.Chapter>, spoilers: ReadAhead.Spoilers, fresh: Boolean = false, online: Boolean = false) =
         runBlocking {
             val book = BookAi.Book("The Lamp", "A. Writer", "en")

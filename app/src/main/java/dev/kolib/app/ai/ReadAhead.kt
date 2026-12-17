@@ -223,15 +223,16 @@ object ReadAhead {
 
     /**
      * A description of [book] for its details, written [style], giving nothing away: from [notes] (read with no
-     * spoilers), the description it has now ([BookAi.Book.about]) and what's said online ([online]).
+     * spoilers), the description it has now ([BookAi.Book.about]) and what's said online ([online]). With [firstPerson],
+     * told by the book's main character in their own voice.
      */
     fun describe(
         engine: AiEngine, notes: String, book: BookAi.Book, style: Style, answerIn: String, online: String?,
-        onStage: (Stage) -> Unit, onText: (String) -> Unit, temperature: Float = 0.7f,
+        onStage: (Stage) -> Unit, onText: (String) -> Unit, temperature: Float = 0.7f, firstPerson: Boolean = false,
     ): Pair<AiEnd, String> {
         val asked = Prompts.describe(
             WebLookup.fit(notes, engine.contextTokens / 2, engine::countTokens), book.title, book.author,
-            fitted(engine, book.about, 8, 300), fitted(engine, online, 6, 500), style, answerIn,
+            fitted(engine, book.about, 8, 300), fitted(engine, online, 6, 500), style, answerIn, firstPerson,
         )
         val out = StringBuilder()
         val end = engine.generate(asked, DESCRIPTION, temperature, { onStage(Stage(0, 0, it)) }, { out.append(it); onText(it) })

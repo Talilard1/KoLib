@@ -498,6 +498,7 @@ object Prompts {
     /** A description of a book for its details, written [style], from notes on it read with no spoilers. */
     fun describe(
         notes: String, title: String, author: String?, about: String?, online: String?, style: ReadAhead.Style, answerIn: String,
+        firstPerson: Boolean = false,
     ): List<AiMessage> = listOf(
         AiMessage.system(
             "You write descriptions of books for a reader's library. They never spoil the story. Answer in $answerIn. Use only what you're given. " +
@@ -507,7 +508,14 @@ object Prompts {
             aheadSources(notes, title, author, about, online, "The description it has now (use what it says if it helps, but write your own)") + "\n\n" +
                 "Write a description of the book for its page in the library, ${style.asked} It must not spoil the story: give its premise and set up the main " +
                 "characters and what they face, only as far as the opening goes; nothing that happens later, no twists, no deaths, no secrets, nothing about " +
-                "how it ends. Write it as plain paragraphs, with *italics* only for the titles of books. Write in $answerIn."
+                "how it ends. Write it as plain paragraphs, with *italics* only for the titles of books. " +
+                (if (firstPerson) FIRST_PERSON + " " else "") + "Write in $answerIn."
         ),
     )
+
+    /** What a description is told to be, when it's told by the book's main character. */
+    const val FIRST_PERSON = "Write it in the first person, in the voice of the main character (the one the story follows most), as if they're " +
+        "telling the reader about their own story: \"I\", \"me\", \"my\". They know only what they know at the start of the story, so they give " +
+        "nothing away either. Keep the way of writing asked for above. If the book has no main character, such as a book of fact, its author " +
+        "speaks in the first person instead."
 }

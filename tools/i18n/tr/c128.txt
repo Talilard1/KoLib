@@ -1,0 +1,44 @@
+@fr
+4274|À la première personne
+4275|Raconté par le personnage principal, avec sa propre voix.
+4276|Désactivé : il est écrit comme d’habitude, à propos du livre.
+@de
+4274|In der Ich-Form
+4275|Erzählt von der Hauptfigur, mit ihrer eigenen Stimme.
+4276|Aus: Er wird wie üblich über das Buch geschrieben.
+@es
+4274|En primera persona
+4275|Contado por el personaje principal, con su propia voz.
+4276|Desactivado: se escribe como siempre, sobre el libro.
+@it
+4274|In prima persona
+4275|Raccontato dal protagonista, con la sua voce.
+4276|Disattivato: è scritto come al solito, sul libro.
+@nl
+4274|In de ik-vorm
+4275|Verteld door de hoofdpersoon, in diens eigen stem.
+4276|Uit: het wordt zoals gewoonlijk over het boek geschreven.
+@pt
+4274|Na primeira pessoa
+4275|Contado pela personagem principal, com a sua própria voz.
+4276|Desativado: é escrito como de costume, sobre o livro.
+@ro
+4274|La persoana întâi
+4275|Spus de personajul principal, cu propria sa voce.
+4276|Dezactivat: e scris ca de obicei, despre carte.
+@ru
+4274|От первого лица
+4275|Рассказывает главный герой, своим голосом.
+4276|Выключено: пишется как обычно, о книге.
+@ja
+4274|一人称で
+4275|主人公が自分の言葉で語ります。
+4276|オフ：いつもどおり、本について書きます。
+@ko
+4274|1인칭으로
+4275|주인공이 자기 목소리로 들려줘요.
+4276|꺼짐: 평소처럼 책에 대해 써요.
+@zh
+4274|第一人称
+4275|由主角用自己的口吻讲述。
+4276|已关闭：照常写，介绍这本书。

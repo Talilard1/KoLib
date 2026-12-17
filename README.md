@@ -121,7 +121,7 @@ See what a word means without leaving the page: the AI says what it means, and w
 - **Your Kobo:** send books over USB or Wi-Fi, straight into its collections, and sync where you're up to and your
   highlights with it.
 - **Reading:** a book reader set up your way, and a comic reader modelled on Mihon's.
-- **An AI reading companion (optional):** summaries and answers about the book, on your device, without spoilers.
+- **An AI reading companion (optional):** summaries, answers and what the story is really about, and descriptions written for your books, on your device, without spoilers.
 - **Editing:** a book's text, details and cover. Convert files to EPUB and turn scanned PDFs into text.
 - **Phone and tablet:** keep them in sync over Wi-Fi.
 - 14 themes and 12 languages. No account, no ads, no tracking.

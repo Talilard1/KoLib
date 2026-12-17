@@ -210,6 +210,7 @@ fun ChaptersPane(
 ) {
     val version = state.version
     val chapters = remember(version) { state.structure.chapters }
+    // Marked "book opens here": where KoLib opens the book when it's read for the first time, the cover unless another page was chosen.
     val startPath = state.startPath
     val coverPath = state.coverPath
     val context = LocalContext.current

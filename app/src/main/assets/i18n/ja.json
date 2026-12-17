@@ -3421,7 +3421,6 @@
 "What this book is really about and where it's heading, with a few small hints. The AI reads the start and dips into the rest, but never the end, so nothing big is given away.": "この本が本当は何を描いていて、どこへ向かうのかを、小さなヒントを添えて伝えます。AIは冒頭を読み、残りを拾い読みしますが、結末は読まないので、大事なことは明かしません。",
 "What this book is really about, with nothing given away. The AI reads the start and dips into the rest, but never the end.": "この本が本当は何を描いているのかを、何も明かさずに伝えます。AIは冒頭を読み、残りを拾い読みしますが、結末は読みません。",
 "With an AI model set up, it can read the book and write a description of it that gives nothing away.": "AIモデルを設定すると、AIが本を読んで何も明かさない説明を書けます。",
-"Write a description with AI": "AIで説明を書く",
 "Write it": "書く",
 "Write it again": "もう一度書く",
 "Write with AI": "AIで書く",

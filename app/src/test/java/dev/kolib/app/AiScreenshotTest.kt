@@ -31,6 +31,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -663,6 +664,51 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
     @Test
     @Config(qualifiers = PHONE)
     fun readingAheadOnAPhone() = readAhead("91b_read_ahead_phone", 1)
+
+    /** The AI window's three tabs on a phone, in every language: each name shown whole, made a little smaller if need be. */
+    @Test
+    @Config(qualifiers = PHONE)
+    fun theAiTabsFitOnAPhoneInEveryLanguage() {
+        hub()
+        show(reader(1, more = 6))
+        compose.onNodeWithTag("reader-companion").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("ai-tab-read-ahead")).fetchSemanticsNodes().isNotEmpty() }
+        val tags = listOf("ai-tab-summary", "ai-tab-read-ahead", "ai-tab-ask")
+        val cut = ArrayList<String>()
+        try {
+            for (lang in listOf("en", "fr", "de", "es", "it", "nl", "pt-BR", "ro", "ru", "ja", "ko", "zh-Hans")) {
+                L10n.use(lang, if (lang == "en") emptyMap() else languageTable(lang))
+                // Choosing a tab draws the row again, in the language now in use.
+                compose.onNodeWithTag("ai-tab-summary").performClick()
+                compose.onNodeWithTag("ai-tab-read-ahead").performClick()
+                compose.waitForIdle()
+                for ((tag, english) in tags.zip(listOf("Summary", "Read ahead", "Ask"))) {
+                    val label = tr(english)
+                    val node = compose.onNode(hasAnyAncestor(hasTestTag(tag)) and hasText(label), useUnmergedTree = true).fetchSemanticsNode()
+                    val layouts = ArrayList<androidx.compose.ui.text.TextLayoutResult>()
+                    node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+                    if (layouts.single().isLineEllipsized(0)) cut += "$lang: $label"
+                }
+                if (lang == "de" || lang == "fr") shoot("91b_ai_tabs_phone_$lang")
+            }
+        } finally {
+            L10n.use("en", emptyMap())
+            TestLanguage.apply()
+        }
+        assertTrue("Cut short: $cut", cut.isEmpty())
+    }
+
+    private fun languageTable(lang: String): Map<String, String> {
+        val table = HashMap<String, String>()
+        java.io.File("src/main/assets/i18n/$lang.json").reader(Charsets.UTF_8).use { input ->
+            android.util.JsonReader(input).use { r ->
+                r.beginObject()
+                while (r.hasNext()) table[r.nextName()] = r.nextString()
+                r.endObject()
+            }
+        }
+        return table
+    }
 
     @Test
     @Config(qualifiers = PHONE)

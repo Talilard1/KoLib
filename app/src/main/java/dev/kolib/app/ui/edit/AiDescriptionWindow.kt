@@ -157,7 +157,7 @@ fun AiDescriptionWindow(
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 16.dp).testTag("describe-window")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary)
-                Text(tr("Write a description with AI"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).padding(start = 12.dp))
+                Text(tr("Write with AI"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).padding(start = 12.dp))
                 IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, tr("Close")) }
             }
             Column(Modifier.padding(end = 8.dp)) {

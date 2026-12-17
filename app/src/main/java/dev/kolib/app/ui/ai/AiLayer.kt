@@ -41,7 +41,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -85,6 +84,7 @@ import dev.kolib.app.ai.AiClosed
 import dev.kolib.app.KoLibApp
 import dev.kolib.app.tr
 import dev.kolib.app.ui.components.Button
+import dev.kolib.app.ui.components.FittedText
 import dev.kolib.app.ui.reader.SummaryTab
 import dev.kolib.app.ui.reader.ReadAheadTab
 import kotlinx.coroutines.delay
@@ -447,7 +447,8 @@ private fun BoxWithConstraintsScope.AiWindow(panel: AiPanel, place: ChatPlace, o
                         if (book != null && ready) {
                             // The tabs in the order they're shown: the summary, Read ahead, then the chat (each keeps its own number).
                             val order = listOf(0, AiPanel.READ_AHEAD, 1)
-                            TabRow(selectedTabIndex = order.indexOf(panel.tab).coerceAtLeast(0), modifier = Modifier.weight(1f), containerColor = Color.Transparent) {
+                            // Shared by how long the names are, so "Read ahead" fits beside "Ask" on a phone.
+                            FitTabRow(Modifier.weight(1f)) {
                                 for (t in order) {
                                     val label = when (t) {
                                         0 -> tr("Summary")
@@ -460,11 +461,14 @@ private fun BoxWithConstraintsScope.AiWindow(panel: AiPanel, place: ChatPlace, o
                                         else -> "ai-tab-ask"
                                     }
                                     // Narrow sides, so three fit beside the buttons on a phone; a tab's name never broken over two lines.
-                                    Tab(selected = panel.tab == t, onClick = { panel.showTab(t) }, modifier = Modifier.height(48.dp).testTag(tag)) {
-                                        Text(
-                                            label, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-                                            style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 4.dp),
-                                        )
+                                    val primary = MaterialTheme.colorScheme.primary
+                                    Tab(
+                                        selected = panel.tab == t, onClick = { panel.showTab(t) },
+                                        modifier = Modifier.height(48.dp).tabUnderline(panel.tab == t).testTag(tag),
+                                        selectedContentColor = primary, unselectedContentColor = primary,
+                                    ) {
+                                        // A little smaller when the names don't all fit (German and French), before any is cut short.
+                                        FittedText(label, MaterialTheme.typography.titleSmall, Modifier.padding(horizontal = 4.dp))
                                     }
                                 }
                             }

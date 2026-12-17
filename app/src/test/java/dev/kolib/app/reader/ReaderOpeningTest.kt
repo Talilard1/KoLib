@@ -69,7 +69,7 @@ class ReaderOpeningTest {
 
     /**
      * A book with a cover page, whose guide and landmarks say its text starts at the first chapter: read for the
-     * first time, it opens at its cover, not at the first chapter.
+     * first time, it opens at its cover, not at the first chapter, unless another page was chosen in the editor.
      */
     @Test
     fun aNewBookOpensAtItsCover() {
@@ -93,7 +93,7 @@ class ReaderOpeningTest {
         val nav = """<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Contents</title></head><body>
 <nav epub:type="toc"><ol><li><a href="text/ch1.xhtml">One</a></li><li><a href="text/ch2.xhtml">Two</a></li></ol></nav>
 <nav epub:type="landmarks" hidden=""><ol><li><a epub:type="cover" href="text/cover.xhtml">Cover</a></li><li><a epub:type="bodymatter" href="text/ch1.xhtml">Start</a></li></ol></nav></body></html>"""
-        val file = dev.kolib.app.epub.TestEpubs.build(
+        fun book(opf: String) = dev.kolib.app.epub.TestEpubs.build(
             File(context.cacheDir, "lamp-${UUID.randomUUID()}.epub"),
             linkedMapOf(
                 "META-INF/container.xml" to dev.kolib.app.epub.TestEpubs.CONTAINER.toByteArray(),
@@ -105,16 +105,29 @@ class ReaderOpeningTest {
                 "OEBPS/text/ch2.xhtml" to page("Two", "<h1>Two</h1><p>$words</p>"),
             ),
         )
-        EpubFile.open(file).use { epub ->
+        EpubFile.open(book(opf)).use { epub ->
             val files = EpubFileFiles(epub)
             val structure = BookStructure(files)
             // The book says its text starts at the first chapter...
             assertEquals("OEBPS/text/ch1.xhtml", dev.kolib.app.epub.ChapterOps.startPath(structure))
+            // ...but KoLib opens it at its cover, and its editor says so...
+            assertEquals("OEBPS/text/cover.xhtml", dev.kolib.app.epub.ChapterOps.opensAt(structure))
             for (flow in dev.kolib.app.reader.ReaderFlow.entries) {
                 val c = ReaderController(files, structure, "The Lamp", "en", null, ReaderSettings(flow = flow), context.assets)
                 c.start()
-                // ...but it opens at its cover, whether its pages are turned or scrolled.
+                // ...whether its pages are turned or scrolled.
                 assertEquals(flow.name, 0, c.chapterIndex)
+            }
+        }
+        // A page chosen with Open the book here in the editor is where it opens.
+        EpubFile.open(book(opf.replace("</metadata>", "<meta name=\"kolib:start\" content=\"text/ch2.xhtml\"/></metadata>"))).use { epub ->
+            val files = EpubFileFiles(epub)
+            val structure = BookStructure(files)
+            assertEquals("OEBPS/text/ch2.xhtml", dev.kolib.app.epub.ChapterOps.opensAt(structure))
+            for (flow in dev.kolib.app.reader.ReaderFlow.entries) {
+                val c = ReaderController(files, structure, "The Lamp", "en", null, ReaderSettings(flow = flow), context.assets)
+                c.start()
+                assertEquals(flow.name, 2, c.chapterIndex)
             }
         }
     }

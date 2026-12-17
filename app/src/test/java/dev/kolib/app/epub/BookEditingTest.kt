@@ -323,9 +323,18 @@ class BookEditingTest {
         e.apply(r.label, r.changes)
         assertTrue(e.structure.chapters[3].linear)
         assertTrue(e.t("content.opf").contains("<itemref idref=\"part2\"/>"))
+        // Until a page is chosen, KoLib opens the book at its first page.
+        assertEquals(e.structure.chapters.first { it.linear }.path, ChapterOps.opensAt(e.structure))
         r = ChapterOps.setStart(e, e.structure, "OEBPS/text/ch1.xhtml")
         e.apply(r.label, r.changes)
         assertEquals("OEBPS/text/ch1.xhtml", ChapterOps.startPath(e.structure))
+        assertEquals("OEBPS/text/ch1.xhtml", ChapterOps.opensAt(e.structure))
+        // Choosing another moves KoLib's own mark, not adds a second.
+        r = ChapterOps.setStart(e, e.structure, "OEBPS/text/part2.xhtml")
+        e.apply(r.label, r.changes)
+        assertEquals("OEBPS/text/part2.xhtml", ChapterOps.opensAt(e.structure))
+        assertEquals("OEBPS/text/part2.xhtml", ChapterOps.startPath(e.structure))
+        assertEquals(1, Regex("kolib:start").findAll(e.t("content.opf")).count())
 
         BookEdit(TestBooks.threeParts(tmp.newFile("three.epub"))).use { n ->
             val s = ChapterOps.setStart(n, n.structure, "OEBPS/text/two.xhtml")

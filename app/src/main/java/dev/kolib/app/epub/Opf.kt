@@ -475,8 +475,35 @@ class OpfDocument(val source: String) {
         return edits.apply()
     }
 
+    /**
+     * The page KoLib opens the book at when it's read for the first time, if one was chosen with Open the book here
+     * in its editor: an href from the package file. Other apps don't read it.
+     */
+    fun chosenStartHref(): String? = metaValue(KOLIB_START)?.takeIf { it.isNotEmpty() }
+
+    /** Sets the page KoLib opens the book at ([chosenStartHref]) to [href], relative to the package file. */
+    fun withChosenStart(href: String): String {
+        val edits = TextEdits(source)
+        val old = metaChildren.filter { isMeta(it) && it.attributes["name"] == KOLIB_START }
+        if (old.isNotEmpty()) {
+            val first = old.first()
+            val attrs = LinkedHashMap(first.attributes).apply { this["content"] = href }
+            edits.replace(first.start, first.startTagEnd, Xml.startTag(first.name, attrs, first.selfClosing))
+            old.drop(1).forEach { edits.removeWithLeadingSpace(it) }
+        } else {
+            val metaName = metadataElement.prefix?.let { "$it:meta" } ?: "meta"
+            val anchor = metadataElement.elements().lastOrNull()?.end ?: metadataElement.startTagEnd
+            val indent = indentOf(metadataElement) ?: "    "
+            edits.insert(anchor, "\n$indent<$metaName name=\"$KOLIB_START\" content=\"${Xml.escapeAttr(href)}\"/>")
+        }
+        return edits.apply()
+    }
+
     companion object {
         private val datePattern = Regex("^(\\d{4})(?:-(\\d{1,2}))?(?:-(\\d{1,2}))?")
+
+        /** The name of KoLib's own meta for the page it opens a book at (see [chosenStartHref]). */
+        const val KOLIB_START = "kolib:start"
 
         /** "2005-07-17T14:00:00+00:00" → "2005-07-17"; Calibre's "0101-01-01" (no date) → null. */
         fun normalizeDate(raw: String): String? {

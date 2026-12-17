@@ -260,14 +260,28 @@ object ChapterOps {
 
     // ---- start -------------------------------------------------------------------------------
 
-    /** Where the book opens: the guide's "text" entry and the navigation document's "bodymatter" landmark. */
+    /**
+     * Where the book itself says its text starts, for other apps: its guide's "text" entry or its navigation document's
+     * "bodymatter" landmark. It's often chapter 1, past the cover and the pages before it, so KoLib doesn't open a book
+     * there (see [opensAt]).
+     */
     fun startPath(structure: BookStructure): String? = guidePath(structure, setOf("text", "start")) ?: landmarkPath(structure, "bodymatter")
 
+    /**
+     * Where KoLib opens a book read for the first time: the page chosen with Open the book here in its editor, or else
+     * the book's first page, its cover if it has one, as a printed book opens.
+     */
+    fun opensAt(structure: BookStructure): String? =
+        structure.opf.chosenStartHref()?.let { EpubFile.resolvePath(structure.opfDir, it) }?.takeIf { structure.chapterAt(it) != null }
+            ?: structure.chapters.firstOrNull { it.linear }?.path ?: structure.chapters.firstOrNull()?.path
+
+    /** Makes KoLib open the book at the chapter at [path] (see [opensAt]), and other apps too, where they follow [startPath]. */
     fun setStart(files: BookFiles, structure: BookStructure, path: String): Result {
         val chapter = structure.chapterAt(path) ?: throw OpError(tr("That chapter is no longer in the book."))
         val href = Contents.encodeHref(EpubFile.relativeHref(structure.opfPath, path))
         val changes = LinkedHashMap<String, ByteArray?>()
-        changes[structure.opfPath] = bytes(withGuideRef(structure.opfText, setOf("text", "start"), "text", "Start", href))
+        val withGuide = withGuideRef(structure.opfText, setOf("text", "start"), "text", "Start", href)
+        changes[structure.opfPath] = bytes(OpfDocument(withGuide).withChosenStart(href))
         // The EPUB 3 landmark, if the book has landmarks.
         withLandmark(files, structure, "bodymatter", "Start", path)?.let { (p, b) -> changes[p] = b }
         return Result(tr("The book now opens at “{0}”", chapter.title), changes, path)

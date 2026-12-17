@@ -531,7 +531,8 @@ class TextEditState(
     /** A copy of the chapter at [path], put straight after it and opened. */
     fun duplicate(path: String) = change { ChapterOps.duplicate(edit, structure, path) }
 
-    val startPath: String? get() = version.let { runCatching { ChapterOps.startPath(structure) }.getOrNull() }
+    /** The chapter KoLib opens the book at when it's read for the first time (see [ChapterOps.opensAt]). */
+    val startPath: String? get() = version.let { runCatching { ChapterOps.opensAt(structure) }.getOrNull() }
 
     /** The book's cover page, if it names one. */
     val coverPath: String? get() = version.let { runCatching { ChapterOps.coverPagePath(structure) }.getOrNull() }

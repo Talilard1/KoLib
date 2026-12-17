@@ -86,6 +86,7 @@ import dev.kolib.app.KoLibApp
 import dev.kolib.app.tr
 import dev.kolib.app.ui.components.Button
 import dev.kolib.app.ui.reader.SummaryTab
+import dev.kolib.app.ui.reader.ReadAheadTab
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
@@ -487,7 +488,7 @@ private fun BoxWithConstraintsScope.AiWindow(panel: AiPanel, place: ChatPlace, o
                 when {
                     !ready -> NotReady(book != null) { setup = true }
                     book != null && panel.tab == 0 -> SummaryTab(book.controller, book.companion, hub, book.language)
-                    book != null && panel.tab == AiPanel.READ_AHEAD -> dev.kolib.app.ui.reader.ReadAheadTab(book.controller, book.companion, hub, book.language)
+                    book != null && panel.tab == AiPanel.READ_AHEAD -> ReadAheadTab(book.controller, book.companion, hub, book.language)
                     else -> ChatPane(chat, place, hub, onSettings = { setup = true }, onGoTo = { panel.minimise() })
                 }
             }

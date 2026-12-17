@@ -1,5 +1,6 @@
 package dev.kolib.app.ui.reader
 
+import dev.kolib.app.ui.components.KoLibMenu
 import dev.kolib.app.ui.tour.tourPlace
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -123,7 +124,7 @@ internal fun BookTopBar(
                 if (onEdit != null) IconButton(onClick = onEdit) { Icon(Icons.Outlined.EditNote, tr("Edit this chapter's text")) }
             } else Box {
                 IconButton(onClick = { more = true }, modifier = Modifier.testTag("reader-more")) { Icon(Icons.Filled.MoreVert, tr("More")) }
-                DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                KoLibMenu(expanded = more, onDismissRequest = { more = false }) {
                     DropdownMenuItem(text = { Text(tr("Reading stats")) }, leadingIcon = { Icon(Icons.Outlined.BarChart, null) }, onClick = { more = false; onStats() })
                     if (onPdf != null) DropdownMenuItem(text = { Text(tr("Read as PDF")) }, leadingIcon = { Icon(Icons.Outlined.PictureAsPdf, null) }, onClick = { more = false; onPdf() })
                     if (onEdit != null) DropdownMenuItem(text = { Text(tr("Edit this chapter's text")) }, leadingIcon = { Icon(Icons.Outlined.EditNote, null) }, onClick = { more = false; onEdit() })

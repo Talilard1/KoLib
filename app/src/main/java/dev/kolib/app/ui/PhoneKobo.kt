@@ -2,6 +2,7 @@
 
 package dev.kolib.app.ui
 
+import dev.kolib.app.ui.components.KoLibMenu
 import dev.kolib.app.ui.components.hasAll
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -315,7 +316,7 @@ internal fun PhoneKoboBookPage(
                 if (onDeleteFromKobo != null) {
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, tr("More options")) }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        KoLibMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(
                                 text = { Text(tr("Delete from Kobo"), color = MaterialTheme.colorScheme.error) },
                                 leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },

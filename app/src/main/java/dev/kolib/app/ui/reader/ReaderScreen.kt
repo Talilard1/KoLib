@@ -1,5 +1,6 @@
 package dev.kolib.app.ui.reader
 
+import dev.kolib.app.ui.components.KoLibMenu
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -2862,7 +2863,7 @@ private fun MarginRow(
                 )
                 if (enabled) Icon(Icons.Filled.ArrowDropDown, null)
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            KoLibMenu(expanded = open, onDismissRequest = { open = false }) {
                 MarginSpot.entries.filterNot(taken).forEach { o ->
                     DropdownMenuItem(
                         text = { Text(o.label) },

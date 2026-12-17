@@ -1,0 +1,121 @@
+@fr
+4264|Lecture et réglages
+4265|Vos livres et sauvegardes
+4266|Aide et mises à jour
+4267|Les trois premières sont nouvelles dans 3.8.5. Les autres sont arrivées avec 3.8, 3.7.2, 3.7.1 et 3.7 : vous les avez peut-être déjà vues.
+4268|Les couvertures glissent où que vous touchiez
+4269|Ouvrez les détails d’un livre à côté de l’étagère et les couvertures glissent à leur nouvelle place, quelle que soit la rangée du livre, même si vous avez fait défiler vers le bas.
+4270|Passez d’un livre à l’autre en balayant
+4271|Quand les détails d’un livre remplissent l’écran, balayez vers la gauche ou la droite pour passer au livre suivant ou précédent de l’étagère, comme entre les onglets.
+4272|Plus fluide partout
+4273|Les écrans, les pages des livres et les menus s’ouvrent et se ferment plus en douceur, les couvertures s’enfoncent quand vous les touchez, et Plus est rangé en groupes.
+@de
+4264|Lesen und Einstellungen
+4265|Deine Bücher und Sicherungen
+4266|Hilfe und Updates
+4267|Die ersten drei sind neu in 3.8.5. Der Rest kam mit 3.8, 3.7.2, 3.7.1 und 3.7, du kennst sie also vielleicht schon.
+4268|Cover gleiten, wo du auch tippst
+4269|Öffne die Details eines Buchs neben dem Regal, und die Cover gleiten an ihre neuen Plätze, egal in welcher Reihe das Buch steht, auch wenn du nach unten gescrollt hast.
+4270|Von Buch zu Buch wischen
+4271|Wenn die Details eines Buchs den Bildschirm füllen, wische nach links oder rechts zum nächsten oder vorherigen Buch im Regal, so wie zwischen den Tabs.
+4272|Rundum flüssiger
+4273|Bildschirme, Buchseiten und Menüs öffnen und schließen sich flüssiger, Cover geben beim Tippen leicht nach, und Mehr ist in Gruppen sortiert.
+@es
+4264|Lectura y ajustes
+4265|Tus libros y copias de seguridad
+4266|Ayuda y actualizaciones
+4267|Las tres primeras son nuevas en 3.8.5. Las demás llegaron con 3.8, 3.7.2, 3.7.1 y 3.7, así que puede que ya las hayas visto.
+4268|Las portadas se deslizan dondequiera que toques
+4269|Abre los detalles de un libro junto a la estantería y las portadas se deslizan a sus nuevos sitios, esté el libro en la fila que esté, aunque hayas bajado.
+4270|Desliza de libro en libro
+4271|Cuando los detalles de un libro ocupan la pantalla, desliza a la izquierda o a la derecha para ir al libro siguiente o anterior de la estantería, igual que entre pestañas.
+4272|Más fluido en todo
+4273|Las pantallas, las páginas de los libros y los menús se abren y se cierran con más suavidad, las portadas se hunden un poco al tocarlas y Más está ordenado en grupos.
+@it
+4264|Lettura e impostazioni
+4265|I tuoi libri e i backup
+4266|Aiuto e aggiornamenti
+4267|Le prime tre sono nuove in 3.8.5. Le altre sono arrivate con 3.8, 3.7.2, 3.7.1 e 3.7, quindi potresti averle già viste.
+4268|Le copertine scivolano ovunque tocchi
+4269|Apri i dettagli di un libro accanto allo scaffale e le copertine scivolano al loro nuovo posto, in qualunque riga sia il libro, anche dopo aver scorso verso il basso.
+4270|Scorri da un libro all’altro
+4271|Quando i dettagli di un libro riempiono lo schermo, scorri a sinistra o a destra per il libro successivo o precedente sullo scaffale, come tra le schede.
+4272|Più fluido ovunque
+4273|Schermate, pagine dei libri e menu si aprono e si chiudono più dolcemente, le copertine si abbassano un poco quando le tocchi e Altro è diviso in gruppi.
+@nl
+4264|Lezen en instellingen
+4265|Je boeken en back-ups
+4266|Hulp en updates
+4267|De eerste drie zijn nieuw in 3.8.5. De rest kwam met 3.8, 3.7.2, 3.7.1 en 3.7, dus misschien heb je ze al gezien.
+4268|Covers glijden waar je ook tikt
+4269|Open de gegevens van een boek naast de plank en de covers glijden naar hun nieuwe plek, in welke rij het boek ook staat, ook als je naar beneden hebt gescrold.
+4270|Veeg van boek naar boek
+4271|Als de gegevens van een boek het scherm vullen, veeg je naar links of rechts voor het volgende of vorige boek op de plank, net als tussen tabbladen.
+4272|Overal soepeler
+4273|Schermen, boekpagina's en menu's openen en sluiten soepeler, covers veren een beetje in als je erop tikt, en Meer is in groepen ingedeeld.
+@pt
+4264|Leitura e configurações
+4265|Seus livros e backups
+4266|Ajuda e atualizações
+4267|As três primeiras são novas na 3.8.5. As outras vieram na 3.8, 3.7.2, 3.7.1 e 3.7, então talvez você já as tenha visto.
+4268|As capas deslizam onde você tocar
+4269|Abra os detalhes de um livro ao lado da estante e as capas deslizam para os novos lugares, em qualquer fileira em que o livro esteja, mesmo depois de rolar para baixo.
+4270|Deslize de livro em livro
+4271|Quando os detalhes de um livro ocupam a tela, deslize para a esquerda ou a direita para ir ao livro seguinte ou anterior da estante, como entre as abas.
+4272|Mais suave em tudo
+4273|Telas, páginas de livros e menus abrem e fecham com mais suavidade, as capas afundam um pouco quando você toca nelas, e Mais está organizado em grupos.
+@ro
+4264|Citire și setări
+4265|Cărțile tale și copiile de rezervă
+4266|Ajutor și actualizări
+4267|Primele trei sunt noi în 3.8.5. Restul au venit cu 3.8, 3.7.2, 3.7.1 și 3.7, așa că poate le-ai văzut deja.
+4268|Copertele alunecă oriunde atingi
+4269|Deschide detaliile unei cărți lângă raft și copertele alunecă la noile locuri, indiferent pe ce rând e cartea, chiar dacă ai derulat în jos.
+4270|Glisează de la o carte la alta
+4271|Când detaliile unei cărți umplu ecranul, glisează la stânga sau la dreapta pentru cartea următoare sau anterioară de pe raft, ca între file.
+4272|Mai fluid peste tot
+4273|Ecranele, paginile cărților și meniurile se deschid și se închid mai lin, copertele se apasă puțin când le atingi, iar Mai multe e împărțit în grupuri.
+@ru
+4264|Чтение и настройки
+4265|Ваши книги и резервные копии
+4266|Помощь и обновления
+4267|Первые три — новые в 3.8.5. Остальные появились в 3.8, 3.7.2, 3.7.1 и 3.7, так что вы, возможно, их уже видели.
+4268|Обложки плавно сдвигаются, где бы вы ни нажали
+4269|Откройте сведения о книге рядом с полкой, и обложки плавно переедут на новые места, в каком бы ряду ни была книга, даже если вы прокрутили вниз.
+4270|Листайте от книги к книге
+4271|Когда сведения о книге занимают весь экран, проведите влево или вправо, чтобы перейти к следующей или предыдущей книге на полке, как между вкладками.
+4272|Плавнее во всём
+4273|Экраны, страницы книг и меню открываются и закрываются плавнее, обложки слегка утапливаются при нажатии, а «Ещё» разбито на группы.
+@ja
+4264|読書と設定
+4265|本とバックアップ
+4266|ヘルプとアップデート
+4267|最初の3つは3.8.5の新機能です。残りは3.8、3.7.2、3.7.1、3.7で追加されたものなので、すでにご覧になっているかもしれません。
+4268|どこをタップしても表紙がなめらかに移動
+4269|本棚の横に本の情報を開くと、本がどの列にあっても、下にスクロールしていても、表紙がなめらかに新しい位置へ移動します。
+4270|スワイプで次の本へ
+4271|本の情報が画面いっぱいに表示されているときは、左右にスワイプすると本棚の次の本や前の本に移動できます。タブの切り替えと同じ操作です。
+4272|全体がよりなめらかに
+4273|画面、本のページ、メニューの開閉がよりなめらかになり、表紙はタップすると少し沈み込みます。また、「その他」がグループ分けされました。
+@ko
+4264|읽기와 설정
+4265|내 책과 백업
+4266|도움말과 업데이트
+4267|처음 세 가지는 3.8.5에서 새로 생겼어요. 나머지는 3.8, 3.7.2, 3.7.1, 3.7에서 나온 것이라 이미 보셨을 수도 있어요.
+4268|어디를 눌러도 표지가 부드럽게 이동해요
+4269|책장 옆에 책의 세부 정보를 열면, 책이 어느 줄에 있든, 아래로 스크롤했더라도 표지가 새 자리로 부드럽게 이동해요.
+4270|밀어서 다음 책으로
+4271|책의 세부 정보가 화면을 가득 채울 때 왼쪽이나 오른쪽으로 밀면 책장의 다음 책이나 이전 책으로 넘어가요. 탭을 넘길 때와 같아요.
+4272|전체적으로 더 부드럽게
+4273|화면, 책 페이지, 메뉴가 더 부드럽게 열리고 닫히며, 표지를 누르면 살짝 눌려 들어가고, 더보기가 그룹으로 정리됐어요.
+@zh
+4264|阅读和设置
+4265|你的书和备份
+4266|帮助和更新
+4267|前三项是 3.8.5 新增的。其余的来自 3.8、3.7.2、3.7.1 和 3.7，你可能已经看过了。
+4268|点哪里，封面都会平滑移动
+4269|在书架旁打开一本书的详情时，无论这本书在哪一行，即使你已经向下滚动，封面都会平滑地移到新位置。
+4270|滑动切换书籍
+4271|当一本书的详情占满屏幕时，向左或向右滑动即可切换到书架上的下一本或上一本书，就像切换标签页一样。
+4272|处处更流畅
+4273|屏幕、书页和菜单的打开和关闭更流畅，点按封面时会轻轻下沉，“更多”也按组排列了。

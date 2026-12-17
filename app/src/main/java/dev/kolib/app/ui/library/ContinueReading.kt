@@ -1,5 +1,6 @@
 package dev.kolib.app.ui.library
 
+import dev.kolib.app.ui.components.pressScale
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,13 +98,14 @@ internal fun ContinueReadingRow(
                 .testTag("continue-row"),
         ) {
             items(books, key = { it.id }) { book ->
+                val presses = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                 Column(
                     Modifier
                         .width(coverWidth)
-                        .combinedClickable(onClick = { onTap(book) }, onLongClick = { onHold(book) })
+                        .combinedClickable(interactionSource = presses, indication = androidx.compose.foundation.LocalIndication.current, onClick = { onTap(book) }, onLongClick = { onHold(book) })
                         .testTag("continue-book"),
                 ) {
-                    LibraryCover(book, covers, large = false, picked = picked?.invoke(book), readHere = here(book), modifier = Modifier.width(coverWidth))
+                    LibraryCover(book, covers, large = false, picked = picked?.invoke(book), readHere = here(book), modifier = Modifier.width(coverWidth).pressScale(presses))
                     Spacer(Modifier.height(6.dp))
                     Text(book.title, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     here(book)?.let { r ->

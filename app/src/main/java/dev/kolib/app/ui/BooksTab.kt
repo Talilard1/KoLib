@@ -2,6 +2,7 @@
 
 package dev.kolib.app.ui
 
+import dev.kolib.app.ui.components.pressScale
 import dev.kolib.app.ui.components.shelfScroll
 import dev.kolib.app.ui.components.hasAll
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -537,15 +538,16 @@ fun BookGridItem(
     /** Space around the cover, inside the cell. */
     padding: androidx.compose.ui.unit.Dp = 8.dp,
 ) {
+    val presses = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(
         Modifier
             .shelfUnderCover(coverTop = padding, index = shelfIndex, count = shelfCount)
             .clip(RoundedCornerShape(12.dp))
             .background(if (highlighted) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(interactionSource = presses, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick, onLongClick = onLongClick)
             .padding(padding)
     ) {
-        BookCover(book, covers, CoverSize.THUMBNAIL, Modifier.gridCover(), selected = picked, inLibrary = inLibrary)
+        BookCover(book, covers, CoverSize.THUMBNAIL, Modifier.gridCover().pressScale(presses), selected = picked, inLibrary = inLibrary)
         ShelfSpace()
         UnderCover {
             Text(book.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)

@@ -1,5 +1,6 @@
 package dev.kolib.app.ui.comicedit
 
+import dev.kolib.app.ui.components.KoLibMenu
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -401,7 +402,7 @@ private fun ComicEditor(
     // A page's own menu: what can be done with it alone.
     @Composable
     fun PageMenu(page: DraftPage, index: Int, open: Boolean, onDismiss: () -> Unit) {
-        DropdownMenu(expanded = open, onDismissRequest = onDismiss) {
+        KoLibMenu(expanded = open, onDismissRequest = onDismiss) {
             @Composable
             fun Item(label: String, icon: ImageVector, tag: String, enabled: Boolean = true, danger: Boolean = false, act: () -> Unit) {
                 val colour = if (danger) MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.Unspecified
@@ -480,7 +481,7 @@ private fun ComicEditor(
                     var sizing by remember { mutableStateOf(false) }
                     Box {
                         IconButton(onClick = { sizing = true }, modifier = Modifier.testTag("comic-edit-size")) { Icon(Icons.Outlined.GridView, tr("Page size")) }
-                        DropdownMenu(expanded = sizing, onDismissRequest = { sizing = false }) {
+                        KoLibMenu(expanded = sizing, onDismissRequest = { sizing = false }) {
                             listOf(tr("Small"), tr("Medium"), tr("Large")).forEachIndexed { i, label ->
                                 DropdownMenuItem(
                                     text = { Text(label) },

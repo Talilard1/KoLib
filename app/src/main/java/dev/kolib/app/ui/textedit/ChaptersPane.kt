@@ -1,5 +1,6 @@
 package dev.kolib.app.ui.textedit
 
+import dev.kolib.app.ui.components.KoLibMenu
 import dev.kolib.app.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -467,7 +468,7 @@ fun ChaptersPane(
                 var menu by remember { mutableStateOf(false) }
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, tr("Table of contents options")) }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    KoLibMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(
                             text = { Text(tr("Select chapters")) },
                             leadingIcon = { Icon(Icons.Outlined.CheckBox, null) },
@@ -800,7 +801,7 @@ private fun ChapterRow(
             }
             if (!selecting) Box(control) {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, tr("Options for “{0}”", chapter.title)) }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                KoLibMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text(tr("Rename…")) }, leadingIcon = { Icon(Icons.Outlined.DriveFileRenameOutline, null) },
                         onClick = { menu = false; onAction(ChapterAction.Rename(chapter)) })
                     onCopy?.let { copy ->

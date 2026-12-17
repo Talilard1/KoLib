@@ -410,8 +410,13 @@ class LibrarySelectionTest {
             val laid = grid.layoutInfo.visibleItemsInfo.firstOrNull { it.key == neighbour.key }
             val short = if (laid == null) null else drawnShort() - atRest
             if (short != null && kotlin.math.abs(short) > 2f) glided = true
-            seen += "$frame: first ${grid.firstVisibleItemIndex}+${grid.firstVisibleItemScrollOffset} laid ${laid?.offset} short $short"
+            val top = grid.layoutInfo.visibleItemsInfo.firstOrNull()
+            val topTitle = top?.let { t -> lib.books.value.firstOrNull { it.id == t.key }?.title }
+            val topShort = if (top == null || topTitle == null) null else
+                compose.onAllNodesWithText(topTitle).fetchSemanticsNodes().minBy { it.boundsInRoot.left }.boundsInRoot.top - top.offset.y - atRest
+            seen += "$frame: first ${grid.firstVisibleItemIndex}+${grid.firstVisibleItemScrollOffset} cols ${grid.layoutInfo.visibleItemsInfo.maxOfOrNull { it.column }} laid ${laid?.index}@${laid?.offset} short $short top ${top?.index}@${top?.offset} short $topShort"
         }
+        System.err.println("glide frames:\n" + seen.joinToString("\n"))
         assertTrue("part way through, the cover is still gliding\n" + seen.joinToString("\n"), glided)
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()

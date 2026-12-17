@@ -290,7 +290,7 @@ fun BarActions(actions: List<BarAction>, narrowest: Dp, moreTag: String? = null)
 @Composable
 private fun RowScope.MoreAction(under: List<BarAction>, open: Boolean, onOpen: (Boolean) -> Unit, tag: String?) {
     PhoneAction(Icons.Filled.MoreVert, tr("More"), { onOpen(true) }, enabled = under.any { it.enabled }, tag = tag, menu = {
-        DropdownMenu(expanded = open, onDismissRequest = { onOpen(false) }) {
+        KoLibMenu(expanded = open, onDismissRequest = { onOpen(false) }) {
             for (a in under) {
                 DropdownMenuItem(
                     text = { Text(a.longLabel, color = if (a.destructive && a.enabled) MaterialTheme.colorScheme.error else Color.Unspecified) },

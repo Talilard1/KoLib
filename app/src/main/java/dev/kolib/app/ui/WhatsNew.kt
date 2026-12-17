@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.Swipe
 import androidx.compose.material.icons.outlined.SdStorage
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Search
@@ -84,6 +85,7 @@ object WhatsNew {
         "3.5.1" -> tr("These came in 3.5. If you're updating from 3.5 and have seen them already, you can skip this.")
         "3.7.1" -> tr("The first two are new in 3.7.1. The rest came in 3.7, so if you're updating from 3.7 you've seen them already.")
         "3.7.2" -> tr("The first one is new in 3.7.2. The next two came in 3.7.1 and the rest in 3.7, so you may have seen them already.")
+        "3.8.5" -> tr("The first three are new in 3.8.5. The rest came in 3.8, 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
         "3.8" -> tr("The first two are new in 3.8. The rest came in 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
         else -> null
     }
@@ -96,6 +98,21 @@ object WhatsNew {
 
     /** The notes for KoLib [version] (its name, as "3.5"); null for a version that has none. */
     fun notes(version: String): List<Note>? = when (version.substringBefore('-').substringBefore(' ').trim()) {
+        // 3.8.5's own, then 3.8's (and those before it).
+        "3.8.5" -> listOf(
+            Note(
+                Icons.Outlined.Dashboard, tr("Covers glide wherever you tap"),
+                tr("Open a book's details beside the shelf and the covers glide into their new places, whichever row the book is in, even when you've scrolled down."),
+            ),
+            Note(
+                Icons.Outlined.Swipe, tr("Swipe from book to book"),
+                tr("Where a book's details fill the screen, swipe left or right for the next or previous book on the shelf, as you swipe between tabs."),
+            ),
+            Note(
+                Icons.Outlined.Animation, tr("Smoother all round"),
+                tr("Screens, book pages and menus open and close more smoothly, covers press in when you tap them, and More is sorted into groups."),
+            ),
+        ) + notes("3.8").orEmpty()
         // 3.8's own, then 3.7.2's (which has 3.7.1's and 3.7's after it): many will come to it from 3.6.2.
         "3.8" -> listOf(
             Note(

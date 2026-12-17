@@ -2,6 +2,7 @@
 
 package dev.kolib.app.ui.library
 
+import dev.kolib.app.ui.components.KoLibMenu
 import dev.kolib.app.ui.components.shelfScroll
 import dev.kolib.app.ui.components.hasAll
 import dev.kolib.app.ui.filterWords
@@ -380,7 +381,7 @@ fun LibraryScreen(
                 Spacer(Modifier.width(8.dp))
                 Text(if (collectionAdd != null) tr("Add") else tr("Add books"))
             }
-            DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
+            KoLibMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
                 if (collectionAdd != null) {
                     DropdownMenuItem(
                         text = { Text(tr("New collection")) },
@@ -444,7 +445,7 @@ fun LibraryScreen(
             Box {
                 var moreMenu by remember { mutableStateOf(false) }
                 IconButton(onClick = { moreMenu = true }, modifier = Modifier.testTag("library-more")) { Icon(Icons.Filled.MoreVert, tr("More options")) }
-                DropdownMenu(expanded = moreMenu, onDismissRequest = { moreMenu = false }) {
+                KoLibMenu(expanded = moreMenu, onDismissRequest = { moreMenu = false }) {
                     DropdownMenuItem(
                         text = { Text(tr("Back up and restore")) },
                         leadingIcon = { Icon(Icons.Outlined.SettingsBackupRestore, null) },
@@ -1305,7 +1306,7 @@ fun LibraryDetailPane(
             }
             Box(Modifier.tourPlace("book-more")) {
                 IconButton(onClick = { more = true }, modifier = Modifier.testTag("book-more")) { Icon(Icons.Filled.MoreVert, tr("More options")) }
-                DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                KoLibMenu(expanded = more, onDismissRequest = { more = false }) {
                     if (!finished && onMarkFinished != null) DropdownMenuItem(
                         text = { Text(tr("Mark as finished")) }, leadingIcon = { Icon(Icons.Outlined.TaskAlt, null) },
                         onClick = { more = false; onMarkFinished() },

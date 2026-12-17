@@ -96,7 +96,7 @@ fun DetailText(
                 onClick = { copyToClipboard(context, copy, copied) },
             ),
         )
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        KoLibMenu(expanded = menu, onDismissRequest = { menu = false }) {
             if (inApp != null && onSearch != null) {
                 DropdownMenuItem(
                     text = { Text(tr("Search in KoLib")) },

@@ -1,5 +1,6 @@
 package dev.kolib.app.ui.ai
 
+import dev.kolib.app.ui.components.KoLibMenu
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -95,7 +96,7 @@ fun CharacterMenu(expanded: Boolean, onDismiss: () -> Unit) {
     val character = chosenCharacter()
     var renaming by remember { mutableStateOf(false) }
     var making by remember { mutableStateOf(false) }
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    KoLibMenu(expanded = expanded, onDismissRequest = onDismiss) {
         all.forEach { c ->
             val chosen = c.id == character.id
             DropdownMenuItem(

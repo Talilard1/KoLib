@@ -1,5 +1,6 @@
 package dev.kolib.app.ui.link
 
+import dev.kolib.app.ui.components.KoLibMenu
 import androidx.compose.foundation.shape.RoundedCornerShape
 import dev.kolib.app.ui.tour.tourPlace
 import androidx.compose.material.icons.outlined.Eject
@@ -405,10 +406,10 @@ private fun PairedRow(d: PairedDevice, here: Boolean, actions: DevicesActions, b
             }
             Box {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, tr("More")) }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                KoLibMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
-                        text = { Text(tr("Forget this device")) },
-                        leadingIcon = { Icon(Icons.Outlined.LinkOff, null) },
+                        text = { Text(tr("Forget this device"), color = MaterialTheme.colorScheme.error) },
+                        leadingIcon = { Icon(Icons.Outlined.LinkOff, null, tint = MaterialTheme.colorScheme.error) },
                         onClick = {
                             menu = false
                             actions.forget(d)

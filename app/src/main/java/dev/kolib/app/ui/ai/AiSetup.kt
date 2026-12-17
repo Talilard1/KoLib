@@ -1,5 +1,6 @@
 package dev.kolib.app.ui.ai
 
+import dev.kolib.app.ui.components.KoLibMenu
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -401,7 +402,7 @@ private fun AnswerLanguage(hub: AiHub, settings: AiSettings) {
             }
             Icon(Icons.Outlined.ArrowDropDown, null)
         }
-        DropdownMenu(expanded = picking, onDismissRequest = { picking = false }) {
+        KoLibMenu(expanded = picking, onDismissRequest = { picking = false }) {
             DropdownMenuItem(text = { Text(same) }, onClick = {
                 picking = false
                 hub.settingsStore.set(hub.settings.value.copy(answerLanguage = ""))
@@ -1185,7 +1186,7 @@ private fun ServerFields(hub: AiHub, settings: AiSettings) {
         TextButton(enabled = settings.serverAddress.isNotBlank() && !finding, onClick = find) {
             Text(if (finding) tr("Looking…") else tr("See the server's models"))
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        KoLibMenu(expanded = menu, onDismissRequest = { menu = false }) {
             found.forEach { name ->
                 DropdownMenuItem(text = { Text(name) }, onClick = {
                     menu = false

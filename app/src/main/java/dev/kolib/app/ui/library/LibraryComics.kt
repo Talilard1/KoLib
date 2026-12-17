@@ -1,5 +1,7 @@
 package dev.kolib.app.ui.library
 
+import dev.kolib.app.ui.components.pressScale
+import dev.kolib.app.ui.components.KoLibMenu
 import dev.kolib.app.ui.tour.tourPlace
 import dev.kolib.app.ui.components.shelfScroll
 import dev.kolib.app.ui.components.invertPicks
@@ -786,16 +788,17 @@ private fun ComicSeriesItem(
     onHold: () -> Unit,
 ) {
     val unread = entry.unread(here).size
+    val presses = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(
         Modifier
             .shelfUnderCover(coverTop = padding, index = index, count = count)
             .clip(RoundedCornerShape(12.dp))
             .then(if (highlighted && picked == null) Modifier.background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f)) else Modifier)
-            .combinedClickable(onClick = onTap, onLongClick = onHold)
+            .combinedClickable(interactionSource = presses, indication = androidx.compose.foundation.LocalIndication.current, onClick = onTap, onLongClick = onHold)
             .padding(padding)
             .testTag("comic-series"),
     ) {
-        ComicSeriesCover(entry.cover, covers, unread = unread, onKobo = entry.issues.all { it.koboPath != null }, modifier = Modifier.gridCover(), picked = picked)
+        ComicSeriesCover(entry.cover, covers, unread = unread, onKobo = entry.issues.all { it.koboPath != null }, modifier = Modifier.gridCover().pressScale(presses), picked = picked)
         ShelfSpace()
         UnderCover {
             Text(entry.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -1077,7 +1080,7 @@ private fun SeriesMenu(
 ) {
     Box(Modifier.tourPlace("comic-series-menu")) {
         IconButton(onClick = { setOpen(true) }, modifier = Modifier.testTag("comic-series-menu")) { Icon(Icons.Outlined.MoreVert, tr("More")) }
-        DropdownMenu(open, onDismissRequest = { setOpen(false) }) {
+        KoLibMenu(open, onDismissRequest = { setOpen(false) }) {
             val ids = entry.issues.map { it.id }
             DropdownMenuItem(text = { Text(tr("Mark all as read")) }, leadingIcon = { Icon(Icons.Outlined.DoneAll, null) }, onClick = { setOpen(false); actions.onMarkFinished(ids) })
             DropdownMenuItem(text = { Text(tr("Mark all as unread")) }, leadingIcon = { Icon(Icons.Outlined.RemoveDone, null) }, onClick = { setOpen(false); actions.onMarkUnread(ids) })
@@ -1093,9 +1096,10 @@ private fun SeriesMenu(
                 modifier = Modifier.testTag("comic-series-add-to"),
             )
             if (entry.isSeries) {
+                HorizontalDivider(Modifier.padding(vertical = 4.dp))
                 DropdownMenuItem(
-                    text = { Text(tr("Remove the series")) },
-                    leadingIcon = { Icon(Icons.Outlined.Delete, null) },
+                    text = { Text(tr("Remove the series"), color = MaterialTheme.colorScheme.error) },
+                    leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
                     onClick = { setOpen(false); onRemove() },
                     modifier = Modifier.testTag("comic-series-remove"),
                 )
@@ -1191,18 +1195,19 @@ private fun ComicIssueTile(
     onDetails: (() -> Unit)?,
 ) {
     val read = ComicSeries.isRead(readHere)
+    val presses = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(
         Modifier
             .clip(RoundedCornerShape(12.dp))
             .then(if (picked == true) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
-            .combinedClickable(onClick = onTap, onLongClick = onHold)
+            .combinedClickable(interactionSource = presses, indication = androidx.compose.foundation.LocalIndication.current, onClick = onTap, onLongClick = onHold)
             .padding(8.dp)
             .testTag("comic-issue"),
     ) {
         // Read ones are dimmed, as in the list.
         LibraryCover(
             issue, covers, large = false, onKobo = issue.koboPath != null, picked = picked, readHere = readHere,
-            modifier = Modifier.gridCover().alpha(if (read && picked != true) 0.55f else 1f),
+            modifier = Modifier.gridCover().pressScale(presses).alpha(if (read && picked != true) 0.55f else 1f),
         )
         // Its number and how far it's been read, under it in the comfortable grid only.
         if (dev.kolib.app.ui.components.LocalShelfMode.current == dev.kolib.app.ui.components.ShelfMode.COMFORTABLE) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.Top) {

@@ -86,3 +86,27 @@ fun MenuRow(icon: ImageVector, title: String, detail: String?, tag: String?, onC
 /** The line between two rows of a [MenuGroup], starting under the words, not the icons. */
 @Composable
 fun MenuRowDivider() = HorizontalDivider(Modifier.padding(start = 72.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+/**
+ * Every pop-up menu in KoLib: the look's medium corners (rounded or cut), a soft shadow and a hairline edge, so a
+ * menu reads as a card floating over the page in every look. It opens and closes with the menus' own grow and fade.
+ */
+@Composable
+fun KoLibMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    offset: androidx.compose.ui.unit.DpOffset = androidx.compose.ui.unit.DpOffset(0.dp, 0.dp),
+    content: @Composable ColumnScope.() -> Unit,
+) = androidx.compose.material3.DropdownMenu(
+    expanded = expanded,
+    onDismissRequest = onDismissRequest,
+    modifier = modifier,
+    offset = offset,
+    shape = MaterialTheme.shapes.medium,
+    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    tonalElevation = 0.dp,
+    shadowElevation = 10.dp,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+    content = content,
+)

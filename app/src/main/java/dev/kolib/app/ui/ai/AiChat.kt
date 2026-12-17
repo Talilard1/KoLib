@@ -1,5 +1,6 @@
 package dev.kolib.app.ui.ai
 
+import dev.kolib.app.ui.components.KoLibMenu
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.alpha
 import androidx.compose.material.icons.outlined.TheaterComedy
@@ -778,7 +779,7 @@ private fun HeldMenu(text: String, tag: String, onEdit: (() -> Unit)?, content: 
                 .semantics { onLongClick(label) { open = true; true } }
                 .testTag(tag),
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        KoLibMenu(expanded = open, onDismissRequest = { open = false }) {
             if (onEdit != null) DropdownMenuItem(
                 text = { Text(tr("Edit")) }, leadingIcon = { Icon(Icons.Outlined.Edit, null) },
                 onClick = { open = false; onEdit() }, modifier = Modifier.testTag("$tag-edit"),
@@ -816,7 +817,7 @@ private fun InstructionsMenu(session: ChatSession, place: ChatPlace, hub: AiHub,
                 tint = if (settings.chatPrompt.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        KoLibMenu(expanded = open, onDismissRequest = { open = false }) {
             Text(
                 tr("Chat instructions"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
@@ -1001,7 +1002,7 @@ private fun ChatOptions(session: ChatSession, place: ChatPlace, hub: AiHub, aski
         IconButton(onClick = { open = true }, modifier = Modifier.testTag("chat-options")) {
             Icon(Icons.Outlined.Tune, tr("Chat options"), tint = if (settings.online) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        KoLibMenu(expanded = open, onDismissRequest = { open = false }) {
             if (book != null) {
                 // Whether it's shown the book: on, its answers come from what's been read; off, from what it knows.
                 Toggle(session.readBook, tr("Reads the book"), "chat-reads-book", enabled = !asking) { session.readBook = it }

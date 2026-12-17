@@ -1,5 +1,6 @@
 package dev.kolib.app.ui.textedit
 
+import dev.kolib.app.ui.components.KoLibMenu
 import dev.kolib.app.ui.components.FittedText
 import dev.kolib.app.tr
 import dev.kolib.app.ui.components.GoldButton
@@ -490,7 +491,7 @@ private fun EditorTopBar(
                 var menu by remember { mutableStateOf(false) }
                 Box(Modifier.tourPlace(EditorPlace.MORE)) {
                     IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, tr("More")) }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    KoLibMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         if (!roomy) {
                             DropdownMenuItem(text = { Text(tr("Find & replace")) }, leadingIcon = { Icon(Icons.Filled.Search, null) }, onClick = { menu = false; onFind() })
                             DropdownMenuItem(text = { Text(tr("Clean-ups")) }, leadingIcon = { Icon(Icons.Outlined.AutoFixHigh, null) }, onClick = { menu = false; onCleanups() })
@@ -578,7 +579,7 @@ private fun EditorToolbar(state: TextEditState, onPicture: () -> Unit, copiedCou
                                 checked = page && (t.underline || t.strike || t.sup || t.sub), onCheckedChange = { styling = true }, enabled = page, colors = on,
                                 modifier = Modifier.testTag("editor-styles"),
                             ) { Icon(Icons.Outlined.TextFormat, tr("More text styles")) }
-                            DropdownMenu(expanded = styling, onDismissRequest = { styling = false }) {
+                            KoLibMenu(expanded = styling, onDismissRequest = { styling = false }) {
                                 listOf(
                                     Triple("underline", tr("Underline"), Icons.Outlined.FormatUnderlined) to t.underline,
                                     Triple("strike", tr("Strikethrough"), Icons.Outlined.FormatStrikethrough) to t.strike,
@@ -620,7 +621,7 @@ private fun EditorToolbar(state: TextEditState, onPicture: () -> Unit, copiedCou
                                     Text(block)
                                 }
                             }
-                            DropdownMenu(expanded = headings, onDismissRequest = { headings = false }) {
+                            KoLibMenu(expanded = headings, onDismissRequest = { headings = false }) {
                                 listOf("p" to tr("Paragraph"), "h1" to tr("Heading 1 (part)"), "h2" to tr("Heading 2 (chapter)"), "h3" to tr("Heading 3 (section)")).forEach { (tag, label) ->
                                     DropdownMenuItem(
                                         text = { Text(label) },
@@ -664,7 +665,7 @@ private fun EditorToolbar(state: TextEditState, onPicture: () -> Unit, copiedCou
                             IconButton(onClick = { aligning = true }, enabled = page) {
                                 Icon((alignments.firstOrNull { it.first == t.align } ?: alignments[0]).third, tr("Alignment"))
                             }
-                            DropdownMenu(expanded = aligning, onDismissRequest = { aligning = false }) {
+                            KoLibMenu(expanded = aligning, onDismissRequest = { aligning = false }) {
                                 alignments.forEach { (how, label, icon) ->
                                     DropdownMenuItem(
                                         text = { Text(label) }, leadingIcon = { Icon(icon, null) },
@@ -691,7 +692,7 @@ private fun EditorToolbar(state: TextEditState, onPicture: () -> Unit, copiedCou
                                     Text(tr("Insert"))
                                 }
                             }
-                            DropdownMenu(expanded = inserting, onDismissRequest = { inserting = false }) {
+                            KoLibMenu(expanded = inserting, onDismissRequest = { inserting = false }) {
                                 if (t.table) {
                                     listOf(
                                         "rowAbove" to tr("Add row above"), "rowBelow" to tr("Add row below"),
@@ -746,7 +747,7 @@ private fun EditorToolbar(state: TextEditState, onPicture: () -> Unit, copiedCou
                         val context = LocalContext.current
                         Box(Modifier.tourPlace(EditorPlace.SELECT)) {
                             IconButton(onClick = { selecting = true }, enabled = page) { Icon(Icons.Outlined.SelectAll, tr("Select and copy")) }
-                            DropdownMenu(expanded = selecting, onDismissRequest = { selecting = false }) {
+                            KoLibMenu(expanded = selecting, onDismissRequest = { selecting = false }) {
                                 listOf("all" to tr("Select all"), "toStart" to tr("Select to start"), "toEnd" to tr("Select to end"), "paragraph" to tr("Select paragraph")).forEach { (what, label) ->
                                     DropdownMenuItem(text = { Text(label) }, onClick = { selecting = false; state.select(what) })
                                 }

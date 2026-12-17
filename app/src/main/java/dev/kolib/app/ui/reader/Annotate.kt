@@ -1,5 +1,6 @@
 package dev.kolib.app.ui.reader
 
+import dev.kolib.app.ui.components.KoLibMenu
 import dev.kolib.app.tr
 import android.content.Context
 import android.content.Intent
@@ -366,7 +367,7 @@ private fun AnnotationRow(a: Annotation, onOpen: () -> Unit, onNote: () -> Unit,
         }
         Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, tr("More")) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            KoLibMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text(if (a.hasNote) tr("Edit note") else tr("Add note")) }, leadingIcon = { Icon(Icons.Outlined.EditNote, null) }, onClick = { menu = false; onNote() })
                 DropdownMenuItem(text = { Text(tr("Copy")) }, leadingIcon = { Icon(Icons.Outlined.ContentCopy, null) }, onClick = { menu = false; onCopy() })
                 DropdownMenuItem(text = { Text(tr("Share")) }, leadingIcon = { Icon(Icons.Outlined.IosShare, null) }, onClick = { menu = false; onShare() })

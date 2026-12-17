@@ -1,5 +1,6 @@
 package dev.kolib.app.ui
 
+import dev.kolib.app.ui.components.KoLibMenu
 import dev.kolib.app.tr
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -93,7 +94,7 @@ fun <T> PhoneSortChip(
             leadingIcon = { Icon(Icons.AutoMirrored.Filled.Sort, tr("Sort"), Modifier.size(18.dp)) },
             trailingIcon = { Icon(if (descending) Icons.Filled.ArrowDownward else Icons.Filled.ArrowUpward, null, Modifier.size(16.dp)) },
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 520.dp)) {
+        KoLibMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 520.dp)) {
             orders.forEach { order ->
                 val now = order == current
                 DropdownMenuItem(
@@ -127,7 +128,7 @@ fun PhoneCollectionChip(collections: List<String>, current: String?, onPick: (St
             leadingIcon = { Icon(Icons.Outlined.CollectionsBookmark, null, Modifier.size(18.dp)) },
             trailingIcon = { Icon(Icons.Filled.ArrowDropDown, null, Modifier.size(18.dp)) },
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 420.dp)) {
+        KoLibMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 420.dp)) {
             DropdownMenuItem(text = { Text(tr("All collections")) }, onClick = { onPick(null); open = false })
             HorizontalDivider()
             collections.forEach { c ->
@@ -206,7 +207,7 @@ fun PhoneListMenu(
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, tr("More options")) }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        KoLibMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(tr("Select books")) },
                 leadingIcon = { Icon(Icons.Outlined.Checklist, null) },

@@ -2,6 +2,7 @@
 
 package dev.kolib.app.ui.library
 
+import dev.kolib.app.ui.components.KoLibMenu
 import dev.kolib.app.ui.components.hasAll
 import dev.kolib.app.ui.components.HidingTop
 import dev.kolib.app.ui.filterWords
@@ -717,7 +718,7 @@ internal fun PhoneBookPage(
                     IconButton(onClick = { menu = true }, modifier = Modifier.testTag("book-more")) { Icon(Icons.Filled.MoreVert, tr("More options")) }
                     // What's done now and then with a book, kept off the page so Read and Send stand out (as Apple's
                     // More menu): marking it read or not, copies of it, splitting it, and removing it.
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    KoLibMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         val started = readHere != null && readHere > 0.005f
                         if (!finished && onMarkFinished != null) DropdownMenuItem(
                             text = { Text(tr("Mark as finished")) },

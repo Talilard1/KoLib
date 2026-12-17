@@ -2,6 +2,7 @@
 
 package dev.kolib.app.ui
 
+import dev.kolib.app.ui.components.KoLibMenu
 import dev.kolib.app.ui.components.shortScreen
 import dev.kolib.app.ui.components.TabLabel
 import dev.kolib.app.ui.components.ShortTopRow
@@ -293,7 +294,7 @@ fun DeviceScreen(
             }
         }
         IconButton(onClick = { menuOpen = true }, modifier = Modifier.tourPlace("kobo-menu")) { Icon(Icons.Filled.MoreVert, tr("More")) }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        KoLibMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             // On a phone, the book list's own options are here too, so the screen has one menu.
             if (phone && tab == 0) {
                 DropdownMenuItem(
@@ -322,8 +323,8 @@ fun DeviceScreen(
             )
             HorizontalDivider()
             DropdownMenuItem(
-                text = { Text(tr("Forget this Kobo")) },
-                leadingIcon = { Icon(Icons.Outlined.LinkOff, null) },
+                text = { Text(tr("Forget this Kobo"), color = MaterialTheme.colorScheme.error) },
+                leadingIcon = { Icon(Icons.Outlined.LinkOff, null, tint = MaterialTheme.colorScheme.error) },
                 onClick = { menuOpen = false; confirmForget = true },
             )
         }
@@ -455,7 +456,7 @@ private fun KoboName(
             Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             Icon(Icons.Filled.ArrowDropDown, tr("Choose another Kobo"))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        KoLibMenu(expanded = open, onDismissRequest = { open = false }) {
             known.forEach { k ->
                 DropdownMenuItem(
                     text = {

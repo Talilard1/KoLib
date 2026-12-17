@@ -36,7 +36,7 @@ android {
         // Keep at 36: from 37, Android drops the opt-out in the manifest that lets the readers turn a tablet's screen.
         targetSdk = 36
         versionCode = 119
-        versionName = "3.8"
+        versionName = "3.8.5-preview"
     }
 
     // An APK for each kind of processor, a little smaller, and a universal one that runs on any of them.

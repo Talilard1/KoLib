@@ -2,6 +2,7 @@ package dev.kolib.app.ui.library
 
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsNotEnabled
 import org.junit.Assert.assertTrue
@@ -28,6 +29,7 @@ import androidx.compose.ui.test.onRoot
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
+import androidx.compose.foundation.gestures.scrollBy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -362,5 +364,95 @@ class LibrarySelectionTest {
         compose.onNodeWithTag("side-pane-close").performClick()
         compose.waitForIdle()
         assertEquals(before, browse.gridState.firstVisibleItemIndex to browse.gridState.firstVisibleItemScrollOffset)
+    }
+
+    /**
+     * Whichever row the book tapped is in, the covers glide to their places in the narrower rows as the details open:
+     * here a book low on the screen, with the top row cut off by scrolling, so the shelf has to move to keep it in sight.
+     * Part way through, a cover's still on its way (drawn short of where it's laid out); at the end, it's there.
+     */
+    @Test
+    fun coversGlideToTheirPlacesWhicheverRowTheBookTappedIsIn() {
+        val name = "glide-" + UUID.randomUUID()
+        val lib = Library(context, File(context.filesDir, name), "$name.db").apply { runBlocking { load() } }
+        runBlocking {
+            for (n in 1..80) {
+                val t = "Book %02d".format(n)
+                val f = FakeKobo.epub(File(context.cacheDir, "$name-$n.epub"), FakeKobo.Book(t, "Author", mime = "application/epub+zip"))
+                lib.import("$t.epub", { f.inputStream() }, BookSource.FILE)
+            }
+        }
+        val browse = LibraryBrowseState()
+        show(browse, lib, LibraryCovers(lib))
+        compose.runOnIdle { runBlocking { browse.gridState.scrollToItem(30); browse.gridState.scrollBy(40f) } }
+        compose.waitForIdle()
+        val info = browse.gridState.layoutInfo
+        val last = info.visibleItemsInfo.last { it.offset.y + it.size.height <= info.viewportEndOffset }
+        val id = last.key as String
+        // The cover next to it, which is only on the shelf (the book tapped is in the details too).
+        val neighbour = info.visibleItemsInfo.first { it.index == last.index - 1 }
+        val title = lib.books.value.first { it.id == neighbour.key }.title
+        // Where its title's drawn, less where its cover's laid out: the same whenever it isn't moving.
+        fun drawnShort(): Float {
+            val laid = browse.gridState.layoutInfo.visibleItemsInfo.first { it.key == neighbour.key }.offset.y
+            val drawn = compose.onAllNodesWithText(title).fetchSemanticsNodes().minBy { it.boundsInRoot.left }.boundsInRoot.top
+            return drawn - laid
+        }
+        val atRest = drawnShort()
+        compose.mainClock.autoAdvance = false
+        compose.runOnIdle { browse.selectedId = id }
+        compose.mainClock.advanceTimeBy(120)
+        assertTrue("part way through, the cover is still gliding", kotlin.math.abs(drawnShort() - atRest) > 2f)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(atRest, drawnShort(), 1f)
+        val after = browse.gridState.layoutInfo
+        assertTrue(
+            "the book tapped is on the screen",
+            after.visibleItemsInfo.any { it.key == id && it.offset.y >= after.viewportStartOffset && it.offset.y + it.size.height <= after.viewportEndOffset },
+        )
+    }
+
+    /**
+     * On a phone a book has the screen to itself: a swipe goes to the next book on the shelf or back, a fifth of the
+     * way across being enough (as for the tabs), less than that staying put; past the last book it goes no further,
+     * and the tabs don't change.
+     */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-port-xxhdpi")
+    fun onAPhoneABooksPageSwipesToTheNextBookOrBack() {
+        val (lib, covers) = library()
+        val browse = LibraryBrowseState()
+        show(browse, lib, covers)
+        val first = lib.books.value.first().id
+        compose.runOnIdle { browse.selectedId = first }
+        compose.waitForIdle()
+        fun drag(from: Float, to: Float, millis: Long) = compose.onNodeWithTag("book-pages").performTouchInput {
+            swipe(androidx.compose.ui.geometry.Offset(width * from, centerY), androidx.compose.ui.geometry.Offset(width * to, centerY), millis)
+        }
+        // A tenth of the way, slowly: the same book.
+        drag(0.6f, 0.5f, 1000)
+        compose.waitForIdle()
+        assertEquals(first, browse.selectedId)
+        // Across: the next one, or (from the last) the one before.
+        drag(0.9f, 0.1f, 200)
+        compose.waitForIdle()
+        val next = browse.selectedId
+        if (next == first) {
+            drag(0.1f, 0.9f, 200)
+            compose.waitForIdle()
+        }
+        val other = browse.selectedId
+        assertTrue("another book", other != null && other != first)
+        // A third of the way, slowly: over it goes, back to the first.
+        if (next != first) drag(0.4f, 0.73f, 1500) else drag(0.6f, 0.27f, 1500)
+        compose.waitForIdle()
+        assertEquals(first, browse.selectedId)
+        // Past the end, either way: still a book shown, on the Books tab.
+        repeat(4) { drag(0.9f, 0.1f, 150); compose.waitForIdle() }
+        repeat(6) { drag(0.1f, 0.9f, 150); compose.waitForIdle() }
+        assertTrue(browse.selectedId != null)
+        assertEquals(0, browse.tab)
+        compose.onNodeWithTag("book-pages").assertExists()
     }
 }

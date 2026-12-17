@@ -261,7 +261,18 @@ internal fun PhoneLibraryScreen(
             browse.tab = 0
         }
         BackHandler(onBack = back)
-        val selected = open
+        // The books it's among, as the shelf it came from shows them: a swipe goes to the next, or the one before.
+        val collection = remember(books, browse.collectionKey, inCollection) {
+            if (inCollection) browse.collectionKey?.let { k -> libraryCollections(books).firstOrNull { it.key == k } } else null
+        }
+        val inThatCollection = rememberCollectionShown(collection, browse, reading, here)
+        val among = when {
+            inSeries -> openSeries?.issuesShown(browse).orEmpty()
+            inCollection -> inThatCollection
+            else -> visible
+        }
+        val show = { b: LibraryBook -> if (inSeries) browse.comicBookId = b.id else if (inCollection) browse.collectionBookId = b.id else browse.selectedId = b.id }
+        dev.kolib.app.ui.components.BookPages(among, { it.id }, open, show) { selected ->
         PhoneBookPage(
             book = selected,
             covers = covers,
@@ -310,6 +321,7 @@ internal fun PhoneLibraryScreen(
             koboNotice = koboNotice,
             transfers = transfers,
         )
+        }
         return
     }
 

@@ -206,7 +206,10 @@ internal fun LibraryComicsTab(
                     if (open != null) {
                         VerticalDivider()
                         dev.kolib.app.ui.components.SidePane(onClose = closeSeries, modifier = Modifier.width(this@BoxWithConstraints.maxWidth * SIDE_SHARE).fillMaxHeight()) {
-                            if (book != null) detail(book, open.title) { browse.comicBookId = null }
+                            // In the series' place: a swipe goes to its next comic, or the one before.
+                            if (book != null) dev.kolib.app.ui.components.BookPages(open.issuesShown(browse), { it.id }, book, { browse.comicBookId = it.id }) { b ->
+                                detail(b, open.title) { browse.comicBookId = null }
+                            }
                             else ComicSeriesPage(open, covers, browse, koboConnected, here, actions, onBack = null, others = entries, infoAtTop = true)
                         }
                     }
@@ -217,7 +220,9 @@ internal fun LibraryComicsTab(
                 // A comic on its own was opened from the shelf: back is the shelf again.
                 val back = { if (open.isSeries) browse.comicBookId = null else closeSeries() }
                 TabBackHandler { back() }
-                detail(book, open.title) { back() }
+                dev.kolib.app.ui.components.BookPages(if (open.isSeries) open.issuesShown(browse) else listOf(book), { it.id }, book, { browse.comicBookId = it.id }) { b ->
+                    detail(b, open.title) { back() }
+                }
             }
             else -> {
                 TabBackHandler { closeSeries() }
@@ -837,7 +842,7 @@ internal fun ComicSeriesPage(
         TabBackHandler { browse.stopComicSelecting() }
         if (phone) HideBottomBar()
     }
-    val issues = if (browse.comicIssuesDescending) entry.issues.reversed() else entry.issues
+    val issues = entry.issuesShown(browse)
     val chosen = { issues.filter { browse.comicPicked.containsKey(it.id) }.map { it.id } }
     val done = { browse.stopComicSelecting() }
     val next = entry.next(here)
@@ -1313,3 +1318,6 @@ internal fun ComicSeriesNameDialog(title: String, initial: String, onDone: (Stri
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
+
+/** A series' comics in the order its page shows them (first to last, or the other way round). */
+internal fun ComicEntry.issuesShown(browse: LibraryBrowseState): List<LibraryBook> = if (browse.comicIssuesDescending) issues.reversed() else issues

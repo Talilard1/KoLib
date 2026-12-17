@@ -1,5 +1,6 @@
 package dev.kolib.app.ui
 
+import dev.kolib.app.ui.components.BookPages
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
 import dev.kolib.app.ui.components.shelfMinCell
@@ -115,6 +116,11 @@ fun CollectionsTab(
         },
         detail = { onBack ->
             if (book != null && selected != null) {
+                // In the collection's place (no room for both): a swipe goes to its next book, or the one before.
+                val among = remember(selected, extras, browse.sort, browse.descending, browse.collectionSource, browse.collectionStatus, browse.collectionInLibrary, browse.collectionTags, browse.collectionTagsMatchAll, onBack == null) {
+                    if (onBack == null) emptyList() else koboCollectionShown(selected.books, snapshot, extras, browse)
+                }
+                BookPages(among, { it.contentId }, book, { browse.collectionBookId = it.contentId }) { book ->
                 BookDetailPane(
                     book,
                     snapshot.collectionsByBook[book.contentId].orEmpty(),
@@ -135,6 +141,7 @@ fun CollectionsTab(
                     stars = extras.stars(book),
                     pages = extras.pages(book),
                 )
+                }
             }
         },
         nothingChosen = { EmptyState(Icons.Outlined.CollectionsBookmark, tr("Tap a collection"), tr("Its books appear here.")) },
@@ -162,10 +169,7 @@ private fun CollectionBooks(
         entry, extras, browse.sort, browse.descending, browse.collectionSource, browse.collectionStatus, browse.collectionInLibrary,
         browse.collectionTags, browse.collectionTagsMatchAll,
     ) {
-        BookSorting.filter(
-            entry.books, view.snapshot.collectionsByBook, "", browse.collectionSource, browse.collectionStatus, browse.sort, browse.descending,
-            tags = browse.collectionTags, tagsMatchAll = browse.collectionTagsMatchAll, extras = extras, inLibrary = browse.collectionInLibrary,
-        )
+        koboCollectionShown(entry.books, view.snapshot, extras, browse)
     }
     val notInLibrary = books.filter { it.isSideloaded && !extras.inLibrary(it) }
     val filtered = browse.collectionFiltered
@@ -304,3 +308,10 @@ fun CollectionHeader(name: String, count: Int, onBack: (() -> Unit)?, action: (@
         }
     }
 }
+
+/** A Kobo collection's books as its shelf shows them: in the Kobo's order, through the Collections tab's own filters. */
+internal fun koboCollectionShown(books: List<KoboBook>, snapshot: dev.kolib.app.kobo.KoboSnapshot, extras: KoboExtras, browse: BrowseState): List<KoboBook> =
+    BookSorting.filter(
+        books, snapshot.collectionsByBook, "", browse.collectionSource, browse.collectionStatus, browse.sort, browse.descending,
+        tags = browse.collectionTags, tagsMatchAll = browse.collectionTagsMatchAll, extras = extras, inLibrary = browse.collectionInLibrary,
+    )

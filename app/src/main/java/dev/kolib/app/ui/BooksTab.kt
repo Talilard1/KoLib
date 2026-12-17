@@ -221,7 +221,10 @@ fun BooksTab(
             }
         } else if (selected != null && !browse.selecting) {
             TabBackHandler { browse.selectedBookId = null }
-            detail(selected) { browse.selectedBookId = null }
+            // No room for the shelf beside it: a swipe goes to the next book on the shelf, or the one before.
+            dev.kolib.app.ui.components.BookPages(visible, { it.contentId }, selected, { browse.selectedBookId = it.contentId }) { b ->
+                detail(b) { browse.selectedBookId = null }
+            }
         } else {
             BookBrowser(view, live, browse, visible, null, extras, onAddToLibrary, onDeleteFromKobo, Modifier.fillMaxSize(), readingTags)
         }

@@ -101,14 +101,7 @@ internal fun LibraryCollectionsTab(
     val collections = remember(books) { libraryCollections(books) }
     val chosen = collections.firstOrNull { it.key == browse.collectionKey }
     // The collection's books in the order the library is sorted in, through the Collections tab's own filters.
-    val shown = remember(chosen, browse.sort, browse.descending, browse.collectionFilter, browse.collectionTags, browse.collectionTagsMatchAll, reading, here) {
-        chosen?.let {
-            LibrarySorting.filter(
-                it.books, "", browse.collectionFilter, null, browse.sort, browse.descending, browse.collectionTags, browse.collectionTagsMatchAll,
-                reading = reading, here = here,
-            )
-        }.orEmpty()
-    }
+    val shown = rememberCollectionShown(chosen, browse, reading, here)
     val book = browse.collectionBookId?.let { id -> shown.firstOrNull { it.id == id } }
     val count = collections.size - 1
     val rows = remember(collections) {
@@ -182,7 +175,13 @@ internal fun LibraryCollectionsTab(
         books = { onBack ->
             if (chosen != null) CollectionShelf(chosen, shown, covers, browse, koboConnected, reading, here, book?.id, onBack, onSend)
         },
-        detail = { onBack -> if (book != null && chosen != null) detail(book, chosen.name, onBack) },
+        detail = { onBack ->
+            if (book != null && chosen != null) {
+                // In the collection's place (no room for both): a swipe goes to its next book, or the one before.
+                if (onBack == null) detail(book, chosen.name, null)
+                else dev.kolib.app.ui.components.BookPages(shown, { it.id }, book, { browse.collectionBookId = it.id }) { b -> detail(b, chosen.name, onBack) }
+            }
+        },
         nothingChosen = { EmptyState(Icons.Outlined.CollectionsBookmark, tr("Tap a collection"), tr("Its books appear here.")) },
         noBookChosen = { EmptyState(Icons.Outlined.AutoStories, tr("Tap a book"), tr("Its details appear here.")) },
     )
@@ -343,4 +342,20 @@ private fun CollectionsChosenBar(chosen: List<String>, onRename: (String) -> Uni
             }
         }
     }
+}
+
+/** A collection's books as its shelf shows them: in the order the library is sorted in, through the Collections tab's own filters. */
+@Composable
+internal fun rememberCollectionShown(
+    chosen: LibraryCollection?,
+    browse: LibraryBrowseState,
+    reading: (LibraryBook) -> KoboBook?,
+    here: (LibraryBook) -> ReadHere?,
+): List<LibraryBook> = remember(chosen, browse.sort, browse.descending, browse.collectionFilter, browse.collectionTags, browse.collectionTagsMatchAll, reading, here) {
+    chosen?.let {
+        LibrarySorting.filter(
+            it.books, "", browse.collectionFilter, null, browse.sort, browse.descending, browse.collectionTags, browse.collectionTagsMatchAll,
+            reading = reading, here = here,
+        )
+    }.orEmpty()
 }

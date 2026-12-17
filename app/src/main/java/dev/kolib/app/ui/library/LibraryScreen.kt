@@ -593,7 +593,10 @@ fun LibraryScreen(
                         }
                     } else if (selected != null && !browse.selecting) {
                         TabBackHandler { browse.selectedId = null }
-                        detail(selected, { browse.selectedId = null }, null)
+                        // No room for the shelf beside it: a swipe goes to the next book on the shelf, or the one before.
+                        dev.kolib.app.ui.components.BookPages(visible, { it.id }, selected, { browse.selectedId = it.id }) { b ->
+                            detail(b, { browse.selectedId = null }, null)
+                        }
                     } else {
                         LibraryBrowser(notComics, visible, covers, browse, null, onSend, onDelete, Modifier.fillMaxSize(), reading, here, onMerge, onExport, onDuplicate, askSync, onMarkFinished, onMarkUnread, onContinue = { onRead(it.id) })
                     }

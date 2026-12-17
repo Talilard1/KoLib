@@ -79,6 +79,7 @@ import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.activity.compose.BackHandler
+import dev.kolib.app.ui.components.BookPages
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.ui.text.style.TextOverflow
@@ -145,10 +146,32 @@ fun DeviceScreen(
         inCollection && browse.collectionKey != null -> browse.collectionBookId
         else -> null
     }
+    // The books it's among, in the order their shelf shows them: a swipe goes to the next, or the one before.
+    val shelfBooks = remember(
+        phoneBookId != null, inCollection, snapshot, extras, browse.query, browse.source, browse.status, browse.inLibrary, browse.sort, browse.descending,
+        browse.collection, browse.tags, browse.tagsMatchAll, browse.collectionKey, browse.collectionSource, browse.collectionStatus,
+        browse.collectionInLibrary, browse.collectionTags, browse.collectionTagsMatchAll,
+    ) {
+        when {
+            phoneBookId == null -> emptyList()
+            inCollection -> {
+                val key = browse.collectionKey
+                val inIt = if (key == NO_COLLECTION_KEY) snapshot.booksWithoutCollection()
+                else snapshot.collections.firstOrNull { it.name == key }?.let { snapshot.booksIn(it) }.orEmpty()
+                koboCollectionShown(inIt, snapshot, extras, browse)
+            }
+            else -> BookSorting.filter(
+                snapshot.books, snapshot.collectionsByBook, browse.query, browse.source, browse.status, browse.sort, browse.descending,
+                browse.collection, browse.tags, browse.tagsMatchAll, extras, browse.inLibrary,
+            )
+        }
+    }
     if (phoneBookId != null) {
-        snapshot.booksById[phoneBookId]?.let { book ->
+        snapshot.booksById[phoneBookId]?.let { shownBook ->
             val back = { if (inCollection) browse.collectionBookId = null else browse.selectedBookId = null }
             BackHandler(onBack = back)
+            val show = { b: KoboBook -> if (inCollection) browse.collectionBookId = b.contentId else browse.selectedBookId = b.contentId }
+            BookPages(shelfBooks, { it.contentId }, shownBook, show) { book ->
             PhoneKoboBookPage(
                 book = book,
                 collections = snapshot.collectionsByBook[book.contentId].orEmpty(),
@@ -176,6 +199,7 @@ fun DeviceScreen(
                 stars = extras.stars(book),
                 pages = extras.pages(book),
             )
+            }
             return
         }
     }

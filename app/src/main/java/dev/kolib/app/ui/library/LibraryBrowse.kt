@@ -121,6 +121,8 @@ class LibraryBrowseState {
     var makeCollection: ((String) -> Unit)? = null
     /** What can be done with the library's collections (null: not offered, as in previews and tests). */
     var collectionActions: CollectionActions? = null
+    /** Opens the details of these books to edit, all at once (null: not offered, as in previews and tests). */
+    var editMany: ((List<String>) -> Unit)? = null
 
     // ---- managing collections ----
     /** Collections are being chosen in the Collections tab, to rename or delete them. */

@@ -305,7 +305,7 @@ fun EditDetailsScreen(
 
 /** A card of [EditDetailsScreen], with its name over it and, where the AI can fill it in, a button for that. */
 @Composable
-private fun EditCard(title: String, order: Int, onFill: (() -> Unit)? = null, fillTag: String? = null, content: @Composable ColumnScope.() -> Unit) {
+internal fun EditCard(title: String, order: Int, onFill: (() -> Unit)? = null, fillTag: String? = null, content: @Composable ColumnScope.() -> Unit) {
     SettingsCard(
         title, order = order, inner = PaddingValues(16.dp),
         action = onFill?.let { go -> { FillButton(go, fillTag) } },
@@ -394,7 +394,7 @@ private fun ProblemBanner(problems: List<String>) {
 }
 
 @Composable
-private fun Caption(text: String, modifier: Modifier = Modifier) {
+internal fun Caption(text: String, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
 }
 

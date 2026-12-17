@@ -500,6 +500,13 @@ fun AppRoot(
     val collectionFolderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) folderForCollection = uri
     }
+    libraryBrowse.editMany = { ids ->
+        overlay = when {
+            ids.isEmpty() -> overlay
+            ids.size == 1 -> "edit:${ids[0]}"
+            else -> "edit-many:" + ids.joinToString(",")
+        }
+    }
     libraryBrowse.collectionActions = remember(libraryVm) {
         dev.kolib.app.ui.library.CollectionActions(
             names = libraryVm::collectionNames,
@@ -573,16 +580,25 @@ fun AppRoot(
         if (p.finished && !showJob && introSeen && libraryVm.duplicates.value.isEmpty()) {
             libraryVm.dismissJob()
             val sent = p.kind == JobKind.SEND
+            val saved = p.kind == JobKind.EDIT
             snackbar.showSnackbar(
                 listOfNotNull(
                     when {
                         sent && p.succeeded == 1 -> tr("1 book sent.")
                         sent -> tr("{0} books sent.", p.succeeded)
+                        saved && p.succeeded == 1 -> tr("1 book saved.")
+                        saved -> tr("{0} books saved.", p.succeeded)
                         p.succeeded == 1 -> tr("1 book added.")
                         else -> tr("{0} books added.", p.succeeded)
                     },
                     p.alreadyThere.takeIf { it > 0 && !sent }?.let { if (it == 1) tr("1 was already in the library.") else tr("{0} were already in the library.", it) },
-                    p.failures.size.takeIf { it > 0 }?.let { if (sent) tr("{0} couldn't be sent. The log has the details.", it) else tr("{0} couldn't be added. The log has the details.", it) },
+                    p.failures.size.takeIf { it > 0 }?.let {
+                        when {
+                            sent -> tr("{0} couldn't be sent. The log has the details.", it)
+                            saved -> tr("{0} couldn't be saved. The log has the details.", it)
+                            else -> tr("{0} couldn't be added. The log has the details.", it)
+                        }
+                    },
                 ).joinToString(" ") + (if (sent && p.succeeded > 0) tr(" Eject the Kobo so it can add them.") else "") +
                     (if (sent && p.coversAfterRestart.isNotEmpty()) tr(" Restart it to see the new covers.") else "")
             )
@@ -764,6 +780,30 @@ fun AppRoot(
                         suggestions = suggestions,
                         saving = saving,
                         onSave = { meta, collections -> libraryVm.saveDetails(book.id, meta, collections) { ok -> if (ok) overlay = null } },
+                        onClose = { overlay = null },
+                    )
+                }
+            }
+            current?.startsWith("edit-many:") == true -> {
+                val many = remember(books, current) {
+                    val byId = books.associateBy { it.id }
+                    current.removePrefix("edit-many:").split(',').mapNotNull { byId[it] }
+                }
+                if (many.isEmpty()) {
+                    LaunchedEffect(Unit) { overlay = null }
+                } else {
+                    val suggestions = remember(books, koboCollections) {
+                        EditSuggestions.from(books, libraryVm.library.allCollections(), koboCollections)
+                    }
+                    dev.kolib.app.ui.edit.EditManyScreen(
+                        books = many,
+                        covers = libraryVm.covers,
+                        suggestions = suggestions,
+                        onSave = { results ->
+                            libraryVm.saveMany(results.map { dev.kolib.app.DetailsChange(it.book.id, it.meta, it.collections) }).also { started ->
+                                if (started) overlay = null
+                            }
+                        },
                         onClose = { overlay = null },
                     )
                 }

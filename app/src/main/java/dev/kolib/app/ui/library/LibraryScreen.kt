@@ -812,6 +812,7 @@ private fun LibraryBrowser(
                     onSend = onSend, onMarkFinished = onMarkFinished, onMarkUnread = onMarkUnread, onSyncReading = onSyncReading,
                     onExport = onExport, onDuplicate = onDuplicate, onMerge = onMerge, onRemove = { confirmRemove = it },
                     onCollection = browse.collectionActions?.let { { ids: List<String> -> browse.collectionFor = ids } },
+                    onEditDetails = browse.editMany,
                 ),
             )
         }
@@ -840,6 +841,7 @@ internal fun librarySelectionActions(
     onMerge: (List<String>) -> Unit,
     onRemove: (List<String>) -> Unit,
     onCollection: ((List<String>) -> Unit)? = null,
+    onEditDetails: ((List<String>) -> Unit)? = null,
 ): List<BarAction> {
     val any = count > 0
     val link = dev.kolib.app.ui.link.LocalLinkActions.current
@@ -856,6 +858,9 @@ internal fun librarySelectionActions(
                 Icons.Outlined.CollectionsBookmark, tr("Collection"), { add(chosen()) }, enabled = any, tag = "selection-collection",
                 canWait = true, waitsFirst = true, longLabel = tr("Add to a collection"),
             )
+        },
+        onEditDetails?.let { edit ->
+            BarAction(Icons.Outlined.EditNote, tr("Edit"), { edit(chosen()); stop() }, enabled = any, tag = "selection-edit", canWait = true, longLabel = tr("Edit details"))
         },
         link?.let { BarAction(Icons.AutoMirrored.Outlined.SendToMobile, tr("To device"), { it.sendBooks(chosen()) }, enabled = any, tag = "selection-to-device", canWait = true, longLabel = tr("Send to device")) },
         BarAction(Icons.Outlined.SaveAlt, tr("Save"), { onExport(chosen()) }, enabled = any, tag = "selection-save", canWait = true, longLabel = tr("Save as files")),

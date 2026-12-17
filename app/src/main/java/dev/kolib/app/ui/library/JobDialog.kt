@@ -40,6 +40,7 @@ fun JobDialog(
     onSendAsEpub: ((List<String>) -> Unit)? = null,
 ) {
     val sending = p.kind == JobKind.SEND
+    val editing = p.kind == JobKind.EDIT
     AlertDialog(
         onDismissRequest = { if (p.finished) onDone() else onHide() },
         title = {
@@ -48,6 +49,7 @@ fun JobDialog(
                     !p.finished -> p.title
                     p.cancelled -> tr("Stopped")
                     sending && p.failures.isEmpty() -> tr("Sent")
+                    editing && p.failures.isEmpty() -> tr("Saved")
                     else -> tr("Done")
                 }
             )
@@ -72,6 +74,9 @@ fun JobDialog(
                             add(if (p.succeeded == 1) tr("1 book sent.") else tr("{0} books sent.", p.succeeded))
                             if (p.alreadyThere > 0) add(if (p.alreadyThere == 1) tr("1 of them was already on the Kobo and was updated.") else tr("{0} of them were already on the Kobo and were updated.", p.alreadyThere))
                             if (p.failures.isNotEmpty()) add(tr("{0} couldn't be sent.", p.failures.size))
+                        } else if (editing) {
+                            add(if (p.succeeded == 1) tr("1 book saved.") else tr("{0} books saved.", p.succeeded))
+                            if (p.failures.isNotEmpty()) add(tr("{0} couldn't be saved.", p.failures.size))
                         } else {
                             add(if (p.succeeded == 1) tr("1 book added.") else tr("{0} books added.", p.succeeded))
                             if (p.alreadyThere > 0) add(if (p.alreadyThere == 1) tr("1 was already in the library.") else tr("{0} were already in the library.", p.alreadyThere))

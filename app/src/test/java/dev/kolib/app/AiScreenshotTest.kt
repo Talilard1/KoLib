@@ -880,11 +880,13 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         try {
             compose.waitUntil(30_000) { asked.size >= before + 3 && app.ai.busy.value == AiHub.State.IDLE && compose.onAllNodes(hasTestTag("fill-found-series")).fetchSemanticsNodes().isNotEmpty() }
         } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
-            val texts = compose.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().flatMap { root ->
-                fun walk(n: androidx.compose.ui.semantics.SemanticsNode): List<String> =
-                    (n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.map { it.text } ?: emptyList()) + n.children.flatMap { walk(it) }
-                walk(root)
+            val texts = mutableListOf<String>()
+            fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+                val said = n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }
+                said?.forEach { line -> texts += line.text }
+                n.children.forEach { child -> walk(child) }
             }
+            compose.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().forEach { root -> walk(root) }
             throw AssertionError("asked ${asked.size - before}, busy ${app.ai.busy.value}, window ${compose.onAllNodes(hasTestTag("fill-window")).fetchSemanticsNodes().size}: $texts", e)
         }
         assertEquals(before + 3, asked.size)

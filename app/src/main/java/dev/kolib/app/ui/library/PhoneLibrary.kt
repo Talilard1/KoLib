@@ -581,6 +581,7 @@ internal fun PhoneLibraryScreen(
                     onSend = onSend, onMarkFinished = onMarkFinished, onMarkUnread = onMarkUnread, onSyncReading = onSyncReading,
                     onExport = onExport, onDuplicate = onDuplicate, onMerge = onMerge, onRemove = { confirmRemove = it },
                     onCollection = browse.collectionActions?.let { { ids: List<String> -> browse.collectionFor = ids } },
+                    onEditDetails = browse.editMany,
                 ),
                 Modifier.align(Alignment.BottomCenter),
                 moreTag = "selection-more",

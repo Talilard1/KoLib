@@ -43,7 +43,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.FileNotFoundException
 
-enum class JobKind { ADD_FILES, ADD_FROM_KOBO, SEND }
+enum class JobKind { ADD_FILES, ADD_FROM_KOBO, SEND, EDIT }
+
+/** New details for one book, to be saved along with others: [meta] and its Kobo [collections]. */
+data class DetailsChange(val id: String, val meta: BookMetadata, val collections: List<String>)
 
 /** Progress and result of adding books to the library, or sending them to the Kobo. */
 data class JobProgress(
@@ -1038,6 +1041,36 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
             _saving.value = false
             onDone(ok)
         }
+    }
+
+    /**
+     * Saves new details for many books at once, one after another, as a job that shows how far it's got. A book being
+     * saved when the job's stopped is finished first, so none is left half written. False if another job is running.
+     */
+    fun saveMany(changes: List<DetailsChange>): Boolean {
+        if (changes.isEmpty()) return true
+        if (runningJob?.isActive == true) {
+            _message.value = tr("Another task is running. Try again when it's done.")
+            return false
+        }
+        val title = if (changes.size == 1) tr("Saving a book") else tr("Saving {0} books", changes.size)
+        startJob(JobKind.EDIT, title, changes.size) { report ->
+            var onKobo = false
+            try {
+                for (c in changes) {
+                    if (!isActive) break
+                    report(c.meta.title) { _ ->
+                        val saved = withContext(kotlinx.coroutines.NonCancellable) { library.updateDetails(c.id, c.meta, c.collections) }
+                        if (saved.koboPath != null) onKobo = true
+                        Step.Ok
+                    }
+                }
+            } finally {
+                // Collections of books on the Kobo are updated there too (if it's connected).
+                if (onKobo) koboApp.koboSyncRequests.tryEmit(null)
+            }
+        }
+        return true
     }
 
     fun saveCover(id: String, cover: SavedCover, onDone: (Boolean) -> Unit) {

@@ -56,6 +56,8 @@ internal class ShelfScroll(
     val scrollTo: suspend (Int, Int) -> Unit,
     /** The item at this place, if it's laid out: its top and bottom on the view, and the view's own top and bottom. */
     val where: (Int) -> Placed?,
+    /** As [where], for the item with this key. */
+    val whereKey: (Any) -> Placed?,
     val distanceTo: (index: Int, top: Int) -> Float?,
     val viewHeight: () -> Int,
     val state: androidx.compose.foundation.gestures.ScrollableState,
@@ -74,6 +76,10 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridState.shelfScroll() =
         val info = layoutInfo
         info.visibleItemsInfo.firstOrNull { it.index == i }?.let { Placed(it.offset.y, it.offset.y + it.size.height, info.viewportStartOffset, info.viewportEndOffset) }
     },
+    whereKey = { k ->
+        val info = layoutInfo
+        info.visibleItemsInfo.firstOrNull { it.key == k }?.let { Placed(it.offset.y, it.offset.y + it.size.height, info.viewportStartOffset, info.viewportEndOffset) }
+    },
     distanceTo = { i, top -> gridDistance(layoutInfo, i, top) },
     viewHeight = { layoutInfo.viewportSize.height },
     state = this,
@@ -89,6 +95,10 @@ internal fun androidx.compose.foundation.lazy.LazyListState.shelfScroll() = Shel
     where = { i ->
         val info = layoutInfo
         info.visibleItemsInfo.firstOrNull { it.index == i }?.let { Placed(it.offset, it.offset + it.size, info.viewportStartOffset, info.viewportEndOffset) }
+    },
+    whereKey = { k ->
+        val info = layoutInfo
+        info.visibleItemsInfo.firstOrNull { it.key == k }?.let { Placed(it.offset, it.offset + it.size, info.viewportStartOffset, info.viewportEndOffset) }
     },
     distanceTo = { i, top -> listDistance(layoutInfo, i, top) },
     viewHeight = { layoutInfo.viewportSize.height },
@@ -165,6 +175,8 @@ internal fun KeepsItsPlace(scroll: ShelfScroll, open: Any?, indexOf: (Any) -> In
     val latestIndexOf = androidx.compose.runtime.rememberUpdatedState(indexOf)
     val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
     androidx.compose.runtime.LaunchedEffect(isOpen) {
+        // Where the item tapped was on the screen, wholly, before the shelf's laid out again (which this runs ahead of).
+        val was = if (isOpen) latestOpen.value?.let { latestScroll.value.whereKey(it) }?.takeIf { it.top >= it.viewTop && it.bottom <= it.viewBottom } else null
         // The shelf is laid out again, narrower or wider, before it's moved.
         repeat(2) { androidx.compose.runtime.withFrameNanos { } }
         val scroll = latestScroll.value
@@ -183,9 +195,16 @@ internal fun KeepsItsPlace(scroll: ShelfScroll, open: Any?, indexOf: (Any) -> In
             try {
                 latestOpen.value?.let(latestIndexOf.value)?.let { i ->
                     val at = scroll.where(i)
+                    // As tall as it is now (the rows are taller in a narrower shelf), or as the covers that are laid out.
+                    val tall = (at ?: scroll.where(scroll.first()))?.let { it.bottom - it.top }
                     when {
                         // Wholly on the screen: stays put.
                         at != null && at.top >= at.viewTop && at.bottom <= at.viewBottom -> {}
+                        // It was on the screen, in a row further down: back to about where it was, the covers around it
+                        // gliding into their new rows as the shelf follows it (just as for the top row).
+                        was != null && tall != null -> scroll.glideTo(
+                            i, was.top.coerceAtMost(was.viewBottom - margin - tall).coerceAtLeast(was.viewTop + margin),
+                        )
                         // Partly: just enough to show it all.
                         at != null && at.top < at.viewTop -> scroll.glideTo(i, at.viewTop + margin)
                         at != null && at.bottom - at.top < at.viewBottom - at.viewTop -> scroll.glideTo(i, at.viewBottom - margin - (at.bottom - at.top))

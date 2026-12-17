@@ -369,7 +369,8 @@ class LibrarySelectionTest {
     /**
      * Whichever row the book tapped is in, the covers glide to their places in the narrower rows as the details open:
      * here a book low on the screen, with the top row cut off by scrolling, so the shelf has to move to keep it in sight.
-     * Part way through, a cover's still on its way (drawn short of where it's laid out); at the end, it's there.
+     * The covers are still on their way (drawn short of where they're laid out) as the shelf follows the book; at the
+     * end they're all in their places, and the book's about where it was.
      */
     @Test
     fun coversGlideToTheirPlacesWhicheverRowTheBookTappedIsIn() {
@@ -387,45 +388,56 @@ class LibrarySelectionTest {
         compose.runOnIdle { runBlocking { browse.gridState.scrollToItem(30); browse.gridState.scrollBy(40f) } }
         compose.waitForIdle()
         val info = browse.gridState.layoutInfo
+        // The last book wholly on the screen, low down: one the shelf has to follow as it narrows.
         val last = info.visibleItemsInfo.last { it.offset.y + it.size.height <= info.viewportEndOffset }
         val id = last.key as String
-        // The cover next to it, which is only on the shelf (the book tapped is in the details too).
-        val neighbour = info.visibleItemsInfo.first { it.index == last.index - 1 }
-        val title = lib.books.value.first { it.id == neighbour.key }.title
-        // Where its title's drawn, less where its cover's laid out: the same whenever it isn't moving.
-        fun drawnShort(): Float {
-            val laid = browse.gridState.layoutInfo.visibleItemsInfo.first { it.key == neighbour.key }.offset.y
-            val drawn = compose.onAllNodesWithText(title).fetchSemanticsNodes().minBy { it.boundsInRoot.left }.boundsInRoot.top
-            return drawn - laid
+        val wasTop = last.offset.y
+        val titles = lib.books.value.associate { it.id to it.title }
+        // Where each cover on the shelf is drawn, less where it's laid out: the same for every cover that isn't moving.
+        fun shortOf(item: androidx.compose.foundation.lazy.grid.LazyGridItemInfo): Pair<Float, Float>? {
+            val title = titles[item.key] ?: return null
+            val drawn = compose.onAllNodesWithText(title).fetchSemanticsNodes().minByOrNull { it.boundsInRoot.left }?.boundsInRoot ?: return null
+            return (drawn.left - item.offset.x) to (drawn.top - item.offset.y)
         }
-        val atRest = drawnShort()
+        fun wholly(item: androidx.compose.foundation.lazy.grid.LazyGridItemInfo, view: androidx.compose.foundation.lazy.grid.LazyGridLayoutInfo) =
+            item.offset.y >= view.viewportStartOffset && item.offset.y + item.size.height <= view.viewportEndOffset
+        val rest = shortOf(info.visibleItemsInfo.first { it.key != id && wholly(it, info) })!!
+        // How far the covers (other than the one tapped) are from their places, the furthest.
+        fun away(): Float {
+            val view = browse.gridState.layoutInfo
+            return view.visibleItemsInfo.filter { it.key != id && wholly(it, view) }.maxOfOrNull { item ->
+                val (x, y) = shortOf(item) ?: return@maxOfOrNull 0f
+                maxOf(kotlin.math.abs(x - rest.first), kotlin.math.abs(y - rest.second))
+            } ?: 0f
+        }
         compose.mainClock.autoAdvance = false
         compose.runOnIdle { browse.selectedId = id }
-        // Frame by frame through the opening: somewhere along the way the cover's drawn away from its place.
+        // Frame by frame through the opening: the covers glide to their places in the narrower rows, and are still
+        // gliding as the shelf follows the book tapped (were it to jump there, they'd be put straight in their places).
         val seen = mutableListOf<String>()
-        var glided = false
-        repeat(30) { frame ->
+        var narrowed: Pair<Int, Int>? = null
+        var glidedWhileFollowing = false
+        val across = info.visibleItemsInfo.maxOf { it.column }
+        repeat(40) { frame ->
             compose.mainClock.advanceTimeByFrame()
             val grid = browse.gridState
-            val laid = grid.layoutInfo.visibleItemsInfo.firstOrNull { it.key == neighbour.key }
-            val short = if (laid == null) null else drawnShort() - atRest
-            if (short != null && kotlin.math.abs(short) > 2f) glided = true
-            val top = grid.layoutInfo.visibleItemsInfo.firstOrNull()
-            val topTitle = top?.let { t -> lib.books.value.firstOrNull { it.id == t.key }?.title }
-            val topShort = if (top == null || topTitle == null) null else
-                compose.onAllNodesWithText(topTitle).fetchSemanticsNodes().minBy { it.boundsInRoot.left }.boundsInRoot.top - top.offset.y - atRest
-            seen += "$frame: first ${grid.firstVisibleItemIndex}+${grid.firstVisibleItemScrollOffset} cols ${grid.layoutInfo.visibleItemsInfo.maxOfOrNull { it.column }} laid ${laid?.index}@${laid?.offset} short $short top ${top?.index}@${top?.offset} short $topShort"
+            val view = grid.layoutInfo
+            val at = grid.firstVisibleItemIndex to grid.firstVisibleItemScrollOffset
+            val cols = view.visibleItemsInfo.maxOfOrNull { it.column }
+            if (narrowed == null && cols != null && cols < across) narrowed = at
+            val off = away()
+            if (narrowed != null && at != narrowed && off > 2f) glidedWhileFollowing = true
+            seen += "$frame: first ${at.first}+${at.second} cols $cols away $off"
         }
-        System.err.println("glide frames:\n" + seen.joinToString("\n"))
-        assertTrue("part way through, the cover is still gliding\n" + seen.joinToString("\n"), glided)
+        assertTrue("the covers are still gliding as the shelf follows the book\n" + seen.joinToString("\n"), glidedWhileFollowing)
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
-        assertEquals(atRest, drawnShort(), 1f)
+        // Settled: every cover in its place, and the book tapped on the screen, about where it was.
+        assertEquals(0f, away(), 1f)
         val after = browse.gridState.layoutInfo
-        assertTrue(
-            "the book tapped is on the screen",
-            after.visibleItemsInfo.any { it.key == id && it.offset.y >= after.viewportStartOffset && it.offset.y + it.size.height <= after.viewportEndOffset },
-        )
+        val tapped = after.visibleItemsInfo.firstOrNull { it.key == id }
+        assertTrue("the book tapped is on the screen", tapped != null && wholly(tapped, after))
+        assertTrue("about where it was (${tapped!!.offset.y} against $wasTop)", kotlin.math.abs(tapped.offset.y - wasTop) <= tapped.size.height)
     }
 
     /**

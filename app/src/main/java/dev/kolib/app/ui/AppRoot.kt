@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -24,6 +25,7 @@ import dev.kolib.app.ui.reader.edgeBackSwipe
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import dev.kolib.app.ui.components.rises
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -1768,16 +1770,17 @@ fun LookDialog(
                         .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
                 ) {
                     val rest: @Composable ColumnScope.() -> Unit = {
-                        general?.let { SettingsSection(tr("General"), it) }
-                        reading?.let { SettingsSection(tr("Reading"), it) }
-                        library?.let { SettingsSection(tr("Library"), it) }
-                        if (!twoColumns) SettingsSection(tr("Look"), look)
-                        SettingsSection(tr("Updates")) { UpdateLines() }
-                        tours?.let { SettingsSection(tr("Tours"), it) }
+                        // Each card rises into place a moment after the one above it.
+                        general?.let { SettingsSection(tr("General"), 0, it) }
+                        reading?.let { SettingsSection(tr("Reading"), 1, it) }
+                        library?.let { SettingsSection(tr("Library"), 2, it) }
+                        if (!twoColumns) SettingsSection(tr("Look"), 3, look)
+                        SettingsSection(tr("Updates"), 4) { UpdateLines() }
+                        tours?.let { SettingsSection(tr("Tours"), 5, it) }
                     }
                     if (twoColumns) Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                         Column(Modifier.weight(1f), content = rest)
-                        Column(Modifier.weight(1f)) { SettingsSection(tr("Look"), look) }
+                        Column(Modifier.weight(1f)) { SettingsSection(tr("Look"), 1, look) }
                     } else Column(Modifier.widthIn(max = 680.dp).align(Alignment.CenterHorizontally), content = rest)
                 }
             }
@@ -1817,17 +1820,22 @@ private fun SettingsPage(onBack: () -> Unit, kolibBack: Boolean = false, content
     }
 }
 
-/** A part of Settings: its heading, and its settings together on a card under it. */
+/** A part of Settings: its heading, and its settings together on a card under it, rising into place ([order]: after how many others). */
 @Composable
-private fun SettingsSection(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+private fun SettingsSection(title: String, order: Int = 0, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 16.dp).rises(order)) {
         Text(
             title,
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(start = 12.dp, bottom = 8.dp).semantics { heading() },
         )
-        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), content = content)
         }
     }
@@ -1844,12 +1852,21 @@ private fun SettingsLink(icon: androidx.compose.ui.graphics.vector.ImageVector, 
             .padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.padding(horizontal = 10.dp))
-        Spacer(Modifier.width(4.dp))
+        // The icon on a soft disc of the look's colour, as in More.
+        Box(
+            Modifier.padding(horizontal = 4.dp).size(36.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary) }
+        Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.padding(start = 4.dp),
+        )
     }
 }
 

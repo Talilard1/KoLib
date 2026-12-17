@@ -1,0 +1,418 @@
+@fr
+4227|Les deux premières sont nouvelles dans 3.8. Les autres sont arrivées avec 3.7.2, 3.7.1 et 3.7 : vous les avez peut-être déjà vues.
+4228|Lecture anticipée
+4229|Dans la fenêtre IA d’un livre, Lecture anticipée vous dit de quoi parle vraiment l’histoire, sans spoilers ou avec seulement de petits spoilers, jamais de gros. L’IA lit le début et jette un œil au reste, mais jamais à la fin.
+4230|Des descriptions écrites par l’IA
+4231|Dans Modifier les détails, Écrire avec l’IA lit le livre et écrit une description qui ne dévoile rien. Choisissez le style, de Quatrième de couverture à Léger et drôle, et touchez Réessayer pour en obtenir une autre. Les deux peuvent aussi chercher le livre en ligne, si vous l’activez.
+4232|Chercher en ligne
+4233|L’IA cherche aussi le livre sur le web.
+4234|Désactivé : l’IA lit seulement le livre.
+4235|Quatrième de couverture
+4236|Simple et clair
+4237|Court
+4238|Littéraire
+4239|Captivant
+4240|Léger et drôle
+4241|Rédaction de la description…
+4242|Il y a trop peu de texte dans ce livre pour que l’IA puisse le décrire.
+4243|Ce livre est trop long pour le modèle.
+4244|Une description de « {0} »
+4245|Écrire une description avec l’IA
+4246|L’IA lit les mots d’un livre, et celui-ci ne contient que des images.
+4247|Avec un modèle d’IA configuré, l’IA peut lire le livre et en écrire une description qui ne dévoile rien.
+4248|L’IA lit le début du livre et jette un œil au reste, mais jamais à la fin, puis écrit une description qui ne dévoile rien.
+4249|Style d’écriture
+4250|Utiliser ceci la place dans le champ de description. Touchez Enregistrer pour la garder.
+4251|Utiliser ceci
+4252|Écrire
+4253|Sur un téléphone, cela peut prendre quelques minutes.
+4254|Écrire avec l’IA
+4255|Recherche du livre en ligne…
+4256|Rédaction…
+4257|Il y a trop peu de texte dans ce livre pour une lecture anticipée.
+4258|Lecture anticipée de « {0} »
+4259|Sans spoilers
+4260|Petits spoilers
+4261|Réécrire
+4262|De quoi parle vraiment ce livre, sans rien dévoiler. L’IA lit le début et jette un œil au reste, mais jamais à la fin.
+4263|De quoi parle vraiment ce livre et où il va, avec quelques petits indices. L’IA lit le début et jette un œil au reste, mais jamais à la fin, donc rien d’important n’est dévoilé.
+@de
+4227|Die ersten zwei sind neu in 3.8. Der Rest kam mit 3.7.2, 3.7.1 und 3.7, du kennst sie also vielleicht schon.
+4228|Vorauslesen
+4229|Im KI-Fenster eines Buchs sagt dir Vorauslesen, worum es in der Geschichte wirklich geht, ohne Spoiler oder nur mit kleinen, nie mit großen. Die KI liest den Anfang und schaut in den Rest hinein, aber nie ins Ende.
+4230|Beschreibungen von der KI
+4231|In „Details bearbeiten“ liest „Mit KI schreiben“ das Buch und schreibt eine Beschreibung, die nichts verrät. Wähle, wie sie geschrieben wird, von „Klappentext“ bis „Locker und lustig“, und tippe auf „Erneut versuchen“ für eine andere. Beide können das Buch auch online nachschlagen, wenn du das einschaltest.
+4232|Online nachschlagen
+4233|Die KI schlägt das Buch auch im Web nach.
+4234|Aus: Die KI liest nur das Buch.
+4235|Klappentext
+4236|Schlicht und einfach
+4237|Kurz
+4238|Literarisch
+4239|Fesselnd
+4240|Locker und lustig
+4241|Beschreibung wird geschrieben…
+4242|In diesem Buch steht zu wenig Text, als dass die KI es beschreiben könnte.
+4243|Dieses Buch ist zu lang für das Modell.
+4244|Eine Beschreibung von „{0}“
+4245|Beschreibung mit KI schreiben
+4246|Die KI liest die Wörter eines Buchs, und dieses hat nur Bilder.
+4247|Mit einem eingerichteten KI-Modell kann die KI das Buch lesen und eine Beschreibung schreiben, die nichts verrät.
+4248|Die KI liest den Anfang des Buchs und schaut in den Rest hinein, aber nie ins Ende, und schreibt eine Beschreibung, die nichts verrät.
+4249|Wie sie geschrieben wird
+4250|„Übernehmen“ setzt sie ins Beschreibungsfeld. Tippe auf „Speichern“, um sie zu behalten.
+4251|Übernehmen
+4252|Schreiben
+4253|Auf einem Telefon kann das ein paar Minuten dauern.
+4254|Mit KI schreiben
+4255|Buch wird online nachgeschlagen…
+4256|Wird geschrieben…
+4257|In diesem Buch steht zu wenig Text zum Vorauslesen.
+4258|Vorauslesen für „{0}“
+4259|Keine Spoiler
+4260|Kleine Spoiler
+4261|Neu schreiben
+4262|Worum es in diesem Buch wirklich geht, ohne etwas zu verraten. Die KI liest den Anfang und schaut in den Rest hinein, aber nie ins Ende.
+4263|Worum es in diesem Buch wirklich geht und wohin es führt, mit ein paar kleinen Hinweisen. Die KI liest den Anfang und schaut in den Rest hinein, aber nie ins Ende, also wird nichts Großes verraten.
+@es
+4227|Las dos primeras son nuevas en 3.8. El resto llegó con 3.7.2, 3.7.1 y 3.7, así que puede que ya las hayas visto.
+4228|Adelanto
+4229|En la ventana de IA de un libro, Adelanto te cuenta de qué trata realmente la historia, sin spoilers o solo con algunos leves, nunca con los grandes. La IA lee el principio y echa un vistazo al resto, pero nunca al final.
+4230|Descripciones escritas por la IA
+4231|En Editar detalles, Escribir con IA lee el libro y escribe una descripción que no desvela nada. Elige cómo se escribe, de Contraportada a Ligero y divertido, y toca Reintentar para obtener otra. Ambos pueden buscar también el libro en internet, si lo activas.
+4232|Buscar en internet
+4233|La IA también busca el libro en la web.
+4234|Desactivado: la IA solo lee el libro.
+4235|Contraportada
+4236|Sencillo y claro
+4237|Breve
+4238|Literario
+4239|Apasionante
+4240|Ligero y divertido
+4241|Escribiendo la descripción…
+4242|Este libro tiene demasiado poco texto para que la IA lo describa.
+4243|Este libro es demasiado largo para el modelo.
+4244|Una descripción de «{0}»
+4245|Escribir una descripción con IA
+4246|La IA lee las palabras de un libro, y este solo tiene imágenes.
+4247|Con un modelo de IA configurado, la IA puede leer el libro y escribir una descripción que no desvele nada.
+4248|La IA lee el principio del libro y echa un vistazo al resto, pero nunca al final, y escribe una descripción que no desvela nada.
+4249|Cómo se escribe
+4250|Usar esto la pone en el cuadro de descripción. Toca Guardar para conservarla.
+4251|Usar esto
+4252|Escribir
+4253|En un teléfono esto puede tardar unos minutos.
+4254|Escribir con IA
+4255|Buscando el libro en internet…
+4256|Redactando…
+4257|Este libro tiene demasiado poco texto para un adelanto.
+4258|Adelanto de «{0}»
+4259|Sin spoilers
+4260|Spoilers leves
+4261|Volver a escribir
+4262|De qué trata realmente este libro, sin desvelar nada. La IA lee el principio y echa un vistazo al resto, pero nunca al final.
+4263|De qué trata realmente este libro y hacia dónde va, con algunas pistas pequeñas. La IA lee el principio y echa un vistazo al resto, pero nunca al final, así que no se desvela nada importante.
+@it
+4227|Le prime due sono nuove nella 3.8. Il resto è arrivato con la 3.7.2, la 3.7.1 e la 3.7, quindi forse le hai già viste.
+4228|Anteprima
+4229|Nella finestra IA di un libro, Anteprima ti dice di cosa parla davvero la storia, senza spoiler o solo con piccoli spoiler, mai grandi. L’IA legge l’inizio e dà un’occhiata al resto, ma mai alla fine.
+4230|Descrizioni scritte dall’IA
+4231|In Modifica dettagli, Scrivi con l’IA legge il libro e scrive una descrizione che non rivela nulla. Scegli come è scritta, da Quarta di copertina a Leggero e divertente, e tocca Riprova per averne un’altra. Entrambe possono anche cercare il libro online, se attivi l’opzione.
+4232|Cerca online
+4233|L’IA cerca il libro anche sul web.
+4234|Disattivato: l’IA legge solo il libro.
+4235|Quarta di copertina
+4236|Semplice e chiaro
+4237|Breve
+4238|Letterario
+4239|Avvincente
+4240|Leggero e divertente
+4241|Scrittura della descrizione…
+4242|In questo libro c’è troppo poco testo perché l’IA possa descriverlo.
+4243|Questo libro è troppo lungo per il modello.
+4244|Una descrizione di «{0}»
+4245|Scrivi una descrizione con l’IA
+4246|L’IA legge le parole di un libro, e questo ha solo immagini.
+4247|Con un modello di IA configurato, l’IA può leggere il libro e scriverne una descrizione che non rivela nulla.
+4248|L’IA legge l’inizio del libro e dà un’occhiata al resto, ma mai alla fine, e scrive una descrizione che non rivela nulla.
+4249|Come è scritta
+4250|Usa questa la mette nella casella della descrizione. Tocca Salva per tenerla.
+4251|Usa questa
+4252|Scrivila
+4253|Su un telefono può richiedere qualche minuto.
+4254|Scrivi con l’IA
+4255|Ricerca del libro online…
+4256|Scrittura in corso…
+4257|In questo libro c’è troppo poco testo per un’anteprima.
+4258|Anteprima di «{0}»
+4259|Nessuno spoiler
+4260|Piccoli spoiler
+4261|Riscrivila
+4262|Di cosa parla davvero questo libro, senza rivelare nulla. L’IA legge l’inizio e dà un’occhiata al resto, ma mai alla fine.
+4263|Di cosa parla davvero questo libro e dove sta andando, con qualche piccolo indizio. L’IA legge l’inizio e dà un’occhiata al resto, ma mai alla fine, quindi non rivela niente di importante.
+@nl
+4227|De eerste twee zijn nieuw in 3.8. De rest kwam in 3.7.2, 3.7.1 en 3.7, dus misschien heb je die al gezien.
+4228|Vooruitlezen
+4229|In het AI-venster van een boek vertelt Vooruitlezen je waar het verhaal echt over gaat, zonder spoilers of alleen met kleine, nooit met grote. De AI leest het begin en kijkt even in de rest, maar nooit in het einde.
+4230|Beschrijvingen door de AI
+4231|In Gegevens bewerken leest Schrijven met AI het boek en schrijft een beschrijving die niets verklapt. Kies hoe die geschreven wordt, van Achterflap tot Luchtig en leuk, en tik op Opnieuw proberen voor een andere. Beide kunnen het boek ook online opzoeken, als je dat aanzet.
+4232|Online opzoeken
+4233|De AI zoekt het boek ook op internet op.
+4234|Uit: de AI leest alleen het boek.
+4235|Achterflap
+4236|Eenvoudig en helder
+4237|Kort
+4238|Literair
+4239|Meeslepend
+4240|Luchtig en leuk
+4241|Beschrijving schrijven…
+4242|Er staat te weinig tekst in dit boek om het door de AI te laten beschrijven.
+4243|Dit boek is te lang voor het model.
+4244|Een beschrijving van ‘{0}’
+4245|Een beschrijving schrijven met AI
+4246|De AI leest de woorden van een boek, en dit boek heeft alleen afbeeldingen.
+4247|Als er een AI-model is ingesteld, kan de AI het boek lezen en er een beschrijving van schrijven die niets verklapt.
+4248|De AI leest het begin van het boek en kijkt even in de rest, maar nooit in het einde, en schrijft een beschrijving die niets verklapt.
+4249|Hoe het geschreven wordt
+4250|Dit gebruiken zet hem in het beschrijvingsvak. Tik op Opslaan om hem te bewaren.
+4251|Dit gebruiken
+4252|Schrijven
+4253|Op een telefoon kan dit een paar minuten duren.
+4254|Schrijven met AI
+4255|Boek online opzoeken…
+4256|Bezig met schrijven…
+4257|Er staat te weinig tekst in dit boek om vooruit te lezen.
+4258|Vooruitlezen voor ‘{0}’
+4259|Geen spoilers
+4260|Kleine spoilers
+4261|Opnieuw schrijven
+4262|Waar dit boek echt over gaat, zonder iets te verklappen. De AI leest het begin en kijkt even in de rest, maar nooit in het einde.
+4263|Waar dit boek echt over gaat en waar het naartoe gaat, met een paar kleine hints. De AI leest het begin en kijkt even in de rest, maar nooit in het einde, dus er wordt niets groots verklapt.
+@pt
+4227|As duas primeiras são novas na 3.8. O resto veio na 3.7.2, na 3.7.1 e na 3.7, então talvez você já as tenha visto.
+4228|Prévia
+4229|Na janela de IA de um livro, Prévia conta do que a história realmente trata, sem spoilers ou só com spoilers leves, nunca com os grandes. A IA lê o começo e dá uma olhada no resto, mas nunca no final.
+4230|Descrições escritas pela IA
+4231|Em Editar detalhes, Escrever com IA lê o livro e escreve uma descrição que não revela nada. Escolha como ela é escrita, de Contracapa a Leve e divertido, e toque em Tentar de novo para ter outra. As duas também podem pesquisar o livro na internet, se você ativar.
+4232|Pesquisar na internet
+4233|A IA também pesquisa o livro na web.
+4234|Desativado: a IA só lê o livro.
+4235|Contracapa
+4236|Simples e direto
+4237|Curto
+4238|Literário
+4239|Envolvente
+4240|Leve e divertido
+4241|Escrevendo a descrição…
+4242|Este livro tem pouco texto demais para a IA descrevê-lo.
+4243|Este livro é longo demais para o modelo.
+4244|Uma descrição de “{0}”
+4245|Escrever uma descrição com IA
+4246|A IA lê as palavras de um livro, e este só tem imagens.
+4247|Com um modelo de IA configurado, a IA pode ler o livro e escrever uma descrição que não revela nada.
+4248|A IA lê o começo do livro e dá uma olhada no resto, mas nunca no final, e escreve uma descrição que não revela nada.
+4249|Como é escrita
+4250|Usar esta coloca a descrição no campo de descrição. Toque em Salvar para mantê-la.
+4251|Usar esta
+4252|Escrever
+4253|No celular, isso pode levar alguns minutos.
+4254|Escrever com IA
+4255|Pesquisando o livro na internet…
+4256|Escrevendo…
+4257|Este livro tem pouco texto demais para uma prévia.
+4258|Prévia de “{0}”
+4259|Sem spoilers
+4260|Spoilers leves
+4261|Escrever de novo
+4262|Do que este livro realmente trata, sem revelar nada. A IA lê o começo e dá uma olhada no resto, mas nunca no final.
+4263|Do que este livro realmente trata e para onde ele vai, com algumas pequenas pistas. A IA lê o começo e dá uma olhada no resto, mas nunca no final, então nada importante é revelado.
+@ro
+4227|Primele două sunt noi în 3.8. Restul au venit în 3.7.2, 3.7.1 și 3.7, așa că poate le-ai văzut deja.
+4228|Citește înainte
+4229|În fereastra AI a unei cărți, Citește înainte îți spune despre ce e cu adevărat povestea, fără spoilere sau doar cu unele mici, niciodată cu cele mari. AI-ul citește începutul și aruncă o privire prin rest, dar niciodată la final.
+4230|Descrieri scrise de AI
+4231|În Editează detaliile, Scrie cu AI citește cartea și scrie o descriere care nu dezvăluie nimic. Alege cum e scrisă, de la Coperta a patra la Lejer și amuzant, și atinge Încearcă din nou pentru alta. Amândouă pot căuta cartea și online, dacă activezi asta.
+4232|Caută online
+4233|AI-ul caută cartea și pe web.
+4234|Dezactivat: AI-ul citește doar cartea.
+4235|Coperta a patra
+4236|Simplu și clar
+4237|Scurt
+4238|Literar
+4239|Captivant
+4240|Lejer și amuzant
+4241|Se scrie descrierea…
+4242|Cartea are prea puțin text ca AI-ul s-o poată descrie.
+4243|Cartea e prea lungă pentru model.
+4244|O descriere pentru „{0}”
+4245|Scrie o descriere cu AI
+4246|AI-ul citește cuvintele unei cărți, iar aceasta are doar imagini.
+4247|Cu un model AI configurat, AI-ul poate citi cartea și scrie o descriere care nu dezvăluie nimic.
+4248|AI-ul citește începutul cărții și aruncă o privire prin rest, dar niciodată la final, și scrie o descriere care nu dezvăluie nimic.
+4249|Cum e scrisă
+4250|Folosește asta o pune în caseta de descriere. Atinge Salvează ca s-o păstrezi.
+4251|Folosește asta
+4252|Scrie
+4253|Pe un telefon poate dura câteva minute.
+4254|Scrie cu AI
+4255|Se caută cartea online…
+4256|Se scrie…
+4257|Cartea are prea puțin text pentru a citi înainte.
+4258|Citește înainte pentru „{0}”
+4259|Fără spoilere
+4260|Spoilere mici
+4261|Scrie din nou
+4262|Despre ce e cu adevărat cartea, fără să dezvăluie nimic. AI-ul citește începutul și aruncă o privire prin rest, dar niciodată la final.
+4263|Despre ce e cu adevărat cartea și încotro merge, cu câteva indicii mici. AI-ul citește începutul și aruncă o privire prin rest, dar niciodată la final, deci nu se dezvăluie nimic important.
+@ru
+4227|Первые два — новые в 3.8. Остальное появилось в 3.7.2, 3.7.1 и 3.7, так что, возможно, вы это уже видели.
+4228|Забегая вперёд
+4229|В окне ИИ у книги функция «Забегая вперёд» расскажет, о чём на самом деле история: без спойлеров или только с мелкими, но никогда с крупными. ИИ читает начало и заглядывает в остальное, но никогда в конец.
+4230|Описания от ИИ
+4231|В разделе «Изменить сведения» кнопка «Написать с ИИ» читает книгу и пишет описание, которое ничего не выдаёт. Выберите стиль, от «Как на обложке» до «Легко и весело», и нажмите «Повторить», чтобы получить другое. Обе функции могут также искать книгу в интернете, если это включить.
+4232|Искать в интернете
+4233|ИИ также ищет книгу в интернете.
+4234|Выключено: ИИ читает только книгу.
+4235|Как на обложке
+4236|Просто и ясно
+4237|Коротко
+4238|Литературно
+4239|Захватывающе
+4240|Легко и весело
+4241|Пишется описание…
+4242|В этой книге слишком мало текста, чтобы ИИ мог её описать.
+4243|Эта книга слишком длинная для модели.
+4244|Описание «{0}»
+4245|Написать описание с ИИ
+4246|ИИ читает слова книги, а в этой есть только картинки.
+4247|Если настроить модель ИИ, она сможет прочитать книгу и написать описание, которое ничего не выдаёт.
+4248|ИИ читает начало книги и заглядывает в остальное, но никогда в конец, и пишет описание, которое ничего не выдаёт.
+4249|Стиль
+4250|«Использовать это» вставит его в поле описания. Нажмите «Сохранить», чтобы его оставить.
+4251|Использовать это
+4252|Написать
+4253|На телефоне это может занять несколько минут.
+4254|Написать с ИИ
+4255|Поиск книги в интернете…
+4256|Пишется текст…
+4257|В этой книге слишком мало текста, чтобы забегать вперёд.
+4258|«Забегая вперёд» для «{0}»
+4259|Без спойлеров
+4260|Мелкие спойлеры
+4261|Написать заново
+4262|О чём на самом деле эта книга, ничего не выдавая. ИИ читает начало и заглядывает в остальное, но никогда в конец.
+4263|О чём на самом деле эта книга и к чему она идёт, с парой мелких намёков. ИИ читает начало и заглядывает в остальное, но никогда в конец, так что ничего важного не выдаётся.
+@ja
+4227|最初の 2 つは 3.8 の新機能です。残りは 3.7.2、3.7.1、3.7 で追加されたので、すでに見たかもしれません。
+4228|先読み
+4229|本のAIウィンドウの「先読み」は、物語が本当は何を描いているのかを、ネタバレなし、または軽いネタバレだけで教えてくれます。大きなネタバレはしません。AIは冒頭を読み、残りを拾い読みしますが、結末は読みません。
+4230|AIが書く説明
+4231|「情報を編集」の「AIで書く」は、本を読んで何も明かさない説明を書きます。書き方は「裏表紙ふう」から「軽やかで楽しい」まで選べ、「再試行」をタップすると別の説明になります。どちらも、オンにすればオンラインで本を調べることもできます。
+4232|オンラインで調べる
+4233|AIはウェブでも本を調べます。
+4234|オフ：AIは本だけを読みます。
+4235|裏表紙ふう
+4236|シンプル
+4237|短め
+4238|文学的
+4239|引き込まれる
+4240|軽やかで楽しい
+4241|説明を書いています…
+4242|この本は文章が少なすぎるため、AIが説明を書けません。
+4243|この本はモデルには長すぎます。
+4244|「{0}」の説明
+4245|AIで説明を書く
+4246|AIは本の文章を読みますが、この本には絵しかありません。
+4247|AIモデルを設定すると、AIが本を読んで何も明かさない説明を書けます。
+4248|AIは本の冒頭を読み、残りを拾い読みしますが、結末は読まずに、何も明かさない説明を書きます。
+4249|書き方
+4250|「これを使う」をタップすると説明欄に入ります。残すには「保存」をタップしてください。
+4251|これを使う
+4252|書く
+4253|スマホでは数分かかることがあります。
+4254|AIで書く
+4255|オンラインで本を調べています…
+4256|まとめています…
+4257|この本は文章が少なすぎて先読みできません。
+4258|「{0}」の先読み
+4259|ネタバレなし
+4260|軽いネタバレ
+4261|もう一度書く
+4262|この本が本当は何を描いているのかを、何も明かさずに伝えます。AIは冒頭を読み、残りを拾い読みしますが、結末は読みません。
+4263|この本が本当は何を描いていて、どこへ向かうのかを、小さなヒントを添えて伝えます。AIは冒頭を読み、残りを拾い読みしますが、結末は読まないので、大事なことは明かしません。
+@ko
+4227|처음 두 개는 3.8에서 새로 생긴 기능이에요. 나머지는 3.7.2, 3.7.1, 3.7에서 나왔으니 이미 보셨을 수도 있어요.
+4228|미리 읽기
+4229|책의 AI 창에서 미리 읽기를 쓰면 이야기가 실제로 무엇에 관한 것인지 알려 줘요. 스포일러 없이, 또는 가벼운 스포일러만 담고, 큰 스포일러는 절대 담지 않아요. AI는 앞부분을 읽고 나머지는 군데군데 살펴보지만 결말은 읽지 않아요.
+4230|AI가 쓰는 설명
+4231|세부 정보 편집의 AI로 쓰기는 책을 읽고 아무것도 드러내지 않는 설명을 써요. 뒤표지 소개부터 가볍고 재미있게까지 쓰는 방식을 고를 수 있고, 다시 시도를 탭하면 다른 설명을 받을 수 있어요. 둘 다 켜 두면 온라인에서 책을 찾아볼 수도 있어요.
+4232|온라인에서 찾아보기
+4233|AI가 웹에서도 책을 찾아봐요.
+4234|꺼짐: AI는 책만 읽어요.
+4235|뒤표지 소개
+4236|쉽고 간단하게
+4237|짧게
+4238|문학적으로
+4239|흥미진진하게
+4240|가볍고 재미있게
+4241|설명을 쓰는 중…
+4242|이 책은 글이 너무 적어서 AI가 설명을 쓸 수 없어요.
+4243|이 책은 모델이 다루기에 너무 길어요.
+4244|“{0}” 설명
+4245|AI로 설명 쓰기
+4246|AI는 책의 글을 읽는데, 이 책에는 그림만 있어요.
+4247|AI 모델을 설정하면 AI가 책을 읽고 아무것도 드러내지 않는 설명을 쓸 수 있어요.
+4248|AI는 책의 앞부분을 읽고 나머지는 군데군데 살펴보지만 결말은 읽지 않고, 아무것도 드러내지 않는 설명을 써요.
+4249|쓰는 방식
+4250|이 설명 사용을 탭하면 설명 칸에 들어가요. 남기려면 저장을 탭하세요.
+4251|이 설명 사용
+4252|쓰기
+4253|휴대폰에서는 몇 분 걸릴 수 있어요.
+4254|AI로 쓰기
+4255|온라인에서 책을 찾아보는 중…
+4256|정리하는 중…
+4257|이 책은 글이 너무 적어서 미리 읽기를 할 수 없어요.
+4258|“{0}” 미리 읽기
+4259|스포일러 없음
+4260|가벼운 스포일러
+4261|다시 쓰기
+4262|아무것도 드러내지 않고 이 책이 실제로 무엇에 관한 이야기인지 알려 줘요. AI는 앞부분을 읽고 나머지는 군데군데 살펴보지만 결말은 읽지 않아요.
+4263|작은 힌트 몇 가지와 함께 이 책이 실제로 무엇에 관한 이야기이고 어디로 향하는지 알려 줘요. AI는 앞부분을 읽고 나머지는 군데군데 살펴보지만 결말은 읽지 않아서 큰 내용은 드러나지 않아요.
+@zh
+4227|前两项是 3.8 新增的。其余来自 3.7.2、3.7.1 和 3.7，你可能已经看过了。
+4228|预读
+4229|在书的 AI 窗口中，“预读”会告诉你这个故事真正讲的是什么，不剧透或只有轻微剧透，绝不透露重大情节。AI 会读开头并浏览其余部分，但从不读结尾。
+4230|AI 撰写的简介
+4231|在“编辑详情”中，“用 AI 撰写”会读这本书，写出一段什么都不透露的简介。你可以选择写法，从“封底简介”到“轻松有趣”，点按“重试”可以换一段。开启后，两者也都能上网查找这本书。
+4232|上网查找
+4233|AI 也会在网上查找这本书。
+4234|已关闭：AI 只读这本书。
+4235|封底简介
+4236|简单明了
+4237|简短
+4238|文学
+4239|引人入胜
+4240|轻松有趣
+4241|正在撰写简介…
+4242|这本书的文字太少，AI 无法为它写简介。
+4243|这本书对模型来说太长了。
+4244|“{0}”的简介
+4245|用 AI 撰写简介
+4246|AI 读的是书里的文字，而这本书只有图片。
+4247|设置好 AI 模型后，AI 可以读这本书，写出一段什么都不透露的简介。
+4248|AI 会读这本书的开头并浏览其余部分，但从不读结尾，然后写出一段什么都不透露的简介。
+4249|写法
+4250|点按“使用这段”会把它放进简介框。点按“保存”即可保留。
+4251|使用这段
+4252|撰写
+4253|在手机上可能需要几分钟。
+4254|用 AI 撰写
+4255|正在上网查找这本书…
+4256|正在整理…
+4257|这本书的文字太少，无法预读。
+4258|“{0}”的预读
+4259|无剧透
+4260|轻微剧透
+4261|重新撰写
+4262|这本书真正讲的是什么，什么都不透露。AI 会读开头并浏览其余部分，但从不读结尾。
+4263|这本书真正讲的是什么、故事走向何方，带一点小提示。AI 会读开头并浏览其余部分，但从不读结尾，所以不会透露任何重大情节。

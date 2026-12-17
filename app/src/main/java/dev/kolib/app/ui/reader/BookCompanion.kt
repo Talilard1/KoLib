@@ -109,6 +109,17 @@ class CompanionState {
     var summaryIn: String = ""
 
     var tab by mutableIntStateOf(0)
+
+    /** Read ahead (see ReadAheadTab): what's been written, and how it's getting on, as for the summary. */
+    var aheadJob by mutableStateOf<Job?>(null)
+    val ahead = MutableStateFlow("")
+    val aheadStage = MutableStateFlow<String?>(null)
+    val aheadFraction = MutableStateFlow(0f)
+    val aheadFailed = MutableStateFlow<String?>(null)
+    /** How much it may give away: no spoilers to start with, each time the book's opened. */
+    var aheadSpoilers by mutableStateOf(dev.kolib.app.ai.ReadAhead.Spoilers.NONE)
+    /** What [ahead] was asked for: how much it may give away, whether it looked online, and the language it's in. */
+    var aheadOf: Triple<dev.kolib.app.ai.ReadAhead.Spoilers, Boolean, String>? = null
 }
 
 /**
@@ -244,10 +255,10 @@ fun ColumnScope.SummaryTab(controller: ReaderController, state: CompanionState, 
 }
 
 @Composable
-private fun SummaryText(text: String, writing: Boolean = false) {
+internal fun SummaryText(text: String, writing: Boolean = false, tag: String = "companion-summary") {
     val shown = cleanAnswer(text).lines().joinToString("\n") { line ->
         val t = line.trimStart()
         if (t.startsWith("- ") || t.startsWith("* ")) "•  " + t.substring(2).replace("**", "") else line.replace("**", "")
     }
-    SelectionContainer { StreamingText(shown, writing, Modifier.testTag("companion-summary"), style = MaterialTheme.typography.bodyLarge) }
+    SelectionContainer { StreamingText(shown, writing, Modifier.testTag(tag), style = MaterialTheme.typography.bodyLarge) }
 }

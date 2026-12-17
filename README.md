@@ -179,6 +179,10 @@ See what a word means without leaving the page: the AI says what it means, and w
   to use a server of your own.
 - Get a summary of the chapter, or ask questions about the book. It only uses what you've read so far,
   so it won't spoil what's coming.
+- Read ahead tells you what a book is really about, with no spoilers or only minor ones, never major
+  ones. It reads the start and dips into the rest, but never the end.
+- In Edit details, it can read a book and write a description of it that gives nothing away. Choose how
+  it's written, from back cover to light and fun, and try again as often as you like.
 - Ask about the page you're on, or select some words and tap **Ask AI**. When you look up a word, it
   tells you what it means, and what it means in the sentence you're reading.
 - Chat with it from the main page too. It knows what's in your library, and your chats are saved so

@@ -436,4 +436,78 @@ object Prompts {
                 "Write a note on it of at most 90 words: who appears (with a few words on each, by name), what happens, and anything that changes. Plain sentences."
         ),
     )
+    private const val AHEAD_RULES = "Use only what the text says. No preamble, no markdown headings. Write in English."
+
+    /** Notes on a piece from the start of a book, for what it's about: who's in it, where, and the situation. */
+    fun aheadOpening(text: String, title: String, author: String?, percent: Int): List<AiMessage> = listOf(
+        AiMessage.system("You take brief notes on a book to tell a reader what it's about. $AHEAD_RULES"),
+        AiMessage.user(
+            "This is from the start of ${book(title, author)}" + (if (percent > 0) ", about $percent% of the way in" else "") + ":\n\n$text\n\n" +
+                "Note, in 3 to 6 short bullet points each starting with \"- \": who the main characters are (by name), where and when it's set, " +
+                "the situation at the start, and what they want or face."
+        ),
+    )
+
+    /**
+     * Notes on a piece from further into a book, kept to what may be told: with no spoilers, only what kind of story it
+     * is and what it deals with; with minor ones, what's going on in general terms, never a surprise or an ending.
+     */
+    fun aheadFurther(text: String, title: String, author: String?, percent: Int, spoilers: ReadAhead.Spoilers): List<AiMessage> = listOf(
+        AiMessage.system("You take brief notes on a book to tell a reader what it's about without spoiling it. $AHEAD_RULES"),
+        AiMessage.user(
+            "This is a passage from about $percent% of the way through ${book(title, author)}. The reader hasn't read it.\n\n$text\n\n" +
+                when (spoilers) {
+                    ReadAhead.Spoilers.NONE ->
+                        "Note, in 2 to 4 short bullet points each starting with \"- \", only what kind of story this is, its mood and tone, and the themes it deals with. " +
+                            "Don't say what happens or who does what, and name no one."
+                    ReadAhead.Spoilers.MINOR ->
+                        "Note, in 2 to 4 short bullet points each starting with \"- \", what's going on in the story at this point in general terms, the way a back cover " +
+                            "might hint at it, and the themes it deals with. Leave out any surprise or twist, any death, any betrayal, any secret revealed, " +
+                            "who turns out to be what, and how anything ends."
+                }
+        ),
+    )
+
+    /** What's given beside the notes, when there is something: the book's own description, and what's said online. */
+    private fun aheadSources(notes: String, title: String, author: String?, about: String?, online: String?, aboutIs: String) = buildString {
+        append("Notes on ").append(book(title, author)).append(", from its opening and from passages further in (never its ending):\n\n").append(notes)
+        about?.let { append("\n\n").append(aboutIs).append(":\n").append(it) }
+        online?.let { append("\n\nWhat's said about it online (it may give away more than it should: use only what the rules below allow):\n").append(it) }
+    }
+
+    /** What a book is really about, from notes on it (see aheadOpening and aheadFurther), told as [spoilers] allows. */
+    fun aheadGist(
+        notes: String, title: String, author: String?, about: String?, online: String?, spoilers: ReadAhead.Spoilers, answerIn: String,
+    ): List<AiMessage> = listOf(
+        AiMessage.system("You tell a reader what a book is really about, without spoiling it. Answer in $answerIn. Use only what you're given. No preamble, no markdown headings."),
+        AiMessage.user(
+            aheadSources(notes, title, author, about, online, "The book's own description") + "\n\n" +
+                when (spoilers) {
+                    ReadAhead.Spoilers.NONE ->
+                        "Tell the reader what the story is really about, in two short paragraphs: first its premise and the people at its centre, as far as " +
+                            "the opening goes; then what kind of story it is, its mood, and what it's about underneath. No spoilers at all: nothing that " +
+                            "happens after the opening, no twists, no deaths, no secrets, nothing about how it turns out."
+                    ReadAhead.Spoilers.MINOR ->
+                        "Tell the reader what the story is really about, in two or three short paragraphs: its premise and the people at its centre; the " +
+                            "broad shape of where the story goes, only hinted at in general terms; and what it's about underneath. Small hints are fine, " +
+                            "but never a twist, a death, a betrayal, a secret revealed, who turns out to be what, or how it ends."
+                } + " Write in $answerIn."
+        ),
+    )
+
+    /** A description of a book for its details, written [style], from notes on it read with no spoilers. */
+    fun describe(
+        notes: String, title: String, author: String?, about: String?, online: String?, style: ReadAhead.Style, answerIn: String,
+    ): List<AiMessage> = listOf(
+        AiMessage.system(
+            "You write descriptions of books for a reader's library. They never spoil the story. Answer in $answerIn. Use only what you're given. " +
+                "No preamble, no title line, no markdown headings."
+        ),
+        AiMessage.user(
+            aheadSources(notes, title, author, about, online, "The description it has now (use what it says if it helps, but write your own)") + "\n\n" +
+                "Write a description of the book for its page in the library, ${style.asked} It must not spoil the story: give its premise and set up the main " +
+                "characters and what they face, only as far as the opening goes; nothing that happens later, no twists, no deaths, no secrets, nothing about " +
+                "how it ends. Write it as plain paragraphs, with *italics* only for the titles of books. Write in $answerIn."
+        ),
+    )
 }

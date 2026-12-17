@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CollectionsBookmark
@@ -83,6 +84,7 @@ object WhatsNew {
         "3.5.1" -> tr("These came in 3.5. If you're updating from 3.5 and have seen them already, you can skip this.")
         "3.7.1" -> tr("The first two are new in 3.7.1. The rest came in 3.7, so if you're updating from 3.7 you've seen them already.")
         "3.7.2" -> tr("The first one is new in 3.7.2. The next two came in 3.7.1 and the rest in 3.7, so you may have seen them already.")
+        "3.8" -> tr("The first two are new in 3.8. The rest came in 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
         else -> null
     }
 
@@ -94,6 +96,17 @@ object WhatsNew {
 
     /** The notes for KoLib [version] (its name, as "3.5"); null for a version that has none. */
     fun notes(version: String): List<Note>? = when (version.substringBefore('-').substringBefore(' ').trim()) {
+        // 3.8's own, then 3.7.2's (which has 3.7.1's and 3.7's after it): many will come to it from 3.6.2.
+        "3.8" -> listOf(
+            Note(
+                Icons.Outlined.AutoStories, tr("Read ahead"),
+                tr("In a book's AI window, Read ahead tells you what the story is really about, with no spoilers or only minor ones, never major ones. The AI reads the start and dips into the rest, but never the end."),
+            ),
+            Note(
+                Icons.Outlined.AutoAwesome, tr("Descriptions written by the AI"),
+                tr("In Edit details, Write with AI reads the book and writes a description that gives nothing away. Choose how it's written, from Back cover to Light and fun, and tap Try again for another. Both can also look the book up online, if you switch it on."),
+            ),
+        ) + notes("3.7.2").orEmpty()
         // 3.7.2's own, then 3.7.1's (which has 3.7's after it): many will come to it from 3.6.2.
         "3.7.2" -> listOf(
             Note(

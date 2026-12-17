@@ -153,7 +153,17 @@ class AiScreenshotTest {
                     asked += messages
                     holding?.acquire()
                     val last = messages.last().content
+                    val system = messages.first().content
                     when {
+                        system.startsWith("You take brief notes") -> "- Rosa comes back to her father's walled garden after eleven years.\n- Tam, a boy from the mill, helps her clear it."
+                        system.startsWith("You tell a reader what a book is really about") ->
+                            "Eleven years after her father locked its gate, Rosa climbs back into the walled garden she grew up in and finds it gone wild. " +
+                                "With Tam, a boy from the mill, she sets out to bring it back, one path at a time.\n\n" +
+                                "It's a quiet, warm story about grief and patience, and about the things people leave behind for those who come after them."
+                        system.startsWith("You write descriptions of books") ->
+                            "Eleven years after her father locked its gate, Rosa climbs back into the garden she grew up in. Ivy has buried the sundial and " +
+                                "brambles have closed the paths, but with Tam, a boy from the mill, she sets out to bring it back.\n\n" +
+                                "*The Garden* is a quiet, warm story of grief, patience and the slow return of green things."
                         last.startsWith("Instruction:") && last.contains("Teh gate") -> "Rosa came back to *the* garden at the end of winter.\n\nThe gate was rusted shut."
                         last.startsWith("Instruction:") -> "Rosa came back to *the* garden at the end of winter."
                         messages.first().content.contains("Books in the library:") -> "You have The Garden, by A. Gardener. It's the only one, so start there."
@@ -185,8 +195,11 @@ class AiScreenshotTest {
         captureScreenRoboImage("${TestLanguage.folder("build/outputs/roborazzi")}/$name.png")
     }
 
-    /** A book of three chapters with enough in them to summarise and to ask about. */
-    private fun garden(): File {
+    /**
+     * A book of three chapters with enough in them to summarise and to ask about; with [more], that many more chapters
+     * after them, and an ending, so there's enough of it to read ahead.
+     */
+    private fun garden(more: Int = 0): File {
         val chapters = linkedMapOf(
             "ch1" to ("The Wall" to listOf(
                 "Rosa came back to the garden at the end of winter, eleven years after her father had locked its gate for the last time.",
@@ -205,6 +218,18 @@ class AiScreenshotTest {
                 "It was addressed to her, and it had been written the week he locked the gate.",
             )),
         )
+        val weeks = listOf("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth")
+        for (k in 0 until more) chapters["more$k"] = ("The ${weeks[k % weeks.size].replaceFirstChar { it.uppercase() }} Week" to listOf(
+            "In the ${weeks[k % weeks.size]} week of spring Rosa and Tam cut back the roses along the south wall, and found the old bench under them, its paint long gone.",
+            "Tam's mother sent up bread and cheese at noon, and they ate it on the bench, looking at what was left to do, which was most of it.",
+            "Rosa kept her father's rake by the gate. She told Tam it was so she wouldn't lose it, but she never used it, and he didn't ask her why.",
+            "Each evening she wrote down what they had found in a notebook from the shed: a trowel, a ring of keys, a bird's nest, a child's shoe.",
+            "The village began to talk about the garden again, and some of the older people came up the lane to look over the wall at it.",
+        ))
+        if (more > 0) chapters["end"] = ("The Gate" to listOf(
+            "At midsummer Rosa read the letter at last, and learned that her father had sold the garden the week he locked the gate.",
+            "She opened the gate for the new owner on the last page, and the story ends with her walking down the lane alone.",
+        ))
         val opf = """<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:uuid:20</dc:identifier><dc:title>The Garden</dc:title><dc:language>en</dc:language></metadata>
@@ -224,8 +249,8 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         return dev.kolib.app.epub.TestEpubs.build(File(context.cacheDir, "garden-${UUID.randomUUID()}.epub"), entries)
     }
 
-    private fun reader(columns: Int): ReaderController {
-        val files = EpubFileFiles(EpubFile.open(garden()))
+    private fun reader(columns: Int, more: Int = 0): ReaderController {
+        val files = EpubFileFiles(EpubFile.open(garden(more)))
         val c = ReaderController(files, BookStructure(files), "The Garden", "en", null, ReaderSettings(theme = ReaderTheme.PAPER), context.assets, bookAuthor = "A. Gardener")
         // At the end of the second chapter.
         c.showForPreview(1, 11, 12, columns)
@@ -585,6 +610,141 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
     @Test
     @Config(qualifiers = PHONE)
     fun aChaptersSummaryOnAPhone() = summary("91_summary_phone", 1)
+
+    /** Everything the model was asked, as one text. */
+    private fun allAsked(): String = synchronized(asked) { asked.joinToString("\n") { m -> m.joinToString("\n") { it.content } } }
+
+    private fun readAhead(name: String, columns: Int) {
+        hub()
+        val c = reader(columns, more = 6)
+        show(c)
+        compose.onNodeWithTag("reader-companion").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("ai-tab-read-ahead")).fetchSemanticsNodes().isNotEmpty() }
+        // Its tab sits between the summary's and the chat's.
+        val tabs = listOf("ai-tab-summary", "ai-tab-read-ahead", "ai-tab-ask").map { compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
+        assertTrue(tabs.zipWithNext().all { (a, b) -> a.right <= b.left + 1f })
+        compose.onNodeWithTag("ai-tab-read-ahead").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("readahead-start")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("readahead-online").assertExists()
+        assertFalse(app.ai.settings.value.readAheadOnline)
+        shoot("${name}_start")
+        compose.onNodeWithTag("readahead-start").performClick()
+        compose.waitUntil(30_000) { compose.onAllNodes(hasTestTag("readahead-again")).fetchSemanticsNodes().isNotEmpty() && app.ai.busy.value == AiHub.State.IDLE }
+        compose.waitForIdle()
+        // It read the start and further in, never the end, and nothing was looked up online.
+        val sent = allAsked()
+        assertTrue(sent.contains("This is from the start of"))
+        assertTrue(sent.contains("No spoilers at all"))
+        assertFalse(sent.contains("sold the garden"))
+        assertFalse(sent.contains("walking down the lane alone"))
+        assertFalse(sent.contains("What's said about it online"))
+        compose.onNodeWithTag("readahead-text").assertExists()
+        shoot(name)
+        // With minor spoilers it's written afresh, and still never from the end.
+        val before = asked.size
+        compose.onNodeWithTag("readahead-minor").performClick()
+        compose.onNodeWithTag("readahead-start").performClick()
+        compose.waitUntil(30_000) { compose.onAllNodes(hasTestTag("readahead-again")).fetchSemanticsNodes().isNotEmpty() && app.ai.busy.value == AiHub.State.IDLE }
+        assertTrue(asked.size > before + 1)
+        assertTrue(allAsked().contains("Small hints are fine"))
+        assertFalse(allAsked().contains("sold the garden"))
+        // Back to no spoilers: the one written before, without asking again.
+        val now = asked.size
+        compose.onNodeWithTag("readahead-none").performClick()
+        compose.onNodeWithTag("readahead-start").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("readahead-again")).fetchSemanticsNodes().isNotEmpty() && app.ai.busy.value == AiHub.State.IDLE }
+        assertEquals(now, asked.size)
+    }
+
+    @Test
+    @Config(qualifiers = TABLET)
+    fun readingAhead() = readAhead("91b_read_ahead", 2)
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun readingAheadOnAPhone() = readAhead("91b_read_ahead_phone", 1)
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun readingAheadCanLookTheBookUpOnline() {
+        val searchedFor = java.util.Collections.synchronizedList(ArrayList<String>())
+        val saved = dev.kolib.app.ai.ReadAhead.search
+        dev.kolib.app.ai.ReadAhead.search = { _, _, q ->
+            searchedFor += q
+            listOf(dev.kolib.app.ai.WebLookup.Found("The Garden (novel)", "https://example.org/garden", "A novel about a walled garden brought back to life."))
+        }
+        try {
+            hub()
+            show(reader(1, more = 6))
+            compose.onNodeWithTag("reader-companion").performClick()
+            compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("ai-tab-read-ahead")).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("ai-tab-read-ahead").performClick()
+            compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("readahead-online")).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("readahead-online").performClick()
+            compose.waitUntil(5_000) { app.ai.settings.value.readAheadOnline }
+            compose.onNodeWithTag("readahead-start").performClick()
+            compose.waitUntil(30_000) { compose.onAllNodes(hasTestTag("readahead-again")).fetchSemanticsNodes().isNotEmpty() && app.ai.busy.value == AiHub.State.IDLE }
+            assertEquals(listOf("The Garden A. Gardener book"), searchedFor.toList())
+            assertTrue(allAsked().contains("The Garden (novel): A novel about a walled garden brought back to life."))
+        } finally {
+            dev.kolib.app.ai.ReadAhead.search = saved
+        }
+    }
+
+    /** Edit details for a book of the library, with the AI writing its description. */
+    private fun describing(name: String) {
+        hub()
+        val file = garden(more = 6)
+        val book = runBlocking {
+            app.library.load()
+            when (val r = app.library.import("garden.epub", { file.inputStream() }, dev.kolib.app.library.BookSource.FILE)) {
+                is dev.kolib.app.library.ImportOutcome.Added -> r.book
+                is dev.kolib.app.library.ImportOutcome.AlreadyThere -> r.existing
+                is dev.kolib.app.library.ImportOutcome.Failed -> error(r.reason)
+            }
+        }
+        var saved: String? = null
+        compose.setContent {
+            AppSurface(ThemeChoice.SYSTEM) {
+                dev.kolib.app.ui.edit.EditDetailsScreen(
+                    book, app.libraryCovers, dev.kolib.app.ui.edit.EditSuggestions(), saving = false,
+                    onSave = { meta, _ -> saved = meta.description }, onClose = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("describe-open").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("describe-write")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("describe-online").assertExists()
+        // How it's written: chosen, and kept for next time.
+        compose.onNodeWithTag("describe-style-literary").performClick()
+        compose.waitUntil(5_000) { app.ai.settings.value.describeStyle == "LITERARY" }
+        compose.onNodeWithTag("describe-write").performClick()
+        compose.waitUntil(30_000) { compose.onAllNodes(hasTestTag("describe-use")).fetchSemanticsNodes().isNotEmpty() && app.ai.busy.value == AiHub.State.IDLE }
+        compose.waitForIdle()
+        val sent = allAsked()
+        assertTrue(sent.contains(dev.kolib.app.ai.ReadAhead.Style.LITERARY.asked))
+        assertTrue(sent.contains("must not spoil the story"))
+        assertFalse(sent.contains("sold the garden"))
+        shoot(name)
+        // Try again writes it once more, from the notes already made.
+        val before = asked.size
+        compose.onNodeWithTag("describe-again").performClick()
+        compose.waitUntil(30_000) { compose.onAllNodes(hasTestTag("describe-use")).fetchSemanticsNodes().isNotEmpty() && app.ai.busy.value == AiHub.State.IDLE }
+        assertEquals(before + 1, asked.size)
+        // Use this puts it in the description box, for Save.
+        compose.onNodeWithTag("describe-use").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("describe-window")).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Ivy has buried the sundial", substring = true).assertExists()
+        shoot("${name}_used")
+    }
+
+    @Test
+    @Config(qualifiers = TABLET)
+    fun aDescriptionWrittenByTheAi() = describing("91c_describe")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun aDescriptionWrittenByTheAiOnAPhone() = describing("91c_describe_phone")
 
     /** [condition], once the work waiting on the main thread's queue is done (the chat's work goes through it). */
     private fun idled(condition: () -> Boolean): Boolean {

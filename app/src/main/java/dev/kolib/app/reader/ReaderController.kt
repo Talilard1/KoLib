@@ -21,7 +21,6 @@ import dev.kolib.app.epub.BookFiles
 import dev.kolib.app.epub.EpubFileFiles
 import dev.kolib.app.epub.BookStructure
 import dev.kolib.app.epub.Chapter
-import dev.kolib.app.epub.ChapterOps
 import dev.kolib.app.epub.ChapterOpenings
 import dev.kolib.app.epub.EpubText
 import dev.kolib.app.epub.FindReplace
@@ -867,12 +866,11 @@ class ReaderController(
         if (pos != null && index != null) {
             open(index, target("anchor", pos.anchor, pos.progress))
         } else {
-            // Not read before: if it's left where it opens (or taken back there), it's still not started.
+            // Not read before: if it's left where it opens (or taken back there), it's still not started. It opens at
+            // its first page, its cover if it has one, as a printed book does: not at the chapter the book itself
+            // says its text starts at, which skips the cover and the pages before the first chapter.
             openedFresh = true
-            val startPath = runCatching { ChapterOps.startPath(structure) }.getOrNull()
-            val first = chapters.indexOfFirst { it.path == startPath }.takeIf { it >= 0 }
-                ?: chapters.indexOfFirst { it.linear }.takeIf { it >= 0 } ?: 0
-            open(first, target("start"))
+            open(firstLinear, target("start"))
         }
     }
 

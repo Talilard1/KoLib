@@ -97,12 +97,17 @@ import kotlin.math.roundToInt
  * asked until it's done or its Stop is pressed.
  */
 class AiPanel(private val prefs: SharedPreferences? = null) {
+    companion object {
+        /** The number of the Read ahead tab, in a book (shown between the summary and the chat). */
+        const val READ_AHEAD = 2
+    }
+
     enum class Mode { CLOSED, OPEN, MINIMISED }
 
     var mode by mutableStateOf(Mode.CLOSED)
         private set
 
-    /** In a book: which of its tabs shows, the chapter's summary (0) or the chat (1). */
+    /** In a book: which of its tabs shows, the chapter's summary (0), the chat (1) or Read ahead ([READ_AHEAD]). */
     var tab by mutableIntStateOf(prefs?.getInt("panel_tab", 0) ?: 0)
         private set
 
@@ -439,10 +444,28 @@ private fun BoxWithConstraintsScope.AiWindow(panel: AiPanel, place: ChatPlace, o
                     }
                     Row(Modifier.fillMaxWidth().padding(start = if (book != null && ready) 4.dp else 20.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (book != null && ready) {
-                            TabRow(selectedTabIndex = panel.tab, modifier = Modifier.weight(1f), containerColor = Color.Transparent) {
-                                // A word a tab, never broken over two lines.
-                                Tab(selected = panel.tab == 0, onClick = { panel.showTab(0) }, text = { Text(tr("Summary"), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) })
-                                Tab(selected = panel.tab == 1, onClick = { panel.showTab(1) }, text = { Text(tr("Ask"), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }, modifier = Modifier.testTag("ai-tab-ask"))
+                            // The tabs in the order they're shown: the summary, Read ahead, then the chat (each keeps its own number).
+                            val order = listOf(0, AiPanel.READ_AHEAD, 1)
+                            TabRow(selectedTabIndex = order.indexOf(panel.tab).coerceAtLeast(0), modifier = Modifier.weight(1f), containerColor = Color.Transparent) {
+                                for (t in order) {
+                                    val label = when (t) {
+                                        0 -> tr("Summary")
+                                        AiPanel.READ_AHEAD -> tr("Read ahead")
+                                        else -> tr("Ask")
+                                    }
+                                    val tag = when (t) {
+                                        0 -> "ai-tab-summary"
+                                        AiPanel.READ_AHEAD -> "ai-tab-read-ahead"
+                                        else -> "ai-tab-ask"
+                                    }
+                                    // Narrow sides, so three fit beside the buttons on a phone; a tab's name never broken over two lines.
+                                    Tab(selected = panel.tab == t, onClick = { panel.showTab(t) }, modifier = Modifier.height(48.dp).testTag(tag)) {
+                                        Text(
+                                            label, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                                            style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 4.dp),
+                                        )
+                                    }
+                                }
                             }
                         } else {
                             // Who the AI is: tapped, the characters to switch to.
@@ -464,6 +487,7 @@ private fun BoxWithConstraintsScope.AiWindow(panel: AiPanel, place: ChatPlace, o
                 when {
                     !ready -> NotReady(book != null) { setup = true }
                     book != null && panel.tab == 0 -> SummaryTab(book.controller, book.companion, hub, book.language)
+                    book != null && panel.tab == AiPanel.READ_AHEAD -> dev.kolib.app.ui.reader.ReadAheadTab(book.controller, book.companion, hub, book.language)
                     else -> ChatPane(chat, place, hub, onSettings = { setup = true }, onGoTo = { panel.minimise() })
                 }
             }

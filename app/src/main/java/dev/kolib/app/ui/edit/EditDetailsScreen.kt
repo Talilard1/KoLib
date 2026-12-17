@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -27,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.CollectionsBookmark
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.LocalOffer
@@ -54,6 +56,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -106,6 +109,7 @@ fun EditDetailsScreen(
     val draft = remember(book.id) { DetailsDraft(book.meta, book.collections) }
     val scroll = rememberScrollState()
     var editingDescription by rememberSaveable { mutableStateOf(false) }
+    var describing by remember { mutableStateOf(false) }
     var confirmDiscard by remember { mutableStateOf(false) }
     var editAuthor by remember { mutableStateOf<Int?>(null) }
 
@@ -200,7 +204,11 @@ fun EditDetailsScreen(
                         CollectionsCard(draft, suggestions, onKobo = book.koboPath != null)
                         TagsCard(draft, suggestions)
                         MoreDetailsCard(draft, suggestions, roomy)
-                        DescriptionCard(draft.description, onEdit = { editingDescription = true })
+                        DescriptionCard(
+                            draft.description, onEdit = { editingDescription = true },
+                            // The AI reads a book's words: a comic or a scan has none.
+                            onAi = if (book.isComic || book.isScan) null else ({ describing = true }),
+                        )
                         book.meta.identifier?.let {
                             Text(
                                 tr("Book identifier: {0}", it),
@@ -213,6 +221,18 @@ fun EditDetailsScreen(
                 }
             }
         }
+    }
+
+    if (describing) {
+        AiDescriptionWindow(
+            book = book, title = draft.title, authors = draft.authors.filter { it.isNotBlank() }.joinToString(", ").ifBlank { null },
+            series = draft.series, currentHtml = draft.description,
+            onUse = { html ->
+                draft.description = html
+                describing = false
+            },
+            onDismiss = { describing = false },
+        )
     }
 
     editAuthor?.let { index ->
@@ -449,7 +469,7 @@ private fun MoreDetailsCard(draft: DetailsDraft, suggestions: EditSuggestions, r
 }
 
 @Composable
-private fun DescriptionCard(html: String?, onEdit: () -> Unit) {
+private fun DescriptionCard(html: String?, onEdit: () -> Unit, onAi: (() -> Unit)?) {
     SectionCard(tr("Description")) {
         val text = remember(html) { html?.let { descriptionText(it) } }
         if (text == null || text.isBlank()) {
@@ -458,10 +478,17 @@ private fun DescriptionCard(html: String?, onEdit: () -> Unit) {
             Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 12, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = onEdit) {
-            Icon(Icons.Outlined.Edit, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(if (text == null || text.isBlank()) tr("Write a description") else tr("Edit description"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onEdit) {
+                Icon(Icons.Outlined.Edit, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(if (text == null || text.isBlank()) tr("Write a description") else tr("Edit description"))
+            }
+            if (onAi != null) OutlinedButton(onClick = onAi, modifier = Modifier.testTag("describe-open")) {
+                Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(tr("Write with AI"))
+            }
         }
     }
 }

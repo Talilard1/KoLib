@@ -67,6 +67,58 @@ class ReaderOpeningTest {
         }
     }
 
+    /**
+     * A book with a cover page, whose guide and landmarks say its text starts at the first chapter: read for the
+     * first time, it opens at its cover, not at the first chapter.
+     */
+    @Test
+    fun aNewBookOpensAtItsCover() {
+        val png = android.util.Base64.decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", 0)
+        val words = (1..400).joinToString(" ") { "word$it" }
+        fun page(title: String, body: String) = """<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><title>$title</title></head><body>$body</body></html>""".toByteArray()
+        val opf = """<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="uid" version="3.0">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>The Lamp</dc:title><dc:identifier id="uid">urn:uuid:7</dc:identifier><dc:language>en</dc:language><meta name="cover" content="pic"/></metadata>
+  <manifest>
+    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="pic" href="images/cover.png" media-type="image/png" properties="cover-image"/>
+    <item id="cover" href="text/cover.xhtml" media-type="application/xhtml+xml"/>
+    <item id="ch1" href="text/ch1.xhtml" media-type="application/xhtml+xml"/>
+    <item id="ch2" href="text/ch2.xhtml" media-type="application/xhtml+xml"/>
+  </manifest>
+  <spine><itemref idref="cover"/><itemref idref="ch1"/><itemref idref="ch2"/></spine>
+  <guide><reference type="cover" title="Cover" href="text/cover.xhtml"/><reference type="text" title="Start" href="text/ch1.xhtml"/></guide>
+</package>"""
+        val nav = """<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Contents</title></head><body>
+<nav epub:type="toc"><ol><li><a href="text/ch1.xhtml">One</a></li><li><a href="text/ch2.xhtml">Two</a></li></ol></nav>
+<nav epub:type="landmarks" hidden=""><ol><li><a epub:type="cover" href="text/cover.xhtml">Cover</a></li><li><a epub:type="bodymatter" href="text/ch1.xhtml">Start</a></li></ol></nav></body></html>"""
+        val file = dev.kolib.app.epub.TestEpubs.build(
+            File(context.cacheDir, "lamp-${UUID.randomUUID()}.epub"),
+            linkedMapOf(
+                "META-INF/container.xml" to dev.kolib.app.epub.TestEpubs.CONTAINER.toByteArray(),
+                "OEBPS/content.opf" to opf.toByteArray(),
+                "OEBPS/nav.xhtml" to nav.toByteArray(),
+                "OEBPS/images/cover.png" to png,
+                "OEBPS/text/cover.xhtml" to page("Cover", "<div><img src=\"../images/cover.png\" alt=\"Cover\"/></div>"),
+                "OEBPS/text/ch1.xhtml" to page("One", "<h1>One</h1><p>$words</p>"),
+                "OEBPS/text/ch2.xhtml" to page("Two", "<h1>Two</h1><p>$words</p>"),
+            ),
+        )
+        EpubFile.open(file).use { epub ->
+            val files = EpubFileFiles(epub)
+            val structure = BookStructure(files)
+            // The book says its text starts at the first chapter...
+            assertEquals("OEBPS/text/ch1.xhtml", dev.kolib.app.epub.ChapterOps.startPath(structure))
+            for (flow in dev.kolib.app.reader.ReaderFlow.entries) {
+                val c = ReaderController(files, structure, "The Lamp", "en", null, ReaderSettings(flow = flow), context.assets)
+                c.start()
+                // ...but it opens at its cover, whether its pages are turned or scrolled.
+                assertEquals(flow.name, 0, c.chapterIndex)
+            }
+        }
+    }
+
     @Test
     fun theLibrarysReaderOpensABook() {
         val (lib, book) = garden()

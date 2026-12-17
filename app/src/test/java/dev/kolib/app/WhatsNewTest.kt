@@ -157,6 +157,18 @@ class WhatsNewTest {
         assertEquals(null, WhatsNew.setupSeenBefore("3.7.2"))
     }
 
+    /** 3.8's notes: its own about Read ahead and the AI's descriptions first, then 3.7.2's (and so 3.7.1's and 3.7's). */
+    @Test
+    fun the38NotesAreItsOwnThen372s() {
+        val notes = WhatsNew.notes("3.8")!!.map { it.title }
+        val of372 = WhatsNew.notes("3.7.2")!!.map { it.title }
+        assertEquals(listOf(dev.kolib.app.tr("Read ahead"), dev.kolib.app.tr("Descriptions written by the AI")), notes.take(2))
+        assertEquals(of372, notes.drop(2))
+        assertTrue(notes.take(2).none { it in of372 })
+        assertTrue(WhatsNew.seenBefore("3.8") != null)
+        assertEquals(null, WhatsNew.setupSeenBefore("3.8"))
+    }
+
     /** The first thing it says is that the layout's been reworked. */
     @Test
     fun theReworkedLayoutComesFirst() {

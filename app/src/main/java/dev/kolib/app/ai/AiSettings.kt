@@ -67,6 +67,12 @@ data class AiSettings(
     val searchKey: String = "",
     /** A book's passages are found by what they mean as well as by their words (see Meaning). */
     val meaning: Boolean = false,
+    /** Read ahead also looks the book up online (its own switch, off to start with; see ReadAhead). */
+    val readAheadOnline: Boolean = false,
+    /** Writing a book's description also looks the book up online (its own switch, off to start with). */
+    val describeOnline: Boolean = false,
+    /** The way a book's description was last asked to be written (see ReadAhead.Style). */
+    val describeStyle: String = "",
 ) {
     /** The preset in use: the one whose instructions the chat has now, if it has any of them. */
     val preset: PromptPreset? get() = chatPrompt.takeIf { it.isNotEmpty() }?.let { now -> presets.firstOrNull { it.text == now } }
@@ -141,6 +147,9 @@ class AiSettingsStore(context: Context) {
         online = prefs.getBoolean("online", false),
         searchKey = prefs.getString("search_key", "").orEmpty(),
         meaning = prefs.getBoolean("meaning", false),
+        readAheadOnline = prefs.getBoolean("read_ahead_online", false),
+        describeOnline = prefs.getBoolean("describe_online", false),
+        describeStyle = prefs.getString("describe_style", "").orEmpty(),
         mascotNames = readMap(prefs.getString("mascot_names", null)),
         mascotPrompts = readMap(prefs.getString("mascot_prompts", null)),
         presets = runCatching {
@@ -168,6 +177,9 @@ class AiSettingsStore(context: Context) {
             .putBoolean("online", s.online)
             .putString("search_key", s.searchKey)
             .putBoolean("meaning", s.meaning)
+            .putBoolean("read_ahead_online", s.readAheadOnline)
+            .putBoolean("describe_online", s.describeOnline)
+            .putString("describe_style", s.describeStyle)
             .putString("prompt_presets", org.json.JSONArray().apply { s.presets.forEach { put(org.json.JSONObject().put("name", it.name).put("text", it.text)) } }.toString())
             .putString("mascot_names", org.json.JSONObject(s.mascotNames).toString())
             .putString("mascot_prompts", org.json.JSONObject(s.mascotPrompts).toString())

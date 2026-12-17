@@ -192,6 +192,7 @@ import dev.kolib.app.ui.components.ShelfGridBox
 import dev.kolib.app.ui.components.gridCover
 import dev.kolib.app.ui.components.phoneLayout
 import dev.kolib.app.ui.components.TabBackHandler
+import dev.kolib.app.ui.components.pressScale
 import dev.kolib.app.ui.components.TabPages
 import dev.kolib.app.ui.KoboNotice
 import dev.kolib.app.ui.KoboNoticeBar
@@ -572,6 +573,7 @@ fun LibraryScreen(
                         },
                     )
                 }
+                val returning = dev.kolib.app.ui.components.rememberReturning()
                 TabPages(pager, Modifier.fillMaxSize(), swipe = !browse.selecting && browse.comicSelecting == null) { page ->
                     if (page == 2) {
                         LibraryComicsTab(comics, covers, browse, koboConnected, here, comicActions) { book, series, onBack -> detail(book, onBack, series) }
@@ -586,7 +588,7 @@ fun LibraryScreen(
                             LibraryBrowser(notComics, visible, covers, browse, selected?.id, onSend, onDelete, Modifier.weight(1f), reading, here, onMerge, onExport, onDuplicate, askSync, onMarkFinished, onMarkUnread, onContinue = { onRead(it.id) })
                             if (selected != null) {
                                 VerticalDivider()
-                                dev.kolib.app.ui.components.SidePane(onClose = { browse.selectedId = null }, modifier = Modifier.width(this@BoxWithConstraints.maxWidth * SIDE_SHARE).fillMaxHeight()) {
+                                dev.kolib.app.ui.components.SidePane(onClose = { browse.selectedId = null }, modifier = Modifier.width(this@BoxWithConstraints.maxWidth * SIDE_SHARE).fillMaxHeight(), showing = selected.id) {
                                     detail(selected, null, null)
                                 }
                             }
@@ -594,11 +596,12 @@ fun LibraryScreen(
                     } else if (selected != null && !browse.selecting) {
                         TabBackHandler { browse.selectedId = null }
                         // No room for the shelf beside it: a swipe goes to the next book on the shelf, or the one before.
-                        dev.kolib.app.ui.components.BookPages(visible, { it.id }, selected, { browse.selectedId = it.id }) { b ->
+                        dev.kolib.app.ui.components.BookPages(visible, { it.id }, selected, { browse.selectedId = it.id }, Modifier.fillMaxSize().then(returning.into())) { b ->
                             detail(b, { browse.selectedId = null }, null)
                         }
                     } else {
-                        LibraryBrowser(notComics, visible, covers, browse, null, onSend, onDelete, Modifier.fillMaxSize(), reading, here, onMerge, onExport, onDuplicate, askSync, onMarkFinished, onMarkUnread, onContinue = { onRead(it.id) })
+                        // Back from a book's window, the shelf settles back into place.
+                        LibraryBrowser(notComics, visible, covers, browse, null, onSend, onDelete, Modifier.fillMaxSize().then(returning.back()), reading, here, onMerge, onExport, onDuplicate, askSync, onMarkFinished, onMarkUnread, onContinue = { onRead(it.id) })
                     }
                 }
             } }
@@ -879,6 +882,8 @@ internal fun LibraryGridItem(
     padding: androidx.compose.ui.unit.Dp = 8.dp,
     modifier: Modifier = Modifier,
 ) {
+    // Touched, the cover gives a little, and springs back when let go.
+    val presses = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(
         modifier
             .shelfUnderCover(coverTop = padding, index = index, count = count)
@@ -890,10 +895,10 @@ internal fun LibraryGridItem(
                         .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
                 } else Modifier
             )
-            .combinedClickable(onClick = onTap, onLongClick = onHold)
+            .combinedClickable(interactionSource = presses, indication = androidx.compose.foundation.LocalIndication.current, onClick = onTap, onLongClick = onHold)
             .padding(padding)
     ) {
-        LibraryCover(book, covers, large = false, modifier = Modifier.gridCover(), onKobo = book.koboPath != null, picked = picked, reading = reading, readHere = here)
+        LibraryCover(book, covers, large = false, modifier = Modifier.gridCover().pressScale(presses), onKobo = book.koboPath != null, picked = picked, reading = reading, readHere = here)
         ShelfSpace()
         UnderCover {
             Text(book.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)

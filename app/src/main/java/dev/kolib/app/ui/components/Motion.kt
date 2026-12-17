@@ -24,6 +24,14 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.unit.Constraints
+import kotlinx.coroutines.Job
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -98,23 +106,141 @@ object Motion {
 
 /**
  * Shrinks a little while pressed and springs back when let go, as a cover or a card does when it's touched. Goes by
- * [presses] (give the same source to its clickable), so a touch that turns into a scroll doesn't shrink it.
+ * [presses] (give the same source to its clickable), so a touch that turns into a scroll doesn't shrink it. Only the
+ * drawing changes, not the layout, so a shelf of them scrolls as fast as ever.
  */
-fun Modifier.pressScale(presses: InteractionSource, pressed: Float = 0.96f): Modifier = composed {
-    val scale = remember { Animatable(1f) }
-    LaunchedEffect(presses) {
-        presses.interactions.collect { i ->
-            when (i) {
-                is PressInteraction.Press -> launch { scale.animateTo(pressed, spring(dampingRatio = 1f, stiffness = 1400f)) }
-                is PressInteraction.Release, is PressInteraction.Cancel -> launch { scale.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 600f)) }
+fun Modifier.pressScale(presses: InteractionSource, pressed: Float = 0.96f): Modifier = this then PressScale(presses, pressed)
+
+private data class PressScale(val presses: InteractionSource, val pressed: Float) : ModifierNodeElement<PressScaleNode>() {
+    override fun create() = PressScaleNode(presses, pressed)
+
+    override fun update(node: PressScaleNode) = node.update(presses, pressed)
+
+    override fun InspectorInfo.inspectableProperties() { name = "pressScale" }
+}
+
+private class PressScaleNode(private var presses: InteractionSource, private var pressed: Float) : Modifier.Node(), LayoutModifierNode {
+    private val scale = Animatable(1f)
+    private var listening: Job? = null
+
+    override fun onAttach() = listen()
+
+    fun update(presses: InteractionSource, pressed: Float) {
+        this.pressed = pressed
+        if (presses != this.presses) {
+            this.presses = presses
+            if (isAttached) listen()
+        }
+    }
+
+    private fun listen() {
+        listening?.cancel()
+        listening = coroutineScope.launch {
+            // Full size again (one reused further down a shelf may have been let go of part way).
+            scale.snapTo(1f)
+            presses.interactions.collect { i ->
+                when (i) {
+                    is PressInteraction.Press -> launch { scale.animateTo(pressed, spring(dampingRatio = 1f, stiffness = 1400f)) }
+                    is PressInteraction.Release, is PressInteraction.Cancel -> launch { scale.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 600f)) }
+                }
             }
         }
     }
-    graphicsLayer {
-        scaleX = scale.value
-        scaleY = scale.value
+
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) {
+            placeable.placeWithLayer(0, 0) {
+                val s = scale.value
+                scaleX = s
+                scaleY = s
+            }
+        }
     }
 }
+
+/** How a screen comes into view: see [entrance]. */
+enum class Entrance {
+    /** A screen opened over another (settings, an editor, a list of backups): in from a little to the side. */
+    SCREEN,
+
+    /** The screen under it, as that one closes: back from a little the other way, fading up. */
+    BACK,
+
+    /** A book's page opened from a shelf: growing a little into place. */
+    PAGE,
+
+    /** The shelf again as a book's page closes: settling back from a little larger. */
+    SHELF,
+
+    /** Another book's details in the same place: rising a little as they fade in. */
+    SWAP,
+}
+
+/**
+ * Comes into view once, when first shown, as [kind] says: drawn moving and fading into place while it's already there
+ * to be touched and read (nothing waits for it). Android's own animation speed setting slows, speeds or stops it.
+ */
+fun Modifier.entrance(kind: Entrance): Modifier = composed {
+    val shown = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        val millis = when (kind) { Entrance.SCREEN, Entrance.PAGE -> Motion.MEDIUM; Entrance.BACK, Entrance.SHELF -> Motion.MEDIUM - 50; Entrance.SWAP -> 220 }
+        shown.animateTo(1f, tween(millis, easing = Motion.EmphasizedDecelerate))
+    }
+    graphicsLayer {
+        val p = shown.value
+        val q = 1f - p
+        when (kind) {
+            Entrance.SCREEN -> { translationX = q * size.width * 0.08f; alpha = p }
+            Entrance.BACK -> { translationX = -q * size.width * 0.04f; alpha = 0.4f + 0.6f * p }
+            Entrance.PAGE -> { val sc = 0.94f + 0.06f * p; scaleX = sc; scaleY = sc; alpha = p }
+            Entrance.SHELF -> { val sc = 1f + 0.03f * q; scaleX = sc; scaleY = sc; alpha = 0.3f + 0.7f * p }
+            Entrance.SWAP -> { translationY = q * 16.dp.toPx(); alpha = 0.2f + 0.8f * p }
+        }
+    }
+}
+
+/**
+ * Whether what was showing in a place was a book's page (or another screen gone into), so what comes back in its
+ * place settles back as a shelf does ([back]) rather than appearing; the page itself grows in ([into]). Remembered
+ * where both are shown, above the choice between them.
+ */
+class Returning {
+    internal var wentIn = false
+
+    /** The page gone into, growing into place (or a screen, sliding in). */
+    @androidx.compose.runtime.Composable
+    fun into(kind: Entrance = Entrance.PAGE): Modifier {
+        androidx.compose.runtime.SideEffect { wentIn = true }
+        return remember(kind) { Modifier.entrance(kind) }
+    }
+
+    /**
+     * A page between the shelf and a page gone into from it (a series, between the comics and one comic): growing in
+     * from the shelf, settling back from the page.
+     */
+    @androidx.compose.runtime.Composable
+    fun between(): Modifier {
+        val motion = remember {
+            val from = if (wentIn) Entrance.SHELF else Entrance.PAGE
+            Modifier.entrance(from)
+        }
+        androidx.compose.runtime.SideEffect { wentIn = true }
+        return motion
+    }
+
+    /** What's back in its place: settling back if a page was just closed, still otherwise. */
+    @androidx.compose.runtime.Composable
+    fun back(kind: Entrance = Entrance.SHELF): Modifier = remember {
+        if (wentIn) {
+            wentIn = false
+            Modifier.entrance(kind)
+        } else Modifier
+    }
+}
+
+@androidx.compose.runtime.Composable
+fun rememberReturning(): Returning = remember { Returning() }
 
 /**
  * Comes in once, when first shown: sliding [from] the side (a negative distance from the left) as it fades in. For a
@@ -128,6 +254,21 @@ fun Modifier.arrives(from: Dp = 28.dp, millis: Int = Motion.MEDIUM): Modifier = 
         val p = shown.value
         translationX = (1f - p) * distance
         alpha = (0.15f + 0.85f * p).coerceIn(0f, 1f)
+    }
+}
+
+/**
+ * Rises a little into place as it fades in, once, when first shown; [order] staggers a few of them (a screen's groups)
+ * so they come in one after another, each a moment after the one above.
+ */
+fun Modifier.rises(order: Int = 0, from: Dp = 14.dp): Modifier = composed {
+    val shown = remember { Animatable(0f) }
+    val distance = with(LocalDensity.current) { from.toPx() }
+    LaunchedEffect(Unit) { shown.animateTo(1f, tween(Motion.MEDIUM, delayMillis = (order * 45).coerceAtMost(240), easing = Motion.EmphasizedDecelerate)) }
+    graphicsLayer {
+        val p = shown.value
+        translationY = (1f - p) * distance
+        alpha = p
     }
 }
 

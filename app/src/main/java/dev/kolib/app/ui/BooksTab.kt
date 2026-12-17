@@ -173,6 +173,7 @@ fun BooksTab(
         return
     }
 
+    val returning = dev.kolib.app.ui.components.rememberReturning()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val twoPanes = maxWidth >= TwoPaneWidth
         val detail: @Composable (KoboBook, (() -> Unit)?) -> Unit = { book, onBack ->
@@ -214,7 +215,7 @@ fun BooksTab(
                 BookBrowser(view, live, browse, visible, selected?.contentId, extras, onAddToLibrary, onDeleteFromKobo, Modifier.weight(1f), readingTags)
                 if (selected != null) {
                     VerticalDivider()
-                    dev.kolib.app.ui.components.SidePane(onClose = { browse.selectedBookId = null }, modifier = Modifier.width(this@BoxWithConstraints.maxWidth * dev.kolib.app.ui.library.SIDE_SHARE).fillMaxHeight()) {
+                    dev.kolib.app.ui.components.SidePane(onClose = { browse.selectedBookId = null }, modifier = Modifier.width(this@BoxWithConstraints.maxWidth * dev.kolib.app.ui.library.SIDE_SHARE).fillMaxHeight(), showing = selected.contentId) {
                         detail(selected, null)
                     }
                 }
@@ -222,11 +223,12 @@ fun BooksTab(
         } else if (selected != null && !browse.selecting) {
             TabBackHandler { browse.selectedBookId = null }
             // No room for the shelf beside it: a swipe goes to the next book on the shelf, or the one before.
-            dev.kolib.app.ui.components.BookPages(visible, { it.contentId }, selected, { browse.selectedBookId = it.contentId }) { b ->
+            dev.kolib.app.ui.components.BookPages(visible, { it.contentId }, selected, { browse.selectedBookId = it.contentId }, Modifier.fillMaxSize().then(returning.into())) { b ->
                 detail(b) { browse.selectedBookId = null }
             }
         } else {
-            BookBrowser(view, live, browse, visible, null, extras, onAddToLibrary, onDeleteFromKobo, Modifier.fillMaxSize(), readingTags)
+            // Back from a book's window, the shelf settles back into place.
+            BookBrowser(view, live, browse, visible, null, extras, onAddToLibrary, onDeleteFromKobo, Modifier.fillMaxSize().then(returning.back()), readingTags)
         }
     }
 }

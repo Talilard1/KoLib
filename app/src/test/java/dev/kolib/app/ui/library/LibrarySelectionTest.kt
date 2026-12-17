@@ -401,8 +401,18 @@ class LibrarySelectionTest {
         val atRest = drawnShort()
         compose.mainClock.autoAdvance = false
         compose.runOnIdle { browse.selectedId = id }
-        compose.mainClock.advanceTimeBy(120)
-        assertTrue("part way through, the cover is still gliding", kotlin.math.abs(drawnShort() - atRest) > 2f)
+        // Frame by frame through the opening: somewhere along the way the cover's drawn away from its place.
+        val seen = mutableListOf<String>()
+        var glided = false
+        repeat(30) { frame ->
+            compose.mainClock.advanceTimeByFrame()
+            val grid = browse.gridState
+            val laid = grid.layoutInfo.visibleItemsInfo.firstOrNull { it.key == neighbour.key }
+            val short = if (laid == null) null else drawnShort() - atRest
+            if (short != null && kotlin.math.abs(short) > 2f) glided = true
+            seen += "$frame: first ${grid.firstVisibleItemIndex}+${grid.firstVisibleItemScrollOffset} laid ${laid?.offset} short $short"
+        }
+        assertTrue("part way through, the cover is still gliding\n" + seen.joinToString("\n"), glided)
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         assertEquals(atRest, drawnShort(), 1f)

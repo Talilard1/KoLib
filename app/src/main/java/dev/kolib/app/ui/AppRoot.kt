@@ -685,6 +685,7 @@ fun AppRoot(
         // A book is read on a screen of its own, the reader's (see ReaderActivity): it's opened there, with the library's
         // screen left under it as it was.
         val current = overlay?.takeUnless { it.startsWith("read:") }
+        val overlayReturning = dev.kolib.app.ui.components.rememberReturning()
         val readerContext = androidx.compose.ui.platform.LocalContext.current
         LaunchedEffect(overlay) {
             val read = overlay?.takeIf { it.startsWith("read:") }?.removePrefix("read:") ?: return@LaunchedEffect
@@ -702,6 +703,11 @@ fun AppRoot(
                 overlay = it
             }
         }
+        // A screen opened over the app (settings, an editor, the backups) slides in from a little to the side; closed, the
+        // app's screen comes back the other way. Only drawing moves: each is there to be used at once.
+        val screen = current?.substringBefore(':')
+        androidx.compose.runtime.key(screen) {
+        Box(Modifier.fillMaxSize().then(if (screen != null) overlayReturning.into(dev.kolib.app.ui.components.Entrance.SCREEN) else overlayReturning.back(dev.kolib.app.ui.components.Entrance.BACK))) {
         when {
             current == "log" -> LogScreen(onBack = { overlay = null }, onMessage = { localMessage = it })
             current == "kobo-wifi" -> koboWifi.let { server ->
@@ -879,10 +885,7 @@ fun AppRoot(
                 // Changing tab, the screen fades through: the old one goes quickly and the new one comes in.
                 androidx.compose.animation.AnimatedContent(
                     targetState = section,
-                    transitionSpec = {
-                        androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180, delayMillis = 60)) togetherWith
-                            androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(60))
-                    },
+                    transitionSpec = { dev.kolib.app.ui.components.Motion.fadeThroughIn() togetherWith dev.kolib.app.ui.components.Motion.fadeThroughOut() },
                     label = "section",
                 ) { shown ->
                 when (shown) {
@@ -1041,6 +1044,8 @@ fun AppRoot(
                 }
                 }
             } }
+        }
+        }
         }
         // The AI's window (or its bubble), over whatever screen is showing: about the book open, or the library.
         val libraryPlace = remember(books, readingHere) { dev.kolib.app.ui.ai.ChatPlace.Library(books, readingHere) { aiHost.library } }

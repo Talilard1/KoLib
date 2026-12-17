@@ -43,6 +43,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.kolib.app.tr
 import dev.kolib.app.ui.components.KoLibMark
+import dev.kolib.app.ui.components.MenuGroup
+import dev.kolib.app.ui.components.MenuRow
+import dev.kolib.app.ui.components.MenuRowDivider
+import dev.kolib.app.ui.components.rises
 import dev.kolib.app.ui.components.TopInsets
 
 /**
@@ -76,25 +80,42 @@ fun MoreScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(28.dp))
-        KoLibMark(Modifier.size(56.dp), glow = true)
+        KoLibMark(Modifier.size(56.dp).rises(0), glow = true)
         Spacer(Modifier.height(10.dp))
         Text("KoLib", style = MaterialTheme.typography.headlineSmall)
         Text(version, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(20.dp))
-        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
-            HorizontalDivider()
-            MoreItem(Icons.Outlined.Settings, tr("Settings"), tr("Look, reading, library and updates"), "more-settings", onSettings)
-            MoreItem(Icons.Outlined.BarChart, tr("Reading stats"), tr("Time read, here and on the Kobo"), "more-stats", onStats)
-            onAi?.let { MoreItem(Icons.Outlined.AutoAwesome, tr("AI and dictionary"), tr("Meanings of words, chapter summaries and questions about a book"), "more-ai", it) }
-            HorizontalDivider()
-            MoreItem(Icons.Outlined.Storage, tr("Storage"), tr("How much space KoLib takes up, and by what"), "more-storage", onStorage)
-            onBackup?.let { MoreItem(Icons.Outlined.SettingsBackupRestore, tr("Back up and restore"), backupDetail, "more-backup", it) }
-            MoreItem(Icons.Outlined.Restore, tr("Database backups"), tr("Copies of the Kobo's library, saved before each change"), "more-backups", onBackups)
-            MoreItem(Icons.AutoMirrored.Outlined.ReceiptLong, tr("Log"), tr("A record of what KoLib did, to send when something goes wrong"), "more-log", onLog)
-            HorizontalDivider()
-            onWhatsNew?.let { MoreItem(Icons.Outlined.NewReleases, tr("What's new"), tr("What changed in this version of KoLib"), "more-whats-new", it) }
-            MoreItem(Icons.Outlined.SystemUpdate, tr("Check for updates"), tr("See if there's a newer KoLib on GitHub"), "more-updates", onUpdates)
-            MoreItem(Icons.Outlined.Info, tr("About KoLib"), tr("Version, licences and how to get help"), "more-about", onAbout)
+        // In groups: what's used every day; the books and what KoLib keeps of them; and help.
+        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            MenuGroup(tr("Reading and settings"), order = 0) {
+                MoreItem(Icons.Outlined.Settings, tr("Settings"), tr("Look, reading, library and updates"), "more-settings", onSettings)
+                MenuRowDivider()
+                MoreItem(Icons.Outlined.BarChart, tr("Reading stats"), tr("Time read, here and on the Kobo"), "more-stats", onStats)
+                onAi?.let {
+                    MenuRowDivider()
+                    MoreItem(Icons.Outlined.AutoAwesome, tr("AI and dictionary"), tr("Meanings of words, chapter summaries and questions about a book"), "more-ai", it)
+                }
+            }
+            MenuGroup(tr("Your books and backups"), order = 1) {
+                MoreItem(Icons.Outlined.Storage, tr("Storage"), tr("How much space KoLib takes up, and by what"), "more-storage", onStorage)
+                onBackup?.let {
+                    MenuRowDivider()
+                    MoreItem(Icons.Outlined.SettingsBackupRestore, tr("Back up and restore"), backupDetail, "more-backup", it)
+                }
+                MenuRowDivider()
+                MoreItem(Icons.Outlined.Restore, tr("Database backups"), tr("Copies of the Kobo's library, saved before each change"), "more-backups", onBackups)
+            }
+            MenuGroup(tr("Help and updates"), order = 2) {
+                onWhatsNew?.let {
+                    MoreItem(Icons.Outlined.NewReleases, tr("What's new"), tr("What changed in this version of KoLib"), "more-whats-new", it)
+                    MenuRowDivider()
+                }
+                MoreItem(Icons.Outlined.SystemUpdate, tr("Check for updates"), tr("See if there's a newer KoLib on GitHub"), "more-updates", onUpdates)
+                MenuRowDivider()
+                MoreItem(Icons.Outlined.Info, tr("About KoLib"), tr("Version, licences and how to get help"), "more-about", onAbout)
+                MenuRowDivider()
+                MoreItem(Icons.AutoMirrored.Outlined.ReceiptLong, tr("Log"), tr("A record of what KoLib did, to send when something goes wrong"), "more-log", onLog)
+            }
         }
         ReleasesButton(Modifier.padding(top = 12.dp).testTag("more-releases"))
         Spacer(Modifier.height(16.dp))
@@ -102,24 +123,7 @@ fun MoreScreen(
 }
 
 @Composable
-private fun MoreItem(icon: ImageVector, title: String, detail: String, tag: String, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 10.dp)
-            .testTag(tag),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
+private fun MoreItem(icon: ImageVector, title: String, detail: String, tag: String, onClick: () -> Unit) = MenuRow(icon, title, detail, tag, onClick)
 
 /** KoLib on GitHub: its newest release, or ([home]) the front page of its repository. */
 @Composable

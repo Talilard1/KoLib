@@ -222,6 +222,8 @@ internal fun PhoneLibraryScreen(
     /** Opens the full backup's window (null: not in the menu). */
     onBackup: (() -> Unit)? = null,
 ) {
+    // A book's page grows into place from the shelf; closed, the shelf settles back.
+    val returning = dev.kolib.app.ui.components.rememberReturning()
     val notComics = remember(books, comics) { if (comics.isEmpty()) books else books.filterNot { it.isComic } }
     // The books of the collection open in the Collections tab (or with none open, all of them), for the tags to filter by.
     val collectionBooks = remember(books, browse.collectionKey) {
@@ -241,13 +243,15 @@ internal fun PhoneLibraryScreen(
     if (open == null && openSeries != null) {
         // A series opens on a page of its own.
         BackHandler { if (browse.comicSelecting != null) browse.stopComicSelecting() else browse.comicKey = null }
-        ComicSeriesPage(
-            openSeries, covers, browse, koboConnected, here, comicActions, onBack = { browse.comicKey = null; browse.stopComicSelecting() }, others = comicEntries,
-            // A comic's details: held, then Info in the bar for it, rather than a button on each.
-            infoAtTop = true,
-            // Its comics as covers or a list, as on a wide screen when a series has the screen to itself.
-            mode = browse.seriesMode, onMode = { browse.seriesMode = it },
-        )
+        Box(Modifier.fillMaxSize().then(returning.between())) {
+            ComicSeriesPage(
+                openSeries, covers, browse, koboConnected, here, comicActions, onBack = { browse.comicKey = null; browse.stopComicSelecting() }, others = comicEntries,
+                // A comic's details: held, then Info in the bar for it, rather than a button on each.
+                infoAtTop = true,
+                // Its comics as covers or a list, as on a wide screen when a series has the screen to itself.
+                mode = browse.seriesMode, onMode = { browse.seriesMode = it },
+            )
+        }
         return
     }
     if (open != null) {
@@ -272,7 +276,7 @@ internal fun PhoneLibraryScreen(
             else -> visible
         }
         val show = { b: LibraryBook -> if (inSeries) browse.comicBookId = b.id else if (inCollection) browse.collectionBookId = b.id else browse.selectedId = b.id }
-        dev.kolib.app.ui.components.BookPages(among, { it.id }, open, show) { selected ->
+        dev.kolib.app.ui.components.BookPages(among, { it.id }, open, show, Modifier.fillMaxSize().then(returning.into())) { selected ->
         PhoneBookPage(
             book = selected,
             covers = covers,
@@ -346,7 +350,7 @@ internal fun PhoneLibraryScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().then(returning.back())) {
         Column(Modifier.fillMaxSize()) {
             // The bar at the top (the search, or the bar for chosen books), and any notices under it.
             val header: @Composable () -> Unit = {

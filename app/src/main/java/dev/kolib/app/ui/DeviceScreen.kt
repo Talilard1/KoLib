@@ -146,6 +146,8 @@ fun DeviceScreen(
         inCollection && browse.collectionKey != null -> browse.collectionBookId
         else -> null
     }
+    // A book's page grows into place from the shelf; closed, the Kobo's screen settles back.
+    val returning = dev.kolib.app.ui.components.rememberReturning()
     // The books it's among, in the order their shelf shows them: a swipe goes to the next, or the one before.
     val shelfBooks = remember(
         phoneBookId != null, inCollection, snapshot, extras, browse.query, browse.source, browse.status, browse.inLibrary, browse.sort, browse.descending,
@@ -171,7 +173,7 @@ fun DeviceScreen(
             val back = { if (inCollection) browse.collectionBookId = null else browse.selectedBookId = null }
             BackHandler(onBack = back)
             val show = { b: KoboBook -> if (inCollection) browse.collectionBookId = b.contentId else browse.selectedBookId = b.contentId }
-            BookPages(shelfBooks, { it.contentId }, shownBook, show) { book ->
+            BookPages(shelfBooks, { it.contentId }, shownBook, show, Modifier.fillMaxSize().then(returning.into())) { book ->
             PhoneKoboBookPage(
                 book = book,
                 collections = snapshot.collectionsByBook[book.contentId].orEmpty(),
@@ -328,6 +330,7 @@ fun DeviceScreen(
     }
 
     Scaffold(
+        modifier = Modifier.then(returning.back()),
         containerColor = Color.Transparent,
         contentWindowInsets = if (choosing) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
         topBar = {

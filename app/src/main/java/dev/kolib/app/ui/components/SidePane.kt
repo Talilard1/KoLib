@@ -22,15 +22,23 @@ import dev.kolib.app.tr
 
 /**
  * A book's details beside the shelf on a wide screen, opened by tapping the book: with a ✕ that closes them and gives
- * the shelf the whole width back (as Back does).
+ * the shelf the whole width back (as Back does). What's in it slides in from the side as it opens, and again, from
+ * the top, each time another book ([showing]) takes its place, starting at its top.
  */
 @Composable
-fun SidePane(onClose: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun SidePane(onClose: () -> Unit, modifier: Modifier = Modifier, showing: Any? = null, content: @Composable () -> Unit) {
+    val first = androidx.compose.runtime.remember { booleanArrayOf(true) }
     Column(modifier) {
         Row(Modifier.fillMaxWidth().padding(top = 4.dp, end = 8.dp), horizontalArrangement = Arrangement.End) {
             IconButton(onClick = onClose, modifier = Modifier.testTag("side-pane-close")) { Icon(Icons.Filled.Close, tr("Close")) }
         }
-        Box(Modifier.weight(1f)) { content() }
+        androidx.compose.runtime.key(showing) {
+            val motion = androidx.compose.runtime.remember {
+                if (first[0]) Modifier.arrives(from = 32.dp, millis = Motion.MEDIUM) else Modifier.entrance(Entrance.SWAP)
+            }
+            androidx.compose.runtime.SideEffect { first[0] = false }
+            Box(Modifier.weight(1f).then(motion)) { content() }
+        }
     }
 }
 

@@ -190,6 +190,7 @@ internal fun LibraryComicsTab(
     val book = browse.comicBookId?.let { id -> open?.issues?.firstOrNull { it.id == id } }
     val phone = phoneLayout()
     val closeSeries = { browse.comicKey = null; browse.comicBookId = null; browse.stopComicSelecting() }
+    val returning = dev.kolib.app.ui.components.rememberReturning()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = !phone && maxWidth >= TwoPaneWidth
         // Beside the shelf, or (chosen, or on a narrower screen) in its place, with no side panel.
@@ -205,7 +206,7 @@ internal fun LibraryComicsTab(
                     ComicShelf(entries, covers, browse, here, open?.key, actions, Modifier.weight(1f), wide = true)
                     if (open != null) {
                         VerticalDivider()
-                        dev.kolib.app.ui.components.SidePane(onClose = closeSeries, modifier = Modifier.width(this@BoxWithConstraints.maxWidth * SIDE_SHARE).fillMaxHeight()) {
+                        dev.kolib.app.ui.components.SidePane(onClose = closeSeries, modifier = Modifier.width(this@BoxWithConstraints.maxWidth * SIDE_SHARE).fillMaxHeight(), showing = open.key to (book != null)) {
                             // In the series' place: a swipe goes to its next comic, or the one before.
                             if (book != null) dev.kolib.app.ui.components.BookPages(open.issuesShown(browse), { it.id }, book, { browse.comicBookId = it.id }) { b ->
                                 detail(b, open.title) { browse.comicBookId = null }
@@ -215,21 +216,23 @@ internal fun LibraryComicsTab(
                     }
                 }
             }
-            phone || open == null -> ComicShelf(entries, covers, browse, here, null, actions, Modifier.fillMaxSize(), wide = wide)
+            phone || open == null -> ComicShelf(entries, covers, browse, here, null, actions, Modifier.fillMaxSize().then(returning.back()), wide = wide)
             book != null -> {
                 // A comic on its own was opened from the shelf: back is the shelf again.
                 val back = { if (open.isSeries) browse.comicBookId = null else closeSeries() }
                 TabBackHandler { back() }
-                dev.kolib.app.ui.components.BookPages(if (open.isSeries) open.issuesShown(browse) else listOf(book), { it.id }, book, { browse.comicBookId = it.id }) { b ->
+                dev.kolib.app.ui.components.BookPages(if (open.isSeries) open.issuesShown(browse) else listOf(book), { it.id }, book, { browse.comicBookId = it.id }, Modifier.fillMaxSize().then(returning.into())) { b ->
                     detail(b, open.title) { back() }
                 }
             }
             else -> {
                 TabBackHandler { closeSeries() }
-                ComicSeriesPage(
-                    open, covers, browse, koboConnected, here, actions, onBack = closeSeries,
-                    mode = browse.seriesMode, onMode = { browse.seriesMode = it }, others = entries, infoAtTop = true,
-                )
+                Box(Modifier.fillMaxSize().then(returning.between())) {
+                    ComicSeriesPage(
+                        open, covers, browse, koboConnected, here, actions, onBack = closeSeries,
+                        mode = browse.seriesMode, onMode = { browse.seriesMode = it }, others = entries, infoAtTop = true,
+                    )
+                }
             }
         }
     }

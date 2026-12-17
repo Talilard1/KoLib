@@ -174,7 +174,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import dev.kolib.app.reader.MarginSpot
 import dev.kolib.app.reader.MarginItem
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.testTag

@@ -75,6 +75,8 @@ data class AiSettings(
     val describeStyle: String = "",
     /** A book's description is told by its main character, in the first person, whichever way it's written. */
     val describeFirstPerson: Boolean = false,
+    /** Fill in with AI also looks the book up on book sites and the web (and so does numbering books in a series). */
+    val fillOnline: Boolean = false,
 ) {
     /** The preset in use: the one whose instructions the chat has now, if it has any of them. */
     val preset: PromptPreset? get() = chatPrompt.takeIf { it.isNotEmpty() }?.let { now -> presets.firstOrNull { it.text == now } }
@@ -153,6 +155,7 @@ class AiSettingsStore(context: Context) {
         describeOnline = prefs.getBoolean("describe_online", false),
         describeStyle = prefs.getString("describe_style", "").orEmpty(),
         describeFirstPerson = prefs.getBoolean("describe_first_person", false),
+        fillOnline = prefs.getBoolean("fill_online", false),
         mascotNames = readMap(prefs.getString("mascot_names", null)),
         mascotPrompts = readMap(prefs.getString("mascot_prompts", null)),
         presets = runCatching {
@@ -184,6 +187,7 @@ class AiSettingsStore(context: Context) {
             .putBoolean("describe_online", s.describeOnline)
             .putString("describe_style", s.describeStyle)
             .putBoolean("describe_first_person", s.describeFirstPerson)
+            .putBoolean("fill_online", s.fillOnline)
             .putString("prompt_presets", org.json.JSONArray().apply { s.presets.forEach { put(org.json.JSONObject().put("name", it.name).put("text", it.text)) } }.toString())
             .putString("mascot_names", org.json.JSONObject(s.mascotNames).toString())
             .putString("mascot_prompts", org.json.JSONObject(s.mascotPrompts).toString())

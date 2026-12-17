@@ -1,9 +1,12 @@
 package dev.kolib.app.ai
 
+import dev.kolib.app.dict.Dictionaries
 import dev.kolib.app.epub.Isbn
 import dev.kolib.app.epub.Names
 import dev.kolib.app.library.SeriesNumbers
 import dev.kolib.app.library.TitleFormat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
@@ -260,11 +263,12 @@ object DetailsAi {
 
     /** A year, year-month or date in [v] ("2005", "2005-07-16", "July 16, 2005"), as it's kept; null if it has none. */
     fun date(v: String): String? {
-        Regex("""\b(\d{4})-(\d{1,2})(?:-(\d{1,2}))?\b""").find(v)?.let { m ->
+        // A date written out that can't be (the 30th of February) is no date at all, rather than its year.
+        Regex("""\b(\d{4})-(\d{1,2})(?:-(\d{1,2}))?(?!\d)""").find(v)?.let { m ->
             val y = m.groupValues[1].toInt()
             val mo = m.groupValues[2].toInt()
             val d = m.groupValues[3].toIntOrNull()
-            runCatching { return if (d == null) YearMonth.of(y, mo).toString() else LocalDate.of(y, mo, d).toString() }
+            return runCatching { if (d == null) YearMonth.of(y, mo).toString() else LocalDate.of(y, mo, d).toString() }.getOrNull()
         }
         val year = Regex("""\b(1[0-9]{3}|20[0-9]{2})\b""").find(v)?.groupValues?.get(1)?.toInt() ?: return null
         return year.takeIf { it in 1000..LocalDate.now().year + 1 }?.toString()
@@ -351,4 +355,94 @@ object DetailsAi {
         .firstOrNull { it.isNotEmpty() }
         ?.removePrefix("Example:")?.trim()
         ?.let { TitleFormat.read(it) }
+
+    // ---- running it -----------------------------------------------------------------------------------------------
+
+    /** Where books are looked up on book sites. Changed in tests. */
+    @Volatile
+    var sites: BookLookup = BookLookup()
+
+    /** What the work's doing, for a window to say. */
+    sealed interface Step {
+        /** Looking the book up on book sites and the web. */
+        data object LookingUp : Step
+        /** Getting the model ready. */
+        data object Opening : Step
+        /** The model reading what it's given ([fraction] of it) and answering. */
+        data class Asking(val fraction: Float) : Step
+    }
+
+    /** How a fill came out. */
+    sealed interface Outcome {
+        /** The details found ([found]), and what was looked up for them ([facts]), to ask again with. */
+        data class Filled(val found: Map<DetailField, Suggestion>, val facts: Facts) : Outcome
+        data object Stopped : Outcome
+        data object TooLong : Outcome
+        data class Failed(val why: String?) : Outcome
+    }
+
+    /** The web search the AI uses, with the user's key and in the language answers are given in. */
+    private fun searcher(hub: AiHub): (String) -> List<WebLookup.Found> {
+        val s = hub.settings.value
+        return { q -> ReadAhead.search(s.searchKey, Dictionaries.code(s.explainIn), q) }
+    }
+
+    /**
+     * Fills in [fields] of the book [known] tells of: looked up first where [online] (unless [facts] were looked up
+     * before), then asked of the model. [temperature]: higher to try again for something different.
+     */
+    suspend fun fill(
+        hub: AiHub, known: Known, fields: Collection<DetailField>, online: Boolean, facts: Facts?, temperature: Float, onStep: (Step) -> Unit,
+    ): Outcome {
+        val found = facts ?: if (online) {
+            onStep(Step.LookingUp)
+            withContext(Dispatchers.IO) { gather(known, sites, searcher(hub)) }
+        } else Facts()
+        onStep(Step.Opening)
+        val answerIn = Prompts.languageName(hub.settings.value.explainIn)
+        val (result, error) = hub.use { engine -> ask(engine, known, found, fields, answerIn, temperature) { onStep(Step.Asking(it)) } to engine.lastError }
+        val (end, details) = result
+        return when (end) {
+            AiEnd.TOO_LONG -> Outcome.TooLong
+            AiEnd.FAILED -> Outcome.Failed(error)
+            AiEnd.CANCELLED -> Outcome.Stopped
+            else -> Outcome.Filled(details, found)
+        }
+    }
+
+    /**
+     * The numbers of [books] (title and when published) in [series], by [author], as the model gives them, by
+     * their place in the list; looked up on the web first where [online]. Null if the model couldn't answer.
+     */
+    suspend fun numbers(
+        hub: AiHub, series: String, author: String?, books: List<Pair<String, String?>>, online: Boolean, onStep: (Step) -> Unit,
+    ): Map<Int, Double>? {
+        val web = if (online) {
+            onStep(Step.LookingUp)
+            withContext(Dispatchers.IO) {
+                val q = listOfNotNull(series, author, "series reading order").joinToString(" ")
+                runCatching { searcher(hub)(q) }.getOrDefault(emptyList())
+                    .mapNotNull { f -> f.text.replace(Regex("\\s+"), " ").trim().take(WEB_EACH * 2).takeIf { it.isNotBlank() }?.let { "${f.title}: $it" } }
+                    .joinToString("\n\n").ifBlank { null }
+            }
+        } else null
+        onStep(Step.Opening)
+        val (end, text) = hub.use { engine ->
+            val asked = numbersPrompt(series, author, books, web?.let { WebLookup.fit(it, engine.contextTokens / 3, engine::countTokens) })
+            val out = StringBuilder()
+            engine.generate(asked, 12 * books.size + 40, 0.2f, { onStep(Step.Asking(it)) }) { out.append(it) } to out.toString()
+        }
+        if (end == AiEnd.FAILED || end == AiEnd.CANCELLED || end == AiEnd.TOO_LONG) return null
+        return parseNumbers(text, books.size)
+    }
+
+    /** The format [typed] describes in words, as the model reads it; null if it couldn't. */
+    suspend fun format(hub: AiHub, typed: String): TitleFormat? {
+        val (end, text) = hub.use { engine ->
+            val out = StringBuilder()
+            engine.generate(formatPrompt(typed), 40, 0.1f, {}) { out.append(it) } to out.toString()
+        }
+        if (end == AiEnd.FAILED || end == AiEnd.CANCELLED) return null
+        return parseFormat(text)
+    }
 }

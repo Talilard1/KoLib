@@ -37,7 +37,7 @@ class DetailsAiTest {
         title = "dust_03_the_fall",
         authors = listOf("Ann Leckie"),
         fileName = "Dust 03 - The Fall.epub",
-        opening = "THE FALL\nAnn Leckie\nCopyright © 2016\nPublished by Orbit\nISBN: 978-0-316-24665-1\nISBN 978-0-316-00000-0\n",
+        opening = "THE FALL\nAnn Leckie\nCopyright © 2016\nPublished by Orbit\nISBN: 978-0-316-24665-1\nISBN 978-0-316-00000-1\n",
         libraryTags = listOf("Science Fiction", "Space Opera"),
     )
 

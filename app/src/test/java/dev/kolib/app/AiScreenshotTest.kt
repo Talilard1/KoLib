@@ -42,6 +42,9 @@ import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
@@ -162,6 +165,9 @@ class AiScreenshotTest {
                             "Eleven years after her father locked its gate, Rosa climbs back into the walled garden she grew up in and finds it gone wild. " +
                                 "With Tam, a boy from the mill, she sets out to bring it back, one path at a time.\n\n" +
                                 "It's a quiet, warm story about grief and patience, and about the things people leave behind for those who come after them."
+                        system.startsWith("You fill in the details") ->
+                            "Here are the details:\nTitle: The Garden\nAuthors: Ellen Marsh\nSeries: The Walled Garden, Book 1\n" +
+                                "Tags: Literary fiction, Gardens\nPublisher: Hollow Lane Press\nPublished: 2019\nLanguage: English\nISBN: unknown"
                         system.startsWith("You list the characters") -> "Here are the main characters:\n1. Rosa\n2. Tam - a boy from the mill\n3. **Rosa's father**"
                         system.startsWith("You write descriptions of books") ->
                             "Eleven years after her father locked its gate, Rosa climbs back into the garden she grew up in. Ivy has buried the sundial and " +
@@ -818,6 +824,75 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
     @Test
     @Config(qualifiers = PHONE)
     fun aDescriptionWrittenByTheAiOnAPhone() = describing("91c_describe_phone")
+
+    /** Edit details, laid out for the screen, with the AI filling in a book's details: all at once, then one card's. */
+    private fun filling(name: String) {
+        hub()
+        val file = garden()
+        val book = runBlocking {
+            app.library.load()
+            when (val r = app.library.import("garden.epub", { file.inputStream() }, dev.kolib.app.library.BookSource.FILE)) {
+                is dev.kolib.app.library.ImportOutcome.Added -> r.book
+                is dev.kolib.app.library.ImportOutcome.AlreadyThere -> r.existing
+                is dev.kolib.app.library.ImportOutcome.Failed -> error(r.reason)
+            }
+        }
+        var saved: dev.kolib.app.epub.BookMetadata? = null
+        compose.setContent {
+            AppSurface(ThemeChoice.SYSTEM) {
+                dev.kolib.app.ui.edit.EditDetailsScreen(
+                    book, app.libraryCovers, dev.kolib.app.ui.edit.EditSuggestions(tags = listOf("Gardens", "Mystery")), saving = false,
+                    onSave = { meta, _ -> saved = meta }, onClose = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("fill-all").assertExists()
+        shoot("${name}_edit")
+        // All at once: every detail chosen to begin with, and nothing asked until Fill in.
+        compose.onNodeWithTag("fill-all").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("fill-run")).fetchSemanticsNodes().isNotEmpty() }
+        val before = asked.size
+        compose.onNodeWithTag("fill-field-isbn").assertIsSelected()
+        compose.onNodeWithTag("fill-online").assertExists()
+        compose.onNodeWithTag("fill-run").performScrollTo().performClick()
+        compose.waitUntil(30_000) { compose.onAllNodes(hasTestTag("fill-use")).fetchSemanticsNodes().isNotEmpty() && app.ai.busy.value == AiHub.State.IDLE }
+        compose.waitForIdle()
+        assertEquals(before + 1, asked.size)
+        val sent = allAsked()
+        assertTrue(sent.contains("The Garden") && sent.contains("garden.epub"))
+        // What's new is ticked; what's the same as now isn't; an ISBN it wasn't sure of is left as it is.
+        compose.onNodeWithTag("fill-keep-series").assertIsOn()
+        compose.onNodeWithTag("fill-keep-language").assertIsOff()
+        compose.onNodeWithTag("fill-found-isbn").assertDoesNotExist()
+        shoot(name)
+        // One of them again, on its own.
+        compose.onNodeWithTag("fill-again-publisher").performScrollTo().performClick()
+        compose.waitUntil(30_000) { asked.size == before + 2 && app.ai.busy.value == AiHub.State.IDLE }
+        compose.waitForIdle()
+        // Leave the publisher out, and use the rest.
+        compose.onNodeWithTag("fill-keep-publisher").performScrollTo().performClick()
+        compose.onNodeWithTag("fill-use").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("fill-window")).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("The Walled Garden").performScrollTo().assertExists()
+        shoot("${name}_used")
+        // One card's: it starts at once, and asks only for what's on that card.
+        compose.onNodeWithTag("fill-series").performScrollTo().performClick()
+        compose.waitUntil(30_000) { asked.size == before + 3 && app.ai.busy.value == AiHub.State.IDLE }
+        compose.waitForIdle()
+        compose.onNodeWithTag("fill-field-series").assertIsSelected()
+        compose.onNodeWithTag("fill-field-title").assertIsNotSelected()
+        compose.onNodeWithTag("fill-found-series").assertExists()
+        compose.onNodeWithTag("fill-found-title").assertDoesNotExist()
+        compose.onNodeWithTag("fill-keep-series").assertIsOff()
+    }
+
+    @Test
+    @Config(qualifiers = TABLET)
+    fun detailsFilledInByTheAi() = filling("91d_fill")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun detailsFilledInByTheAiOnAPhone() = filling("91d_fill_phone")
 
     /** [condition], once the work waiting on the main thread's queue is done (the chat's work goes through it). */
     private fun idled(condition: () -> Boolean): Boolean {

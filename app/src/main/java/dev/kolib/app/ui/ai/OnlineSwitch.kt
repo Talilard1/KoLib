@@ -22,7 +22,10 @@ import dev.kolib.app.tr
  * description: each has its own, off to start with.
  */
 @Composable
-fun OnlineSwitch(on: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, tag: String = "online-switch") {
+fun OnlineSwitch(
+    on: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, tag: String = "online-switch",
+    onText: String? = null,
+) {
     Row(
         modifier.fillMaxWidth().clickable(enabled = enabled) { onChange(!on) }.padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -30,7 +33,7 @@ fun OnlineSwitch(on: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit, mod
         Column(Modifier.weight(1f)) {
             Text(tr("Look up online"), style = MaterialTheme.typography.titleSmall)
             Text(
-                if (on) tr("The AI also looks the book up on the web.") else tr("Off, the AI only reads the book."),
+                if (on) onText ?: tr("The AI also looks the book up on the web.") else tr("Off, the AI only reads the book."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

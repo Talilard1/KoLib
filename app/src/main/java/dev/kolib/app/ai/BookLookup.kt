@@ -106,7 +106,7 @@ class BookLookup(private val fetch: Fetcher = HttpFetcher) {
                     language = strings(d, "language").firstOrNull()?.let { languageCode(it) },
                     isbn = isbns.firstOrNull { Isbn.normalize(it).length == 13 } ?: isbns.firstOrNull(),
                     // Open Library's subjects run to dozens, many of them shelving codes: the first few plain ones.
-                    subjects = strings(d, "subject").filter { s -> s.length <= 32 && s.none { it.isDigit() } && !s.contains("--") }.take(8),
+                    subjects = strings(d, "subject").filter { s -> s.length <= 48 && s.none { it.isDigit() } && !s.contains("--") }.take(8),
                 )
             }
             return out

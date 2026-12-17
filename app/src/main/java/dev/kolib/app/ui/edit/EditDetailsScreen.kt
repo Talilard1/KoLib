@@ -27,11 +27,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.LocalOffer
 import androidx.compose.material.icons.outlined.Person
 import dev.kolib.app.ui.components.AlertDialog
 import dev.kolib.app.ui.components.Button
@@ -67,7 +65,13 @@ import dev.kolib.app.epub.Names
 import dev.kolib.app.library.LibraryBook
 import dev.kolib.app.library.LibraryCovers
 import dev.kolib.app.ui.components.LibraryCover
-import dev.kolib.app.ui.components.SectionCard
+import dev.kolib.app.ui.components.FilledTonalButton
+import dev.kolib.app.ui.components.SettingsCard
+import dev.kolib.app.ui.components.rises
+import dev.kolib.app.ai.DetailField
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.text.font.FontWeight
 import dev.kolib.app.ui.descriptionText
 
 /** Names already used in the library, offered while typing. */
@@ -110,6 +114,8 @@ fun EditDetailsScreen(
     val scroll = rememberScrollState()
     var editingDescription by rememberSaveable { mutableStateOf(false) }
     var describing by remember { mutableStateOf(false) }
+    // The details the AI is asked to fill in, and whether it starts at once (it does when asked from a card).
+    var filling by remember { mutableStateOf<Pair<Set<DetailField>, Boolean>?>(null) }
     var confirmDiscard by remember { mutableStateOf(false) }
     var editAuthor by remember { mutableStateOf<Int?>(null) }
 
@@ -137,18 +143,7 @@ fun EditDetailsScreen(
         topBar = {
             TopAppBar(
                 navigationIcon = { IconButton(onClick = tryClose) { Icon(Icons.Filled.Close, tr("Close")) } },
-                title = {
-                    Column {
-                        Text(tr("Edit details"))
-                        Text(
-                            book.title,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                },
+                title = { Text(tr("Edit details")) },
                 actions = {
                     if (saving) {
                         CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
@@ -171,8 +166,29 @@ fun EditDetailsScreen(
                 .fillMaxSize()
                 .imePadding()
         ) {
+            // A tablet on its side has the cover beside the cards, in two columns; held upright, or on a phone,
+            // the book sits at the top with the cards under it.
             val wide = maxWidth >= 840.dp
+            val twoColumns = maxWidth >= 1180.dp
             val roomy = maxWidth >= 600.dp
+            val fillAll = { filling = DetailField.entries.toSet() to false }
+            val fill = { fields: Set<DetailField> -> filling = fields to true }
+            val titleCard: @Composable (Int) -> Unit = { o ->
+                TitleAndAuthors(draft, suggestions, o, onFill = { fill(setOf(DetailField.TITLE, DetailField.AUTHORS)) }, onEditAuthor = { editAuthor = it })
+            }
+            val seriesCard: @Composable (Int) -> Unit = { o -> SeriesCard(draft, suggestions, roomy, o, onFill = { fill(setOf(DetailField.SERIES)) }) }
+            val collectionsCard: @Composable (Int) -> Unit = { o -> CollectionsCard(draft, suggestions, onKobo = book.koboPath != null, o) }
+            val tagsCard: @Composable (Int) -> Unit = { o -> TagsCard(draft, suggestions, o, onFill = { fill(setOf(DetailField.TAGS)) }) }
+            val moreCard: @Composable (Int) -> Unit = { o ->
+                MoreDetailsCard(draft, suggestions, roomy, o, onFill = { fill(setOf(DetailField.PUBLISHER, DetailField.PUBLISHED, DetailField.LANGUAGE, DetailField.ISBN)) })
+            }
+            val descriptionCard: @Composable (Int) -> Unit = { o ->
+                DescriptionCard(
+                    draft.description, o, onEdit = { editingDescription = true },
+                    // The AI reads a book's words: a comic or a scan has none.
+                    onAi = if (book.isComic || book.isScan) null else ({ describing = true }),
+                )
+            }
             Column(
                 Modifier
                     .fillMaxSize()
@@ -181,40 +197,46 @@ fun EditDetailsScreen(
             ) {
                 Row(
                     Modifier
-                        .widthIn(max = 1040.dp)
+                        .widthIn(max = if (twoColumns) 1360.dp else 1040.dp)
                         .fillMaxWidth()
-                        .padding(horizontal = if (roomy) 24.dp else 12.dp, vertical = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        .padding(horizontal = if (roomy) 24.dp else 12.dp)
+                        .padding(bottom = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (twoColumns) 28.dp else 24.dp),
                 ) {
-                    if (wide) {
-                        Column(Modifier.width(180.dp)) {
-                            LibraryCover(book, covers, large = true, modifier = Modifier.fillMaxWidth())
-                            Spacer(Modifier.height(10.dp))
-                            Text(
-                                tr("To change the cover, tap Change cover on the book's page."),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                    if (wide) CoverColumn(book, covers, draft, onFill = fillAll, modifier = Modifier.width(if (twoColumns) 220.dp else 190.dp).padding(top = 16.dp))
+                    Column(Modifier.weight(1f)) {
+                        if (!wide) BookHeader(book, covers, draft, onFill = fillAll)
+                        if (problems.isNotEmpty() && draft.isDirty) {
+                            Spacer(Modifier.height(16.dp))
+                            ProblemBanner(problems)
                         }
-                    }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        if (problems.isNotEmpty() && draft.isDirty) ProblemBanner(problems)
-                        TitleAndAuthors(draft, suggestions, onEditAuthor = { editAuthor = it })
-                        SeriesCard(draft, suggestions, roomy)
-                        CollectionsCard(draft, suggestions, onKobo = book.koboPath != null)
-                        TagsCard(draft, suggestions)
-                        MoreDetailsCard(draft, suggestions, roomy)
-                        DescriptionCard(
-                            draft.description, onEdit = { editingDescription = true },
-                            // The AI reads a book's words: a comic or a scan has none.
-                            onAi = if (book.isComic || book.isScan) null else ({ describing = true }),
-                        )
+                        if (twoColumns) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                                Column(Modifier.weight(1f)) {
+                                    titleCard(0)
+                                    seriesCard(2)
+                                    moreCard(4)
+                                }
+                                Column(Modifier.weight(1f)) {
+                                    descriptionCard(1)
+                                    collectionsCard(3)
+                                    tagsCard(5)
+                                }
+                            }
+                        } else {
+                            titleCard(1)
+                            seriesCard(2)
+                            collectionsCard(3)
+                            tagsCard(4)
+                            moreCard(5)
+                            descriptionCard(6)
+                        }
                         book.meta.identifier?.let {
                             Text(
                                 tr("Book identifier: {0}", it),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 4.dp, bottom = 24.dp),
+                                modifier = Modifier.padding(start = 12.dp, top = 20.dp),
                             )
                         }
                     }
@@ -233,6 +255,10 @@ fun EditDetailsScreen(
             },
             onDismiss = { describing = false },
         )
+    }
+
+    filling?.let { (fields, now) ->
+        AiFillWindow(book, draft, suggestions.tags, start = fields, runNow = now, onDismiss = { filling = null })
     }
 
     editAuthor?.let { index ->
@@ -277,6 +303,82 @@ fun EditDetailsScreen(
     }
 }
 
+/** A card of [EditDetailsScreen], with its name over it and, where the AI can fill it in, a button for that. */
+@Composable
+private fun EditCard(title: String, order: Int, onFill: (() -> Unit)? = null, fillTag: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    SettingsCard(
+        title, order = order, inner = PaddingValues(16.dp),
+        action = onFill?.let { go -> { FillButton(go, fillTag) } },
+        content = content,
+    )
+}
+
+/** The small button on a card's line that has the AI fill in what's on it. */
+@Composable
+private fun FillButton(onClick: () -> Unit, tag: String?) {
+    TextButton(
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+        modifier = (if (tag != null) Modifier.testTag(tag) else Modifier).height(34.dp),
+    ) {
+        Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(tr("Fill in"), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** The button that has the AI fill in all of a book's details. */
+@Composable
+private fun FillAllButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilledTonalButton(onClick = onClick, modifier = modifier.testTag("fill-all"), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+        Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(tr("Fill in with AI"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Held upright, or on a phone: the book at the top, its cover, title and authors, and Fill in with AI. */
+@Composable
+private fun BookHeader(book: LibraryBook, covers: LibraryCovers, draft: DetailsDraft, onFill: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp).rises(0), verticalAlignment = Alignment.CenterVertically) {
+        LibraryCover(book, covers, large = false, modifier = Modifier.width(72.dp))
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                draft.title.ifBlank { book.title }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+            val by = draft.authors.filter { it.isNotBlank() }.joinToString(", ")
+            if (by.isNotEmpty()) Text(by, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(10.dp))
+            FillAllButton(onFill)
+        }
+    }
+}
+
+/** On a tablet on its side: the cover beside the cards, with the book's title, authors and Fill in with AI under it. */
+@Composable
+private fun CoverColumn(book: LibraryBook, covers: LibraryCovers, draft: DetailsDraft, onFill: () -> Unit, modifier: Modifier) {
+    Column(modifier.rises(0)) {
+        LibraryCover(book, covers, large = true, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(14.dp))
+        Text(
+            draft.title.ifBlank { book.title }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+            maxLines = 3, overflow = TextOverflow.Ellipsis,
+        )
+        val by = draft.authors.filter { it.isNotBlank() }.joinToString(", ")
+        if (by.isNotEmpty()) Text(by, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(14.dp))
+        FillAllButton(onFill, Modifier.fillMaxWidth())
+        Spacer(Modifier.height(10.dp))
+        Text(
+            tr("To change the cover, tap Change cover on the book's page."),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun ProblemBanner(problems: List<String>) {
     Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
@@ -297,8 +399,8 @@ private fun Caption(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TitleAndAuthors(draft: DetailsDraft, suggestions: EditSuggestions, onEditAuthor: (Int) -> Unit) {
-    SectionCard(tr("Title and authors")) {
+private fun TitleAndAuthors(draft: DetailsDraft, suggestions: EditSuggestions, order: Int, onFill: () -> Unit, onEditAuthor: (Int) -> Unit) {
+    EditCard(tr("Title and authors"), order, onFill, "fill-title") {
         OutlinedTextField(
             value = draft.title,
             onValueChange = { draft.title = it },
@@ -350,8 +452,8 @@ private fun TitleAndAuthors(draft: DetailsDraft, suggestions: EditSuggestions, o
 }
 
 @Composable
-private fun SeriesCard(draft: DetailsDraft, suggestions: EditSuggestions, roomy: Boolean) {
-    SectionCard(tr("Series")) {
+private fun SeriesCard(draft: DetailsDraft, suggestions: EditSuggestions, roomy: Boolean, order: Int, onFill: () -> Unit) {
+    EditCard(tr("Series"), order, onFill, "fill-series") {
         val name: @Composable (Modifier) -> Unit = { m ->
             SuggestField(
                 value = draft.series,
@@ -385,8 +487,8 @@ private fun SeriesCard(draft: DetailsDraft, suggestions: EditSuggestions, roomy:
 }
 
 @Composable
-private fun CollectionsCard(draft: DetailsDraft, suggestions: EditSuggestions, onKobo: Boolean) {
-    SectionCard(tr("Kobo collections"), icon = Icons.Outlined.CollectionsBookmark) {
+private fun CollectionsCard(draft: DetailsDraft, suggestions: EditSuggestions, onKobo: Boolean, order: Int) {
+    EditCard(tr("Kobo collections"), order) {
         ChipsField(
             values = draft.collections,
             onAdd = { draft.collections.add(it) },
@@ -407,8 +509,8 @@ private fun CollectionsCard(draft: DetailsDraft, suggestions: EditSuggestions, o
 }
 
 @Composable
-private fun TagsCard(draft: DetailsDraft, suggestions: EditSuggestions) {
-    SectionCard(tr("Tags"), icon = Icons.Outlined.LocalOffer) {
+private fun TagsCard(draft: DetailsDraft, suggestions: EditSuggestions, order: Int, onFill: () -> Unit) {
+    EditCard(tr("Tags"), order, onFill, "fill-tags") {
         ChipsField(
             values = draft.tags,
             onAdd = { draft.tags.add(it) },
@@ -419,13 +521,13 @@ private fun TagsCard(draft: DetailsDraft, suggestions: EditSuggestions) {
             chipIcon = null,
             emptyText = tr("No tags."),
         )
-        Caption("Tags are saved inside the book file, where Calibre and other apps can see them. The Kobo doesn't use tags; it uses collections.", Modifier.padding(top = 6.dp))
+        Caption(tr("Tags are saved inside the book file, where Calibre and other apps can see them. The Kobo doesn't use tags; it uses collections."), Modifier.padding(top = 6.dp))
     }
 }
 
 @Composable
-private fun MoreDetailsCard(draft: DetailsDraft, suggestions: EditSuggestions, roomy: Boolean) {
-    SectionCard(tr("More details")) {
+private fun MoreDetailsCard(draft: DetailsDraft, suggestions: EditSuggestions, roomy: Boolean, order: Int, onFill: () -> Unit) {
+    EditCard(tr("More details"), order, onFill, "fill-more") {
         val publisher: @Composable (Modifier) -> Unit = { m ->
             SuggestField(draft.publisher, { draft.publisher = it }, tr("Publisher"), suggestions.publishers, m)
         }
@@ -469,8 +571,8 @@ private fun MoreDetailsCard(draft: DetailsDraft, suggestions: EditSuggestions, r
 }
 
 @Composable
-private fun DescriptionCard(html: String?, onEdit: () -> Unit, onAi: (() -> Unit)?) {
-    SectionCard(tr("Description")) {
+private fun DescriptionCard(html: String?, order: Int, onEdit: () -> Unit, onAi: (() -> Unit)?) {
+    EditCard(tr("Description"), order) {
         val text = remember(html) { html?.let { descriptionText(it) } }
         if (text == null || text.isBlank()) {
             Caption(tr("No description yet."))

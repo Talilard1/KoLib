@@ -143,7 +143,7 @@ fun FilePlaceWindow(
         uri ?: return
         val path = FilePlaces.pathOf(context, uri)
         if (path == null) {
-            asking = Asking.Problem(tr("KoLib can only use a folder on the phone, an SD card or a USB drive. Choose another folder."))
+            asking = Asking.Problem(tr("KoLib can only use a folder in main storage, on an SD card or on a USB drive. Choose another folder."))
             return
         }
         go(Picked(FilePlace.FOLDER, path, uri))
@@ -215,7 +215,7 @@ fun FilePlaceWindow(
                     }
                     else -> {
                         Text(
-                            tr("KoLib stores your books and comics here, with their covers, AI models, dictionaries, fonts and text recognition files. Your library's records and settings always stay on the phone."),
+                            tr("KoLib stores your books and comics here, with their covers, AI models, dictionaries, fonts and text recognition files. Your library's records and settings always stay in main storage."),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         if (FilePlaces.away) {
@@ -226,8 +226,8 @@ fun FilePlaceWindow(
                         }
                         Spacer(Modifier.height(16.dp))
                         PlaceRow(
-                            selected = now == FilePlace.PHONE, title = tr("Phone storage"),
-                            detail = tr("KoLib's own space on the phone. Nothing else can see your books there, and they're removed if you uninstall KoLib."),
+                            selected = now == FilePlace.PHONE, title = tr("Main storage"),
+                            detail = tr("KoLib's own space in main storage. Nothing else can see your books there, and they're removed if you uninstall KoLib."),
                             free = tr("{0} free", bytes(context.filesDir.usableSpace)),
                             tag = "file-place-phone", enabled = !checking,
                             onClick = { go(Picked(FilePlace.PHONE)) },
@@ -241,7 +241,7 @@ fun FilePlaceWindow(
                         )
                         PlaceRow(
                             selected = now == FilePlace.FOLDER, title = tr("A folder you choose"),
-                            detail = tr("Any folder on the phone, an SD card or a USB drive. KoLib makes a folder called KoLib files in it, and your books stay there if you uninstall KoLib."),
+                            detail = tr("Any folder in main storage, on an SD card or on a USB drive. KoLib makes a folder called KoLib files in it, and your books stay there if you uninstall KoLib."),
                             free = if (now == FilePlace.FOLDER) FilePlaces.folder(context)?.let { f -> tr("Now in {0} · {1} free", folderName(context, f), bytes(FilePlaces.freeAt(root))) } else null,
                             tag = "file-place-folder", enabled = !checking,
                             onClick = { picker.safeLaunch(context, FilePlaces.folderUri(context) ?: booksFolder) { asking = Asking.Problem(it) } },
@@ -410,9 +410,9 @@ internal fun folderName(context: Context, folder: File): String {
     }
 }
 
-/** Where KoLib keeps its books and files now, by name: "Phone storage", "SD card", or the folder. */
+/** Where KoLib keeps its books and files now, by name: "Main storage", "SD card", or the folder. */
 internal fun filePlaceName(context: Context): String = when (FilePlaces.place(context)) {
-    FilePlace.PHONE -> tr("Phone storage")
+    FilePlace.PHONE -> tr("Main storage")
     FilePlace.SD_CARD -> tr("SD card")
     FilePlace.FOLDER -> FilePlaces.folder(context)?.let { folderName(context, it).replaceFirstChar { c -> c.uppercase() } } ?: tr("A folder you choose")
 }

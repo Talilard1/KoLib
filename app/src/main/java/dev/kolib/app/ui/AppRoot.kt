@@ -1654,7 +1654,7 @@ fun LookDialog(
     onChangeFolder: (() -> Unit)? = null,
     /** Looks through the folder of books again, for books added to it since. */
     onRescanFolder: (() -> Unit)? = null,
-    /** Where KoLib keeps its books and files, by name ("Phone storage"); opened with [onFilePlace] (null: not offered here). */
+    /** Where KoLib keeps its books and files, by name ("Main storage"); opened with [onFilePlace] (null: not offered here). */
     filePlace: String? = null,
     onFilePlace: (() -> Unit)? = null,
     /** Opens the reading setup: the reader's main choices, on an example book. */

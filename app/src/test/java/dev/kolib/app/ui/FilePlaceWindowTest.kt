@@ -103,7 +103,7 @@ class FilePlaceWindowTest {
             }
         }
         compose.waitForIdle()
-        compose.onNodeWithText("Phone storage").assertExists()
+        compose.onNodeWithText("Main storage").assertExists()
         compose.onNodeWithTag("settings-file-place").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(1, opened)
@@ -116,7 +116,7 @@ class FilePlaceWindowTest {
         compose.setContent { AppSurface { StorageScreen(onBack = {}, measure = { use }, onFilePlace = { opened++ }) } }
         compose.waitForIdle()
         compose.onNodeWithText("Where your books are stored").assertExists()
-        compose.onNodeWithText("Phone storage", substring = true).assertExists()
+        compose.onNodeWithText("Main storage", substring = true).assertExists()
         compose.onNodeWithTag("storage-file-place-change").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(1, opened)

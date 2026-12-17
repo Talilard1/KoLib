@@ -1,0 +1,66 @@
+@fr
+4277|KoLib ne peut utiliser qu’un dossier du stockage interne, d’une carte SD ou d’une clé USB. Choisissez un autre dossier.
+4278|KoLib stocke ici vos livres et vos BD, avec leurs couvertures, les modèles d’IA, les dictionnaires, les polices et les fichiers de reconnaissance de texte. Les fiches de votre bibliothèque et vos réglages restent toujours dans le stockage interne.
+4279|Stockage interne
+4280|L’espace de KoLib dans le stockage interne. Rien d’autre ne voit vos livres, et ils sont supprimés si vous désinstallez KoLib.
+4281|N’importe quel dossier du stockage interne, d’une carte SD ou d’une clé USB. KoLib y crée un dossier nommé KoLib files, et vos livres y restent si vous désinstallez KoLib.
+@de
+4277|KoLib kann nur einen Ordner im internen Speicher, auf einer SD-Karte oder auf einem USB-Laufwerk verwenden. Wähle einen anderen Ordner.
+4278|KoLib speichert hier deine Bücher und Comics, mit ihren Covern, KI-Modellen, Wörterbüchern, Schriftarten und Dateien für die Texterkennung. Die Einträge deiner Bibliothek und deine Einstellungen bleiben immer im internen Speicher.
+4279|Interner Speicher
+4280|KoLibs eigener Bereich im internen Speicher. Nichts anderes sieht deine Bücher dort, und sie werden entfernt, wenn du KoLib deinstallierst.
+4281|Ein beliebiger Ordner im internen Speicher, auf einer SD-Karte oder auf einem USB-Laufwerk. KoLib legt darin einen Ordner namens KoLib files an, und deine Bücher bleiben dort, wenn du KoLib deinstallierst.
+@es
+4277|KoLib solo puede usar una carpeta del almacenamiento interno, de una tarjeta SD o de una memoria USB. Elige otra carpeta.
+4278|KoLib guarda aquí tus libros y cómics, con sus portadas, los modelos de IA, los diccionarios, las fuentes y los archivos de reconocimiento de texto. Los datos de tu biblioteca y tus ajustes siempre se quedan en el almacenamiento interno.
+4279|Almacenamiento interno
+4280|El espacio propio de KoLib en el almacenamiento interno. Nada más puede ver tus libros ahí, y se borran si desinstalas KoLib.
+4281|Cualquier carpeta del almacenamiento interno, de una tarjeta SD o de una memoria USB. KoLib crea dentro una carpeta llamada KoLib files, y tus libros se quedan ahí si desinstalas KoLib.
+@it
+4277|KoLib può usare solo una cartella della memoria interna, di una scheda SD o di una chiavetta USB. Scegli un’altra cartella.
+4278|Qui KoLib salva i tuoi libri e fumetti, con le copertine, i modelli di IA, i dizionari, i caratteri e i file per il riconoscimento del testo. I dati della tua libreria e le impostazioni restano sempre nella memoria interna.
+4279|Memoria interna
+4280|Lo spazio di KoLib nella memoria interna. Nient’altro può vedere i tuoi libri lì, e vengono eliminati se disinstalli KoLib.
+4281|Qualsiasi cartella della memoria interna, di una scheda SD o di una chiavetta USB. KoLib ci crea una cartella chiamata KoLib files, e i tuoi libri restano lì se disinstalli KoLib.
+@nl
+4277|KoLib kan alleen een map in de interne opslag, op een SD-kaart of op een USB-stick gebruiken. Kies een andere map.
+4278|KoLib slaat hier je boeken en strips op, met hun omslagen, AI-modellen, woordenboeken, lettertypen en bestanden voor tekstherkenning. De gegevens van je bibliotheek en je instellingen blijven altijd in de interne opslag.
+4279|Interne opslag
+4280|De eigen ruimte van KoLib in de interne opslag. Niets anders kan je boeken daar zien, en ze worden verwijderd als je KoLib verwijdert.
+4281|Elke map in de interne opslag, op een SD-kaart of op een USB-stick. KoLib maakt er een map in met de naam KoLib files, en je boeken blijven daar staan als je KoLib verwijdert.
+@pt
+4277|O KoLib só pode usar uma pasta do armazenamento interno, de um cartão SD ou de um pendrive. Escolha outra pasta.
+4278|O KoLib guarda aqui seus livros e quadrinhos, com as capas, os modelos de IA, os dicionários, as fontes e os arquivos de reconhecimento de texto. Os dados da sua biblioteca e as configurações ficam sempre no armazenamento interno.
+4279|Armazenamento interno
+4280|O espaço do próprio KoLib no armazenamento interno. Nada mais consegue ver seus livros aí, e eles são apagados se você desinstalar o KoLib.
+4281|Qualquer pasta do armazenamento interno, de um cartão SD ou de um pendrive. O KoLib cria nela uma pasta chamada KoLib files, e seus livros continuam lá se você desinstalar o KoLib.
+@ro
+4277|KoLib poate folosi doar un dosar din memoria internă, de pe un card SD sau de pe un stick USB. Alege alt dosar.
+4278|KoLib îți stochează aici cărțile și benzile desenate, cu coperțile lor, modelele AI, dicționarele, fonturile și fișierele pentru recunoașterea textului. Datele bibliotecii tale și setările rămân mereu în memoria internă.
+4279|Memoria internă
+4280|Spațiul propriu al KoLib în memoria internă. Nimic altceva nu îți vede cărțile acolo, iar ele sunt șterse dacă dezinstalezi KoLib.
+4281|Orice dosar din memoria internă, de pe un card SD sau de pe un stick USB. KoLib face în el un dosar numit KoLib files, iar cărțile tale rămân acolo dacă dezinstalezi KoLib.
+@ru
+4277|KoLib может использовать только папку во внутренней памяти, на SD-карте или на USB-накопителе. Выберите другую папку.
+4278|Здесь KoLib хранит ваши книги и комиксы вместе с обложками, моделями ИИ, словарями, шрифтами и файлами для распознавания текста. Записи вашей библиотеки и настройки всегда остаются во внутренней памяти.
+4279|Внутренняя память
+4280|Собственное место KoLib во внутренней памяти. Больше ничто не видит там ваши книги, и они удаляются, если удалить KoLib.
+4281|Любая папка во внутренней памяти, на SD-карте или на USB-накопителе. KoLib создаёт в ней папку KoLib files, и ваши книги остаются там, если удалить KoLib.
+@ja
+4277|KoLib が使えるのは、本体ストレージ、SD カード、USB ドライブにあるフォルダだけです。別のフォルダを選んでください。
+4278|KoLib はここに本とコミックを保存します。表紙、AI モデル、辞書、フォント、文字認識のファイルも一緒です。ライブラリの記録と設定は、いつも本体ストレージに残ります。
+4279|本体ストレージ
+4280|本体ストレージにある KoLib 専用の場所です。ほかのアプリからは本が見えず、KoLib をアンインストールすると削除されます。
+4281|本体ストレージ、SD カード、USB ドライブにある好きなフォルダです。KoLib はその中に「KoLib files」というフォルダを作ります。KoLib をアンインストールしても本は残ります。
+@ko
+4277|KoLib은 내부 저장 공간, SD 카드, USB 드라이브에 있는 폴더만 쓸 수 있어요. 다른 폴더를 선택하세요.
+4278|KoLib은 여기에 책과 만화를 저장해요. 표지, AI 모델, 사전, 글꼴, 텍스트 인식 파일도 함께요. 서재 기록과 설정은 항상 내부 저장 공간에 남아요.
+4279|내부 저장 공간
+4280|내부 저장 공간에 있는 KoLib만의 공간이에요. 다른 앱은 이곳의 책을 볼 수 없고, KoLib을 삭제하면 책도 지워져요.
+4281|내부 저장 공간, SD 카드, USB 드라이브의 어떤 폴더든 괜찮아요. KoLib이 그 안에 'KoLib files' 폴더를 만들고, KoLib을 삭제해도 책은 그대로 남아요.
+@zh
+4277|KoLib 只能使用内部存储、SD 卡或 U 盘上的文件夹。请选择其他文件夹。
+4278|KoLib 在这里存放你的书和漫画，以及它们的封面、AI 模型、词典、字体和文字识别文件。书库的记录和设置始终留在内部存储中。
+4279|内部存储
+4280|KoLib 在内部存储中的专属空间。其他应用看不到这里的书，卸载 KoLib 时它们会被删除。
+4281|内部存储、SD 卡或 U 盘上的任意文件夹。KoLib 会在里面建一个名为“KoLib files”的文件夹，卸载 KoLib 后你的书仍会留在那里。

@@ -4275,5 +4275,10 @@
 "Screens, book pages and menus open and close more smoothly, covers press in when you tap them, and More is sorted into groups.",
 "In the first person",
 "Told by the main character, in their own voice.",
-"Off, it's written the usual way, about the book."
+"Off, it's written the usual way, about the book.",
+"KoLib can only use a folder in main storage, on an SD card or on a USB drive. Choose another folder.",
+"KoLib stores your books and comics here, with their covers, AI models, dictionaries, fonts and text recognition files. Your library's records and settings always stay in main storage.",
+"Main storage",
+"KoLib's own space in main storage. Nothing else can see your books there, and they're removed if you uninstall KoLib.",
+"Any folder in main storage, on an SD card or on a USB drive. KoLib makes a folder called KoLib files in it, and your books stay there if you uninstall KoLib."
 ]

@@ -877,7 +877,17 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         shoot("${name}_used")
         // One card's: it starts at once, and asks only for what's on that card.
         compose.onNodeWithTag("fill-series").performScrollTo().performClick()
-        compose.waitUntil(30_000) { asked.size == before + 3 && app.ai.busy.value == AiHub.State.IDLE }
+        try {
+            compose.waitUntil(30_000) { asked.size >= before + 3 && app.ai.busy.value == AiHub.State.IDLE && compose.onAllNodes(hasTestTag("fill-found-series")).fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+            val texts = compose.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().flatMap { root ->
+                fun walk(n: androidx.compose.ui.semantics.SemanticsNode): List<String> =
+                    (n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.map { it.text } ?: emptyList()) + n.children.flatMap { walk(it) }
+                walk(root)
+            }
+            throw AssertionError("asked ${asked.size - before}, busy ${app.ai.busy.value}, window ${compose.onAllNodes(hasTestTag("fill-window")).fetchSemanticsNodes().size}: $texts", e)
+        }
+        assertEquals(before + 3, asked.size)
         compose.waitForIdle()
         compose.onNodeWithTag("fill-field-series").assertIsSelected()
         compose.onNodeWithTag("fill-field-title").assertIsNotSelected()

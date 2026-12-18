@@ -137,7 +137,11 @@ internal fun LibraryCollectionsTab(
         hasCollection = chosen != null,
         hasBook = book != null,
         onOpenFirst = { collections.firstOrNull()?.let { browse.collectionKey = it.key } },
-        onCloseCollection = { browse.collectionKey = null; browse.collectionBookId = null },
+        // While books are being chosen, Back (on a phone, the collection's own Back comes first) only stops choosing.
+        onCloseCollection = {
+            if (browse.shelfPicking) browse.stopShelfPicking()
+            else { browse.collectionKey = null; browse.collectionBookId = null }
+        },
         onCloseBook = { browse.collectionBookId = null },
         list = { modifier, panes ->
             Column(modifier) {
@@ -239,7 +243,8 @@ private fun CollectionShelf(
     val editAll = browse.editMany?.takeIf { books.isNotEmpty() }?.let { edit -> { edit(shownIds) } }
     val editLabel = if (browse.collectionFiltered) tr("Edit {0}", books.size) else tr("Edit all")
     if (picking && phone) dev.kolib.app.ui.components.HideBottomBar()
-    val pickedCount = browse.shelfPicked.size
+    // Only those showing: a filter changed while choosing hides some, and it's those showing that an action takes.
+    val pickedCount = books.count { browse.shelfPicked.containsKey(it.id) }
     val pickedTitle = if (pickedCount == 0) tr("Tap books to select them") else if (pickedCount == 1) tr("1 book selected") else tr("{0} books selected", pickedCount)
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {

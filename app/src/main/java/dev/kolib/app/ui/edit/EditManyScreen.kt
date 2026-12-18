@@ -63,7 +63,11 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.snapshots.SnapshotStateMap
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,6 +107,7 @@ import dev.kolib.app.ui.components.TabPages
 import dev.kolib.app.ui.edit.MassEdit.Numbering
 import dev.kolib.app.ui.edit.MassEdit.Way
 import dev.kolib.app.ui.languageName
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -115,6 +120,14 @@ private data class Inputs(
     val asked: Map<String, Double>,
     val typed: Map<String, Double?>,
     val found: Map<String, Map<DetailField, DetailsAi.Suggestion>>,
+)
+
+// How the names chosen, the numbers typed and the books left out are kept while Android has KoLib closed.
+private val namesSaver = listSaver<SnapshotStateList<String>, String>({ it.toList() }, { it.toMutableStateList() })
+private val leftSaver = listSaver<SnapshotStateMap<String, Boolean>, String>({ it.keys.toList() }, { ids -> mutableStateMapOf(*ids.map { it to true }.toTypedArray()) })
+private val numbersSaver = listSaver<SnapshotStateMap<String, Double?>, String>(
+    { m -> m.map { (id, n) -> id + "\u0000" + (n?.toString() ?: "") } },
+    { saved -> mutableStateMapOf(*saved.map { it.substringBefore('\u0000') to it.substringAfter('\u0000').toDoubleOrNull() }.toTypedArray()) },
 )
 
 /** Every book as it will be: those left out as they are now. */
@@ -167,7 +180,9 @@ fun EditManyScreen(
     val lastFormat = remember { prefs.getString("title_format", null) }
 
     var authorsWay by rememberSaveable { mutableStateOf(Way.LEAVE) }
-    val authorNames = remember { mutableStateListOf<String>() }
+    // Kept like the choices beside them, so the names chosen and the books left out are still there if Android
+    // closes KoLib in the background.
+    val authorNames = rememberSaveable(saver = namesSaver) { mutableStateListOf<String>() }
     var seriesWay by rememberSaveable { mutableStateOf(Way.LEAVE) }
     var seriesName by rememberSaveable { mutableStateOf(MassEdit.commonSeries(books).orEmpty()) }
     var numbering by rememberSaveable { mutableStateOf(Numbering.LEAVE) }
@@ -177,17 +192,17 @@ fun EditManyScreen(
     var aiFormat by remember { mutableStateOf<Pair<String, TitleFormat>?>(null) }
     var stripNumbers by rememberSaveable { mutableStateOf(false) }
     var tagsWay by rememberSaveable { mutableStateOf(Way.LEAVE) }
-    val tagNames = remember { mutableStateListOf<String>() }
+    val tagNames = rememberSaveable(saver = namesSaver) { mutableStateListOf<String>() }
     var collectionsWay by rememberSaveable { mutableStateOf(Way.LEAVE) }
-    val collectionNames = remember { mutableStateListOf<String>() }
+    val collectionNames = rememberSaveable(saver = namesSaver) { mutableStateListOf<String>() }
     var publisherWay by rememberSaveable { mutableStateOf(Way.LEAVE) }
     var publisherName by rememberSaveable { mutableStateOf("") }
     var languageWay by rememberSaveable { mutableStateOf(Way.LEAVE) }
     var languageCode by rememberSaveable { mutableStateOf("") }
     val asked = remember { mutableStateMapOf<String, Double>() }
-    val typedNumbers = remember { mutableStateMapOf<String, Double?>() }
+    val typedNumbers = rememberSaveable(saver = numbersSaver) { mutableStateMapOf<String, Double?>() }
     val found = remember { mutableStateMapOf<String, Map<DetailField, DetailsAi.Suggestion>>() }
-    val left = remember { mutableStateMapOf<String, Boolean>() }
+    val left = rememberSaveable(saver = leftSaver) { mutableStateMapOf<String, Boolean>() }
 
     // The AI's work: what it's doing, how far it's got, and what came of it.
     var working by remember { mutableStateOf<String?>(null) }
@@ -258,8 +273,10 @@ fun EditManyScreen(
                     }
                 }
                 numbersNote = if (got == 0) tr("The AI couldn't work out their numbers.") else tr("The AI numbered {0} of {1} books.", got, tried)
-            } catch (e: AiException) {
-                numbersNote = e.message
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                numbersNote = (e as? AiException)?.message ?: tr("The model couldn't answer.")
             } finally {
                 working = null
                 workingOn = null
@@ -309,8 +326,10 @@ fun EditManyScreen(
                     filled == 0 -> problem ?: tr("The AI didn't find anything to add.")
                     else -> tr("The AI filled in details for {0} of {1} books.", filled, asking)
                 }
-            } catch (e: AiException) {
-                fillNote = e.message
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                fillNote = (e as? AiException)?.message ?: tr("The model couldn't answer.")
             } finally {
                 working = null
                 workingOn = null
@@ -329,7 +348,10 @@ fun EditManyScreen(
             try {
                 val read = DetailsAi.format(hub, typed)
                 if (read != null) aiFormat = typed to read
-            } catch (_: AiException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // KoLib's own reading of it stays: "KoLib can't read that".
             } finally {
                 working = null
                 workingOn = null
@@ -349,8 +371,10 @@ fun EditManyScreen(
                 actions = {
                     GoldButton(
                         onClick = {
-                            if (format != null) prefs.edit().putString("title_format", typedFormat).apply()
-                            onSave(toSave)
+                            // As the format is now (the preview is worked out a moment behind), in words KoLib
+                            // reads without the AI.
+                            if (format != null) prefs.edit().putString("title_format", format.example(titleWord, seriesWord)).apply()
+                            onSave(work(books, inputs).filter { it.changed && it.book.id !in left })
                         },
                         enabled = toSave.isNotEmpty() && working == null,
                         modifier = Modifier.padding(end = 12.dp).testTag("many-save"),
@@ -639,7 +663,7 @@ private fun TitlesCard(
             }
         }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onStrip(!strip) }.padding(vertical = 6.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = format?.hasNumber != true) { onStrip(!strip) }.padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -749,8 +773,9 @@ private fun PreviewRow(r: MassEdit.Result, covers: LibraryCovers, included: Bool
                 if (r.titleChanged) {
                     Text(old.title, style = MaterialTheme.typography.bodySmall, color = quiet, textDecoration = TextDecoration.LineThrough, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                m.authors.takeIf { it.isNotEmpty() }?.let {
-                    Text(it.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = if (r.authorsChanged) changedColor else quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                when {
+                    m.authors.isNotEmpty() -> Text(m.authors.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = if (r.authorsChanged) changedColor else quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    old.authors.isNotEmpty() -> Text(tr("No authors"), style = MaterialTheme.typography.bodySmall, color = changedColor)
                 }
                 val series = m.series?.let { s -> s + (m.seriesIndex?.let { " · " + tr("Book {0}", Names.formatIndex(it)) } ?: "") }
                 val wasSeries = old.series?.let { s -> s + (old.seriesIndex?.let { " · " + tr("Book {0}", Names.formatIndex(it)) } ?: "") }
@@ -764,7 +789,7 @@ private fun PreviewRow(r: MassEdit.Result, covers: LibraryCovers, included: Bool
                     if (r.collectionsChanged) add(if (r.collections.isEmpty()) tr("In no collection") else tr("Collections: {0}", r.collections.joinToString(", ")))
                     if (m.publisher != old.publisher) add(m.publisher?.let { tr("Publisher: {0}", it) } ?: tr("No publisher"))
                     if (m.published != old.published) m.published?.let { add(tr("Published: {0}", it)) }
-                    if (m.language != old.language) m.language?.let { add(tr("Language: {0}", languageName(it))) }
+                    if (m.language != old.language) add(m.language?.let { tr("Language: {0}", languageName(it)) } ?: tr("No language"))
                     if (m.isbn != old.isbn) m.isbn?.let { add("ISBN: $it") }
                 }
                 if (notes.isNotEmpty()) {

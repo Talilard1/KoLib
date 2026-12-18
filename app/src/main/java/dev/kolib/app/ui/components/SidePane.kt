@@ -146,7 +146,10 @@ internal fun listDistance(info: androidx.compose.foundation.lazy.LazyListLayoutI
  */
 internal suspend fun ShelfScroll.glideTo(index: Int, top: Int) {
     val first = distanceTo(index, top) ?: return
-    if (kotlin.math.abs(first) >= 1f) state.animateScrollBy(first, Motion.glide(1f))
+    // More than two screens away (an edited title sorted far off): a glide would lay out every row it passes, a frame
+    // at a time, so it jumps instead; none of the covers gliding are on the screen there anyway.
+    val far = where(index) == null && kotlin.math.abs(first) > 2f * viewHeight().coerceAtLeast(1)
+    if (!far && kotlin.math.abs(first) >= 1f) state.animateScrollBy(first, Motion.glide(1f))
     if (where(index) == null) {
         if (top <= 0) scrollTo(index, -top) else {
             scrollTo(index, 0)
@@ -174,9 +177,16 @@ internal fun KeepsItsPlace(scroll: ShelfScroll, open: Any?, indexOf: (Any) -> In
     val latestOpen = androidx.compose.runtime.rememberUpdatedState(open)
     val latestIndexOf = androidx.compose.runtime.rememberUpdatedState(indexOf)
     val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
+    // Where the item tapped was on the screen, wholly, before the shelf's laid out again: read as this is composed,
+    // which comes before the narrower shelf's layout (on a phone or tablet, an effect only starts after it).
+    val wasPlaced = androidx.compose.runtime.remember(isOpen) {
+        if (!isOpen) null else androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation {
+            open?.let { scroll.whereKey(it) }?.takeIf { it.top >= it.viewTop && it.bottom <= it.viewBottom }
+        }
+    }
     androidx.compose.runtime.LaunchedEffect(isOpen) {
-        // Where the item tapped was on the screen, wholly, before the shelf's laid out again (which this runs ahead of).
-        val was = if (isOpen) latestOpen.value?.let { latestScroll.value.whereKey(it) }?.takeIf { it.top >= it.viewTop && it.bottom <= it.viewBottom } else null
+        val was = wasPlaced
+            ?: if (isOpen) latestOpen.value?.let { latestScroll.value.whereKey(it) }?.takeIf { it.top >= it.viewTop && it.bottom <= it.viewBottom } else null
         // The shelf is laid out again, narrower or wider, before it's moved.
         repeat(2) { androidx.compose.runtime.withFrameNanos { } }
         val scroll = latestScroll.value

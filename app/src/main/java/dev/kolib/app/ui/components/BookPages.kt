@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerSnapDistance
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -45,8 +45,10 @@ fun <T> BookPages(
         Box(modifier) { page(shown) }
         return
     }
-    val pager = rememberPagerState(initialPage = index) { books.size }
     val latestBooks by rememberUpdatedState(books)
+    // Not kept when the tab is left (as rememberPagerState would): coming back to it, the shelf may be in another
+    // order, and a page number kept from before would show another book. It starts at the book shown.
+    val pager = remember { PagerState(currentPage = index) { latestBooks.size } }
     val latestShown by rememberUpdatedState(shownKey)
     val latestOnShow by rememberUpdatedState(onShow)
     // The book swiped to is the one shown.

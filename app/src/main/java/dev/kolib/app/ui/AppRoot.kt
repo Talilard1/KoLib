@@ -500,11 +500,18 @@ fun AppRoot(
     val collectionFolderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) folderForCollection = uri
     }
+    // Many books edited at once: their ids go in the screen's saved state for up to a few hundred; a whole library's
+    // would make what Android keeps of KoLib in the background too big, so those are kept here only.
+    var editManyIds by remember { mutableStateOf<List<String>>(emptyList()) }
     libraryBrowse.editMany = { ids ->
         overlay = when {
             ids.isEmpty() -> overlay
             ids.size == 1 -> "edit:${ids[0]}"
-            else -> "edit-many:" + ids.joinToString(",")
+            ids.size <= 300 -> "edit-many:" + ids.joinToString(",")
+            else -> {
+                editManyIds = ids
+                "edit-many:"
+            }
         }
     }
     libraryBrowse.collectionActions = remember(libraryVm) {
@@ -785,9 +792,10 @@ fun AppRoot(
                 }
             }
             current?.startsWith("edit-many:") == true -> {
-                val many = remember(books, current) {
+                val many = remember(books, current, editManyIds) {
                     val byId = books.associateBy { it.id }
-                    current.removePrefix("edit-many:").split(',').mapNotNull { byId[it] }
+                    val ids = current.removePrefix("edit-many:").takeIf { it.isNotEmpty() }?.split(',') ?: editManyIds
+                    ids.mapNotNull { byId[it] }
                 }
                 if (many.isEmpty()) {
                     LaunchedEffect(Unit) { overlay = null }

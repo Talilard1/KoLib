@@ -256,6 +256,9 @@ object ReadAhead {
 
     private const val CHARACTERS = 120
 
+    /** A line that leads into the list rather than naming anyone: "Here are the main characters", "The characters in the book". */
+    private val LEAD_IN = Regex("""(?i)^(?:here(?:'s|’s| is| are)|these are|sure|okay|ok|certainly|the (?:main |key )?characters)(?:[\s,.!]|$)|(?<!\p{L})characters?(?:[\s.!]|$)""")
+
     /**
      * The names in a list of characters as a model wrote it: without numbers, bullets, what it says about each
      * ("Harry, a boy who…") and anything that isn't a name. At most eight, each once.
@@ -271,7 +274,8 @@ object ReadAhead {
         }
         .filter { n ->
             n.length in 1..40 && n.any { it.isLetter() } && n.split(' ').size <= 5 &&
-                !n.equals("none", ignoreCase = true) && n != NO_CHARACTERS && !n.lowercase().startsWith("main characters")
+                !n.equals("none", ignoreCase = true) && n != NO_CHARACTERS && !n.lowercase().startsWith("main characters") &&
+                !LEAD_IN.containsMatchIn(n)
         }
         .distinctBy { it.lowercase() }
         .take(8)

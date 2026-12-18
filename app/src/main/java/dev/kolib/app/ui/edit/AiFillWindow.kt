@@ -115,6 +115,17 @@ internal fun changes(draft: DetailsDraft, s: DetailsAi.Suggestion): Boolean = wh
     DetailField.ISBN -> dev.kolib.app.epub.Isbn.normalize(draft.isbn) != s.text
 }
 
+/**
+ * Whether [s] is ticked to be used from the start: where it changes something, but not where it would empty a detail
+ * the book has (an unsure "not in a series") or put another ISBN in place of a valid one. Those can still be ticked.
+ */
+internal fun tickedAtFirst(draft: DetailsDraft, s: DetailsAi.Suggestion): Boolean = changes(draft, s) && when (s.field) {
+    DetailField.SERIES -> s.text.isNotEmpty() || draft.series.isBlank()
+    DetailField.AUTHORS -> s.list.isNotEmpty() || draft.authors.isEmpty()
+    DetailField.ISBN -> !dev.kolib.app.epub.Isbn.isValid(draft.isbn)
+    else -> s.text.isNotEmpty() || s.list.isNotEmpty()
+}
+
 /** Puts [s] in [draft]: tags are added to those it has; every other detail takes the place of what's there. */
 internal fun applyTo(draft: DetailsDraft, s: DetailsAi.Suggestion) {
     when (s.field) {
@@ -249,7 +260,7 @@ fun AiFillWindow(
                             } else {
                                 found[f] = s
                                 missing.remove(f)
-                                kept[f] = changes(draft, s)
+                                kept[f] = tickedAtFirst(draft, s)
                             }
                         }
                     }

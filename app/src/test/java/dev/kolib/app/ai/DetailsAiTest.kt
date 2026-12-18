@@ -143,4 +143,76 @@ class DetailsAiTest {
         assertTrue(DetailsAi.formatPrompt("two digits then the title").last().content.contains("“two digits then the title”"))
         assertFalse(DetailsAi.formatPrompt("x").last().content.contains("{"))
     }
+
+    @Test
+    fun lookupsGoByTheBookNotByWhatStandsInForMissingDetails() {
+        val urls = ArrayList<String>()
+        val logged = Fetcher { url, _ -> urls += url; fetcher.get(url, 0) }
+        // "Unknown" is no author: not searched for, and no reason to turn the book's records away.
+        val found = BookLookup(logged).find("The Fall", listOf("Unknown"), null)
+        assertTrue(found.isNotEmpty())
+        assertTrue(urls.none { it.contains("Unknown", ignoreCase = true) })
+        assertEquals(listOf("Ann Leckie"), BookLookup.realAuthors(listOf("Unknown", " ", "Ann Leckie", "unknown author")))
+        // Found by its ISBN: kept whatever the library calls it, and Open Library's record has the ISBN asked for.
+        val byIsbn = BookLookup(fetcher).find("Dust Book 3", emptyList(), "0316246654")
+        assertTrue(byIsbn.isNotEmpty() && byIsbn.filter { it.site == "Open Library" }.all { it.isbn == "0316246654" })
+        // Open Library lists every edition's details together: only one there is is this edition's.
+        val many = BookLookup.parseOpenLibrary(JSONObject("""{"docs":[{"title":"Dune","publisher":["Ace","Chilton"],"language":["eng","fre"],
+            "isbn":["9780441013593","9780340960196"]}]}""")).single()
+        assertNull(many.publisher)
+        assertNull(many.language)
+        assertNull(many.isbn)
+        val one = BookLookup.parseOpenLibrary(JSONObject("""{"docs":[{"title":"Dune","language":["fre"],"isbn":["0316246654","9780316246651"]}]}""")).single()
+        assertEquals("fr", one.language)
+        assertEquals("9780316246651", one.isbn)
+        assertEquals("de", BookLookup.languageCode("ger"))
+        assertEquals("en", BookLookup.languageCode("eng"))
+    }
+
+    @Test
+    fun aBookWhoseTitleOnlyStartsTheSameIsntTakenForThisOne() {
+        val sites = """{"items":[
+            {"volumeInfo":{"title":"Dune","authors":["Frank Herbert"],"publisher":"Chilton","publishedDate":"1965","language":"en"}},
+            {"volumeInfo":{"title":"Dune Messiah","authors":["Frank Herbert"],"publisher":"Putnam","publishedDate":"1969","language":"en"}}]}"""
+        val records = BookLookup.matching(BookLookup.parseGoogleBooks(JSONObject(sites)), "Dune Messiah", listOf("Frank Herbert"))
+        assertEquals(listOf(false, true), records.map { it.near })
+        val got = DetailsAi.fallback(DetailsAi.Known("Dune Messiah"), DetailsAi.Facts(records), DetailField.entries)
+        assertEquals("1969", got[DetailField.PUBLISHED]?.text)
+        assertEquals("Putnam", got[DetailField.PUBLISHER]?.text)
+        assertTrue(BookLookup.describe(records).contains("title only starts the same"))
+    }
+
+    @Test
+    fun answersAreReadHoweverTheyreWrittenAndInAnyScript() {
+        val facts = DetailsAi.Facts()
+        val numbered = DetailsAi.parse("1. Title: The Fall\n2) **Language:** en (English)\n3. Series: none | 0", DetailField.entries, known, facts)
+        assertEquals("The Fall", numbered[DetailField.TITLE]?.text)
+        assertEquals("en", numbered[DetailField.LANGUAGE]?.text)
+        assertEquals("", numbered[DetailField.SERIES]?.text)
+        assertNull(DetailsAi.parse("Series: N/A | -", DetailField.entries, known, facts)[DetailField.SERIES])
+        assertEquals("", DetailsAi.parse("Series: None | none", DetailField.entries, known, facts)[DetailField.SERIES]?.text)
+        // Chinese and Japanese commas between tags and authors.
+        assertEquals(listOf("Science Fiction", "Space"), DetailsAi.parse("Tags: science fiction，space、", DetailField.entries, known, facts)[DetailField.TAGS]?.list)
+        assertEquals(listOf("刘慈欣", "Ken Liu"), DetailsAi.parse("Authors: 刘慈欣、Ken Liu", DetailField.entries, known, facts)[DetailField.AUTHORS]?.list)
+        // ISBNs written every way books write them, next to any script.
+        assertEquals(listOf("9780316246651"), DetailsAi.isbnsIn("书号ISBN 978-0-316-24665-1，定价"))
+        assertEquals(listOf("9780316246651"), DetailsAi.isbnsIn("eISBN: 9780316246651"))
+        assertEquals(listOf("9780316246651"), DetailsAi.isbnsIn("ISBN (ebook): 978-0-316-24665-1"))
+        assertEquals(listOf("9780316246651"), DetailsAi.isbnsIn("E-ISBN 978 0 316 24665 1"))
+        assertTrue(DetailsAi.isbnsIn("ISBN 9780316246651234").isEmpty())
+        // Years and dates beside any script; numbers only in plain digits.
+        assertEquals("2016", DetailsAi.date("2016年10月"))
+        assertEquals("2016", DetailsAi.date("©2016"))
+        assertNull(DetailsAi.date("١٩٨٤"))
+        assertEquals(mapOf(0 to 3.0, 1 to 2.0), DetailsAi.parseNumbers("- 1 = 3\n2) The Rise -> book 2\n٣ = ٤", 3))
+    }
+
+    @Test
+    fun aFormatIsFoundInAnAnswerWithWordsRoundIt() {
+        assertEquals("03 The Fall", DetailsAi.parseFormat("Sure! Here's an example of the format: `01 Title`")!!.apply("The Fall", null, 3.0))
+        assertEquals("The Fall Book 3", DetailsAi.parseFormat("Here is how the title would look:\n\"Title Book 1\"")!!.apply("The Fall", null, 3.0))
+        assertEquals("The Fall Book 3", DetailsAi.parseFormat("EXAMPLE: Title Book 1")!!.apply("The Fall", null, 3.0))
+        // A sentence about titles isn't a format.
+        assertNull(DetailsAi.parseFormat("This puts the number of each book in the series before its title, like you asked."))
+    }
 }

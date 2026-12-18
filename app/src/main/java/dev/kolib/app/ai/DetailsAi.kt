@@ -6,6 +6,7 @@ import dev.kolib.app.epub.Names
 import dev.kolib.app.library.SeriesNumbers
 import dev.kolib.app.library.TitleFormat
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.YearMonth
@@ -81,20 +82,27 @@ object DetailsAi {
         return out.toString().take(most).trim()
     }
 
-    /** The ISBNs [text] gives that add up, in order: "ISBN 978-0-…", "ISBN-10: 0-…". */
+    /** The ISBNs [text] gives that add up, in order: "ISBN 978-0-…", "ISBN-10: 0-…", "eISBN: …", "ISBN (ebook): …". */
     fun isbnsIn(text: String): List<String> =
-        Regex("""(?i)\bISBN(?:[- ]?1[03])?\s*[:#]?\s*((?:97[89][-\s]?)?(?:\d[-\s]?){9}[\dX])\b""").findAll(text)
+        ISBN_IN_TEXT.findAll(text)
             .map { Isbn.normalize(it.groupValues[1]) }
             .filter { Isbn.isValid(it) }
             .distinct()
             .toList()
 
+    // Written out rather than \b and \d: on Android those take in other scripts' letters and digits, so "书号ISBN" would
+    // be no word boundary at all.
+    private val ISBN_IN_TEXT = Regex(
+        """(?i)(?<![A-Za-z0-9])(?:e-?)?ISBN(?:[- ]?1[03])?\s*(?:\([^)\n]{0,24}\))?\s*[:#：]?\s*((?:97[89][-\s]?)?(?:[0-9][-\s]?){9}[0-9X])(?![0-9A-Za-z])"""
+    )
+
     /** Looks [known] up on book sites (with [lookup]) and the web (with [search]), for the AI. Never throws: what can't be reached is left out. */
     fun gather(known: Known, lookup: BookLookup, search: ((String) -> List<WebLookup.Found>)?): Facts {
         val isbn = known.isbn?.takeIf { Isbn.isValid(it) } ?: known.opening?.let { isbnsIn(it).firstOrNull() }
         val records = runCatching { lookup.find(known.title, known.authors, isbn) }.getOrDefault(emptyList())
+        if (Thread.currentThread().isInterrupted) return Facts(records)
         val web = search?.let { s ->
-            val query = listOf(known.title, known.authors.firstOrNull().orEmpty(), "book series publisher").filter { it.isNotBlank() }.joinToString(" ")
+            val query = listOf(known.title, BookLookup.realAuthors(known.authors).firstOrNull().orEmpty(), "book series publisher").filter { it.isNotBlank() }.joinToString(" ")
             runCatching { s(query) }.getOrDefault(emptyList())
                 .mapNotNull { f -> f.text.replace(Regex("\\s+"), " ").trim().take(WEB_EACH).takeIf { it.isNotBlank() }?.let { "${f.title}: $it" } }
                 .joinToString("\n\n").ifBlank { null }
@@ -187,12 +195,14 @@ object DetailsAi {
 
     // ---- reading the answer -----------------------------------------------------------------------------------
 
+    /** A line of the answer: its label after anything before it ("1.", "- **"), then a colon and the detail. */
+    private val ANSWER_LINE = Regex("""^[^\p{L}]*(title|authors?|series|tags?|publisher|published|language|isbn)\s*\**\s*[:：]\s*(.+)$""", RegexOption.IGNORE_CASE)
+
     /** The details in [answer], for [fields], each checked; those that don't hold up are left out. */
     fun parse(answer: String, fields: Collection<DetailField>, known: Known, facts: Facts): Map<DetailField, Suggestion> {
         val out = LinkedHashMap<DetailField, Suggestion>()
         for (raw in answer.lines()) {
-            val m = Regex("""^[\W_]*\**\s*(title|authors?|series|tags?|publisher|published|language|isbn)\s*\**\s*[:：]\s*(.+)$""", RegexOption.IGNORE_CASE)
-                .find(raw.trim()) ?: continue
+            val m = ANSWER_LINE.find(raw.trim()) ?: continue
             val field = when (m.groupValues[1].lowercase()) {
                 "title" -> DetailField.TITLE
                 "author", "authors" -> DetailField.AUTHORS
@@ -215,19 +225,19 @@ object DetailsAi {
         val v = Names.normalizeSpace(value)
         val lower = v.lowercase().trimEnd('.')
         // Not in a series: a series of its own ("").
-        if (field == DetailField.SERIES && lower in setOf("none", "no series", "not in a series", "not part of a series", "standalone", "stand-alone")) return Suggestion(field)
+        if (field == DetailField.SERIES && lower in NO_SERIES) return Suggestion(field)
         if (v.isEmpty() || lower in UNKNOWN) return null
         return when (field) {
             DetailField.TITLE -> v.takeIf { it.length <= 200 }?.let { Suggestion(field, it) }
             DetailField.AUTHORS -> {
-                val names = v.split(Regex("""\s*;\s*|\s+&\s+|\s+and\s+""")).map { Names.normalizeSpace(it).trim(',', '.', ' ') }
+                val names = v.split(Regex("""\s*[;；、]\s*|\s+&\s+|\s+and\s+""")).map { Names.normalizeSpace(it).trim(',', '.', ' ') }
                     .filter { it.length in 2..80 && it.lowercase() !in UNKNOWN }.distinctBy { it.lowercase() }.take(8)
                 names.takeIf { it.isNotEmpty() }?.let { Suggestion(field, list = it) }
             }
             DetailField.SERIES -> series(v)
             DetailField.TAGS -> {
                 val have = known.libraryTags.associateBy { it.lowercase() }
-                val tags = v.split(Regex("""\s*[,;]\s*""")).map { t -> t.trim().trim('.', '#').trim() }
+                val tags = v.split(Regex("""\s*[,;，、；]\s*""")).map { t -> t.trim().trim('.', '#').trim() }
                     .filter { it.length in 2..40 && it.lowercase() !in UNKNOWN }
                     .map { have[it.lowercase()] ?: it.replaceFirstChar { c -> c.titlecase() } }
                     .distinctBy { it.lowercase() }.take(8)
@@ -247,6 +257,7 @@ object DetailsAi {
     }
 
     private val UNKNOWN = setOf("unknown", "not known", "not given", "none given", "n/a", "na", "-", "?", "unsure", "not sure", "not available")
+    private val NO_SERIES = setOf("none", "no series", "not in a series", "not part of a series", "standalone", "stand-alone", "no")
 
     /** "The Wheel of Time | 3", "The Wheel of Time #3", "The Wheel of Time, Book 3" or just the name. */
     private fun series(v: String): Suggestion? {
@@ -257,26 +268,34 @@ object DetailsAi {
             SeriesNumbers.strip(v) to SeriesNumbers.inTitle(v)
         }
         val clean = Names.normalizeSpace(name).trim(',', ' ')
-        if (clean.isEmpty() || clean.length > 120) return null
+        // "none | 0", "N/A | -": no series named.
+        val lower = clean.lowercase().trimEnd('.')
+        if (lower in NO_SERIES) return Suggestion(DetailField.SERIES)
+        if (clean.isEmpty() || clean.length > 120 || lower in UNKNOWN) return null
         return Suggestion(DetailField.SERIES, clean, number = number?.takeIf { it >= 0 && it < 10_000 })
     }
 
     /** A year, year-month or date in [v] ("2005", "2005-07-16", "July 16, 2005"), as it's kept; null if it has none. */
     fun date(v: String): String? {
         // A date written out that can't be (the 30th of February) is no date at all, rather than its year.
-        Regex("""\b(\d{4})-(\d{1,2})(?:-(\d{1,2}))?(?!\d)""").find(v)?.let { m ->
+        Regex("""(?<![0-9])([0-9]{4})-([0-9]{1,2})(?:-([0-9]{1,2}))?(?![0-9])""").find(v)?.let { m ->
             val y = m.groupValues[1].toInt()
             val mo = m.groupValues[2].toInt()
             val d = m.groupValues[3].toIntOrNull()
             return runCatching { if (d == null) YearMonth.of(y, mo).toString() else LocalDate.of(y, mo, d).toString() }.getOrNull()
         }
-        val year = Regex("""\b(1[0-9]{3}|20[0-9]{2})\b""").find(v)?.groupValues?.get(1)?.toInt() ?: return null
+        val year = Regex("""(?<![0-9])(1[0-9]{3}|20[0-9]{2})(?![0-9])""").find(v)?.groupValues?.get(1)?.toIntOrNull() ?: return null
         return year.takeIf { it in 1000..LocalDate.now().year + 1 }?.toString()
     }
 
-    /** A language code for [v]: a code as it is ("en", "pt-BR"), or a language's English name ("French" as "fr"). */
+    /** A language code for [v]: a code as it is ("en", "pt-BR"), or a language's English name ("French" as "fr"), or either with the other after it in brackets ("en (English)"). */
     fun language(v: String): String? {
         val t = v.trim().trimEnd('.')
+        val inBrackets = t.substringAfter('(', "").substringBefore(')').trim()
+        return listOf(t.substringBefore('(').trim(), inBrackets).filter { it.isNotEmpty() }.firstNotNullOfOrNull { languageCodeOrName(it) }
+    }
+
+    private fun languageCodeOrName(t: String): String? {
         if (Regex("""^[A-Za-z]{2,3}(?:[-_][A-Za-z]{2,4})?$""").matches(t)) {
             val code = t.replace('_', '-')
             val base = BookLookup.languageCode(code.substringBefore('-')).lowercase()
@@ -284,8 +303,7 @@ object DetailsAi {
             if (known.isBlank() || known.equals(base, ignoreCase = true)) return null
             return if (code.contains('-')) base + "-" + code.substringAfter('-').uppercase() else base
         }
-        val name = t.substringBefore('(').trim()
-        return Locale.getISOLanguages().firstOrNull { Locale.forLanguageTag(it).getDisplayLanguage(Locale.ENGLISH).equals(name, ignoreCase = true) }
+        return Locale.getISOLanguages().firstOrNull { Locale.forLanguageTag(it).getDisplayLanguage(Locale.ENGLISH).equals(t, ignoreCase = true) }
     }
 
     /**
@@ -294,7 +312,8 @@ object DetailsAi {
      */
     fun fallback(known: Known, facts: Facts, fields: Collection<DetailField>): Map<DetailField, Suggestion> {
         val out = LinkedHashMap<DetailField, Suggestion>()
-        val r = facts.records
+        // Not from a book whose title only starts the same ("Dune" for "Dune Messiah"): it may be another book.
+        val r = facts.records.filterNot { it.near }
         if (DetailField.ISBN in fields) {
             (known.opening?.let { isbnsIn(it).firstOrNull() }?.let { Suggestion(DetailField.ISBN, it, from = FROM_BOOK) }
                 ?: r.firstNotNullOfOrNull { rec -> rec.isbn?.let { Suggestion(DetailField.ISBN, Isbn.normalize(it), from = rec.site) } })
@@ -324,12 +343,16 @@ object DetailsAi {
         ),
     )
 
+    private val NUMBER_LINE = Regex(
+        """^[^\p{L}\p{N}]*([0-9]{1,3})(?![0-9])[^=]*?(?:=|→|->)\s*(?:#|book|no\.?)?\s*([0-9]{1,4}(?:[.,][0-9]+)?)(?![0-9])""", RegexOption.IGNORE_CASE
+    )
+
     /** The numbers in an answer to [numbersPrompt], by the place in the list asked about (from 0); [count] were asked about. */
     fun parseNumbers(answer: String, count: Int): Map<Int, Double> {
         val out = LinkedHashMap<Int, Double>()
         for (raw in cleanAnswer(answer).lines()) {
-            val m = Regex("""^\W*(\d{1,3})\b[^=]*?(?:=|→|->)\s*(?:#|book|no\.?)?\s*(\d{1,4}(?:[.,]\d+)?)\b""", RegexOption.IGNORE_CASE).find(raw.trim()) ?: continue
-            val i = m.groupValues[1].toInt() - 1
+            val m = NUMBER_LINE.find(raw.trim()) ?: continue
+            val i = (m.groupValues[1].toIntOrNull() ?: continue) - 1
             val n = m.groupValues[2].replace(',', '.').toDoubleOrNull() ?: continue
             if (i in 0 until count && i !in out && n >= 0) out[i] = n
         }
@@ -349,12 +372,28 @@ object DetailsAi {
         ),
     )
 
-    /** The format in an answer to [formatPrompt], or null where it isn't one. */
-    fun parseFormat(answer: String): TitleFormat? = cleanAnswer(answer).lines()
-        .map { it.trim().trim('`', '"', '“', '”', '*').trim() }
-        .firstOrNull { it.isNotEmpty() }
-        ?.removePrefix("Example:")?.trim()
-        ?.let { TitleFormat.read(it) }
+    /**
+     * The format in an answer to [formatPrompt], or null where it isn't one: what's in quotes on a line, or the line
+     * without what leads into it ("Here's an example of the format: 01 Title"); the first with a number in it. A
+     * sentence about titles isn't one.
+     */
+    fun parseFormat(answer: String): TitleFormat? {
+        val found = ArrayList<TitleFormat>()
+        for (raw in cleanAnswer(answer).lines()) {
+            val line = raw.trim()
+            if (line.isEmpty()) continue
+            val quoted = QUOTED.findAll(line).mapNotNull { m -> m.groupValues.drop(1).firstOrNull { it.isNotEmpty() } }.toList()
+            for (c in quoted + line.replace(LEAD_IN, "")) {
+                val t = c.trim().trim('`', '"', '“', '”', '*', '\'').trim()
+                if (t.isEmpty() || t.endsWith(":") || t.split(' ').size > 8) continue
+                TitleFormat.read(t)?.let { found += it }
+            }
+        }
+        return found.firstOrNull { it.hasNumber } ?: found.firstOrNull()
+    }
+
+    private val QUOTED = Regex("""`([^`]+)`|"([^"]+)"|“([^”]+)”""")
+    private val LEAD_IN = Regex("""(?i)^.*?(?:example|format|like this|looks? like|would be)[^:：]{0,40}[:：]\s*""")
 
     // ---- running it -----------------------------------------------------------------------------------------------
 
@@ -396,7 +435,7 @@ object DetailsAi {
     ): Outcome {
         val found = facts ?: if (online) {
             onStep(Step.LookingUp)
-            withContext(Dispatchers.IO) { gather(known, sites, searcher(hub)) }
+            runInterruptible(Dispatchers.IO) { gather(known, sites, searcher(hub)) }
         } else Facts()
         onStep(Step.Opening)
         val answerIn = Prompts.languageName(hub.settings.value.explainIn)

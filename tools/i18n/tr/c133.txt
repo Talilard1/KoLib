@@ -1,0 +1,33 @@
+@fr
+4405|Aucun auteur
+4406|Aucune langue
+@de
+4405|Keine Autoren
+4406|Keine Sprache
+@es
+4405|Sin autores
+4406|Sin idioma
+@it
+4405|Nessun autore
+4406|Nessuna lingua
+@nl
+4405|Geen auteurs
+4406|Geen taal
+@pt
+4405|Sem autores
+4406|Sem idioma
+@ro
+4405|Fără autori
+4406|Fără limbă
+@ru
+4405|Без авторов
+4406|Без языка
+@ja
+4405|著者なし
+4406|言語なし
+@ko
+4405|저자 없음
+4406|언어 없음
+@zh
+4405|无作者
+4406|无语言

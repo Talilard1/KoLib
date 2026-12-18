@@ -31,6 +31,10 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - name: Regex check (ICU)
+        run: |
+          set -o pipefail
+          python3 tools/regex/check.py 2>&1 | tee regex.log
       - name: Compile, and the tests asked for
         env:
           # The real offline dictionaries RealDictionariesTest downloads and looks words up in, with [real].
@@ -46,7 +50,7 @@ jobs:
           fi
       - name: Send back
         if: always()
-        run: OUTCOME=${{ job.status }} sh .github/send-back.sh ci-out-quick quick.log app/build/test-results/testDebugUnitTest app/build/reports/benchmarks app/build/outputs/roborazzi
+        run: OUTCOME=${{ job.status }} sh .github/send-back.sh ci-out-quick quick.log regex.log app/build/test-results/testDebugUnitTest app/build/reports/benchmarks app/build/outputs/roborazzi
 
   native:
     if: "!contains(github.event.head_commit.message, '[quick]')"
@@ -189,7 +193,10 @@ jobs:
               -validity 10000 -storepass kolib-preview -keypass kolib-preview -dname "CN=KoLib Preview"
           fi
       - name: Regex check (ICU)
-        run: python3 tools/regex/check.py 2>&1 | tee regex.log
+        # Stops the build when a pattern won't compile on Android (its regex engine is ICU's, not the JVM's).
+        run: |
+          set -o pipefail
+          python3 tools/regex/check.py 2>&1 | tee regex.log
       - name: Build
         run: |
           set -o pipefail

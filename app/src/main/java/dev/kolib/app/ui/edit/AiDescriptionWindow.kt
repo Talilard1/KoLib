@@ -213,9 +213,9 @@ fun AiDescriptionWindow(
 
     fun names(kept: String) = if (kept == ReadAhead.NO_CHARACTERS) emptyList() else ReadAhead.characterNames(kept)
 
-    // The characters found before, if they were.
-    LaunchedEffect(ready, noText) {
-        if (!ready || noText) return@LaunchedEffect
+    // The characters found before, if they were: only looked for once the description is told by one of them.
+    LaunchedEffect(ready, noText, firstPerson) {
+        if (!ready || noText || !firstPerson || characters != null) return@LaunchedEffect
         val kept = runCatching {
             withContext(Dispatchers.IO) { ReadAhead.kept(hub, app.summaries, ::load, details(), ReadAhead.Spoilers.NONE, false, "characters") }
         }.getOrNull()

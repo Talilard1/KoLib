@@ -64,6 +64,50 @@ class TitleFormatTest {
     }
 
     @Test
+    fun theChipsAndTypingReadEveryWayAFormatCanBeWritten() {
+        // The Edit many books window's chips, and every step of typing one in by hand (which stopped the app on
+        // Android in the first 3.8.5 preview: a "}" its regex engine wouldn't take).
+        for (chip in listOf("01 Title", "001 Title", "Title Book 1", "Title Book 01", "Series 01 - Title", "{nn} Title", "Title ({number})")) {
+            assertEquals(chip, read(chip), read(read(chip).example("Title", "Series")))
+        }
+        var typed = ""
+        for (c in "Series {nn} - Title (Book {number}) {###} {} { } }{ {n") {
+            typed += c
+            TitleFormat.read(typed)?.apply("The Fall", "Dust", 3.0)
+        }
+        assertEquals("The Fall (Book 3)", read("Title (Book {number})").apply("The Fall", null, 3.0))
+        assertEquals("003 The Fall", read("{###} Title").apply("The Fall", null, 3.0))
+    }
+
+    @Test
+    fun aTitleAlreadyInTheFormatIsReadBackNotNumberedTwice() {
+        for (typed in listOf("01 Title", "001 Title", "Title Book 1", "Title Book 01", "Series 01 - Title", "{nn} Title", "Title ({number})", "1 Title", "Title 1")) {
+            val f = read(typed)
+            val written = f.apply("The Fall", "Dust", 3.0)
+            assertEquals(typed, "The Fall", f.titleIn(written, "Dust", 3.0))
+            assertEquals(typed, written, f.apply(f.titleIn(written, "Dust", 3.0)!!, "Dust", 3.0))
+            // Another number, or another series, and it isn't this book's title in the format.
+            assertNull(typed, f.titleIn(written, "Dust", 4.0))
+        }
+        assertNull(read("Series 01 - Title").titleIn("Dust 03 - The Fall", "Ice", 3.0))
+        assertNull(read("01 Title").titleIn("1984", null, 1.0))
+    }
+
+    @Test
+    fun numbersInsideWordsAndNamesAreLeftAlone() {
+        for (title in listOf("Volcano 2", "Inferno II", "The Husband 3", "Script 2", "The Notebook 2", "Novi Sad", "No Ill Will", "Civic Duty", "Part II", "Title Book IIII")) {
+            assertNull(title, SeriesNumbers.inTitle(title))
+            assertEquals(title, title, SeriesNumbers.strip(title))
+        }
+        // A series whose name only starts a word of the title isn't it.
+        assertNull(SeriesNumbers.inTitle("Dustbin 3 - Tales", "Dust"))
+        assertEquals(2.0, SeriesNumbers.inTitle("The Fall, Part II"))
+        assertEquals(2.0, SeriesNumbers.inTitle("The Fall Vol.2"))
+        assertEquals(3.0, SeriesNumbers.inTitle("The Fall Book3"))
+        assertEquals(4.0, SeriesNumbers.inTitle("The Fall Book IV"))
+    }
+
+    @Test
     fun numbersAreWrittenWithTheirDigits() {
         assertEquals("3", TitleFormat.numberText(3.0, 1))
         assertEquals("03", TitleFormat.numberText(3.0, 2))

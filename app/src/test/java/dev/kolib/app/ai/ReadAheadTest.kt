@@ -169,6 +169,9 @@ class ReadAheadTest {
         )
         assertEquals(listOf("Ivy"), ReadAhead.characterNames("Ivy: the narrator's sister"))
         assertTrue(ReadAhead.characterNames("none").isEmpty())
+        // A line leading into the list, with no colon, isn't a name.
+        assertEquals(listOf("Rosa", "Tam"), ReadAhead.characterNames("Here are the main characters\nRosa\nThe characters in the book.\nTam"))
+        assertEquals(listOf("Rosa"), ReadAhead.characterNames("Sure, here are the characters\nCharacters\nRosa"))
         assertTrue(ReadAhead.characterNames(ReadAhead.NO_CHARACTERS).isEmpty())
         assertEquals(8, ReadAhead.characterNames((1..12).joinToString("\n") { "Person $it" }).size)
         // Told by one of them, in their own way of speaking, in any style.

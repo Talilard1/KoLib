@@ -108,4 +108,51 @@ class MassEditTest {
         assertEquals(mapOf("Dust" to listOf(books[0], books[1])), MassEdit.bySeries(books, Plan()))
         assertEquals("Dust", MassEdit.commonSeries(books))
     }
+
+    @Test
+    fun setWithNothingTypedYetLeavesEachDetailAsItIs() {
+        val b = book("d", "The Fall", "Dust", 3.0).let { it.copy(meta = it.meta.copy(publisher = "Orbit", language = "en")) }
+        val plan = Plan(authors = Way.SET, series = Way.SET, tags = Way.SET, publisher = Way.SET, language = Way.SET, collections = Way.SET)
+        val out = MassEdit.apply(b, plan, MassEdit.numbers(listOf(b), plan)["d"])
+        assertFalse(out.changed)
+        assertEquals(listOf("Ann Leckie"), out.meta.authors)
+        assertEquals("Dust", out.meta.series)
+        assertEquals("Orbit", out.meta.publisher)
+        assertEquals("en", out.meta.language)
+        // Remove is how they're emptied, and what the AI found doesn't fill them back in.
+        val found = mapOf(
+            DetailField.AUTHORS to DetailsAi.Suggestion(DetailField.AUTHORS, list = listOf("Someone")),
+            DetailField.PUBLISHER to DetailsAi.Suggestion(DetailField.PUBLISHER, "Other"),
+            DetailField.LANGUAGE to DetailsAi.Suggestion(DetailField.LANGUAGE, "fr"),
+            DetailField.TAGS to DetailsAi.Suggestion(DetailField.TAGS, list = listOf("Horror")),
+        )
+        val cleared = MassEdit.apply(b, Plan(authors = Way.CLEAR, publisher = Way.CLEAR, language = Way.CLEAR, tags = Way.CLEAR), 3.0, found)
+        assertEquals(emptyList<String>(), cleared.meta.authors)
+        assertNull(cleared.meta.publisher)
+        assertNull(cleared.meta.language)
+        assertEquals(emptyList<String>(), cleared.meta.tags)
+        // Set to a list takes only the AI's tags it's told to.
+        assertEquals(listOf("Space"), MassEdit.apply(b, Plan(tags = Way.SET, tagNames = listOf("Space")), 3.0, found).meta.tags)
+    }
+
+    @Test
+    fun oneTwoThreeCountsEachSeriesOnItsOwn() {
+        val mixed = listOf(
+            book("a", "One", "Dust"), book("b", "Two", "Ice"), book("c", "Three", "Dust"), book("d", "Four", null, 7.0), book("e", "Five", "ice"),
+        )
+        assertEquals(
+            mapOf("a" to 1.0, "b" to 1.0, "c" to 2.0, "d" to 7.0, "e" to 2.0),
+            MassEdit.numbers(mixed, Plan(numbering = Numbering.IN_ORDER)),
+        )
+    }
+
+    @Test
+    fun aNumberInATitleStaysWhereTheFormatPutsNoneBack() {
+        // In no series, so no number: "1984" and "(Dust #3)" aren't taken out for nothing.
+        val plan = Plan(series = Way.CLEAR, format = TitleFormat.read("01 Title"))
+        assertEquals("1984", MassEdit.apply(book("x", "1984"), plan, null).meta.title)
+        assertEquals("The Fall (Dust #3)", MassEdit.apply(book("y", "The Fall (Dust #3)"), plan, null).meta.title)
+        // Asked to take numbers out, it does.
+        assertEquals("The Fall", MassEdit.apply(book("y", "The Fall (Dust #3)"), plan.copy(stripNumbers = true), null).meta.title)
+    }
 }

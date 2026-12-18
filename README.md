@@ -137,10 +137,13 @@ See what a word means without leaving the page: the AI says what it means, and w
   you've read, and a button to carry on.
 - Edit titles, authors, series, tags and covers. Find a cover online, or make one from 123 designs in
   43 colour schemes.
+- Edit many books at once: a whole collection, or the books you choose, with each one shown as it will
+  look before you save. Set how titles look by typing an example, like "01 Title" or "Title Book 1",
+  and the old numbers come out of the titles.
 - Sort books into collections: make one and choose its books, add files or a folder straight into one,
-  or choose books in the library and add them all at once. Rename or delete collections too; deleting
-  one keeps its books unless you say otherwise.
-- Choose where your books and KoLib's files are stored: the phone, an SD card, or a folder you choose
+  or choose books in the library and add them all at once. Choose books inside a collection too. Rename
+  or delete collections; deleting one keeps its books unless you say otherwise.
+- Choose where your books and KoLib's files are stored: main storage, an SD card, or a folder you choose
   on any drive. KoLib moves everything for you.
 - Convert Word, PDF, MOBI, FB2, text and comic files to EPUB, and turn scanned PDFs into text, all on
   your device.
@@ -182,7 +185,11 @@ See what a word means without leaving the page: the AI says what it means, and w
 - Read ahead tells you what a book is really about, with no spoilers or only minor ones, never major
   ones. It reads the start and dips into the rest, but never the end.
 - In Edit details, it can read a book and write a description of it that gives nothing away. Choose how
-  it's written, from back cover to light and fun, and try again as often as you like.
+  it's written, from back cover to light and fun, or have one of the book's characters tell it in their
+  own voice, and try again as often as you like.
+- It can fill in a book's other details too, one at a time or all at once, looking them up on book
+  sites if you let it. You check each one before it goes in. Editing many books at once, it can work out
+  which number each book is in its series.
 - Ask about the page you're on, or select some words and tap **Ask AI**. When you look up a word, it
   tells you what it means, and what it means in the sentence you're reading.
 - Chat with it from the main page too. It knows what's in your library, and your chats are saved so

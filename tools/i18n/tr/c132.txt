@@ -1,0 +1,33 @@
+@fr
+4403|L’IA a trouvé ce qui y est déjà.
+4404|Utiliser le place dans son champ. Touchez Enregistrer pour le garder.
+@de
+4403|Die KI hat gefunden, was schon drinsteht.
+4404|„Verwenden“ trägt es in sein Feld ein. Tippe auf „Speichern“, um es zu behalten.
+@es
+4403|La IA encontró lo que ya hay.
+4404|Usar lo pone en su campo. Toca Guardar para conservarlo.
+@it
+4403|L’IA ha trovato quello che c’è già.
+4404|Usa lo inserisce nel suo campo. Tocca Salva per tenerlo.
+@nl
+4403|De AI vond wat er al staat.
+4404|Met Gebruiken komt het in het vak. Tik op Opslaan om het te bewaren.
+@pt
+4403|A IA encontrou o que já está lá.
+4404|Usar coloca no campo. Toque em Salvar para manter.
+@ro
+4403|AI-ul a găsit ce e deja acolo.
+4404|Folosește îl pune în câmpul lui. Atinge Salvează ca să-l păstrezi.
+@ru
+4403|ИИ нашёл то, что там уже есть.
+4404|«Использовать» вставляет это в поле. Нажмите «Сохранить», чтобы оставить.
+@ja
+4403|AI が見つけたのは、すでに入っている内容でした。
+4404|「使う」を押すと欄に入ります。残すには「保存」をタップしてください。
+@ko
+4403|AI가 찾은 내용은 이미 들어 있는 것과 같아요.
+4404|사용을 누르면 칸에 들어가요. 남기려면 저장을 탭하세요.
+@zh
+4403|AI 找到的内容和现在的一样。
+4404|点按“使用”会把它填入对应的框中。点按“保存”即可保留。

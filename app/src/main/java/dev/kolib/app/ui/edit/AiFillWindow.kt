@@ -339,7 +339,11 @@ fun AiFillWindow(
                     Column {
                         val chosen = found.values.filter { kept[it.field] == true }
                         if (found.isNotEmpty()) Text(
-                            tr("Use these puts them in the boxes. Tap Save to keep them."),
+                            when {
+                                found.values.none { changes(draft, it) } -> tr("The AI found what's there already.")
+                                chosen.size <= 1 -> tr("Use puts it in its box. Tap Save to keep it.")
+                                else -> tr("Use these puts them in the boxes. Tap Save to keep them.")
+                            },
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp),
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {

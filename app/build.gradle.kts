@@ -102,8 +102,12 @@ android {
             isIncludeAndroidResources = true
             all { test ->
                 test.maxHeapSize = "1536m"
-                // A fresh test process now and then: the screenshot tests' native drawing memory adds up.
-                test.setForkEvery(10)
+                // A fresh test process now and then: the screenshot tests' native drawing memory adds up. At 10 a process
+                // stopped partway (Robolectric gave up loading its drawing library) once two more test classes moved the groups
+                // about, so 6.
+                test.setForkEvery(6)
+                // Each test's name as it starts, so a test process that stops shows which test it was on.
+                test.testLogging.events("started")
                 // File names in UTF-8, as on the Kobo's drive, so "Niccolò" stays "Niccolò" in the fake Kobo.
                 test.environment("LC_ALL", "C.UTF-8")
                 // Screenshots of the screens are written to build/outputs/roborazzi.

@@ -24,8 +24,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -98,6 +98,7 @@ import dev.kolib.app.ui.components.GoldButton
 import dev.kolib.app.ui.components.LibraryCover
 import dev.kolib.app.ui.components.OutlinedButton
 import dev.kolib.app.ui.components.PartOf
+import dev.kolib.app.ui.components.TabPages
 import dev.kolib.app.ui.edit.MassEdit.Numbering
 import dev.kolib.app.ui.edit.MassEdit.Way
 import dev.kolib.app.ui.languageName
@@ -368,8 +369,11 @@ fun EditManyScreen(
             val wide = maxWidth >= 840.dp
             val changesWidth = if (maxWidth >= 1180.dp) 520.dp else 420.dp
             val roomy = maxWidth >= 600.dp
+            // Kept here, so each side keeps its place while the other is showing on a phone.
+            val changesScroll = rememberScrollState()
+            val previewList = rememberLazyListState()
             val changes: @Composable (Modifier) -> Unit = { m ->
-                Column(m.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+                Column(m.verticalScroll(changesScroll).padding(bottom = 24.dp)) {
                     Caption(
                         tr("Choose what to change in all of them. Each book shows as it will be; nothing changes until you save."),
                         Modifier.padding(start = 4.dp, top = 4.dp),
@@ -501,7 +505,7 @@ fun EditManyScreen(
             }
             val preview: @Composable (Modifier) -> Unit = { m ->
                 Preview(
-                    results, covers, left = left.keys, count = toSave.size, roomy = roomy, modifier = m,
+                    results, covers, left = left.keys, count = toSave.size, roomy = roomy, modifier = m, state = previewList,
                     onToggle = { id -> if (left.remove(id) == null) left[id] = true },
                     onKeepAll = { left.clear() },
                     onNumber = { numberFor = it },
@@ -535,7 +539,7 @@ fun EditManyScreen(
                             modifier = Modifier.testTag("many-tab-preview"),
                         )
                     }
-                    HorizontalPager(pager, Modifier.weight(1f), beyondViewportPageCount = 1) { page ->
+                    TabPages(pager, Modifier.weight(1f)) { page ->
                         if (page == 0) changes(Modifier.fillMaxSize().padding(horizontal = 12.dp))
                         else preview(Modifier.fillMaxSize())
                     }
@@ -692,9 +696,10 @@ private fun androidx.compose.foundation.layout.ColumnScope.AiWork(
 @Composable
 private fun Preview(
     results: List<MassEdit.Result>, covers: LibraryCovers, left: Set<String>, count: Int, roomy: Boolean, modifier: Modifier,
+    state: androidx.compose.foundation.lazy.LazyListState,
     onToggle: (String) -> Unit, onKeepAll: () -> Unit, onNumber: (MassEdit.Result) -> Unit,
 ) {
-    LazyColumn(modifier.testTag("many-preview"), contentPadding = PaddingValues(start = if (roomy) 12.dp else 4.dp, end = if (roomy) 12.dp else 4.dp, top = 8.dp, bottom = 24.dp)) {
+    LazyColumn(modifier.testTag("many-preview"), state = state, contentPadding = PaddingValues(start = if (roomy) 12.dp else 4.dp, end = if (roomy) 12.dp else 4.dp, top = 8.dp, bottom = 24.dp)) {
         item(key = "head") {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

@@ -647,7 +647,7 @@ private fun comicIssueActions(
 
 /** On a phone, the top of the screen while choosing: what's chosen, Select all and Deselect all, and a way out. */
 @Composable
-private fun ComicChoosingHeader(
+internal fun ComicChoosingHeader(
     title: String,
     onSelectAll: () -> Unit,
     onDeselectAll: () -> Unit,

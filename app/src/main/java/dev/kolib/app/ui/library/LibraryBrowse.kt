@@ -234,6 +234,41 @@ class LibraryBrowseState {
         get() = seriesMode != dev.kolib.app.ui.components.ShelfMode.LIST
         set(value) { seriesMode = if (value) dev.kolib.app.ui.components.ShelfMode.COMFORTABLE else dev.kolib.app.ui.components.ShelfMode.LIST }
 
+    // ---- choosing books in a collection ----
+    /** Books of the collection open in the Collections tab are being chosen (a hold, or its Choose button). */
+    var shelfPicking by mutableStateOf(false)
+    val shelfPicked = mutableStateMapOf<String, Boolean>()
+    private val shelfRange = PickRange()
+
+    /** A tap while choosing a collection's books: chooses it, or lets it go. */
+    fun toggleShelfPick(id: String) = shelfRange.toggle(shelfPicked, id)
+
+    /** A hold on one of a collection's books: starts choosing them, and chooses a run, as in the Books tab. */
+    fun holdShelfPick(id: String, shown: List<String>) {
+        if (!shelfPicking) {
+            shelfPicking = true
+            shelfPicked.clear()
+            shelfRange.reset()
+        }
+        shelfRange.hold(shelfPicked, id, shown)
+    }
+
+    fun clearShelfPicks() {
+        shelfPicked.clear()
+        shelfRange.reset()
+    }
+
+    fun invertShelfPicks(shown: List<String>) {
+        shelfPicked.invertPicks(shown)
+        shelfRange.reset()
+    }
+
+    fun stopShelfPicking() {
+        shelfPicking = false
+        shelfPicked.clear()
+        shelfRange.reset()
+    }
+
     fun stopComicSelecting() {
         comicSelecting = null
         comicPicked.clear()

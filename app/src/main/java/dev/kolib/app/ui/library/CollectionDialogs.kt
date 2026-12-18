@@ -70,6 +70,7 @@ internal fun CollectionDialogs(browse: LibraryBrowseState, books: List<LibraryBo
                 actions.add(ids, name)
                 browse.collectionFor = null
                 if (browse.selecting) browse.stopSelecting()
+                if (browse.shelfPicking) browse.stopShelfPicking()
             },
             onDismiss = { browse.collectionFor = null },
         )

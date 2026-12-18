@@ -485,6 +485,11 @@ fun LibraryScreen(
                 return@Scaffold
             }
             val collectionCount = remember(books) { libraryCollectionCount(books) }
+            // Books chosen in a collection, to remove from the library (asked first).
+            var shelfRemove by remember { mutableStateOf<List<String>?>(null) }
+            shelfRemove?.let { ids ->
+                RemoveBooksDialog(ids, onRemove = { onDelete(ids); shelfRemove = null; browse.stopShelfPicking() }, onDismiss = { shelfRemove = null })
+            }
             val seriesCount = remember(comics) { dev.kolib.app.library.ComicSeries.entries(comics).size }
             // Swipe left or right for the other tab, or tap it. Books being chosen are let go of on the other tabs,
             // and choosing books (from anywhere) shows the Books tab. The Comics tab is there with no comics too,
@@ -574,11 +579,22 @@ fun LibraryScreen(
                     )
                 }
                 val returning = dev.kolib.app.ui.components.rememberReturning()
-                TabPages(pager, Modifier.fillMaxSize(), swipe = !browse.selecting && browse.comicSelecting == null) { page ->
+                TabPages(pager, Modifier.fillMaxSize(), swipe = !browse.selecting && browse.comicSelecting == null && !browse.shelfPicking) { page ->
                     if (page == 2) {
                         LibraryComicsTab(comics, covers, browse, koboConnected, here, comicActions) { book, series, onBack -> detail(book, onBack, series) }
                     } else if (page == 1) {
-                        LibraryCollectionsTab(books, covers, browse, koboConnected, reading, here, onSend) { book, collection, onBack -> detail(book, onBack, collection) }
+                        LibraryCollectionsTab(
+                            books, covers, browse, koboConnected, reading, here, onSend,
+                            pickedActions = { count, chosen, stop ->
+                                librarySelectionActions(
+                                    count = count, chosen = chosen, stop = stop,
+                                    onSend = onSend, onMarkFinished = onMarkFinished, onMarkUnread = onMarkUnread, onSyncReading = askSync,
+                                    onExport = onExport, onDuplicate = onDuplicate, onMerge = onMerge, onRemove = { shelfRemove = it },
+                                    onCollection = browse.collectionActions?.let { { ids: List<String> -> browse.collectionFor = ids } },
+                                    onEditDetails = browse.editMany,
+                                )
+                            },
+                        ) { book, collection, onBack -> detail(book, onBack, collection) }
                     } else if (twoPanes) {
                         // The books have the whole width till one's tapped; its details then open beside them (while books
                         // are chosen too: the bar along the foot says how many are), closed with ✕ or Back. The book

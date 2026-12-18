@@ -78,6 +78,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.kolib.app.KoLibApp
+import dev.kolib.app.ui.components.PartOf
 import dev.kolib.app.ai.AiException
 import dev.kolib.app.ai.AiHub
 import dev.kolib.app.ai.DetailField
@@ -364,6 +365,7 @@ fun EditManyScreen(
                 .imePadding()
         ) {
             val wide = maxWidth >= 840.dp
+            val changesWidth = if (maxWidth >= 1180.dp) 520.dp else 420.dp
             val roomy = maxWidth >= 600.dp
             val changes: @Composable (Modifier) -> Unit = { m ->
                 Column(m.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
@@ -509,7 +511,7 @@ fun EditManyScreen(
                     Modifier.fillMaxSize().padding(horizontal = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
-                    changes(Modifier.width(if (maxWidth >= 1180.dp) 520.dp else 420.dp).fillMaxHeight())
+                    changes(Modifier.width(changesWidth).fillMaxHeight())
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         shape = RoundedCornerShape(20.dp),

@@ -551,10 +551,21 @@ internal fun PhoneLibraryScreen(
                             if (tabCount == 3) Tab(selected = pager.currentPage == 2, onClick = { goTo(2) }, text = { Text(tr("Comics")) }, modifier = Modifier.testTag("tab-comics"))
                         }
                     }
-                    TabPages(pager, Modifier.fillMaxSize().tourPlace("library-shelf"), swipe = !browse.selecting && browse.comicSelecting == null) { page ->
+                    TabPages(pager, Modifier.fillMaxSize().tourPlace("library-shelf"), swipe = !browse.selecting && browse.comicSelecting == null && !browse.shelfPicking) { page ->
                         when (page) {
                             2 -> LibraryComicsTab(comics, covers, browse, koboConnected, here, comicActions) { _, _, _ -> }
-                            1 -> LibraryCollectionsTab(books, covers, browse, koboConnected, reading, here, onSend) { _, _, _ -> }
+                            1 -> LibraryCollectionsTab(
+                                books, covers, browse, koboConnected, reading, here, onSend,
+                                pickedActions = { count, chosen, stop ->
+                                    librarySelectionActions(
+                                        count = count, chosen = chosen, stop = stop,
+                                        onSend = onSend, onMarkFinished = onMarkFinished, onMarkUnread = onMarkUnread, onSyncReading = onSyncReading,
+                                        onExport = onExport, onDuplicate = onDuplicate, onMerge = onMerge, onRemove = { confirmRemove = it },
+                                        onCollection = browse.collectionActions?.let { { ids: List<String> -> browse.collectionFor = ids } },
+                                        onEditDetails = browse.editMany,
+                                    )
+                                },
+                            ) { _, _, _ -> }
                             else -> Column(Modifier.fillMaxSize()) { PhoneBooksPage(notComics, visible, covers, browse, reading, here, onTap, onHold, onContinue = { onRead(it.id) }) }
                         }
                     }
@@ -562,7 +573,7 @@ internal fun PhoneLibraryScreen(
             }
         }
 
-        if (!browse.selecting && browse.comicSelecting == null && !browse.choosingCollections && books.isNotEmpty()) {
+        if (!browse.selecting && browse.comicSelecting == null && !browse.choosingCollections && !browse.shelfPicking && books.isNotEmpty()) {
             GoldFab(
                 text = if (browse.tab == 1 && browse.collectionActions != null) tr("Add") else tr("Add books"),
                 icon = Icons.Filled.Add,
@@ -609,6 +620,7 @@ internal fun PhoneLibraryScreen(
             onDelete(ids)
             confirmRemove = null
             browse.stopSelecting()
+            browse.stopShelfPicking()
         }, onDismiss = { confirmRemove = null })
     }
 }

@@ -57,6 +57,9 @@ import dev.kolib.app.ui.theme.LocalBookcase
 import dev.kolib.app.ui.theme.ShelfColors
 import dev.kolib.app.ui.CollectionPanes
 import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.EditNote
+import dev.kolib.app.ui.components.hasAll
 
 /** A collection in the library: [key] is its name in lower case (a book's collections are matched whatever their case). */
 internal class LibraryCollection(val key: String, val name: String, val books: List<LibraryBook>)
@@ -96,6 +99,8 @@ internal fun LibraryCollectionsTab(
     reading: (LibraryBook) -> KoboBook?,
     here: (LibraryBook) -> ReadHere?,
     onSend: (List<String>) -> Unit,
+    /** What can be done with books chosen in a collection, as in the Books tab (null: they can't be chosen). */
+    pickedActions: (@Composable (count: Int, chosen: () -> List<String>, stop: () -> Unit) -> List<dev.kolib.app.ui.components.BarAction>)? = null,
     detail: @Composable (book: LibraryBook, collection: String, onBack: (() -> Unit)?) -> Unit,
 ) {
     val collections = remember(books) { libraryCollections(books) }
@@ -115,8 +120,14 @@ internal fun LibraryCollectionsTab(
     // Back, or another tab, stops choosing.
     dev.kolib.app.ui.components.TabBackHandler(enabled = choosing) { browse.stopChoosingCollections() }
     val showing = dev.kolib.app.ui.components.LocalTabShowing.current
-    androidx.compose.runtime.LaunchedEffect(showing) { if (!showing) browse.stopChoosingCollections() }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { browse.stopChoosingCollections() } }
+    androidx.compose.runtime.LaunchedEffect(showing) { if (!showing) { browse.stopChoosingCollections(); browse.stopShelfPicking() } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { browse.stopChoosingCollections(); browse.stopShelfPicking() } }
+    // Books chosen in one collection are let go of in another; Back stops choosing them.
+    androidx.compose.runtime.LaunchedEffect(browse.collectionKey) { browse.stopShelfPicking() }
+    dev.kolib.app.ui.components.TabBackHandler(enabled = browse.shelfPicking) { browse.stopShelfPicking() }
+    // Choosing collections and choosing books in one don't go on at once.
+    androidx.compose.runtime.LaunchedEffect(browse.choosingCollections) { if (browse.choosingCollections) browse.stopShelfPicking() }
+    androidx.compose.runtime.LaunchedEffect(browse.shelfPicking) { if (browse.shelfPicking) browse.stopChoosingCollections() }
     // A collection that's gone (renamed, deleted, its books in others now) is no longer chosen.
     androidx.compose.runtime.LaunchedEffect(collections) {
         val keys = collections.map { it.key }.toSet()
@@ -135,6 +146,15 @@ internal fun LibraryCollectionsTab(
                     onRename = { browse.renamingCollection = it },
                     onDelete = { browse.deletingCollections = it },
                     onStop = { browse.stopChoosingCollections() },
+                    // Every book in the collections chosen, edited at once.
+                    onEdit = browse.editMany?.let { edit ->
+                        {
+                            val keys = browse.pickedCollections.keys
+                            val ids = collections.filter { it.key in keys }.flatMap { c -> c.books.map { it.id } }.distinct()
+                            browse.stopChoosingCollections()
+                            if (ids.isNotEmpty()) edit(ids)
+                        }
+                    },
                 )
                 CollectionList(
                     rows,
@@ -173,7 +193,7 @@ internal fun LibraryCollectionsTab(
             }
         },
         books = { onBack ->
-            if (chosen != null) CollectionShelf(chosen, shown, covers, browse, koboConnected, reading, here, book?.id, onBack, onSend)
+            if (chosen != null) CollectionShelf(chosen, shown, covers, browse, koboConnected, reading, here, book?.id, onBack, onSend, pickedActions)
         },
         detail = { onBack ->
             if (book != null && chosen != null) {
@@ -199,14 +219,39 @@ private fun CollectionShelf(
     selectedId: String?,
     onBack: (() -> Unit)?,
     onSend: (List<String>) -> Unit,
+    pickedActions: (@Composable (count: Int, chosen: () -> List<String>, stop: () -> Unit) -> List<dev.kolib.app.ui.components.BarAction>)? = null,
 ) {
     // Books of the collection that aren't on the Kobo yet, to send in one go (as the Kobo's collections add theirs to the library).
     val notOnKobo = books.filter { it.koboPath == null }
     val phone = phoneLayout()
     // (With a filter on, it's those showing that are sent, so it says how many.)
     val sendLabel = if (notOnKobo.size == books.size && !browse.collectionFiltered) tr("Send all to Kobo") else tr("Send {0} to Kobo", notOnKobo.size)
+    // Choosing some of its books (as in the Books tab), and editing them all at once.
+    val picking = browse.shelfPicking && pickedActions != null
+    val shownIds = books.map { it.id }
+    val chosen = { books.filter { browse.shelfPicked.containsKey(it.id) }.map { it.id } }
+    val stop = { browse.stopShelfPicking() }
+    val startPicking = {
+        browse.collectionBookId = null
+        browse.clearShelfPicks()
+        browse.shelfPicking = true
+    }
+    val editAll = browse.editMany?.takeIf { books.isNotEmpty() }?.let { edit -> { edit(shownIds) } }
+    val editLabel = if (browse.collectionFiltered) tr("Edit {0}", books.size) else tr("Edit all")
+    if (picking && phone) dev.kolib.app.ui.components.HideBottomBar()
+    val pickedCount = browse.shelfPicked.size
+    val pickedTitle = if (pickedCount == 0) tr("Tap books to select them") else if (pickedCount == 1) tr("1 book selected") else tr("{0} books selected", pickedCount)
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
-        if (phone) Column(Modifier.padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
+        if (picking && phone) ComicChoosingHeader(
+            pickedTitle,
+            onSelectAll = { books.forEach { browse.shelfPicked[it.id] = true } },
+            onDeselectAll = { browse.clearShelfPicks() },
+            anySelected = pickedCount > 0,
+            onCancel = stop,
+            onInvert = { browse.invertShelfPicks(shownIds) },
+            allSelected = browse.shelfPicked.hasAll(shownIds),
+        ) else if (phone) Column(Modifier.padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("Back to the collections")) }
                 Spacer(Modifier.width(4.dp))
@@ -222,15 +267,28 @@ private fun CollectionShelf(
                     Text(sendLabel)
                 }
             }
+            if (books.isNotEmpty() && (pickedActions != null || editAll != null)) Row(
+                Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (pickedActions != null) ShelfButton(Icons.Outlined.Checklist, tr("Choose"), startPicking, "collection-choose-books", Modifier.weight(1f))
+                if (editAll != null) ShelfButton(Icons.Outlined.EditNote, editLabel, editAll, "collection-edit-all", Modifier.weight(1f))
+            }
         } else CollectionHeader(
             name = collection.name,
             count = collection.books.size,
             onBack = onBack,
-            action = if (koboConnected && notOnKobo.isNotEmpty()) ({
-                FilledTonalButton(onClick = { onSend(notOnKobo.map { it.id }) }) {
-                    Icon(Icons.AutoMirrored.Filled.Send, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(sendLabel)
+            action = if ((koboConnected && notOnKobo.isNotEmpty()) || (!picking && books.isNotEmpty() && (pickedActions != null || editAll != null))) ({
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (!picking && books.isNotEmpty()) {
+                        if (pickedActions != null) ShelfButton(Icons.Outlined.Checklist, tr("Choose"), startPicking, "collection-choose-books")
+                        if (editAll != null) ShelfButton(Icons.Outlined.EditNote, editLabel, editAll, "collection-edit-all")
+                    }
+                    if (koboConnected && notOnKobo.isNotEmpty()) FilledTonalButton(onClick = { onSend(notOnKobo.map { it.id }) }) {
+                        Icon(Icons.AutoMirrored.Filled.Send, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(sendLabel)
+                    }
                 }
             }) else null,
             // Filter, Sort and Display, as over the Books tab. (On a phone, it's the button at the top.)
@@ -250,6 +308,15 @@ private fun CollectionShelf(
             )
             return@Column
         }
+        // A tap opens a book, or chooses it while choosing; a hold starts choosing (with a run, as in the Books tab).
+        val tapBook = { b: LibraryBook -> if (picking) browse.toggleShelfPick(b.id) else browse.collectionBookId = b.id }
+        val holdBook = { b: LibraryBook ->
+            if (pickedActions == null) browse.collectionBookId = b.id
+            else {
+                browse.collectionBookId = null
+                browse.holdShelfPick(b.id, shownIds)
+            }
+        }
         val cellPadding = if (phone) 6.dp else 8.dp
         val perRow = chosenPerRow() ?: if (phone) 3 else null
         val minCell = shelfMinCell()
@@ -260,9 +327,9 @@ private fun CollectionShelf(
             androidx.compose.foundation.lazy.LazyColumn(state = listState, contentPadding = PaddingValues(bottom = if (phone) 104.dp else 24.dp), modifier = Modifier.fillMaxSize()) {
                 items(books, key = { it.id }) { book ->
                     LibraryListItem(
-                        book, covers, picked = null, highlighted = book.id == selectedId,
+                        book, covers, picked = if (picking) browse.shelfPicked.containsKey(book.id) else null, highlighted = book.id == selectedId,
                         sort = browse.sort, reading = reading(book), here = here(book),
-                        onTap = { browse.collectionBookId = book.id }, onHold = { browse.collectionBookId = book.id }, onToggle = {},
+                        onTap = { tapBook(book) }, onHold = { holdBook(book) }, onToggle = { browse.toggleShelfPick(book.id) },
                     )
                 }
             }
@@ -287,11 +354,11 @@ private fun CollectionShelf(
                 itemsIndexed(books, key = { _, b -> b.id }) { index, book ->
                     LibraryGridItem(
                         book, covers, index, books.size,
-                        picked = null,
+                        picked = if (picking) browse.shelfPicked.containsKey(book.id) else null,
                         highlighted = book.id == selectedId,
                         sort = browse.sort, reading = reading(book), here = here(book),
-                        onTap = { browse.collectionBookId = book.id },
-                        onHold = { browse.collectionBookId = book.id },
+                        onTap = { tapBook(book) },
+                        onHold = { holdBook(book) },
                         padding = cellPadding,
                     )
                 }
@@ -299,13 +366,40 @@ private fun CollectionShelf(
             }
         }
     }
+    if (picking && pickedActions != null) {
+        val actions = pickedActions(pickedCount, chosen, stop)
+        if (phone) dev.kolib.app.ui.components.PhoneActionBar(actions, Modifier.align(Alignment.BottomCenter), moreTag = "shelf-selection-more")
+        else dev.kolib.app.ui.components.AtFoot {
+            dev.kolib.app.ui.SelectionBar(
+                count = pickedCount,
+                onSelectAll = { books.forEach { browse.shelfPicked[it.id] = true } },
+                onDeselectAll = { browse.clearShelfPicks() },
+                onInvert = { browse.invertShelfPicks(shownIds) },
+                allSelected = browse.shelfPicked.hasAll(shownIds),
+                onCancel = stop,
+                moreTag = "shelf-selection-more",
+                actions = actions,
+            )
+        }
+    }
+    }
+}
+
+/** A quiet button over a collection's books: Choose, or Edit all. */
+@Composable
+private fun ShelfButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, tag: String, modifier: Modifier = Modifier) {
+    androidx.compose.material3.OutlinedButton(onClick = onClick, modifier = modifier.testTag(tag), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) {
+        Icon(icon, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 /**
  * Over the collections while choosing them: how many are chosen, Rename (for one) and Delete, and a way to stop.
  */
 @Composable
-private fun CollectionsChosenBar(chosen: List<String>, onRename: (String) -> Unit, onDelete: (List<String>) -> Unit, onStop: () -> Unit) {
+private fun CollectionsChosenBar(chosen: List<String>, onRename: (String) -> Unit, onDelete: (List<String>) -> Unit, onStop: () -> Unit, onEdit: (() -> Unit)? = null) {
     androidx.compose.material3.Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
@@ -320,7 +414,8 @@ private fun CollectionsChosenBar(chosen: List<String>, onRename: (String) -> Uni
                 )
                 IconButton(onClick = onStop) { Icon(androidx.compose.material.icons.Icons.Outlined.Close, tr("Stop choosing")) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(bottom = 4.dp)) {
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(bottom = 4.dp)) {
                 androidx.compose.material3.TextButton(
                     onClick = { chosen.singleOrNull()?.let(onRename) },
                     enabled = chosen.size == 1,
@@ -338,6 +433,17 @@ private fun CollectionsChosenBar(chosen: List<String>, onRename: (String) -> Uni
                     Icon(androidx.compose.material.icons.Icons.Outlined.Delete, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(tr("Delete"))
+                }
+                onEdit?.let { edit ->
+                    androidx.compose.material3.TextButton(
+                        onClick = edit,
+                        enabled = chosen.isNotEmpty(),
+                        modifier = Modifier.testTag("collections-edit-books"),
+                    ) {
+                        Icon(Icons.Outlined.EditNote, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(tr("Edit their books"))
+                    }
                 }
             }
         }

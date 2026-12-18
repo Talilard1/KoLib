@@ -28,6 +28,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.layout.widthIn
 import dev.kolib.app.TestLanguage
 import dev.kolib.app.ui.components.AlertDialog
 import dev.kolib.app.ui.theme.AppSurface
@@ -105,7 +107,7 @@ class EditManyDiagTest {
     @Composable
     private fun Number(
         title: Boolean = true, caption: Boolean = true, row: Boolean = true, label: Boolean = true, keyboard: Boolean = true,
-        error: Boolean = true, material: Boolean = false,
+        error: Boolean = true, material: Boolean = false, ownWidth: Boolean = false,
     ) {
         var text by remember { mutableStateOf("") }
         val content: @Composable () -> Unit = {
@@ -136,18 +138,22 @@ class EditManyDiagTest {
             AlertDialog(
                 onDismissRequest = {}, title = { Text("Number in the series") }, text = content,
                 confirmButton = { TextButton(onClick = {}) { Text("Use") } }, dismissButton = dismiss,
+                modifier = if (ownWidth) Modifier.padding(horizontal = 40.dp).widthIn(max = 560.dp) else Modifier,
+                properties = if (ownWidth) DialogProperties(usePlatformDefaultWidth = false) else DialogProperties(),
             )
         }
     }
 
     @Test fun v0_asItIs() = check("v0 as it is", traces = true) { Number() }
-    @Test fun v1_noTitle() = check("v1 no book title") { Number(title = false) }
-    @Test fun v2_noCaption() = check("v2 no caption") { Number(caption = false) }
-    @Test fun v3_noRow() = check("v3 no row") { Number(row = false) }
-    @Test fun v4_noLabel() = check("v4 no label") { Number(label = false) }
-    @Test fun v5_noKeyboard() = check("v5 plain keyboard") { Number(keyboard = false) }
-    @Test fun v6_material() = check("v6 material dialog") { Number(material = true) }
     @Test fun v7_bare() = check("v7 bare field") { Number(title = false, caption = false, row = false, label = false, keyboard = false, error = false) }
+
+    @Test fun v9_ownWidth() = check("v9 own width", traces = true) { Number(ownWidth = true) }
+
+    @Test @Config(qualifiers = "w900dp-h411dp-land-xxhdpi")
+    fun v10_ownWidthShortScreen() = check("v10 own width, short screen") { Number(ownWidth = true) }
+
+    @Test @Config(qualifiers = "w411dp-h891dp-port-mdpi")
+    fun v11_ownWidthPhoneMdpi() = check("v11 own width, mdpi") { Number(ownWidth = true) }
 
     @Test @Config(qualifiers = "w700dp-h900dp-port-xxhdpi")
     fun v8_middleWidth() = check("v8 middle width") { Number() }

@@ -878,24 +878,28 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         // One card's: it starts at once, and asks only for what's on that card.
         compose.onNodeWithTag("fill-series").performScrollTo().performClick()
         try {
-            compose.waitUntil(30_000) { asked.size >= before + 3 && app.ai.busy.value == AiHub.State.IDLE && compose.onAllNodes(hasTestTag("fill-found-series")).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(30_000) { asked.size >= before + 3 && app.ai.busy.value == AiHub.State.IDLE }
+            compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("fill-found-series"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
-            val texts = mutableListOf<String>()
-            fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
-                val said = n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }
-                said?.forEach { line -> texts += line.text }
-                n.children.forEach { child -> walk(child) }
+            fun tags(unmerged: Boolean): List<String> {
+                val out = mutableListOf<String>()
+                fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+                    n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.let { out += it }
+                    n.children.forEach { child -> walk(child) }
+                }
+                compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = unmerged).fetchSemanticsNodes().forEach { root -> walk(root) }
+                return out
             }
-            compose.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().forEach { root -> walk(root) }
-            throw AssertionError("asked ${asked.size - before}, busy ${app.ai.busy.value}, window ${compose.onAllNodes(hasTestTag("fill-window")).fetchSemanticsNodes().size}: $texts", e)
+            throw AssertionError("asked ${asked.size - before}, busy ${app.ai.busy.value}, merged tags ${tags(false)}, unmerged tags ${tags(true)}", e)
         }
         assertEquals(before + 3, asked.size)
         compose.waitForIdle()
         compose.onNodeWithTag("fill-field-series").assertIsSelected()
         compose.onNodeWithTag("fill-field-title").assertIsNotSelected()
-        compose.onNodeWithTag("fill-found-series").assertExists()
-        compose.onNodeWithTag("fill-found-title").assertDoesNotExist()
+        compose.onNodeWithTag("fill-found-series", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("fill-found-title", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag("fill-keep-series").assertIsOff()
+        shoot("${name}_card")
     }
 
     @Test

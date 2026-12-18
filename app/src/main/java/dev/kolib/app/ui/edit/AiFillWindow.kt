@@ -350,7 +350,7 @@ fun AiFillWindow(
                                         onDismiss()
                                     },
                                     enabled = chosen.isNotEmpty() && working == null, modifier = Modifier.testTag("fill-use"),
-                                ) { Text(if (chosen.size == 1) tr("Use") else tr("Use these {0}", chosen.size)) }
+                                ) { Text(if (chosen.size <= 1) tr("Use") else tr("Use these {0}", chosen.size)) }
                                 TextButton(onClick = { run(fields.toList(), fresh = true) }, enabled = fields.isNotEmpty() && working == null, modifier = Modifier.testTag("fill-again")) {
                                     Text(tr("Try all again"))
                                 }

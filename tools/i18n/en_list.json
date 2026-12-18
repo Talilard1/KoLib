@@ -4390,5 +4390,16 @@
 "{0} couldn't be saved.",
 "Edit {0}",
 "Edit all",
-"Edit their books"
+"Edit their books",
+"The first eight are new in 3.8.5. The rest came in 3.8, 3.7.2, 3.7.1 and 3.7, so you may have seen them already.",
+"Edit many books at once",
+"Choose some books, or open a collection, and change their series, authors, tags, collections and more in one go. Each book shows as it will look before you save.",
+"Titles and series numbers your way",
+"Type how titles should look, like 01 Title or Title Book 1, and take old numbers out of them. KoLib works out each book's number from its title or date, or the AI does.",
+"The AI fills in the details",
+"In Edit details, the AI can fill in any detail, one at a time or all at once, and look the book up online if you like. You choose what to keep and can ask again for any of them.",
+"Descriptions in a character's voice",
+"Write with AI can tell a book's description as one of its characters, chosen from those the AI finds in the book or typed in.",
+"A tidier Edit details",
+"Edit details, the AI window and the dictionary settings are laid out in cards, with a layout made for phones and one for tablets."
 ]

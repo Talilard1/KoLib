@@ -1,0 +1,132 @@
+@fr
+4392|Les huit premières sont nouvelles dans 3.8.5. Les autres sont arrivées avec 3.8, 3.7.2, 3.7.1 et 3.7 : vous les avez peut-être déjà vues.
+4393|Modifier plusieurs livres à la fois
+4394|Choisissez des livres, ou ouvrez une collection, et changez leur série, leurs auteurs, leurs étiquettes, leurs collections et plus encore en une fois. Chaque livre s’affiche tel qu’il sera avant que vous enregistriez.
+4395|Titres et numéros de série à votre façon
+4396|Tapez l’allure des titres, comme 01 Titre ou Titre Livre 1, et retirez-en les anciens numéros. KoLib trouve le numéro de chaque livre d’après son titre ou sa date, ou l’IA s’en charge.
+4397|L’IA remplit les détails
+4398|Dans Modifier les détails, l’IA peut remplir n’importe quel détail, un par un ou tous à la fois, et chercher le livre en ligne si vous le souhaitez. Vous choisissez ce que vous gardez et pouvez redemander n’importe lequel.
+4399|Des descriptions racontées par un personnage
+4400|Écrire avec l’IA peut raconter la description d’un livre par la voix d’un de ses personnages, choisi parmi ceux que l’IA trouve dans le livre ou saisi par vous.
+4401|Modifier les détails, plus net
+4402|Modifier les détails, la fenêtre de l’IA et les réglages du dictionnaire sont présentés en cartes, avec une mise en page pour téléphone et une pour tablette.
+@de
+4392|Die ersten acht sind neu in 3.8.5. Der Rest kam mit 3.8, 3.7.2, 3.7.1 und 3.7, du kennst sie also vielleicht schon.
+4393|Viele Bücher auf einmal bearbeiten
+4394|Wähle Bücher aus oder öffne eine Sammlung und ändere Reihe, Autoren, Schlagwörter, Sammlungen und mehr in einem Schritt. Jedes Buch wird so angezeigt, wie es nach dem Speichern aussieht.
+4395|Titel und Reihennummern nach deinem Geschmack
+4396|Tippe ein, wie Titel aussehen sollen, etwa 01 Titel oder Titel Buch 1, und entferne alte Nummern daraus. KoLib ermittelt die Nummer jedes Buchs aus Titel oder Datum, oder die KI macht es.
+4397|Die KI füllt die Details aus
+4398|In „Details bearbeiten“ kann die KI jedes Detail ausfüllen, einzeln oder alle auf einmal, und das Buch auf Wunsch online nachschlagen. Du wählst, was du behältst, und kannst jedes davon neu anfragen.
+4399|Beschreibungen aus Sicht einer Figur
+4400|„Mit KI schreiben“ kann die Beschreibung eines Buchs von einer seiner Figuren erzählen lassen – gewählt aus denen, die die KI im Buch findet, oder selbst eingetippt.
+4401|Aufgeräumtes „Details bearbeiten“
+4402|„Details bearbeiten“, das KI-Fenster und die Wörterbuch-Einstellungen sind in Karten aufgeteilt, mit einem Layout für Smartphones und einem für Tablets.
+@es
+4392|Las ocho primeras son nuevas en 3.8.5. Las demás llegaron con 3.8, 3.7.2, 3.7.1 y 3.7, así que puede que ya las hayas visto.
+4393|Edita muchos libros a la vez
+4394|Elige algunos libros, o abre una colección, y cambia su serie, autores, etiquetas, colecciones y más de una vez. Cada libro se ve tal como quedará antes de guardar.
+4395|Títulos y números de serie a tu manera
+4396|Escribe cómo deben verse los títulos, como 01 Título o Título Libro 1, y quítales los números antiguos. KoLib saca el número de cada libro de su título o su fecha, o lo hace la IA.
+4397|La IA rellena los detalles
+4398|En Editar detalles, la IA puede rellenar cualquier detalle, uno a uno o todos a la vez, y buscar el libro en internet si quieres. Tú eliges qué conservar y puedes volver a pedir cualquiera.
+4399|Descripciones con la voz de un personaje
+4400|Escribir con IA puede contar la descripción de un libro como uno de sus personajes, elegido entre los que la IA encuentra en el libro o escrito por ti.
+4401|Editar detalles, más ordenado
+4402|Editar detalles, la ventana de la IA y los ajustes del diccionario se muestran en tarjetas, con un diseño para móvil y otro para tableta.
+@it
+4392|Le prime otto sono nuove in 3.8.5. Le altre sono arrivate con 3.8, 3.7.2, 3.7.1 e 3.7, quindi potresti averle già viste.
+4393|Modifica molti libri insieme
+4394|Scegli alcuni libri, o apri una raccolta, e cambia serie, autori, tag, raccolte e altro in un colpo solo. Ogni libro appare com’è dopo il salvataggio, prima di salvare.
+4395|Titoli e numeri di serie come vuoi tu
+4396|Scrivi come devono apparire i titoli, per esempio 01 Titolo o Titolo Libro 1, e togli i vecchi numeri. KoLib ricava il numero di ogni libro dal titolo o dalla data, oppure lo fa l’IA.
+4397|L’IA compila i dettagli
+4398|In Modifica dettagli, l’IA può compilare qualsiasi dettaglio, uno alla volta o tutti insieme, e cercare il libro online se vuoi. Scegli tu cosa tenere e puoi richiedere di nuovo ognuno.
+4399|Descrizioni con la voce di un personaggio
+4400|Scrivi con l’IA può raccontare la descrizione di un libro come uno dei suoi personaggi, scelto tra quelli che l’IA trova nel libro o scritto da te.
+4401|Modifica dettagli più ordinato
+4402|Modifica dettagli, la finestra dell’IA e le impostazioni del dizionario sono organizzati in schede, con un layout per telefono e uno per tablet.
+@nl
+4392|De eerste acht zijn nieuw in 3.8.5. De rest kwam met 3.8, 3.7.2, 3.7.1 en 3.7, dus misschien heb je ze al gezien.
+4393|Veel boeken tegelijk bewerken
+4394|Kies een paar boeken, of open een collectie, en verander hun reeks, auteurs, labels, collecties en meer in één keer. Elk boek staat er zoals het wordt, voordat je opslaat.
+4395|Titels en reeksnummers zoals jij wilt
+4396|Typ hoe titels eruit moeten zien, zoals 01 Titel of Titel Boek 1, en haal er oude nummers uit. KoLib haalt het nummer van elk boek uit de titel of de datum, of de AI doet het.
+4397|De AI vult de gegevens in
+4398|In Gegevens bewerken kan de AI elk gegeven invullen, één voor één of allemaal tegelijk, en het boek online opzoeken als je wilt. Jij kiest wat je houdt en kunt elk ervan opnieuw vragen.
+4399|Beschrijvingen in de stem van een personage
+4400|Schrijven met AI kan de beschrijving van een boek laten vertellen door een van de personages, gekozen uit wie de AI in het boek vindt of zelf ingetypt.
+4401|Gegevens bewerken, netter
+4402|Gegevens bewerken, het AI-venster en de woordenboekinstellingen staan in kaarten, met een indeling voor telefoons en een voor tablets.
+@pt
+4392|As oito primeiras são novas na 3.8.5. As outras vieram na 3.8, 3.7.2, 3.7.1 e 3.7, então talvez você já as tenha visto.
+4393|Edite vários livros de uma vez
+4394|Escolha alguns livros, ou abra uma coleção, e mude a série, os autores, as tags, as coleções e mais de uma só vez. Cada livro aparece como vai ficar antes de você salvar.
+4395|Títulos e números de série do seu jeito
+4396|Digite como os títulos devem ficar, como 01 Título ou Título Livro 1, e tire os números antigos deles. O KoLib descobre o número de cada livro pelo título ou pela data, ou a IA faz isso.
+4397|A IA preenche os detalhes
+4398|Em Editar detalhes, a IA pode preencher qualquer detalhe, um de cada vez ou todos de uma vez, e pesquisar o livro na internet se você quiser. Você escolhe o que manter e pode pedir de novo qualquer um.
+4399|Descrições na voz de um personagem
+4400|Escrever com IA pode contar a descrição de um livro como um dos seus personagens, escolhido entre os que a IA encontra no livro ou digitado por você.
+4401|Editar detalhes mais organizado
+4402|Editar detalhes, a janela da IA e as configurações do dicionário estão organizados em cartões, com um layout para celular e outro para tablet.
+@ro
+4392|Primele opt sunt noi în 3.8.5. Restul au venit cu 3.8, 3.7.2, 3.7.1 și 3.7, așa că poate le-ai văzut deja.
+4393|Editează multe cărți deodată
+4394|Alege câteva cărți sau deschide o colecție și schimbă-le seria, autorii, etichetele, colecțiile și altele dintr-odată. Fiecare carte apare cum va arăta înainte să salvezi.
+4395|Titluri și numere în serie cum vrei tu
+4396|Scrie cum să arate titlurile, de exemplu 01 Titlu sau Titlu Cartea 1, și scoate numerele vechi din ele. KoLib află numărul fiecărei cărți din titlu sau din dată, sau o face AI-ul.
+4397|AI-ul completează detaliile
+4398|În Editează detaliile, AI-ul poate completa orice detaliu, pe rând sau pe toate deodată, și poate căuta cartea online dacă vrei. Tu alegi ce păstrezi și poți cere din nou oricare dintre ele.
+4399|Descrieri cu vocea unui personaj
+4400|Scrie cu AI poate spune descrierea unei cărți ca unul dintre personajele ei, ales dintre cele găsite de AI în carte sau scris de tine.
+4401|Editează detaliile, mai ordonat
+4402|Editează detaliile, fereastra AI și setările dicționarului sunt așezate în carduri, cu un aspect pentru telefon și unul pentru tabletă.
+@ru
+4392|Первые восемь — новые в 3.8.5. Остальные появились в 3.8, 3.7.2, 3.7.1 и 3.7, так что вы, возможно, их уже видели.
+4393|Изменение многих книг сразу
+4394|Выберите книги или откройте коллекцию и измените их серию, авторов, теги, коллекции и не только за один раз. Каждая книга показана такой, какой станет, ещё до сохранения.
+4395|Названия и номера в серии как вам нужно
+4396|Введите, как должны выглядеть названия, например 01 Название или Название Книга 1, и уберите из них старые номера. KoLib определит номер каждой книги по названию или дате, или это сделает ИИ.
+4397|ИИ заполняет сведения
+4398|В «Изменить сведения» ИИ может заполнить любое поле, по одному или все сразу, и при желании поискать книгу в интернете. Вы выбираете, что оставить, и можете запросить любое поле заново.
+4399|Описания голосом персонажа
+4400|«Написать с ИИ» может рассказать описание книги от лица одного из её персонажей — выбранного из найденных ИИ в книге или введённого вами.
+4401|Аккуратнее «Изменить сведения»
+4402|«Изменить сведения», окно ИИ и настройки словаря разложены по карточкам, с отдельной раскладкой для телефона и для планшета.
+@ja
+4392|最初の8つは3.8.5の新機能です。残りは3.8、3.7.2、3.7.1、3.7で追加されたものなので、すでにご覧になっているかもしれません。
+4393|たくさんの本をまとめて編集
+4394|本を選ぶか、コレクションを開いて、シリーズ、著者、タグ、コレクションなどを一度に変更できます。保存する前に、それぞれの本がどうなるかを確認できます。
+4395|タイトルとシリーズ番号を思いどおりに
+4396|「01 タイトル」や「タイトル 第 1 冊」のように、タイトルの形を入力し、古い番号を取り除けます。各本の番号は KoLib がタイトルや日付から割り出すか、AI が考えます。
+4397|AI が情報を入力
+4398|「情報を編集」で、AI がどの項目でも、1つずつまたはまとめて入力し、必要ならオンラインで本を調べます。残すものはあなたが選び、どの項目も聞き直せます。
+4399|登場人物の声で書く紹介文
+4400|「AIで書く」で、本の紹介文を登場人物の一人として語らせられます。人物は AI が本の中から見つけた中から選ぶか、名前を入力します。
+4401|すっきりした「情報を編集」
+4402|「情報を編集」、AI のウィンドウ、辞書の設定がカードにまとまり、スマートフォンとタブレットそれぞれに合ったレイアウトになりました。
+@ko
+4392|처음 여덟 가지는 3.8.5에서 새로 생겼어요. 나머지는 3.8, 3.7.2, 3.7.1, 3.7에서 나온 것이라 이미 보셨을 수도 있어요.
+4393|여러 책을 한 번에 편집
+4394|책을 고르거나 컬렉션을 열어 시리즈, 저자, 태그, 컬렉션 등을 한 번에 바꿀 수 있어요. 저장하기 전에 각 책이 어떻게 바뀌는지 볼 수 있어요.
+4395|원하는 대로 제목과 시리즈 번호를
+4396|'01 제목'이나 '제목 1권'처럼 제목 모양을 입력하고, 예전 번호는 빼낼 수 있어요. 각 책의 번호는 KoLib이 제목이나 날짜로 알아내거나 AI가 알아내요.
+4397|AI가 세부 정보를 채워요
+4398|세부 정보 편집에서 AI가 어떤 항목이든 하나씩 또는 한꺼번에 채우고, 원하면 온라인에서 책을 찾아봐요. 남길 것은 직접 고르고, 어떤 항목이든 다시 물어볼 수 있어요.
+4399|등장인물의 목소리로 쓰는 소개
+4400|AI로 쓰기에서 책 소개를 등장인물 중 한 명의 목소리로 쓸 수 있어요. 인물은 AI가 책에서 찾은 사람 중에서 고르거나 직접 입력해요.
+4401|더 깔끔해진 세부 정보 편집
+4402|세부 정보 편집, AI 창, 사전 설정이 카드로 정리되고, 휴대폰과 태블릿에 맞는 화면 배치가 따로 생겼어요.
+@zh
+4392|前八项是 3.8.5 新增的。其余的来自 3.8、3.7.2、3.7.1 和 3.7，你可能已经看过了。
+4393|一次编辑多本书
+4394|选几本书，或打开一个书单，一次就能改它们的系列、作者、标签、书单等。保存之前，每本书都会显示改好后的样子。
+4395|书名和系列编号随你定
+4396|输入书名该有的样子，比如“01 书名”或“书名 第 1 本”，还能去掉书名里原来的编号。每本书的编号由 KoLib 根据书名或日期算出，也可以交给 AI。
+4397|AI 帮你填写详情
+4398|在“编辑详情”里，AI 可以填写任何一项，逐项或一次全部填，需要的话还能上网查这本书。留下哪些由你决定，任何一项都能重新问。
+4399|用角色的口吻写简介
+4400|“用 AI 撰写”可以让书中的某个角色来讲述这本书的简介，角色可从 AI 在书中找到的人物里选，也可以自己输入。
+4401|更整洁的“编辑详情”
+4402|“编辑详情”、AI 窗口和词典设置都整理成了卡片，手机和平板各有适合的布局。

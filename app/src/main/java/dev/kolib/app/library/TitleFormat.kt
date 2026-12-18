@@ -9,6 +9,9 @@ import dev.kolib.app.epub.Names
  */
 class TitleFormat private constructor(val parts: List<Part>) {
 
+    override fun equals(other: Any?): Boolean = other is TitleFormat && other.parts == parts
+    override fun hashCode(): Int = parts.hashCode()
+
     sealed interface Part {
         data class Text(val text: String) : Part
         data object Title : Part

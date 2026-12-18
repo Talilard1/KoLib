@@ -54,6 +54,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -70,6 +71,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -519,11 +521,16 @@ fun EditManyScreen(
                 }
             } else {
                 val pager = rememberPagerState { 2 }
+                // A box still being typed in would pull the pages back to it, and the keyboard would hide the preview:
+                // moving between Changes and Preview puts the keyboard away first.
+                val focus = LocalFocusManager.current
+                LaunchedEffect(pager) { snapshotFlow { pager.isScrollInProgress }.collect { moving -> if (moving) focus.clearFocus() } }
+                val toPage = { page: Int -> focus.clearFocus(); scope.launch { pager.animateScrollToPage(page) }; Unit }
                 Column(Modifier.fillMaxSize()) {
                     PrimaryTabRow(selectedTabIndex = pager.currentPage, containerColor = Color.Transparent) {
-                        Tab(pager.currentPage == 0, onClick = { scope.launch { pager.animateScrollToPage(0) } }, text = { Text(tr("Changes")) }, modifier = Modifier.testTag("many-tab-changes"))
+                        Tab(pager.currentPage == 0, onClick = { toPage(0) }, text = { Text(tr("Changes")) }, modifier = Modifier.testTag("many-tab-changes"))
                         Tab(
-                            pager.currentPage == 1, onClick = { scope.launch { pager.animateScrollToPage(1) } },
+                            pager.currentPage == 1, onClick = { toPage(1) },
                             text = { Text(if (toSave.isEmpty()) tr("Preview") else tr("Preview ({0})", toSave.size)) },
                             modifier = Modifier.testTag("many-tab-preview"),
                         )

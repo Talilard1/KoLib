@@ -1,7 +1,9 @@
 package dev.kolib.app.ui.edit
 
 import android.content.Context
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -73,6 +75,10 @@ class EditManyScreenshotTest {
     @Config(qualifiers = PHONE)
     fun manyBooksEditedAtOnceOnAPhone() = editing("93_many_phone", phone = true)
 
+    private fun shows(text: String) {
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     private fun editing(name: String, phone: Boolean) {
         var saved: List<MassEdit.Result>? = null
         compose.setContent {
@@ -92,17 +98,19 @@ class EditManyScreenshotTest {
         if (phone) {
             shoot("${name}_changes")
             compose.onNodeWithTag("many-tab-preview").performClick()
-            compose.waitForIdle()
+            compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("many-row-a")).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("many-tab-preview").assertIsSelected()
         }
-        compose.onNodeWithText("03 The Fall").assertExists()
-        compose.onNodeWithText("01 The Gate").assertExists()
-        compose.onNodeWithText("04 The Last").assertExists()
+        // The preview is worked out away from the screen's thread, so it's waited for.
+        shows("03 The Fall")
+        shows("01 The Gate")
+        shows("04 The Last")
         // The one with no number anywhere is asked for: typed in, it takes the format too.
         compose.onNodeWithTag("many-number-c").performScrollTo().performClick()
         compose.onNodeWithTag("many-number-field").performTextReplacement("2")
         compose.onNodeWithTag("many-number-use").performClick()
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("many-number-field")).fetchSemanticsNodes().isEmpty() }
-        compose.onNodeWithText("02 The Middle").assertExists()
+        shows("02 The Middle")
         shoot(name)
         compose.onNodeWithTag("many-save").performClick()
         compose.waitForIdle()

@@ -14,6 +14,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.AutoStories
@@ -85,7 +88,7 @@ object WhatsNew {
         "3.5.1" -> tr("These came in 3.5. If you're updating from 3.5 and have seen them already, you can skip this.")
         "3.7.1" -> tr("The first two are new in 3.7.1. The rest came in 3.7, so if you're updating from 3.7 you've seen them already.")
         "3.7.2" -> tr("The first one is new in 3.7.2. The next two came in 3.7.1 and the rest in 3.7, so you may have seen them already.")
-        "3.8.5" -> tr("The first three are new in 3.8.5. The rest came in 3.8, 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
+        "3.8.5" -> tr("The first eight are new in 3.8.5. The rest came in 3.8, 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
         "3.8" -> tr("The first two are new in 3.8. The rest came in 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
         else -> null
     }
@@ -100,6 +103,26 @@ object WhatsNew {
     fun notes(version: String): List<Note>? = when (version.substringBefore('-').substringBefore(' ').trim()) {
         // 3.8.5's own, then 3.8's (and those before it).
         "3.8.5" -> listOf(
+            Note(
+                Icons.Outlined.EditNote, tr("Edit many books at once"),
+                tr("Choose some books, or open a collection, and change their series, authors, tags, collections and more in one go. Each book shows as it will look before you save."),
+            ),
+            Note(
+                Icons.Outlined.FormatListNumbered, tr("Titles and series numbers your way"),
+                tr("Type how titles should look, like 01 Title or Title Book 1, and take old numbers out of them. KoLib works out each book's number from its title or date, or the AI does."),
+            ),
+            Note(
+                Icons.Outlined.AutoAwesome, tr("The AI fills in the details"),
+                tr("In Edit details, the AI can fill in any detail, one at a time or all at once, and look the book up online if you like. You choose what to keep and can ask again for any of them."),
+            ),
+            Note(
+                Icons.Outlined.RecordVoiceOver, tr("Descriptions in a character's voice"),
+                tr("Write with AI can tell a book's description as one of its characters, chosen from those the AI finds in the book or typed in."),
+            ),
+            Note(
+                Icons.Outlined.ViewAgenda, tr("A tidier Edit details"),
+                tr("Edit details, the AI window and the dictionary settings are laid out in cards, with a layout made for phones and one for tablets."),
+            ),
             Note(
                 Icons.Outlined.Dashboard, tr("Covers glide wherever you tap"),
                 tr("Open a book's details beside the shelf and the covers glide into their new places, whichever row the book is in, even when you've scrolled down."),

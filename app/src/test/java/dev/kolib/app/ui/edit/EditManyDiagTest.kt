@@ -1,24 +1,35 @@
 package dev.kolib.app.ui.edit
 
-import android.content.Context
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ViewRootForTest
-import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextReplacement
-import androidx.lifecycle.findViewTreeLifecycleOwner
-import androidx.test.core.app.ApplicationProvider
-import dev.kolib.app.KoLibApp
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import dev.kolib.app.TestLanguage
-import dev.kolib.app.epub.BookMetadata
-import dev.kolib.app.library.BookSource
-import dev.kolib.app.library.LibraryBook
+import dev.kolib.app.ui.components.AlertDialog
 import dev.kolib.app.ui.theme.AppSurface
 import dev.kolib.app.ui.theme.ThemeChoice
 import org.junit.Before
@@ -30,30 +41,16 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Temporary: what keeps changing once the number window opens over the phone layout. */
+/** Temporary: which part of the number window keeps laying itself out again at a phone's width. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-port-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class EditManyDiagTest {
-    private val context: Context = ApplicationProvider.getApplicationContext()
-    private val app get() = context as KoLibApp
-
     @get:Rule
     val compose = createComposeRule()
 
     @Before
-    fun setUp() {
-        TestLanguage.apply()
-        context.getSharedPreferences("mass_edit", Context.MODE_PRIVATE).edit().clear().commit()
-    }
-
-    private fun book(id: String, title: String, index: Double? = null) =
-        LibraryBook(
-            id, BookMetadata(title = title, authors = listOf("Ann Leckie"), series = "Dust", seriesIndex = index),
-            listOf("To read"), 1000, false, 0, 0, 0, BookSource.FILE, "$title.epub", null,
-        )
-
-    private val books = listOf(book("a", "The Fall (Dust #3)", 3.0), book("b", "Dust Book 1: The Gate"), book("c", "The Middle"), book("d", "Dust 4 - The Last"))
+    fun setUp() = TestLanguage.apply()
 
     private fun windows(): List<View> = runCatching {
         val global = Class.forName("android.view.WindowManagerGlobal")
@@ -61,77 +58,97 @@ class EditManyDiagTest {
         val field = global.getDeclaredField("mViews").apply { isAccessible = true }
         @Suppress("UNCHECKED_CAST")
         (field.get(instance) as List<View>).toList()
-    }.getOrElse { println("DIAG no windows: $it"); emptyList() }
+    }.getOrElse { emptyList() }
 
     private fun composeViews(v: View, out: MutableList<View>) {
         if (v.javaClass.name.endsWith("AndroidComposeView")) out += v
         if (v is ViewGroup) for (i in 0 until v.childCount) composeViews(v.getChildAt(i), out)
     }
 
-    private fun describe(): String = windows().joinToString(" | ") { w ->
-        val lp = w.layoutParams
-        val cv = mutableListOf<View>().also { composeViews(w, it) }
-        "${w.javaClass.simpleName} ${w.width}x${w.height} lp=${lp?.width}x${lp?.height} req=${w.isLayoutRequested} focus=${w.hasWindowFocus()} " +
-            cv.joinToString { "cv ${it.width}x${it.height} req=${it.isLayoutRequested} pending=${(it as? ViewRootForTest)?.hasPendingMeasureOrLayout} resumed=${(it as? ViewRootForTest)?.isLifecycleInResumedState} life=${it.findViewTreeLifecycleOwner()?.lifecycle?.currentState} attached=${it.isAttachedToWindow}" }
-    }
+    private val show = mutableStateOf(false)
 
-    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi")
-    fun phone() = whatChanges("phone")
-
-    @Test @Config(qualifiers = "w700dp-h900dp-port-xxhdpi")
-    fun middle() = whatChanges("middle")
-
-    private fun whatChanges(name: String) {
-        compose.setContent {
-            AppSurface(ThemeChoice.SYSTEM) {
-                EditManyScreen(books, app.libraryCovers, EditSuggestions(series = listOf("Dust")), onSave = { true }, onClose = {})
+    private fun check(name: String, traces: Boolean = false, dialog: @Composable () -> Unit) {
+        compose.setContent { AppSurface(ThemeChoice.SYSTEM) { if (show.value) dialog() } }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        show.value = true
+        Snapshot.sendApplyNotifications()
+        for (step in 0 until 8) {
+            compose.mainClock.advanceTimeByFrame()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        val writes = mutableListOf<String>()
+        val seen = LinkedHashMap<String, Int>()
+        val observer = Snapshot.registerGlobalWriteObserver { state ->
+            writes += state.toString().take(100)
+            if (traces && seen.size < 6) {
+                val t = Throwable().stackTrace.drop(1).filter { it.className.startsWith("androidx.compose") || it.className.startsWith("dev.kolib") }
+                    .take(30).joinToString("\n    ") { "${it.className}.${it.methodName}:${it.lineNumber}" }
+                seen[t] = (seen[t] ?: 0) + 1
             }
         }
-        compose.onNodeWithTag("many-numbers-from_titles").performScrollTo().performClick()
-        compose.onNodeWithTag("many-format").performScrollTo().performTextReplacement("01 Title")
-        compose.waitForIdle()
-        compose.onNodeWithTag("many-tab-preview").performClick()
-        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("many-row-a")).fetchSemanticsNodes().isNotEmpty() }
-        compose.waitForIdle()
-        println("DIAG $name before ${describe()}")
-
-        val writes = mutableListOf<String>()
-        val traces = LinkedHashMap<String, Int>()
-        val write = Snapshot.registerGlobalWriteObserver { state ->
-            writes += state.toString().take(140)
-            if (traces.size < 12) {
-                val trace = Throwable().stackTrace.drop(1)
-                    .filter { f -> f.className.startsWith("dev.kolib") || f.className.startsWith("androidx.compose") || f.className.startsWith("android.") }
-                    .take(18).joinToString("\n    ") { "${it.className}.${it.methodName}:${it.lineNumber}" }
-                traces[trace] = (traces[trace] ?: 0) + 1
-            } else traces.keys.firstOrNull()?.let { } 
-        }
-        val applied = mutableListOf<String>()
-        val apply = Snapshot.registerApplyObserver { changed, _ -> changed.forEach { applied += it.toString().take(140) } }
-
-        compose.mainClock.autoAdvance = false
-        compose.onNodeWithTag("many-number-c").performClick()
-        for (step in 0 until 8) {
-            writes.clear(); applied.clear()
-            if (step % 2 == 0) compose.mainClock.advanceTimeByFrame()
-            shadowOf(Looper.getMainLooper()).idle()
-            Snapshot.sendApplyNotifications()
-            println("DIAG $name step$step t=${compose.mainClock.currentTime} ${describe()}")
-            println("DIAG   writes(${writes.size}): ${writes.groupingBy { it }.eachCount().entries.take(8).joinToString("; ") { "${it.value}x ${it.key}" }}")
-            println("DIAG   applied(${applied.size}): ${applied.groupingBy { it }.eachCount().entries.take(8).joinToString("; ") { "${it.value}x ${it.key}" }}")
-        }
-        // As the test's own wait does it: run what's queued, ask for a layout where one is pending, see if all is done.
+        var pending = false
+        var size = ""
         for (round in 0 until 6) {
             writes.clear()
             shadowOf(Looper.getMainLooper()).idle()
             val roots = windows().flatMap { w -> mutableListOf<View>().also { composeViews(w, it) } }
+            pending = roots.any { (it as? ViewRootForTest)?.hasPendingMeasureOrLayout == true }
+            size = roots.joinToString { "${it.width}x${it.height}" }
             roots.forEach { v -> if ((v as? ViewRootForTest)?.hasPendingMeasureOrLayout == true) v.requestLayout() }
-            println("DIAG $name round$round pendingChanges=${Snapshot.current.hasPendingChanges()} writes=${writes.size} ${describe()}")
         }
-        write.dispose(); apply.dispose()
-        compose.mainClock.autoAdvance = true
-        println("DIAG $name waiting")
-        compose.waitForIdle()
-        println("DIAG $name idle")
+        observer.dispose()
+        println("DIAG $name ${if (pending) "KEEPS GOING" else "settled"} sizes=$size lastWrites=${writes.size} ${writes.take(6)}")
+        seen.entries.forEachIndexed { i, (t, n) -> println("DIAG $name trace$i x$n\n    $t") }
     }
+
+    @Composable
+    private fun Number(
+        title: Boolean = true, caption: Boolean = true, row: Boolean = true, label: Boolean = true, keyboard: Boolean = true,
+        error: Boolean = true, material: Boolean = false,
+    ) {
+        var text by remember { mutableStateOf("") }
+        val content: @Composable () -> Unit = {
+            Column {
+                if (title) Text("The Middle", style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (title) Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    label = if (label) ({ Text("Number") }) else null,
+                    singleLine = true,
+                    isError = error && text.isNotBlank() && text.toDoubleOrNull() == null,
+                    keyboardOptions = if (keyboard) KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done) else KeyboardOptions.Default,
+                    modifier = Modifier.fillMaxWidth().testTag("field"),
+                )
+                if (caption) Caption("Leave it empty for no number.", Modifier.padding(top = 4.dp))
+            }
+        }
+        val dismiss: @Composable () -> Unit = {
+            if (row) Row { TextButton(onClick = {}) { Text("Cancel") } } else TextButton(onClick = {}) { Text("Cancel") }
+        }
+        if (material) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = {}, title = { Text("Number in the series") }, text = content,
+                confirmButton = { TextButton(onClick = {}) { Text("Use") } }, dismissButton = dismiss,
+            )
+        } else {
+            AlertDialog(
+                onDismissRequest = {}, title = { Text("Number in the series") }, text = content,
+                confirmButton = { TextButton(onClick = {}) { Text("Use") } }, dismissButton = dismiss,
+            )
+        }
+    }
+
+    @Test fun v0_asItIs() = check("v0 as it is", traces = true) { Number() }
+    @Test fun v1_noTitle() = check("v1 no book title") { Number(title = false) }
+    @Test fun v2_noCaption() = check("v2 no caption") { Number(caption = false) }
+    @Test fun v3_noRow() = check("v3 no row") { Number(row = false) }
+    @Test fun v4_noLabel() = check("v4 no label") { Number(label = false) }
+    @Test fun v5_noKeyboard() = check("v5 plain keyboard") { Number(keyboard = false) }
+    @Test fun v6_material() = check("v6 material dialog") { Number(material = true) }
+    @Test fun v7_bare() = check("v7 bare field") { Number(title = false, caption = false, row = false, label = false, keyboard = false, error = false) }
+
+    @Test @Config(qualifiers = "w700dp-h900dp-port-xxhdpi")
+    fun v8_middleWidth() = check("v8 middle width") { Number() }
 }

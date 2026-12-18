@@ -79,6 +79,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import dev.kolib.app.KoLibApp
 import dev.kolib.app.ai.AiException
 import dev.kolib.app.ai.AiHub
@@ -832,5 +833,9 @@ private fun NumberDialog(r: MassEdit.Result, typed: Boolean, onUse: (Double?) ->
                 TextButton(onClick = onDismiss) { Text(tr("Cancel")) }
             }
         },
+        // Its own width rather than the window's: a text box in a window that sizes itself to what's in it can keep
+        // measuring itself over and over at a phone's width. The same 40 dp from each side, and no wider than other windows.
+        modifier = Modifier.padding(horizontal = 40.dp).widthIn(max = 560.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
     )
 }

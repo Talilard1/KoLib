@@ -106,7 +106,9 @@ class EditManyScreenshotTest {
         shows("01 The Gate")
         shows("04 The Last")
         // The one with no number anywhere is asked for: typed in, it takes the format too.
-        compose.onNodeWithTag("many-number-c").performScrollTo().performClick()
+        // On a phone the preview is a page of its own, all of it showing; scrolling to the number would move the pages too.
+        if (phone) shoot("${name}_preview") else compose.onNodeWithTag("many-number-c").performScrollTo()
+        compose.onNodeWithTag("many-number-c").performClick()
         compose.onNodeWithTag("many-number-field").performTextReplacement("2")
         compose.onNodeWithTag("many-number-use").performClick()
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("many-number-field")).fetchSemanticsNodes().isEmpty() }

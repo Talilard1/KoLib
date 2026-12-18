@@ -5,12 +5,14 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.test.core.app.ApplicationProvider
 import dev.kolib.app.KoLibApp
 import dev.kolib.app.TestLanguage
@@ -30,7 +32,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /** Temporary: what keeps changing once the number window opens over the phone layout. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-port-xxhdpi")
+@Config(sdk = [35])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class EditManyDiagTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
@@ -70,11 +72,16 @@ class EditManyDiagTest {
         val lp = w.layoutParams
         val cv = mutableListOf<View>().also { composeViews(w, it) }
         "${w.javaClass.simpleName} ${w.width}x${w.height} lp=${lp?.width}x${lp?.height} req=${w.isLayoutRequested} focus=${w.hasWindowFocus()} " +
-            cv.joinToString { "cv ${it.width}x${it.height} req=${it.isLayoutRequested}" }
+            cv.joinToString { "cv ${it.width}x${it.height} req=${it.isLayoutRequested} pending=${(it as? ViewRootForTest)?.hasPendingMeasureOrLayout} resumed=${(it as? ViewRootForTest)?.isLifecycleInResumedState} life=${it.findViewTreeLifecycleOwner()?.lifecycle?.currentState} attached=${it.isAttachedToWindow}" }
     }
 
-    @Test
-    fun whatChanges() {
+    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi")
+    fun phone() = whatChanges("phone")
+
+    @Test @Config(qualifiers = "w700dp-h900dp-port-xxhdpi")
+    fun middle() = whatChanges("middle")
+
+    private fun whatChanges(name: String) {
         compose.setContent {
             AppSurface(ThemeChoice.SYSTEM) {
                 EditManyScreen(books, app.libraryCovers, EditSuggestions(series = listOf("Dust")), onSave = { true }, onClose = {})
@@ -86,7 +93,7 @@ class EditManyDiagTest {
         compose.onNodeWithTag("many-tab-preview").performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("many-row-a")).fetchSemanticsNodes().isNotEmpty() }
         compose.waitForIdle()
-        println("DIAG before ${describe()}")
+        println("DIAG $name before ${describe()}")
 
         val writes = mutableListOf<String>()
         val traces = LinkedHashMap<String, Int>()
@@ -104,16 +111,27 @@ class EditManyDiagTest {
 
         compose.mainClock.autoAdvance = false
         compose.onNodeWithTag("many-number-c").performClick()
-        for (step in 0 until 25) {
+        for (step in 0 until 8) {
             writes.clear(); applied.clear()
             if (step % 2 == 0) compose.mainClock.advanceTimeByFrame()
             shadowOf(Looper.getMainLooper()).idle()
             Snapshot.sendApplyNotifications()
-            println("DIAG step$step t=${compose.mainClock.currentTime} ${describe()}")
+            println("DIAG $name step$step t=${compose.mainClock.currentTime} ${describe()}")
             println("DIAG   writes(${writes.size}): ${writes.groupingBy { it }.eachCount().entries.take(8).joinToString("; ") { "${it.value}x ${it.key}" }}")
             println("DIAG   applied(${applied.size}): ${applied.groupingBy { it }.eachCount().entries.take(8).joinToString("; ") { "${it.value}x ${it.key}" }}")
         }
+        // As the test's own wait does it: run what's queued, ask for a layout where one is pending, see if all is done.
+        for (round in 0 until 6) {
+            writes.clear()
+            shadowOf(Looper.getMainLooper()).idle()
+            val roots = windows().flatMap { w -> mutableListOf<View>().also { composeViews(w, it) } }
+            roots.forEach { v -> if ((v as? ViewRootForTest)?.hasPendingMeasureOrLayout == true) v.requestLayout() }
+            println("DIAG $name round$round pendingChanges=${Snapshot.current.hasPendingChanges()} writes=${writes.size} ${describe()}")
+        }
         write.dispose(); apply.dispose()
-        traces.entries.forEachIndexed { i, (t, n) -> println("DIAG trace$i x$n\n    $t") }
+        compose.mainClock.autoAdvance = true
+        println("DIAG $name waiting")
+        compose.waitForIdle()
+        println("DIAG $name idle")
     }
 }

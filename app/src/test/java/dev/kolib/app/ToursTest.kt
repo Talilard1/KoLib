@@ -38,6 +38,7 @@ import dev.kolib.app.ui.tour.Tours
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,6 +70,9 @@ class ToursTest {
     private var seen by mutableStateOf(setOf(Tours.SAMPLES))
     private var off by mutableStateOf(false)
     private val shots = File("/tmp/tour_shots")
+
+    @Before
+    fun drawingReady() = NativeGraphicsWarmUp.now()
 
     private fun withABook() = runBlocking {
         if (!app.library.loaded) app.library.load()

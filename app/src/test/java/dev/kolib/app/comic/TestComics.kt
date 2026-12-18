@@ -12,6 +12,10 @@ import java.util.zip.ZipOutputStream
 
 /** Comic book files made for tests: pages drawn as panels in colours, so each can be told apart. */
 object TestComics {
+    init {
+        dev.kolib.app.NativeGraphicsWarmUp.now()
+    }
+
     private val colours = intArrayOf(0xFFE53935.toInt(), 0xFF1E88E5.toInt(), 0xFF43A047.toInt(), 0xFFFDD835.toInt(), 0xFF8E24AA.toInt(), 0xFFFB8C00.toInt())
 
     /** A page [w] × [h]: white paper, a border of [margin] pixels round it, and panels in colour [n]. */

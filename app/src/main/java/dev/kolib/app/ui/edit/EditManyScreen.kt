@@ -78,7 +78,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.kolib.app.KoLibApp
-import dev.kolib.app.ui.components.PartOf
 import dev.kolib.app.ai.AiException
 import dev.kolib.app.ai.AiHub
 import dev.kolib.app.ai.DetailField
@@ -430,7 +429,7 @@ fun EditManyScreen(
                     }
                     EditCard(tr("Authors"), 2) {
                         WayChips(
-                            authorsWay, listOf(Way.LEAVE to tr("Leave as they are"), Way.SET to tr("Replace with"), Way.ADD to tr("Add"), Way.REMOVE to tr("Take out")),
+                            authorsWay, listOf(Way.LEAVE to tr("Leave as they are"), Way.SET to tr("Replace"), Way.ADD to tr("Add"), Way.REMOVE to tr("Take out")),
                             "many-authors",
                         ) { authorsWay = it }
                         if (authorsWay != Way.LEAVE) {
@@ -444,7 +443,7 @@ fun EditManyScreen(
                     EditCard(tr("Tags"), 3) {
                         WayChips(
                             tagsWay,
-                            listOf(Way.LEAVE to tr("Leave as they are"), Way.ADD to tr("Add"), Way.REMOVE to tr("Take out"), Way.SET to tr("Replace with"), Way.CLEAR to tr("Remove all")),
+                            listOf(Way.LEAVE to tr("Leave as they are"), Way.ADD to tr("Add"), Way.REMOVE to tr("Take out"), Way.SET to tr("Replace"), Way.CLEAR to tr("Remove all")),
                             "many-tags",
                         ) { tagsWay = it }
                         if (tagsWay != Way.LEAVE && tagsWay != Way.CLEAR) {
@@ -458,7 +457,7 @@ fun EditManyScreen(
                     EditCard(tr("Kobo collections"), 4) {
                         WayChips(
                             collectionsWay,
-                            listOf(Way.LEAVE to tr("Leave as they are"), Way.ADD to tr("Add to"), Way.REMOVE to tr("Take out of"), Way.SET to tr("Replace with"), Way.CLEAR to tr("Take out of all")),
+                            listOf(Way.LEAVE to tr("Leave as they are"), Way.ADD to tr("Add to"), Way.REMOVE to tr("Take out of"), Way.SET to tr("Replace"), Way.CLEAR to tr("Take out of all")),
                             "many-collections",
                         ) { collectionsWay = it }
                         if (collectionsWay != Way.LEAVE && collectionsWay != Way.CLEAR) {
@@ -658,7 +657,7 @@ private fun <T> WayChips(now: T, ways: List<Pair<T, String>>, tag: String, onPic
 
 /** A piece of work the AI does: its button, how far it's got with Stop, and what came of it. */
 @Composable
-private fun AiWork(
+private fun androidx.compose.foundation.layout.ColumnScope.AiWork(
     label: String, tag: String, working: String?, opening: Boolean, readying: String, fraction: Float, note: String?, enabled: Boolean,
     onGo: () -> Unit, onStop: () -> Unit,
 ) {

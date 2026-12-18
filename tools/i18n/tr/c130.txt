@@ -1,0 +1,1221 @@
+@fr
+4282|Enregistrement d’un livre
+4283|Enregistrement de {0} livres
+4284|1 livre enregistré.
+4285|{0} livres enregistrés.
+4286|Livres non enregistrés : {0}. Le journal donne les détails.
+4287|Raconté par un personnage du livre, avec sa propre voix.
+4288|Raconté par
+4289|Le personnage principal
+4290|Un autre personnage
+4291|Nom du personnage
+4292|N’importe qui dans le livre, avec le nom que le livre lui donne.
+4293|L’IA peut lire le début du livre pour trouver ses personnages.
+4294|Trouver les personnages
+4295|L’IA n’a trouvé aucun personnage dans ce livre : c’est donc son auteur qui raconte.
+4296|Recherche des personnages…
+4297|Les personnages de « {0} »
+4298|Aucune série
+4299|De l’IA
+4300|Du livre lui-même
+4301|Remplissage des détails…
+4302|Détails de « {0} »
+4303|Remplir avec l’IA : {0}
+4304|Remplir avec l’IA
+4305|Avec un modèle d’IA configuré, l’IA peut remplir les détails d’un livre à partir de ce que le livre dit de lui-même, et le chercher en ligne.
+4306|L’IA lit la page de titre du livre et ce qu’il dit de lui-même, puis donne ce qu’elle trouve. Vous choisissez ce que vous gardez.
+4307|À remplir
+4308|L’IA cherche aussi le livre sur des sites de livres et sur le web.
+4309|Le bouton Utiliser les place dans les champs. Touchez Enregistrer pour les garder.
+4310|Utiliser ces {0}
+4311|Tout réessayer
+4312|Remplir
+4313|Identique à l’actuel
+4314|Vide actuellement
+4315|S’ajoute à : {0}
+4316|Actuellement : {0}
+4317|L’IA n’était pas sûre, elle n’y a donc pas touché.
+4318|Les étiquettes sont enregistrées dans le fichier du livre, où Calibre et d’autres applis peuvent les voir. La Kobo n’utilise pas d’étiquettes : elle utilise des collections.
+4319|Aucun de ces livres ne fait encore partie d’une série. Mettez-les d’abord dans une série.
+4320|Recherche des numéros dans {0}…
+4321|L’IA n’a pas pu trouver leurs numéros.
+4322|L’IA a numéroté {0} des {1} livres.
+4323|Numéros dans la série
+4324|Livre {0} sur {1} : {2}
+4325|Il ne manque à ces livres rien que l’IA puisse remplir.
+4326|L’IA n’a rien trouvé à ajouter.
+4327|L’IA a rempli les détails de {0} des {1} livres.
+4328|Détails de {0} livres
+4329|Lecture du format…
+4330|Format des titres
+4331|Modifier {0} livres
+4332|Enregistrer {0}
+4333|Choisissez ce qui change pour tous. Chaque livre s’affiche tel qu’il sera ; rien ne change tant que vous n’enregistrez pas.
+4334|Laisser tel quel
+4335|Mettre dans une série
+4336|Retirer de la série
+4337|Numéros
+4338|Ne pas changer
+4339|D’après les titres
+4340|Dans cet ordre
+4341|Par date de publication
+4342|Demander à l’IA
+4343|Commencer à
+4344|Avec un modèle d’IA configuré, l’IA peut trouver la place de chaque livre dans une série.
+4345|L’IA cherche aussi la série sur des sites de livres et sur le web.
+4346|Pour donner vous-même un numéro à un livre, touchez son numéro dans l’aperçu.
+4347|Laisser tels quels
+4348|Tout retirer
+4349|Ajouter à
+4350|Retirer de
+4351|Retirer de toutes
+4352|Éditeur et langue
+4353|Définir
+4354|Compléter ce qui manque
+4355|L’IA remplit ce qui manque à chaque livre : auteurs, série et numéro, étiquettes, éditeur, date, langue et ISBN. Ce qu’un livre a déjà reste tel quel.
+4356|L’IA cherche aussi chaque livre sur des sites de livres et sur le web.
+4357|Remplir à nouveau
+4358|Modifications
+4359|Aperçu
+4360|Aperçu ({0})
+4361|Aucun livre ne sera modifié.
+4362|Titres
+4363|Forme des titres
+4364|Laissez vide pour garder les titres tels quels.
+4365|L’IA le lit…
+4366|KoLib ne peut pas lire cela. Tapez un exemple, avec le mot {0} à la place du titre du livre.
+4367|Lu par l’IA : {0}
+4368|{0} est le titre de chaque livre, {1} sa série, et le nombre son numéro dans la série.
+4369|Demander à l’IA de le lire
+4370|Retirer les numéros des titres
+4371|Les numéros déjà présents dans les titres sont retirés d’abord, pour ne pas apparaître deux fois.
+4372|« The Fall (Dust #3) » devient « The Fall ».
+4373|Rien ne change pour l’instant.
+4374|1 livre sur {0} change.
+4375|{0} livres sur {1} changent.
+4376|Tout inclure
+4377|Ne fait plus partie d’une série
+4378|Dans aucune collection
+4379|Collections : {0}
+4380|Éditeur : {0}
+4381|Aucun éditeur
+4382|Publié : {0}
+4383|Langue : {0}
+4384|Laissé tel quel
+4385|Aucun changement
+4386|Laissez vide pour ne mettre aucun numéro.
+4387|Enregistrement terminé
+4388|Livres non enregistrés : {0}.
+4389|Modifier {0}
+4390|Tout modifier
+4391|Modifier leurs livres
+@de
+4282|Buch wird gespeichert
+4283|{0} Bücher werden gespeichert
+4284|1 Buch gespeichert.
+4285|{0} Bücher gespeichert.
+4286|Nicht gespeichert: {0}. Details stehen im Protokoll.
+4287|Erzählt von einer Figur aus dem Buch, mit ihrer eigenen Stimme.
+4288|Erzählt von
+4289|Die Hauptfigur
+4290|Eine andere Figur
+4291|Name der Figur
+4292|Jede Figur im Buch, mit dem Namen, den das Buch ihr gibt.
+4293|Die KI kann den Anfang des Buchs lesen, um herauszufinden, wer darin vorkommt.
+4294|Figuren finden
+4295|Die KI hat in diesem Buch keine Figuren gefunden, daher erzählt der Autor.
+4296|Figuren werden gesucht…
+4297|Die Figuren in „{0}“
+4298|Keine Reihe
+4299|Von der KI
+4300|Aus dem Buch selbst
+4301|Details werden ausgefüllt…
+4302|Details zu „{0}“
+4303|Mit KI ausfüllen: {0}
+4304|Mit KI ausfüllen
+4305|Mit einem eingerichteten KI-Modell kann die KI die Details eines Buchs aus dem ausfüllen, was das Buch über sich selbst sagt, und es online nachschlagen.
+4306|Die KI liest die Titelseite des Buchs und was es über sich selbst sagt, und zeigt, was sie findet. Du wählst, was du behältst.
+4307|Was ausgefüllt wird
+4308|Die KI schlägt das Buch auch auf Buchseiten und im Web nach.
+4309|„Übernehmen“ trägt sie in die Felder ein. Tippe auf „Speichern“, um sie zu behalten.
+4310|Diese {0} übernehmen
+4311|Alle erneut versuchen
+4312|Ausfüllen
+4313|Wie bisher
+4314|Bisher leer
+4315|Zusätzlich zu: {0}
+4316|Bisher: {0}
+4317|Die KI war sich nicht sicher und hat es so gelassen.
+4318|Schlagwörter werden in der Buchdatei gespeichert, wo Calibre und andere Apps sie sehen. Der Kobo nutzt keine Schlagwörter, sondern Sammlungen.
+4319|Keines dieser Bücher gehört schon zu einer Reihe. Füge sie zuerst einer Reihe hinzu.
+4320|Nummern in {0} werden ermittelt…
+4321|Die KI konnte ihre Nummern nicht ermitteln.
+4322|Die KI hat {0} von {1} Büchern nummeriert.
+4323|Nummern in der Reihe
+4324|Buch {0} von {1}: {2}
+4325|Keinem dieser Bücher fehlt etwas, das die KI ausfüllt.
+4326|Die KI hat nichts gefunden, was sie ergänzen kann.
+4327|Die KI hat Details für {0} von {1} Büchern ausgefüllt.
+4328|Details für {0} Bücher
+4329|Format wird gelesen…
+4330|Titelformat
+4331|{0} Bücher bearbeiten
+4332|{0} speichern
+4333|Wähle, was du bei allen ändern willst. Jedes Buch wird so gezeigt, wie es sein wird; nichts ändert sich, bevor du speicherst.
+4334|Nicht ändern
+4335|In eine Reihe aufnehmen
+4336|Aus der Reihe nehmen
+4337|Nummern
+4338|Nicht ändern
+4339|Aus den Titeln
+4340|In dieser Reihenfolge
+4341|Nach Erscheinungsdatum
+4342|KI fragen
+4343|Beginnen bei
+4344|Mit einem eingerichteten KI-Modell kann die KI herausfinden, an welcher Stelle jedes Buch in einer Reihe steht.
+4345|Die KI schlägt die Reihe auch auf Buchseiten und im Web nach.
+4346|Um einem Buch eine eigene Nummer zu geben, tippe in der Vorschau auf seine Nummer.
+4347|Nicht ändern
+4348|Alle entfernen
+4349|Hinzufügen zu
+4350|Herausnehmen aus
+4351|Aus allen herausnehmen
+4352|Verlag und Sprache
+4353|Festlegen
+4354|Fehlendes ausfüllen
+4355|Die KI füllt aus, was jedem Buch fehlt: Autoren, Reihe und Nummer, Schlagwörter, Verlag, Datum, Sprache und ISBN. Was ein Buch schon hat, bleibt, wie es ist.
+4356|Die KI schlägt jedes Buch auch auf Buchseiten und im Web nach.
+4357|Erneut ausfüllen
+4358|Änderungen
+4359|Vorschau
+4360|Vorschau ({0})
+4361|Keines der Bücher wird geändert.
+4362|Titel
+4363|So sehen die Titel aus
+4364|Leer lassen, um die Titel so zu lassen, wie sie sind.
+4365|Die KI liest es…
+4366|Das kann KoLib nicht lesen. Gib ein Beispiel ein, mit dem Wort {0} dort, wo der Buchtitel steht.
+4367|So hat die KI es gelesen: {0}
+4368|{0} ist der Titel jedes Buchs, {1} seine Reihe und die Zahl seine Nummer in der Reihe.
+4369|Von der KI lesen lassen
+4370|Nummern aus den Titeln entfernen
+4371|Nummern, die schon in den Titeln stehen, werden zuerst entfernt, damit sie nicht doppelt dastehen.
+4372|„The Fall (Dust #3)“ wird zu „The Fall“.
+4373|Noch ändert sich nichts.
+4374|1 von {0} Büchern ändert sich.
+4375|{0} von {1} Büchern ändern sich.
+4376|Alle einschließen
+4377|Nicht mehr in einer Reihe
+4378|In keiner Sammlung
+4379|Sammlungen: {0}
+4380|Verlag: {0}
+4381|Kein Verlag
+4382|Erschienen: {0}
+4383|Sprache: {0}
+4384|Bleibt unverändert
+4385|Keine Änderungen
+4386|Leer lassen für keine Nummer.
+4387|Gespeichert
+4388|Nicht gespeichert: {0}.
+4389|{0} bearbeiten
+4390|Alle bearbeiten
+4391|Ihre Bücher bearbeiten
+@es
+4282|Guardando un libro
+4283|Guardando {0} libros
+4284|1 libro guardado.
+4285|{0} libros guardados.
+4286|Libros no guardados: {0}. Los detalles están en el registro.
+4287|Contado por un personaje del libro, con su propia voz.
+4288|Contado por
+4289|El personaje principal
+4290|Otro personaje
+4291|Nombre del personaje
+4292|Cualquiera del libro, con el nombre que le da el libro.
+4293|La IA puede leer el principio del libro para ver quién aparece en él.
+4294|Buscar los personajes
+4295|La IA no encontró personajes en este libro, así que lo cuenta su autor.
+4296|Buscando los personajes…
+4297|Los personajes de «{0}»
+4298|Sin serie
+4299|De la IA
+4300|Del propio libro
+4301|Rellenando los detalles…
+4302|Detalles de «{0}»
+4303|Rellenar con IA: {0}
+4304|Rellenar con IA
+4305|Con un modelo de IA configurado, la IA puede rellenar los detalles de un libro a partir de lo que el libro dice de sí mismo, y buscarlo en internet.
+4306|La IA lee la portadilla del libro y lo que dice de sí mismo, y te muestra lo que encuentra. Tú eliges qué conservar.
+4307|Qué rellenar
+4308|La IA también busca el libro en sitios de libros y en la web.
+4309|El botón Usar los pone en los campos. Toca Guardar para conservarlos.
+4310|Usar estos {0}
+4311|Reintentar todo
+4312|Rellenar
+4313|Igual que ahora
+4314|Ahora vacío
+4315|Se añade a: {0}
+4316|Ahora: {0}
+4317|La IA no estaba segura, así que lo dejó como estaba.
+4318|Las etiquetas se guardan dentro del archivo del libro, donde Calibre y otras apps pueden verlas. El Kobo no usa etiquetas; usa colecciones.
+4319|Ninguno de estos libros está todavía en una serie. Ponlos primero en una.
+4320|Averiguando los números de {0}…
+4321|La IA no pudo averiguar sus números.
+4322|La IA numeró {0} de {1} libros.
+4323|Números de la serie
+4324|Libro {0} de {1}: {2}
+4325|A ninguno de estos libros le falta nada de lo que rellena la IA.
+4326|La IA no encontró nada que añadir.
+4327|La IA rellenó los detalles de {0} de {1} libros.
+4328|Detalles de {0} libros
+4329|Leyendo el formato…
+4330|Formato de los títulos
+4331|Editar {0} libros
+4332|Guardar {0}
+4333|Elige qué cambiar en todos. Cada libro se muestra como quedará; nada cambia hasta que guardes.
+4334|Dejar como está
+4335|Poner en una serie
+4336|Sacar de la serie
+4337|Números
+4338|No cambiar
+4339|De los títulos
+4340|En este orden
+4341|Por fecha de publicación
+4342|Preguntar a la IA
+4343|Empezar en
+4344|Con un modelo de IA configurado, la IA puede averiguar qué lugar ocupa cada libro en una serie.
+4345|La IA también busca la serie en sitios de libros y en la web.
+4346|Para darle a un libro un número propio, toca su número en la vista previa.
+4347|Dejar como están
+4348|Quitar todas
+4349|Añadir a
+4350|Sacar de
+4351|Sacar de todas
+4352|Editorial e idioma
+4353|Establecer
+4354|Rellenar lo que falta
+4355|La IA rellena lo que le falta a cada libro: autores, serie y número, etiquetas, editorial, fecha, idioma e ISBN. Lo que un libro ya tiene se queda como está.
+4356|La IA también busca cada libro en sitios de libros y en la web.
+4357|Volver a rellenar
+4358|Cambios
+4359|Vista previa
+4360|Vista previa ({0})
+4361|No cambiará ninguno de los libros.
+4362|Títulos
+4363|Cómo son los títulos
+4364|Déjalo vacío para mantener los títulos como están.
+4365|La IA lo está leyendo…
+4366|KoLib no puede leer eso. Escribe un ejemplo, con la palabra {0} donde va el título del libro.
+4367|Así lo leyó la IA: {0}
+4368|{0} es el título de cada libro, {1} su serie y el número, su número en la serie.
+4369|Pedir a la IA que lo lea
+4370|Quitar los números de los títulos
+4371|Los números que ya están en los títulos se quitan primero, para que no aparezcan dos veces.
+4372|«The Fall (Dust #3)» pasa a ser «The Fall».
+4373|Todavía no cambia nada.
+4374|Cambia 1 de {0} libros.
+4375|Cambian {0} de {1} libros.
+4376|Incluir todos
+4377|Ya no está en una serie
+4378|Sin colección
+4379|Colecciones: {0}
+4380|Editorial: {0}
+4381|Sin editorial
+4382|Publicado: {0}
+4383|Idioma: {0}
+4384|Se deja como está
+4385|Sin cambios
+4386|Déjalo vacío para no poner número.
+4387|Cambios guardados
+4388|Libros no guardados: {0}.
+4389|Editar {0}
+4390|Editar todos
+4391|Editar sus libros
+@it
+4282|Salvataggio di un libro
+4283|Salvataggio di {0} libri
+4284|1 libro salvato.
+4285|{0} libri salvati.
+4286|Libri non salvati: {0}. I dettagli sono nel registro.
+4287|Raccontato da un personaggio del libro, con la sua voce.
+4288|Raccontato da
+4289|Il protagonista
+4290|Un altro personaggio
+4291|Nome del personaggio
+4292|Chiunque nel libro, con il nome che gli dà il libro.
+4293|L’IA può leggere l’inizio del libro per scoprire chi c’è.
+4294|Trova i personaggi
+4295|L’IA non ha trovato personaggi in questo libro, quindi racconta l’autore.
+4296|Ricerca dei personaggi…
+4297|I personaggi di «{0}»
+4298|Nessuna serie
+4299|Dall’IA
+4300|Dal libro stesso
+4301|Compilazione dei dettagli…
+4302|Dettagli di «{0}»
+4303|Compila con l’IA: {0}
+4304|Compila con l’IA
+4305|Con un modello IA configurato, l’IA può compilare i dettagli di un libro da ciò che il libro dice di sé, e cercarlo online.
+4306|L’IA legge il frontespizio del libro e ciò che dice di sé, e ti mostra cosa trova. Scegli tu cosa tenere.
+4307|Cosa compilare
+4308|L’IA cerca il libro anche su siti di libri e sul web.
+4309|Il pulsante Usa li inserisce nei campi. Tocca Salva per tenerli.
+4310|Usa questi {0}
+4311|Riprova tutto
+4312|Compila
+4313|Come ora
+4314|Ora vuoto
+4315|Si aggiunge a: {0}
+4316|Ora: {0}
+4317|L’IA non era sicura, quindi l’ha lasciato com’era.
+4318|I tag vengono salvati nel file del libro, dove Calibre e altre app possono vederli. Il Kobo non usa i tag: usa le raccolte.
+4319|Nessuno di questi libri fa ancora parte di una serie. Prima mettili in una.
+4320|Ricerca dei numeri in {0}…
+4321|L’IA non è riuscita a capire i loro numeri.
+4322|L’IA ha numerato {0} dei {1} libri.
+4323|Numeri nella serie
+4324|Libro {0} di {1}: {2}
+4325|A nessuno di questi libri manca qualcosa che l’IA compila.
+4326|L’IA non ha trovato nulla da aggiungere.
+4327|L’IA ha compilato i dettagli di {0} dei {1} libri.
+4328|Dettagli di {0} libri
+4329|Lettura del formato…
+4330|Formato dei titoli
+4331|Modifica {0} libri
+4332|Salva {0}
+4333|Scegli cosa cambiare in tutti. Ogni libro appare come sarà; non cambia niente finché non salvi.
+4334|Lascia com’è
+4335|Metti in una serie
+4336|Togli dalla serie
+4337|Numeri
+4338|Non cambiare
+4339|Dai titoli
+4340|In quest’ordine
+4341|Per data di pubblicazione
+4342|Chiedi all’IA
+4343|Inizia da
+4344|Con un modello IA configurato, l’IA può capire che posto ha ogni libro in una serie.
+4345|L’IA cerca la serie anche su siti di libri e sul web.
+4346|Per dare a un libro un numero a tua scelta, tocca il suo numero nell’anteprima.
+4347|Lascia come sono
+4348|Rimuovi tutti
+4349|Aggiungi a
+4350|Togli da
+4351|Togli da tutte
+4352|Editore e lingua
+4353|Imposta
+4354|Completa ciò che manca
+4355|L’IA compila ciò che manca a ogni libro: autori, serie e numero, tag, editore, data, lingua e ISBN. Ciò che un libro ha già resta com’è.
+4356|L’IA cerca anche ogni libro su siti di libri e sul web.
+4357|Compila di nuovo
+4358|Modifiche
+4359|Anteprima
+4360|Anteprima ({0})
+4361|Nessuno dei libri cambierà.
+4362|Titoli
+4363|Come sono i titoli
+4364|Lascia vuoto per tenere i titoli come sono.
+4365|L’IA lo sta leggendo…
+4366|KoLib non riesce a leggerlo. Scrivi un esempio, con la parola {0} dove va il titolo del libro.
+4367|Come l’ha letto l’IA: {0}
+4368|{0} è il titolo di ogni libro, {1} la sua serie e il numero il suo numero nella serie.
+4369|Chiedi all’IA di leggerlo
+4370|Togli i numeri dai titoli
+4371|I numeri già presenti nei titoli vengono tolti prima, così non compaiono due volte.
+4372|«The Fall (Dust #3)» diventa «The Fall».
+4373|Per ora non cambia niente.
+4374|Cambia 1 libro su {0}.
+4375|Cambiano {0} libri su {1}.
+4376|Includi tutti
+4377|Non più in una serie
+4378|In nessuna raccolta
+4379|Raccolte: {0}
+4380|Editore: {0}
+4381|Nessun editore
+4382|Pubblicato: {0}
+4383|Lingua: {0}
+4384|Lasciato com’è
+4385|Nessuna modifica
+4386|Lascia vuoto per nessun numero.
+4387|Salvataggio completato
+4388|Libri non salvati: {0}.
+4389|Modifica {0}
+4390|Modifica tutti
+4391|Modifica i loro libri
+@nl
+4282|Boek opslaan
+4283|{0} boeken opslaan
+4284|1 boek opgeslagen.
+4285|{0} boeken opgeslagen.
+4286|Niet opgeslagen: {0}. Details staan in het logboek.
+4287|Verteld door een personage uit het boek, in diens eigen stem.
+4288|Verteld door
+4289|De hoofdpersoon
+4290|Een ander personage
+4291|Naam van het personage
+4292|Iedereen in het boek, met de naam die het boek gebruikt.
+4293|De AI kan het begin van het boek lezen om te zien wie erin voorkomen.
+4294|Personages zoeken
+4295|De AI vond geen personages in dit boek, dus vertelt de auteur het.
+4296|Personages zoeken…
+4297|De personages in ‘{0}’
+4298|Geen reeks
+4299|Van de AI
+4300|Uit het boek zelf
+4301|Gegevens invullen…
+4302|Gegevens van ‘{0}’
+4303|Invullen met AI: {0}
+4304|Invullen met AI
+4305|Met een ingesteld AI-model kan de AI de gegevens van een boek invullen op basis van wat het boek over zichzelf zegt, en het online opzoeken.
+4306|De AI leest de titelpagina van het boek en wat het over zichzelf zegt, en laat zien wat hij vindt. Jij kiest wat je houdt.
+4307|Wat invullen
+4308|De AI zoekt het boek ook op boekensites en internet op.
+4309|Met Gebruiken komen ze in de vakken. Tik op Opslaan om ze te bewaren.
+4310|Deze {0} gebruiken
+4311|Alles opnieuw proberen
+4312|Invullen
+4313|Zelfde als nu
+4314|Nu leeg
+4315|Komt bij: {0}
+4316|Nu: {0}
+4317|De AI wist het niet zeker, dus liet hij dit zoals het was.
+4318|Labels worden in het boekbestand opgeslagen, waar Calibre en andere apps ze kunnen zien. De Kobo gebruikt geen labels, maar collecties.
+4319|Geen van deze boeken hoort al bij een reeks. Zet ze eerst in een reeks.
+4320|Nummers in {0} uitzoeken…
+4321|De AI kon hun nummers niet uitzoeken.
+4322|De AI heeft {0} van de {1} boeken genummerd.
+4323|Nummers in de reeks
+4324|Boek {0} van {1}: {2}
+4325|Geen van deze boeken mist iets wat de AI invult.
+4326|De AI vond niets om toe te voegen.
+4327|De AI heeft gegevens ingevuld voor {0} van de {1} boeken.
+4328|Gegevens van {0} boeken
+4329|Opmaak lezen…
+4330|Titelopmaak
+4331|{0} boeken bewerken
+4332|{0} opslaan
+4333|Kies wat je bij allemaal wilt wijzigen. Elk boek staat er zoals het wordt; er verandert niets tot je opslaat.
+4334|Zo laten
+4335|In een reeks zetten
+4336|Uit de reeks halen
+4337|Nummers
+4338|Zo laten
+4339|Uit de titels
+4340|In deze volgorde
+4341|Op uitgavedatum
+4342|De AI vragen
+4343|Beginnen bij
+4344|Met een ingesteld AI-model kan de AI uitzoeken welk deel van een reeks elk boek is.
+4345|De AI zoekt de reeks ook op boekensites en internet op.
+4346|Wil je een boek zelf een nummer geven, tik dan op het nummer in het voorbeeld.
+4347|Zo laten
+4348|Alle verwijderen
+4349|Toevoegen aan
+4350|Halen uit
+4351|Uit alle halen
+4352|Uitgever en taal
+4353|Instellen
+4354|Ontbrekende invullen
+4355|De AI vult in wat elk boek mist: auteurs, reeks en nummer, labels, uitgever, datum, taal en ISBN. Wat een boek al heeft, blijft zoals het is.
+4356|De AI zoekt elk boek ook op boekensites en internet op.
+4357|Opnieuw invullen
+4358|Wijzigingen
+4359|Voorbeeld
+4360|Voorbeeld ({0})
+4361|Geen van de boeken verandert.
+4362|Titels
+4363|Hoe titels eruitzien
+4364|Laat leeg om de titels te houden zoals ze zijn.
+4365|De AI leest het…
+4366|KoLib kan dat niet lezen. Typ een voorbeeld, met het woord {0} waar de titel van het boek komt.
+4367|Zo las de AI het: {0}
+4368|{0} is de titel van elk boek, {1} de reeks, en het getal het nummer in de reeks.
+4369|De AI laten lezen
+4370|Nummers uit titels halen
+4371|Nummers die al in titels staan, gaan er eerst uit, zodat ze er niet twee keer staan.
+4372|‘The Fall (Dust #3)’ wordt ‘The Fall’.
+4373|Er verandert nog niets.
+4374|1 van de {0} boeken verandert.
+4375|{0} van de {1} boeken veranderen.
+4376|Alle meenemen
+4377|Niet meer in een reeks
+4378|In geen collectie
+4379|Collecties: {0}
+4380|Uitgever: {0}
+4381|Geen uitgever
+4382|Uitgegeven: {0}
+4383|Taal: {0}
+4384|Blijft zoals het is
+4385|Geen wijzigingen
+4386|Laat leeg voor geen nummer.
+4387|Opgeslagen
+4388|Niet opgeslagen: {0}.
+4389|{0} bewerken
+4390|Alle bewerken
+4391|Hun boeken bewerken
+@pt
+4282|Salvando um livro
+4283|Salvando {0} livros
+4284|1 livro salvo.
+4285|{0} livros salvos.
+4286|Livros não salvos: {0}. Os detalhes estão no registro.
+4287|Contado por um personagem do livro, com a própria voz.
+4288|Contado por
+4289|O personagem principal
+4290|Outro personagem
+4291|Nome do personagem
+4292|Qualquer um do livro, com o nome que o livro usa.
+4293|A IA pode ler o começo do livro para descobrir quem aparece nele.
+4294|Encontrar os personagens
+4295|A IA não encontrou personagens neste livro, então quem conta é o autor.
+4296|Procurando os personagens…
+4297|Os personagens de “{0}”
+4298|Sem série
+4299|Da IA
+4300|Do próprio livro
+4301|Preenchendo os detalhes…
+4302|Detalhes de “{0}”
+4303|Preencher com IA: {0}
+4304|Preencher com IA
+4305|Com um modelo de IA configurado, a IA pode preencher os detalhes de um livro com o que o próprio livro diz sobre si, e pesquisá-lo na internet.
+4306|A IA lê a folha de rosto do livro e o que ele diz sobre si, e mostra o que encontra. Você escolhe o que manter.
+4307|O que preencher
+4308|A IA também pesquisa o livro em sites de livros e na web.
+4309|O botão Usar coloca os detalhes nos campos. Toque em Salvar para mantê-los.
+4310|Usar estes {0}
+4311|Tentar tudo de novo
+4312|Preencher
+4313|Igual ao atual
+4314|Vazio no momento
+4315|Somado a: {0}
+4316|Atual: {0}
+4317|A IA não teve certeza, então deixou como estava.
+4318|As tags são salvas dentro do arquivo do livro, onde o Calibre e outros apps podem vê-las. O Kobo não usa tags; ele usa coleções.
+4319|Nenhum destes livros está em uma série ainda. Coloque-os em uma primeiro.
+4320|Descobrindo os números em {0}…
+4321|A IA não conseguiu descobrir os números deles.
+4322|A IA numerou {0} dos {1} livros.
+4323|Números na série
+4324|Livro {0} de {1}: {2}
+4325|Não falta a nenhum destes livros nada que a IA preencha.
+4326|A IA não encontrou nada para adicionar.
+4327|A IA preencheu os detalhes de {0} dos {1} livros.
+4328|Detalhes de {0} livros
+4329|Lendo o formato…
+4330|Formato dos títulos
+4331|Editar {0} livros
+4332|Salvar {0}
+4333|Escolha o que mudar em todos. Cada livro aparece como vai ficar; nada muda até você salvar.
+4334|Deixar como está
+4335|Colocar em uma série
+4336|Tirar da série
+4337|Números
+4338|Não mudar
+4339|Dos títulos
+4340|Nesta ordem
+4341|Por data de publicação
+4342|Perguntar à IA
+4343|Começar em
+4344|Com um modelo de IA configurado, a IA pode descobrir a posição de cada livro em uma série.
+4345|A IA também pesquisa a série em sites de livros e na web.
+4346|Para dar a um livro um número escolhido por você, toque no número dele na prévia.
+4347|Deixar como estão
+4348|Remover todas
+4349|Adicionar a
+4350|Tirar de
+4351|Tirar de todas
+4352|Editora e idioma
+4353|Definir
+4354|Preencher o que falta
+4355|A IA preenche o que falta em cada livro: autores, série e número, tags, editora, data, idioma e ISBN. O que um livro já tem fica como está.
+4356|A IA também pesquisa cada livro em sites de livros e na web.
+4357|Preencher de novo
+4358|Mudanças
+4359|Prévia
+4360|Prévia ({0})
+4361|Nenhum dos livros vai mudar.
+4362|Títulos
+4363|Como os títulos são
+4364|Deixe vazio para manter os títulos como estão.
+4365|A IA está lendo…
+4366|O KoLib não consegue ler isso. Digite um exemplo, com a palavra {0} onde fica o título do livro.
+4367|Como a IA entendeu: {0}
+4368|{0} é o título de cada livro, {1} a série, e o número, o número dele na série.
+4369|Pedir para a IA ler
+4370|Tirar os números dos títulos
+4371|Os números que já estão nos títulos saem primeiro, para não aparecerem duas vezes.
+4372|“The Fall (Dust #3)” vira “The Fall”.
+4373|Nada muda ainda.
+4374|1 dos {0} livros vai mudar.
+4375|{0} dos {1} livros vão mudar.
+4376|Incluir todos
+4377|Não está mais em uma série
+4378|Em nenhuma coleção
+4379|Coleções: {0}
+4380|Editora: {0}
+4381|Sem editora
+4382|Publicado: {0}
+4383|Idioma: {0}
+4384|Fica como está
+4385|Nenhuma mudança
+4386|Deixe vazio para ficar sem número.
+4387|Mudanças salvas
+4388|Livros não salvos: {0}.
+4389|Editar {0}
+4390|Editar todos
+4391|Editar os livros delas
+@ro
+4282|Se salvează o carte
+4283|Se salvează {0} {0:carte|cărți|de cărți}
+4284|O carte salvată.
+4285|{0} {0:carte salvată|cărți salvate|de cărți salvate}.
+4286|Nu s-au putut salva: {0}. Detaliile sunt în jurnal.
+4287|Spus de un personaj din carte, cu propria sa voce.
+4288|Spus de
+4289|Personajul principal
+4290|Alt personaj
+4291|Numele personajului
+4292|Oricine din carte, cu numele pe care i-l dă cartea.
+4293|AI-ul poate citi începutul cărții ca să afle cine apare în ea.
+4294|Găsește personajele
+4295|AI-ul nu a găsit personaje în această carte, așa că o spune autorul ei.
+4296|Se caută personajele…
+4297|Personajele din „{0}”
+4298|Fără serie
+4299|De la AI
+4300|Din cartea însăși
+4301|Se completează detaliile…
+4302|Detalii pentru „{0}”
+4303|Completează cu AI: {0}
+4304|Completează cu AI
+4305|Cu un model AI configurat, AI-ul poate completa detaliile unei cărți din ce spune cartea despre ea însăși și o poate căuta online.
+4306|AI-ul citește pagina de titlu a cărții și ce spune ea despre ea însăși, apoi îți arată ce găsește. Tu alegi ce păstrezi.
+4307|Ce să completeze
+4308|AI-ul caută cartea și pe site-uri de cărți și pe web.
+4309|Butonul Folosește le pune în câmpuri. Atinge Salvează ca să le păstrezi.
+4310|Folosește aceste {0}
+4311|Încearcă totul din nou
+4312|Completează
+4313|La fel ca acum
+4314|Acum e gol
+4315|Se adaugă la: {0}
+4316|Acum: {0}
+4317|AI-ul nu era sigur, așa că a lăsat asta cum era.
+4318|Etichetele sunt salvate în fișierul cărții, unde Calibre și alte aplicații le pot vedea. Kobo nu folosește etichete, ci colecții.
+4319|Niciuna dintre aceste cărți nu face încă parte dintr-o serie. Pune-le mai întâi într-una.
+4320|Se află numerele din {0}…
+4321|AI-ul nu a putut afla numerele lor.
+4322|AI-ul a numerotat {0} din {1} {1:carte|cărți|de cărți}.
+4323|Numerele din serie
+4324|Cartea {0} din {1}: {2}
+4325|Niciunei dintre aceste cărți nu-i lipsește ceva din ce completează AI-ul.
+4326|AI-ul nu a găsit nimic de adăugat.
+4327|AI-ul a completat detaliile pentru {0} din {1} {1:carte|cărți|de cărți}.
+4328|Detalii pentru {0} {0:carte|cărți|de cărți}
+4329|Se citește formatul…
+4330|Formatul titlurilor
+4331|Editează {0} {0:carte|cărți|de cărți}
+4332|Salvează {0}
+4333|Alege ce să schimbi la toate. Fiecare carte apare așa cum va fi; nimic nu se schimbă până nu salvezi.
+4334|Lasă cum e
+4335|Pune într-o serie
+4336|Scoate din serie
+4337|Numere
+4338|Nu schimba
+4339|Din titluri
+4340|În această ordine
+4341|După data publicării
+4342|Întreabă AI-ul
+4343|Începe de la
+4344|Cu un model AI configurat, AI-ul poate afla al câtelea e fiecare carte într-o serie.
+4345|AI-ul caută seria și pe site-uri de cărți și pe web.
+4346|Ca să dai unei cărți un număr ales de tine, atinge-i numărul în previzualizare.
+4347|Lasă cum sunt
+4348|Elimină toate
+4349|Adaugă în
+4350|Scoate din
+4351|Scoate din toate
+4352|Editură și limbă
+4353|Setează
+4354|Completează ce lipsește
+4355|AI-ul completează ce îi lipsește fiecărei cărți: autori, serie și număr, etichete, editură, dată, limbă și ISBN. Ce are deja o carte rămâne cum e.
+4356|AI-ul caută fiecare carte și pe site-uri de cărți și pe web.
+4357|Completează din nou
+4358|Modificări
+4359|Previzualizare
+4360|Previzualizare ({0})
+4361|Niciuna dintre cărți nu se va schimba.
+4362|Titluri
+4363|Cum arată titlurile
+4364|Lasă gol ca să păstrezi titlurile așa cum sunt.
+4365|AI-ul îl citește…
+4366|KoLib nu poate citi asta. Scrie un exemplu, cu cuvântul {0} acolo unde vine titlul cărții.
+4367|Cum l-a citit AI-ul: {0}
+4368|{0} e titlul fiecărei cărți, {1} seria ei, iar numărul e numărul ei din serie.
+4369|Cere AI-ului să-l citească
+4370|Scoate numerele din titluri
+4371|Numerele care sunt deja în titluri se scot mai întâi, ca să nu apară de două ori.
+4372|„The Fall (Dust #3)” devine „The Fall”.
+4373|Încă nu se schimbă nimic.
+4374|Se schimbă 1 din {0} {0:carte|cărți|de cărți}.
+4375|Se schimbă {0} din {1} {1:carte|cărți|de cărți}.
+4376|Include toate
+4377|Nu mai face parte dintr-o serie
+4378|În nicio colecție
+4379|Colecții: {0}
+4380|Editură: {0}
+4381|Fără editură
+4382|Publicată: {0}
+4383|Limbă: {0}
+4384|Rămâne cum e
+4385|Nicio modificare
+4386|Lasă gol ca să nu aibă număr.
+4387|Salvat
+4388|Nu s-au putut salva: {0}.
+4389|Editează {0}
+4390|Editează toate
+4391|Editează-le cărțile
+@ru
+4282|Сохранение книги
+4283|Сохранение {0} {0:книги|книг|книг}
+4284|1 книга сохранена.
+4285|{0} {0:книга сохранена|книги сохранены|книг сохранено}.
+4286|Не удалось сохранить: {0}. Подробности в журнале.
+4287|Рассказывает персонаж книги, своим голосом.
+4288|Рассказчик
+4289|Главный герой
+4290|Другой персонаж
+4291|Имя персонажа
+4292|Любой персонаж книги, под тем именем, которое в ней используется.
+4293|ИИ может прочитать начало книги, чтобы узнать, кто в ней есть.
+4294|Найти персонажей
+4295|ИИ не нашёл персонажей в этой книге, поэтому рассказывает автор.
+4296|Поиск персонажей…
+4297|Персонажи книги «{0}»
+4298|Без серии
+4299|От ИИ
+4300|Из самой книги
+4301|Заполнение сведений…
+4302|Сведения о «{0}»
+4303|Заполнить с ИИ: {0}
+4304|Заполнить с ИИ
+4305|Если настроена модель ИИ, она может заполнить сведения о книге по тому, что книга сообщает о себе, и поискать её в интернете.
+4306|ИИ читает титульный лист книги и то, что она сообщает о себе, и показывает найденное. Вы выбираете, что оставить.
+4307|Что заполнить
+4308|ИИ также ищет книгу на книжных сайтах и в интернете.
+4309|«Использовать» вставляет их в поля. Нажмите «Сохранить», чтобы оставить их.
+4310|Использовать выбранные ({0})
+4311|Повторить всё
+4312|Заполнить
+4313|Как сейчас
+4314|Сейчас пусто
+4315|В дополнение к: {0}
+4316|Сейчас: {0}
+4317|ИИ не был уверен, поэтому оставил как есть.
+4318|Теги сохраняются в файле книги, где их видят Calibre и другие приложения. Kobo не использует теги — он использует коллекции.
+4319|Ни одна из этих книг пока не входит в серию. Сначала добавьте их в серию.
+4320|Определение номеров в серии «{0}»…
+4321|ИИ не смог определить их номера.
+4322|ИИ пронумеровал {0} из {1} {1:книги|книг|книг}.
+4323|Номера в серии
+4324|Книга {0} из {1}: {2}
+4325|Ни в одной из этих книг нет пустых полей, которые заполняет ИИ.
+4326|ИИ не нашёл ничего, что можно добавить.
+4327|ИИ заполнил сведения для {0} из {1} {1:книги|книг|книг}.
+4328|Сведения о {0} {0:книге|книгах|книгах}
+4329|Чтение формата…
+4330|Формат названий
+4331|Изменить {0} {0:книгу|книги|книг}
+4332|Сохранить {0}
+4333|Выберите, что изменить у всех. Каждая книга показана такой, какой станет; ничего не изменится, пока вы не сохраните.
+4334|Не менять
+4335|Добавить в серию
+4336|Убрать из серии
+4337|Номера
+4338|Не менять
+4339|Из названий
+4340|В этом порядке
+4341|По дате публикации
+4342|Спросить ИИ
+4343|Начать с
+4344|Если настроена модель ИИ, она может определить, какой по счёту идёт каждая книга в серии.
+4345|ИИ также ищет серию на книжных сайтах и в интернете.
+4346|Чтобы задать книге свой номер, нажмите на её номер в предпросмотре.
+4347|Не менять
+4348|Убрать все
+4349|Добавить в
+4350|Убрать из
+4351|Убрать из всех
+4352|Издательство и язык
+4353|Задать
+4354|Заполнить недостающее
+4355|ИИ заполняет то, чего не хватает каждой книге: авторов, серию и номер, теги, издательство, дату, язык и ISBN. То, что у книги уже есть, остаётся как есть.
+4356|ИИ также ищет каждую книгу на книжных сайтах и в интернете.
+4357|Заполнить снова
+4358|Изменения
+4359|Предпросмотр
+4360|Предпросмотр ({0})
+4361|Ни одна из книг не изменится.
+4362|Названия
+4363|Как выглядят названия
+4364|Оставьте пустым, чтобы не менять названия.
+4365|ИИ читает…
+4366|KoLib не может это прочитать. Введите пример, где на месте названия книги стоит слово {0}.
+4367|Как это понял ИИ: {0}
+4368|{0} — название каждой книги, {1} — её серия, а число — её номер в серии.
+4369|Попросить ИИ прочитать
+4370|Убрать номера из названий
+4371|Номера, которые уже есть в названиях, сначала убираются, чтобы не повторяться дважды.
+4372|«The Fall (Dust #3)» становится «The Fall».
+4373|Пока ничего не меняется.
+4374|Изменится 1 из {0} {0:книги|книг|книг}.
+4375|Изменятся {0} из {1} {1:книги|книг|книг}.
+4376|Включить все
+4377|Больше не в серии
+4378|Вне коллекций
+4379|Коллекции: {0}
+4380|Издательство: {0}
+4381|Без издательства
+4382|Опубликована: {0}
+4383|Язык: {0}
+4384|Останется как есть
+4385|Без изменений
+4386|Оставьте пустым, чтобы убрать номер.
+4387|Сохранено
+4388|Не удалось сохранить: {0}.
+4389|Изменить {0}
+4390|Изменить все
+4391|Изменить их книги
+@ja
+4282|本を保存しています
+4283|{0} 冊の本を保存しています
+4284|1 冊を保存しました。
+4285|{0} 冊を保存しました。
+4286|{0} 冊を保存できませんでした。詳しくはログをご覧ください。
+4287|本の登場人物が自分の言葉で語ります。
+4288|語り手
+4289|主人公
+4290|ほかの人物
+4291|人物の名前
+4292|本の中の誰でも、本での呼び名で入力します。
+4293|AIが本の冒頭を読んで、登場人物を探せます。
+4294|登場人物を探す
+4295|この本では登場人物が見つからなかったので、著者が語ります。
+4296|登場人物を探しています…
+4297|「{0}」の登場人物
+4298|シリーズなし
+4299|AI から
+4300|本そのものから
+4301|情報を入力しています…
+4302|「{0}」の情報
+4303|AIで入力: {0}
+4304|AIで入力
+4305|AIモデルを設定すると、本に書かれている本自身の情報から本の情報を入力したり、オンラインで調べたりできます。
+4306|AIは本の扉ページと、本に書かれている本自身の情報を読み、見つけた内容を示します。どれを残すかは選べます。
+4307|入力する項目
+4308|AIは本のサイトやウェブでも本を調べます。
+4309|「使う」を押すと、それぞれの欄に入ります。残すには「保存」をタップしてください。
+4310|この {0} 件を使う
+4311|すべて再試行
+4312|入力する
+4313|現在と同じ
+4314|現在は空欄
+4315|現在のタグに追加: {0}
+4316|現在: {0}
+4317|AIが確信を持てなかったため、そのままにしました。
+4318|タグは本のファイルに保存され、Calibre などのアプリで見られます。Kobo はタグを使わず、コレクションを使います。
+4319|これらの本はまだどれもシリーズに入っていません。先にシリーズに入れてください。
+4320|「{0}」の番号を調べています…
+4321|AIは番号を割り出せませんでした。
+4322|AIが {1} 冊中 {0} 冊に番号を付けました。
+4323|シリーズの番号
+4324|{1} 冊中 {0} 冊目: {2}
+4325|これらの本には、AIが入力する項目で空欄のものはありません。
+4326|AIは追加できるものを見つけられませんでした。
+4327|AIが {1} 冊中 {0} 冊の情報を入力しました。
+4328|{0} 冊の本の情報
+4329|形式を読み取っています…
+4330|タイトルの形式
+4331|{0} 冊を編集
+4332|{0} 冊を保存
+4333|すべての本で変えるものを選んでください。各本は変更後の姿で表示されます。保存するまで何も変わりません。
+4334|そのまま
+4335|シリーズに入れる
+4336|シリーズから外す
+4337|番号
+4338|そのまま
+4339|タイトルから
+4340|この順番で
+4341|発行日順
+4342|AIにたずねる
+4343|開始番号
+4344|AIモデルを設定すると、シリーズの中で各本が何巻目かをAIが判断できます。
+4345|AIは本のサイトやウェブでもシリーズを調べます。
+4346|本に好きな番号を付けるには、プレビューでその番号をタップします。
+4347|そのまま
+4348|すべて削除
+4349|追加
+4350|外す
+4351|すべてから外す
+4352|出版社と言語
+4353|設定する
+4354|足りない情報を入力
+4355|AIが各本の足りない情報を入力します: 著者、シリーズと番号、タグ、出版社、日付、言語、ISBN。すでにある情報はそのままです。
+4356|AIは本のサイトやウェブでも各本を調べます。
+4357|もう一度入力
+4358|変更
+4359|プレビュー
+4360|プレビュー（{0}）
+4361|どの本も変更されません。
+4362|タイトル
+4363|タイトルの書き方
+4364|空欄のままにすると、タイトルは変わりません。
+4365|AIが読み取っています…
+4366|KoLib はこれを読み取れません。本のタイトルが入る位置に「{0}」という語を入れて、例を入力してください。
+4367|AIの読み取り結果: {0}
+4368|「{0}」は各本のタイトル、「{1}」はシリーズ名、数字はシリーズ内の番号を表します。
+4369|AIに読み取ってもらう
+4370|タイトルから番号を外す
+4371|タイトルにすでにある番号は先に外すので、二重になりません。
+4372|「The Fall (Dust #3)」は「The Fall」になります。
+4373|まだ何も変わりません。
+4374|{0} 冊中 1 冊が変わります。
+4375|{1} 冊中 {0} 冊が変わります。
+4376|すべて含める
+4377|シリーズから外れます
+4378|コレクションなし
+4379|コレクション: {0}
+4380|出版社: {0}
+4381|出版社なし
+4382|発行日: {0}
+4383|言語: {0}
+4384|そのままにします
+4385|変更なし
+4386|空欄にすると番号なしになります。
+4387|保存しました
+4388|{0} 冊を保存できませんでした。
+4389|{0} 冊を編集
+4390|すべて編集
+4391|含まれる本を編集
+@ko
+4282|책 저장 중
+4283|책 {0}권 저장 중
+4284|책 1권을 저장했어요.
+4285|책 {0}권을 저장했어요.
+4286|책 {0}권을 저장하지 못했어요. 자세한 내용은 로그에 있어요.
+4287|책 속 인물이 자기 목소리로 들려줘요.
+4288|화자
+4289|주인공
+4290|다른 인물
+4291|인물 이름
+4292|책 속 누구든, 책에서 부르는 이름으로요.
+4293|AI가 책의 앞부분을 읽고 등장인물을 찾을 수 있어요.
+4294|등장인물 찾기
+4295|이 책에서 등장인물을 찾지 못해서 저자가 들려줘요.
+4296|등장인물을 찾는 중…
+4297|“{0}”의 등장인물
+4298|시리즈 없음
+4299|AI에서
+4300|책 자체에서
+4301|세부 정보를 채우는 중…
+4302|“{0}”의 세부 정보
+4303|AI로 채우기: {0}
+4304|AI로 채우기
+4305|AI 모델을 설정하면 AI가 책에 적힌 책 자체의 정보로 세부 정보를 채우고, 온라인에서 찾아볼 수도 있어요.
+4306|AI가 책의 제목 페이지와 책에 적힌 책 자체의 정보를 읽고 찾은 내용을 보여 줘요. 무엇을 남길지는 직접 고르세요.
+4307|채울 항목
+4308|AI가 도서 사이트와 웹에서도 책을 찾아봐요.
+4309|사용을 누르면 각 칸에 들어가요. 남기려면 저장을 탭하세요.
+4310|이 {0}개 사용
+4311|모두 다시 시도
+4312|채우기
+4313|지금과 같음
+4314|지금은 비어 있음
+4315|기존 태그에 추가: {0}
+4316|현재: {0}
+4317|AI가 확실하지 않아서 그대로 뒀어요.
+4318|태그는 책 파일 안에 저장되어 Calibre 같은 다른 앱에서도 볼 수 있어요. Kobo는 태그를 쓰지 않고 컬렉션을 써요.
+4319|이 책들은 아직 어느 시리즈에도 속하지 않아요. 먼저 시리즈에 넣으세요.
+4320|“{0}”의 번호를 알아보는 중…
+4321|AI가 번호를 알아내지 못했어요.
+4322|AI가 책 {1}권 중 {0}권에 번호를 붙였어요.
+4323|시리즈 번호
+4324|{1}권 중 {0}번째: {2}
+4325|이 책들에는 AI가 채울 빈 항목이 없어요.
+4326|AI가 추가할 내용을 찾지 못했어요.
+4327|AI가 책 {1}권 중 {0}권의 세부 정보를 채웠어요.
+4328|책 {0}권의 세부 정보
+4329|형식을 읽는 중…
+4330|제목 형식
+4331|책 {0}권 편집
+4332|{0}권 저장
+4333|모든 책에서 바꿀 것을 고르세요. 각 책은 바뀐 모습으로 보이며, 저장하기 전에는 아무것도 바뀌지 않아요.
+4334|그대로 두기
+4335|시리즈에 넣기
+4336|시리즈에서 빼기
+4337|번호
+4338|그대로 두기
+4339|제목에서
+4340|이 순서대로
+4341|출간일순
+4342|AI에게 묻기
+4343|시작 번호
+4344|AI 모델을 설정하면 AI가 시리즈에서 어느 책이 몇 번째인지 알아낼 수 있어요.
+4345|AI가 도서 사이트와 웹에서도 시리즈를 찾아봐요.
+4346|책에 원하는 번호를 붙이려면 미리보기에서 그 번호를 탭하세요.
+4347|그대로 두기
+4348|모두 삭제
+4349|추가
+4350|빼기
+4351|모두에서 빼기
+4352|출판사와 언어
+4353|설정
+4354|빠진 정보 채우기
+4355|AI가 각 책에 빠진 정보를 채워요: 저자, 시리즈와 번호, 태그, 출판사, 날짜, 언어, ISBN. 이미 있는 정보는 그대로 둬요.
+4356|AI가 도서 사이트와 웹에서도 각 책을 찾아봐요.
+4357|다시 채우기
+4358|변경
+4359|미리보기
+4360|미리보기 ({0})
+4361|어떤 책도 바뀌지 않아요.
+4362|제목
+4363|제목 표기 방식
+4364|비워 두면 제목이 그대로 유지돼요.
+4365|AI가 읽는 중…
+4366|KoLib이 읽을 수 없어요. 책 제목이 들어갈 자리에 “{0}”을 넣은 예시를 입력하세요.
+4367|AI가 읽은 형식: {0}
+4368|“{0}”은 각 책의 제목, “{1}”는 시리즈, 숫자는 시리즈 안의 번호를 뜻해요.
+4369|AI에게 읽어 달라고 하기
+4370|제목에서 번호 빼기
+4371|제목에 이미 있는 번호는 먼저 빼서 두 번 들어가지 않아요.
+4372|“The Fall (Dust #3)”은 “The Fall”이 돼요.
+4373|아직 바뀌는 게 없어요.
+4374|책 {0}권 중 1권이 바뀌어요.
+4375|책 {1}권 중 {0}권이 바뀌어요.
+4376|모두 포함
+4377|시리즈에서 빠짐
+4378|컬렉션 없음
+4379|컬렉션: {0}
+4380|출판사: {0}
+4381|출판사 없음
+4382|출간일: {0}
+4383|언어: {0}
+4384|그대로 둬요
+4385|변경 없음
+4386|비워 두면 번호가 없어요.
+4387|저장함
+4388|책 {0}권을 저장하지 못했어요.
+4389|{0}권 편집
+4390|모두 편집
+4391|포함된 책 편집
+@zh
+4282|正在保存一本书
+4283|正在保存 {0} 本书
+4284|已保存 1 本书。
+4285|已保存 {0} 本书。
+4286|有 {0} 本书无法保存。详情请查看日志。
+4287|由书中的一个角色用自己的口吻讲述。
+4288|讲述者
+4289|主角
+4290|其他人物
+4291|人物名字
+4292|书中的任何人物，用书里对他们的称呼。
+4293|AI 可以读这本书的开头，找出里面有哪些人物。
+4294|查找人物
+4295|AI 在这本书里没有找到人物，所以由作者来讲述。
+4296|正在查找人物…
+4297|“{0}”中的人物
+4298|不属于系列
+4299|来自 AI
+4300|来自书本身
+4301|正在填写详情…
+4302|“{0}”的详情
+4303|用 AI 填写：{0}
+4304|用 AI 填写
+4305|设置好 AI 模型后，AI 可以根据书里关于它自己的信息填写这本书的详情，还能上网查找。
+4306|AI 会读这本书的书名页和它关于自己的信息，并给出找到的内容。保留哪些由你决定。
+4307|要填写的项目
+4308|AI 也会在图书网站和网上查找这本书。
+4309|点按“使用”会把它们填入对应的框中。点按“保存”即可保留。
+4310|使用这 {0} 项
+4311|全部重试
+4312|填写
+4313|与当前相同
+4314|当前为空
+4315|追加到现有标签：{0}
+4316|当前：{0}
+4317|AI 不确定，所以保持原样。
+4318|标签保存在书的文件里，Calibre 和其他应用都能看到。Kobo 不使用标签，而是使用书单。
+4319|这些书都还不属于任何系列。请先把它们放进一个系列。
+4320|正在确定“{0}”中的编号…
+4321|AI 无法确定它们的编号。
+4322|AI 为 {1} 本书中的 {0} 本编了号。
+4323|系列编号
+4324|第 {0} 本（共 {1} 本）：{2}
+4325|这些书都没有缺少 AI 能填写的内容。
+4326|AI 没有找到可以补充的内容。
+4327|AI 为 {1} 本书中的 {0} 本填写了详情。
+4328|{0} 本书的详情
+4329|正在读取格式…
+4330|书名格式
+4331|编辑 {0} 本书
+4332|保存 {0} 本
+4333|选择要对所有书更改的内容。每本书都会显示更改后的样子；在你保存之前不会有任何更改。
+4334|保持不变
+4335|放入系列
+4336|移出系列
+4337|编号
+4338|保持不变
+4339|从书名提取
+4340|按此顺序
+4341|按出版时间
+4342|询问 AI
+4343|起始编号
+4344|设置好 AI 模型后，AI 可以判断每本书在系列中是第几本。
+4345|AI 也会在图书网站和网上查找这个系列。
+4346|要给某本书指定编号，请在预览中点按它的编号。
+4347|保持不变
+4348|全部移除
+4349|加入
+4350|移出
+4351|全部移出
+4352|出版社和语言
+4353|设定
+4354|补全缺少的信息
+4355|AI 会补全每本书缺少的信息：作者、系列和编号、标签、出版社、日期、语言和 ISBN。书里已有的信息保持不变。
+4356|AI 也会在图书网站和网上查找每本书。
+4357|重新填写
+4358|更改
+4359|预览
+4360|预览（{0}）
+4361|所有书都不会更改。
+4362|书名
+4363|书名的写法
+4364|留空则书名保持不变。
+4365|AI 正在读取…
+4366|KoLib 无法识别。请输入一个示例，在书名的位置写上“{0}”这个词。
+4367|AI 的理解：{0}
+4368|“{0}”代表每本书自己的书名，“{1}”代表它的系列，数字代表它在系列中的编号。
+4369|让 AI 读取
+4370|去掉书名中的编号
+4371|书名里已有的编号会先去掉，以免重复出现。
+4372|“The Fall (Dust #3)”会变成“The Fall”。
+4373|暂时没有更改。
+4374|{0} 本书中有 1 本会更改。
+4375|{1} 本书中有 {0} 本会更改。
+4376|全部包括
+4377|不再属于系列
+4378|不在任何书单中
+4379|书单：{0}
+4380|出版社：{0}
+4381|无出版社
+4382|出版时间：{0}
+4383|语言：{0}
+4384|保持原样
+4385|没有更改
+4386|留空则不设编号。
+4387|已保存
+4388|有 {0} 本书无法保存。
+4389|编辑 {0} 本
+4390|全部编辑
+4391|编辑其中的书

@@ -432,6 +432,52 @@ class LibraryScreenshotTest {
         collectionKey = "sherlock holmes"
     }
 
+    /**
+     * A collection's books can be chosen, as the Books tab's can (Choose, or hold one), with the same things to do with
+     * them along the foot; and the whole collection can be edited at once.
+     */
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun aCollectionsBooksAreChosen() = choosingInACollection("21h_library_collection_choosing")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun aCollectionsBooksAreChosenPhone() = choosingInACollection("22g_library_collection_choosing_phone")
+
+    private fun choosingInACollection(name: String) {
+        var browse: LibraryBrowseState? = null
+        var edited: List<String>? = null
+        var holmes: List<String> = emptyList()
+        libraryScreen(name, act = {
+            compose.mainClock.autoAdvance = true
+            compose.waitForIdle()
+            compose.onNodeWithTag("collection-edit-all").performClick()
+            compose.waitForIdle()
+            assertEquals(holmes.toSet(), edited.orEmpty().toSet())
+            compose.onNodeWithTag("collection-choose-books").performClick()
+            compose.waitForIdle()
+            assertTrue(browse!!.shelfPicking)
+            compose.runOnIdle { holmes.take(2).forEach { browse!!.toggleShelfPick(it) } }
+            compose.waitForIdle()
+            compose.onNodeWithText(tr("{0} books selected", 2)).assertExists()
+            // While choosing, the bar for chosen books takes the place of the buttons over them.
+            compose.onNodeWithTag("collection-choose-books").assertDoesNotExist()
+            compose.mainClock.autoAdvance = false
+        }) { lib ->
+            browse = this
+            tab = 1
+            collectionKey = "sherlock holmes"
+            holmes = lib.books.value.filter { b -> b.collections.any { it.equals("Sherlock Holmes", ignoreCase = true) } }.map { it.id }
+            editMany = { edited = it }
+        }
+        assertEquals(2, browse!!.shelfPicked.size)
+        // Back lets them go.
+        compose.mainClock.autoAdvance = true
+        compose.runOnIdle { browse!!.stopShelfPicking() }
+        compose.waitForIdle()
+        compose.onNodeWithTag("collection-choose-books").assertExists()
+    }
+
     @Test
     @Config(qualifiers = PHONE)
     fun libraryCollectionBookPhone() = libraryScreen("22d_library_collection_book_phone") {

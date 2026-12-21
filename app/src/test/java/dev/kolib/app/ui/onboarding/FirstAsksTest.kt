@@ -30,6 +30,7 @@ class FirstAsksTest {
         if (Ask.NOTIFICATIONS in asks) shadowOf(activity.application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         if (Ask.CAMERA in asks) shadowOf(activity.application).grantPermissions(Manifest.permission.CAMERA)
         shadowOf(activity.getSystemService(PowerManager::class.java)).setIgnoringBatteryOptimizations(activity.packageName, Ask.BACKGROUND in asks)
+        shadowOf(activity.packageManager).setCanRequestPackageInstalls(Ask.UPDATES in asks)
     }
 
     private fun show() {
@@ -43,7 +44,7 @@ class FirstAsksTest {
         allow(Ask.CAMERA)
         show()
         compose.onNodeWithTag("ask-camera-allowed").assertExists()
-        for (key in listOf("notifications", "background")) compose.onNodeWithTag("ask-$key-allow").assertExists()
+        for (key in listOf("notifications", "background", "updates")) compose.onNodeWithTag("ask-$key-allow").assertExists()
         compose.onNodeWithTag("first-asks-later").performClick()
         assertEquals(1, done)
     }

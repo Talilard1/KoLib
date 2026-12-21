@@ -2,8 +2,11 @@ package dev.kolib.app.update
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.content.FileProvider
+import dev.kolib.app.ai.ModelStore
 import dev.kolib.app.log.AppLog
 import dev.kolib.app.tr
 import kotlinx.coroutines.CoroutineScope
@@ -11,15 +14,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 
 /**
  * Keeping KoLib up to date from its releases on GitHub: looks for a newer version (when the app starts, once
- * a day, unless that's turned off; or when asked), and with the user's say-so hands its download to the
- * browser. KoLib doesn't install apps itself (Play Protect warns about apps that can): the browser downloads
- * the file, and opening it there installs it over this one.
+ * a day, unless that's turned off; or when asked), and with the user's say-so downloads it, checks it's a
+ * later KoLib signed as this one is, and opens Android's installer screen for it, where the user installs it over
+ * this one. (KoLib doesn't install it itself through Android's install service, as app stores do.)
  */
 class Updater(
     private val context: Context,
@@ -28,8 +33,10 @@ class Updater(
     val installed: String = versionOf(context),
     private val abis: List<String> = Build.SUPPORTED_ABIS.toList(),
     private val fetch: (String) -> String = Updates::get,
-    /** Opens a web address in the browser; false when nothing could. */
-    private val browse: (String) -> Boolean = { browse(context, it) },
+    private val open: (String, Long) -> ModelStore.Answer = ModelStore.Companion::fetch,
+    /** Says what's wrong with a downloaded file, or null when it's a later KoLib from the same maker. */
+    private val verify: (File) -> String? = { verifyApk(context, it) },
+    private val install: (File) -> Unit = { installApk(context, it) },
     /** Whether looking by itself is allowed here at all (not where tests run). */
     private val canLookAlone: Boolean = Build.FINGERPRINT != "robolectric" && dev.kolib.app.BuildConfig.BUILD_TYPE != "preview",
 ) {
@@ -42,10 +49,11 @@ class Updater(
         /** Asked, and GitHub couldn't be reached. */
         data object Unreachable : State
         data class Available(val release: Release) : State
-        /** Its download was handed to the browser. */
-        data class Downloading(val release: Release) : State
-        /** No browser could open its download. */
-        data class Failed(val release: Release, val message: String) : State
+        data class Downloading(val release: Release, val bytes: Long, val total: Long) : State
+        /** Downloaded and checked; Android's installer screen has it, for the user to install. */
+        data class Installing(val release: Release) : State
+        /** [installing]: it was downloaded, and Android's installer couldn't be opened for it. */
+        data class Failed(val release: Release, val message: String, val installing: Boolean = false) : State
     }
 
     private val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
@@ -58,10 +66,18 @@ class Updater(
         get() = prefs.getBoolean("auto", true)
         set(value) = prefs.edit().putBoolean("auto", value).apply()
 
+    private val dir get() = File(context.cacheDir, "updates")
+
     /** When the app starts: looks if it's allowed to and hasn't for most of a day. A newer version is offered; anything else is kept quiet. */
     fun lookIfDue(now: Long = System.currentTimeMillis()) {
-        // Downloads kept by earlier versions, which downloaded updates themselves: not needed any more.
-        if (_state.value == State.Idle) runCatching { File(context.cacheDir, "updates").takeIf { it.exists() }?.deleteRecursively() }
+        // Nothing left over from an update that's been made, or a download cut short. A newer version downloaded and
+        // not installed yet is kept, so it isn't downloaded again.
+        if (_state.value == State.Idle) runCatching {
+            dir.listFiles()?.forEach { f ->
+                val version = f.name.takeIf { it.startsWith("KoLib-") && it.endsWith(".apk") }?.removePrefix("KoLib-")?.removeSuffix(".apk")
+                if (version == null || !Updates.isNewer(version, installed)) f.delete()
+            }
+        }
         if (!canLookAlone || !auto || _state.value != State.Idle) return
         if (now - prefs.getLong("lookedAt", 0L) < DAY * 3 / 4) return
         look(asked = false, now = now)
@@ -90,8 +106,9 @@ class Updater(
         }
     }
 
-    /** Not now, or done: it's offered again the next time it's looked for. */
+    /** Not now, or done: it's offered again the next time it's looked for. (Not while it's downloading: that's stopped.) */
     fun dismiss() {
+        if (_state.value is State.Downloading) return
         _state.value = State.Idle
     }
 
@@ -101,28 +118,123 @@ class Updater(
         _state.value = State.Idle
     }
 
-    /** Hands [release]'s download for this device to the browser (or its page, when it has none for this device). */
+    /** Where [release] is kept once it's downloaded. */
+    private fun fileOf(release: Release) = File(dir, "KoLib-${release.version.replace(Regex("[^0-9A-Za-z.]"), "_")}.apk")
+
+    /** [release] has been downloaded already (all of it), so updating needn't download it again. */
+    fun downloaded(release: Release): Boolean = fileOf(release).let { it.isFile && (release.apkBytes <= 0 || it.length() == release.apkBytes) }
+
+    /**
+     * Downloads [release], checks it, and hands it to Android to install. One downloaded already (an install that was
+     * stopped, tried again) isn't downloaded again.
+     */
     fun update(release: Release) {
-        val url = release.apkUrl ?: release.page
-        _state.value = if (browse(url)) {
-            State.Downloading(release)
-        } else {
-            AppLog.w("Update", "No browser could open the download")
-            State.Failed(release, tr("No browser could open the download. Install a web browser and try again."))
+        val url = release.apkUrl ?: return
+        if (job?.isActive == true) return
+        val reuse = downloaded(release)
+        _state.value = if (reuse) State.Installing(release) else State.Downloading(release, 0, release.apkBytes)
+        job = scope.launch {
+            var installing = false
+            try {
+                val file = withContext(Dispatchers.IO) {
+                    dir.mkdirs()
+                    val out = fileOf(release)
+                    if (reuse && verify(out) == null) return@withContext out
+                    dir.listFiles()?.forEach { it.delete() }
+                    // Written under another name until it's all there, so a download cut short is never taken for one that isn't.
+                    val part = File(dir, out.name + ".part")
+                    _state.value = State.Downloading(release, 0, release.apkBytes)
+                    val answer = open(url, 0)
+                    try {
+                        if (answer.code != 200) throw ModelStore.failed(answer.code, url)
+                        part.outputStream().use { to ->
+                            val buffer = ByteArray(1 shl 16)
+                            var have = 0L
+                            var told = 0L
+                            while (true) {
+                                if (!isActive) throw ModelStore.StoppedException()
+                                val n = answer.body.read(buffer)
+                                if (n < 0) break
+                                to.write(buffer, 0, n)
+                                have += n
+                                val now = System.currentTimeMillis()
+                                if (now - told > 120) {
+                                    told = now
+                                    _state.value = State.Downloading(release, have, maxOf(release.apkBytes, have))
+                                }
+                            }
+                            if (release.apkBytes > 0 && have != release.apkBytes) throw IOException(tr("The download didn't come through whole. Try again."))
+                        }
+                    } finally {
+                        runCatching { answer.close() }
+                    }
+                    if (!part.renameTo(out)) throw IOException(tr("The download failed. Check the connection and try again."))
+                    verify(out)?.let { problem ->
+                        out.delete()
+                        throw IOException(problem)
+                    }
+                    out
+                }
+                _state.value = State.Installing(release)
+                installing = true
+                install(file)
+            } catch (e: ModelStore.StoppedException) {
+                _state.value = State.Available(release)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _state.value = State.Available(release)
+                throw e
+            } catch (e: Exception) {
+                AppLog.w("Update", "The update couldn't be downloaded or installed", e)
+                _state.value = if (installing) {
+                    State.Failed(release, tr("The update couldn't be installed: {0}", e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName), installing = true)
+                } else {
+                    val why = (e as? IOException)?.message?.takeIf { it.isNotBlank() && !it.contains("Exception") } ?: tr("The download failed. Check the connection and try again.")
+                    State.Failed(release, why)
+                }
+            }
         }
     }
 
-    /** Opens [release]'s page on GitHub, where all its files are. */
-    fun openPage(release: Release): Boolean = browse(release.page)
+    /** Stops a download that's under way. */
+    fun stop() {
+        if (_state.value is State.Downloading) job?.cancel()
+    }
 
     companion object {
         private const val DAY = 24L * 60 * 60 * 1000
 
         fun versionOf(context: Context): String = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
 
-        /** Opens [url] in the browser. */
-        fun browse(context: Context, url: String): Boolean = runCatching {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }.isSuccess
+        private fun signers(info: PackageInfo?): Set<String>? =
+            info?.signingInfo?.apkContentsSigners?.map { java.util.Base64.getEncoder().encodeToString(it.toByteArray()) }?.toSet()?.takeIf { it.isNotEmpty() }
+
+        /**
+         * What's wrong with a downloaded app file, or null when it's fit to install: it has to be KoLib, a
+         * later build than this one, and signed with the key this one is. (Android checks the key again
+         * itself when it installs.)
+         */
+        fun verifyApk(context: Context, file: File): String? {
+            val pm = context.packageManager
+            val theirs = runCatching { pm.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES) }.getOrNull()
+                ?: return tr("That download isn't a KoLib update, so it wasn't installed.")
+            val mine = runCatching { pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES) }.getOrNull()
+            if (theirs.packageName != context.packageName) return tr("That download isn't a KoLib update, so it wasn't installed.")
+            if (mine != null && theirs.longVersionCode <= mine.longVersionCode) return tr("That download isn't newer than the KoLib you have.")
+            val a = signers(theirs)
+            val b = signers(mine)
+            if (a != null && b != null && a != b) return tr("That download isn't a KoLib update, so it wasn't installed.")
+            return null
+        }
+
+        /**
+         * Opens Android's installer screen for an app file, to install it over this app: the user taps Update there.
+         * The first time, Android asks the user to let KoLib install apps.
+         */
+        fun installApk(context: Context, file: File) {
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        }
     }
 }

@@ -574,17 +574,21 @@ class PhoneShots {
         shot("p94_log", ThemeChoice.BOOKCASE) { dev.kolib.app.ui.LogScreen(onBack = {}, onMessage = {}) }
     }
 
-    /** An update the browser is downloading: what to do once it's there. */
-    @Test @Config(qualifiers = PHONE) fun updateInTheBrowser() {
-        val json = """{"tag_name":"v3.9","html_url":"https://github.com/Talilard1/KoLib/releases/tag/v3.9","body":"- Covers per row\n- A layout for phones held sideways",
-          "assets":[{"name":"KoLib-3.9-arm64-v8a.apk","size":1009,"browser_download_url":"https://github.com/Talilard1/KoLib/releases/download/v3.9/KoLib-3.9-arm64-v8a.apk"}]}"""
+    /** An update in Android's installer screen (on a Samsung, where Auto Blocker can stop it): opening it again, or the download page. */
+    @Test @Config(qualifiers = PHONE) fun updateInAndroidsInstallerOnASamsung() {
+        org.robolectric.shadows.ShadowBuild.setManufacturer("samsung")
+        val json = """{"tag_name":"v3.2","html_url":"https://github.com/Talilard1/KoLib/releases/tag/v3.2","body":"- Covers per row\n- A layout for phones held sideways",
+          "assets":[{"name":"KoLib-3.2-arm64-v8a.apk","size":1009,"browser_download_url":"https://github.com/Talilard1/KoLib/releases/download/v3.2/KoLib-3.2-arm64-v8a.apk"}]}"""
         val updater = dev.kolib.app.update.Updater(
-            context, CoroutineScope(Dispatchers.Default), installed = "3.8.6", abis = listOf("arm64-v8a"), fetch = { json }, browse = { true },
+            context, CoroutineScope(Dispatchers.Default), installed = "3.1", abis = listOf("arm64-v8a"), fetch = { json },
+            open = { _, _ -> dev.kolib.app.ai.ModelStore.Answer(200, ByteArray(1009).inputStream()) }, verify = { null }, install = {},
         )
         updater.lookNow()
         compose.waitUntil(10_000) { updater.state.value is dev.kolib.app.update.Updater.State.Available }
-        updater.update((updater.state.value as dev.kolib.app.update.Updater.State.Available).release)
-        shot("p95_update_browser", ThemeChoice.BOOKCASE) { dev.kolib.app.ui.update.UpdateWindow(updater) }
+        val release = (updater.state.value as dev.kolib.app.update.Updater.State.Available).release
+        updater.update(release)
+        compose.waitUntil(10_000) { updater.state.value is dev.kolib.app.update.Updater.State.Installing }
+        shot("p95_update_installer_samsung", ThemeChoice.BOOKCASE) { dev.kolib.app.ui.update.UpdateWindow(updater) }
     }
 
     @Test

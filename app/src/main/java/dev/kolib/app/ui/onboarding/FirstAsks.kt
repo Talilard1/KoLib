@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -58,7 +59,8 @@ import dev.kolib.app.ui.components.Button
 enum class Ask(val key: String) {
     NOTIFICATIONS("notifications"),
     CAMERA("camera"),
-    BACKGROUND("background");
+    BACKGROUND("background"),
+    UPDATES("updates");
 
     /** Whether this phone asks for it at all: notifications are only asked for from Android 13. */
     fun applies(): Boolean = this != NOTIFICATIONS || Build.VERSION.SDK_INT >= 33
@@ -67,6 +69,7 @@ enum class Ask(val key: String) {
         NOTIFICATIONS -> Build.VERSION.SDK_INT < 33 || granted(context, Manifest.permission.POST_NOTIFICATIONS)
         CAMERA -> granted(context, Manifest.permission.CAMERA)
         BACKGROUND -> context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
+        UPDATES -> context.packageManager.canRequestPackageInstalls()
     }
 
     companion object {
@@ -110,6 +113,7 @@ fun FirstAsks(onDone: () -> Unit) {
             Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, here),
             Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
         ).any { runCatching { setting.launch(it) }.isSuccess }
+        Ask.UPDATES -> runCatching { setting.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, here)) }.isSuccess
     }
 
     // Allow all: each still to be allowed, in turn, once; with everything allowed, on into KoLib.
@@ -155,6 +159,7 @@ fun FirstAsks(onDone: () -> Unit) {
                         Ask.NOTIFICATIONS -> AskRow(a, Icons.Outlined.Notifications, tr("Notifications"), tr("See how sending, syncing and updates are going."), allowed.getValue(a)) { ask(a) }
                         Ask.CAMERA -> AskRow(a, Icons.Outlined.PhotoCamera, tr("Camera"), tr("Scan the code on another device to link it."), allowed.getValue(a)) { ask(a) }
                         Ask.BACKGROUND -> AskRow(a, Icons.Outlined.BatteryChargingFull, tr("Run in the background"), tr("So sending books and keeping devices in step aren't cut off."), allowed.getValue(a)) { ask(a) }
+                        Ask.UPDATES -> AskRow(a, Icons.Outlined.SystemUpdate, tr("Install updates"), tr("So KoLib can update itself."), allowed.getValue(a)) { ask(a) }
                     }
                 }
                 Row(

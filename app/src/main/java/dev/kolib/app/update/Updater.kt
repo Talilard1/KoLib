@@ -241,15 +241,13 @@ class Updater(
             return null
         }
 
-        /** Hands an app file to Android to install over this app. Android asks the user first, where it has to. */
+        /** Hands an app file to Android to install over this app. Android asks the user first. */
         fun installApk(context: Context, file: File) {
             val installer = context.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
                 setAppPackageName(context.packageName)
                 setSize(file.length())
                 setInstallReason(PackageManager.INSTALL_REASON_USER)
-                // An app updating itself needn't ask each time, where Android allows that; where it doesn't, it asks.
-                if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
             }
             val id = installer.createSession(params)
             installer.openSession(id).use { session ->

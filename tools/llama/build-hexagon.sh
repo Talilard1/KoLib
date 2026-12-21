@@ -18,6 +18,24 @@ NDK="${ANDROID_NDK:-${ANDROID_NDK_ROOT:-/opt/android-ndk-r28b}}"
 SDK="${HEXAGON_SDK_ROOT:-/opt/hexagon/6.7.0.0}"
 OUT="$ROOT/app/src/main/jniLibs/arm64-v8a"
 
+# KoLib's own changes to llama.cpp's AI chip part (tools/llama/patches): it lets go of its link to the chip when no
+# model uses it, so a link gone bad (after the device has slept for hours, say) is never used again. They're put in
+# before building, where they aren't in already (CI puts them in before it starts this script).
+LLAMA="$ROOT/third_party/llama.cpp"
+for P in "$HERE"/patches/*.patch; do
+  [ -f "$P" ] || continue
+  if grep -q ggml_backend_hexagon_dev_reset "$LLAMA/ggml/src/ggml-hexagon/ggml-hexagon.cpp"; then break; fi
+  if command -v git >/dev/null 2>&1; then
+    git -C "$LLAMA" apply "$P"
+  elif command -v patch >/dev/null 2>&1; then
+    patch -p1 -N -d "$LLAMA" < "$P"
+  else
+    echo "Put $P into third_party/llama.cpp first (git -C third_party/llama.cpp apply ../../tools/llama/patches/$(basename "$P"))" >&2
+    exit 1
+  fi
+done
+grep -q ggml_backend_hexagon_dev_reset "$LLAMA/ggml/src/ggml-hexagon/ggml-hexagon.cpp" || { echo "KoLib's llama.cpp changes aren't in" >&2; exit 1; }
+
 echo "NDK: $NDK"
 echo "Hexagon SDK: $SDK"
 echo "Hexagon tools: ${HEXAGON_TOOLS_ROOT:-(read from the SDK)}"

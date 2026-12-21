@@ -7,6 +7,8 @@
 #include <exception>
 
 #include <chrono>
+#include <deque>
+#include <mutex>
 #include <thread>
 
 #include "chat.h"
@@ -62,13 +64,69 @@ constexpr int TRY_OTHER = 16;
 constexpr int TRY_MOST = 128;
 constexpr double TIME_FADE = 0.85;
 
+// What llama.cpp and its backends say that's worth keeping in KoLib's log (see [take_log]): their warnings and errors,
+// and the AI chip's own word on its link (made, let go of, kept). Only lines the engine itself writes: never one that
+// could hold a book's text or a question (the chat templates', say). The last few are kept till they're taken.
+std::mutex g_log_lock;
+std::deque<std::string> g_log;
+bool g_log_open = false;           // the last line kept goes on (the next piece is its rest)
+constexpr size_t LOG_LINES = 60;
+constexpr size_t LOG_LINE_MOST = 300;
+
+bool engine_line(const char * text) {
+    return strncmp(text, "ggml", 4) == 0 || strncmp(text, "llama_", 6) == 0 || strncmp(text, "load_tensors", 12) == 0 ||
+           strncmp(text, "llm_load", 8) == 0 || strncmp(text, "gguf_", 5) == 0;
+}
+
+bool chip_link_line(const char * text) {
+    return strncmp(text, "ggml-hex:", 9) == 0 &&
+           (strstr(text, "session") || strstr(text, "mapping") || strstr(text, "failed") || strstr(text, "hwinfo"));
+}
+
+void keep_line(enum ggml_log_level level, const char * text) {
+    std::lock_guard<std::mutex> lock(g_log_lock);
+    if (level == GGML_LOG_LEVEL_CONT) {
+        if (!g_log_open || g_log.empty()) return;
+        std::string & last = g_log.back();
+        if (last.size() < LOG_LINE_MOST) last.append(text, std::min(strlen(text), LOG_LINE_MOST - last.size()));
+    } else {
+        const char mark = level >= GGML_LOG_LEVEL_ERROR ? 'E' : level >= GGML_LOG_LEVEL_WARN ? 'W' : 'I';
+        std::string line(1, mark);
+        line += ' ';
+        line.append(text, std::min(strlen(text), LOG_LINE_MOST));
+        g_log.push_back(line);
+        while (g_log.size() > LOG_LINES) g_log.pop_front();
+    }
+    std::string & last = g_log.back();
+    g_log_open = last.empty() || last.back() != '\n';
+    while (!last.empty() && (last.back() == '\n' || last.back() == '\r')) last.pop_back();
+}
+
 void quiet_log(enum ggml_log_level level, const char * text, void *) {
 #ifdef KL_LOG_STDERR
     if (level >= GGML_LOG_LEVEL_WARN) fputs(text, stderr);
-#else
-    (void) level;
-    (void) text;
 #endif
+    if (!text) return;
+    if (level == GGML_LOG_LEVEL_CONT) {
+        keep_line(level, text);
+        return;
+    }
+    {
+        std::lock_guard<std::mutex> lock(g_log_lock);
+        g_log_open = false;
+    }
+    if ((level >= GGML_LOG_LEVEL_WARN && engine_line(text)) || (level == GGML_LOG_LEVEL_INFO && chip_link_line(text))) {
+        keep_line(level, text);
+    }
+}
+
+// A backend's own way to let go of its link to a device when nothing uses it (the AI chip's: see
+// tools/llama/patches/hexagon-session.patch), where it has one.
+typedef bool (*dev_reset_fn)(ggml_backend_dev_t);
+
+dev_reset_fn reset_of(ggml_backend_dev_t d) {
+    ggml_backend_reg_t reg = ggml_backend_dev_backend_reg(d);
+    return reg ? (dev_reset_fn) ggml_backend_reg_get_proc_address(reg, "ggml_backend_hexagon_dev_reset") : nullptr;
 }
 
 // How many bytes at the start of [s] are whole UTF-8 characters.
@@ -873,6 +931,7 @@ void set_sampling(Engine * e, int top_k, float top_p, float min_p, float penalty
 
 void unload(Engine * e) {
     if (!e) return;
+    const bool on_accelerator = e->on_accelerator;
     if (e->vision) mtmd_free(e->vision);
     if (e->templates) common_chat_templates_free(e->templates);
     if (e->ctx) drop_guesser(e, nullptr);
@@ -880,6 +939,31 @@ void unload(Engine * e) {
     if (e->ctx) llama_free(e->ctx);
     if (e->model) llama_model_free(e->model);
     delete e;
+    // With no model on it now, the AI chip's link is let go of: the next model opened on it makes a new one, so a
+    // link that's gone bad while KoLib waited is never used.
+    if (on_accelerator) reset_chips();
+}
+
+int reset_chips() {
+    int n = 0;
+    for (size_t i = 0; i < ggml_backend_dev_count(); i++) {
+        ggml_backend_dev_t d = ggml_backend_dev_get(i);
+        dev_reset_fn reset = reset_of(d);
+        if (reset && reset(d)) n++;
+    }
+    return n;
+}
+
+std::string take_log() {
+    std::lock_guard<std::mutex> lock(g_log_lock);
+    std::string out;
+    for (const auto & line : g_log) {
+        out += line;
+        out += '\n';
+    }
+    g_log.clear();
+    g_log_open = false;
+    return out;
 }
 
 int count_tokens(Engine * e, const std::string & text) {

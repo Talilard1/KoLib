@@ -126,7 +126,7 @@ jobs:
         with:
           submodules: true
       - id: key
-        run: echo "key=hex-v1-$(git submodule status | sha1sum | cut -c1-12)-${{ hashFiles('tools/llama/build-hexagon.sh') }}" >> "$GITHUB_OUTPUT"
+        run: echo "key=hex-v1-$(git submodule status | sha1sum | cut -c1-12)-${{ hashFiles('tools/llama/build-hexagon.sh', 'tools/llama/patches/**') }}" >> "$GITHUB_OUTPUT"
       - id: cache
         uses: actions/cache@v4
         with:
@@ -141,6 +141,8 @@ jobs:
         name: Build the AI chip's part
         run: |
           set -o pipefail
+          # KoLib's own changes to llama.cpp's AI chip part (see build-hexagon.sh).
+          for P in tools/llama/patches/*.patch; do git -C third_party/llama.cpp apply "../../$P"; done
           docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/workspace -w /workspace -e KL_HEX_JOBS=4 \
             ghcr.io/snapdragon-toolchain/arm64-android:v0.8 sh tools/llama/build-hexagon.sh 2>&1 | tee hexagon.log
           mkdir -p hexagon-libs

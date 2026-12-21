@@ -500,7 +500,8 @@ class AiHub(
     /** On the worker thread: the engine for what's chosen now, opened if it isn't yet. */
     private fun open(): AiEngine {
         val s = settings.value
-        engine?.let { if (engineFor == engineKey(s)) return it }
+        // One the AI chip stopped answering for is opened afresh.
+        engine?.let { if (engineFor == engineKey(s) && (it as? LocalEngine)?.lost != true) return it }
         closeNow()
         if (!ready(s)) throw AiException(tr("Choose an AI model first."))
         state.value = State.OPENING

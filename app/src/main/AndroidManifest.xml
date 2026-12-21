@@ -5,9 +5,10 @@
     <!-- For finding covers online, when asked to, downloading the language data for text recognition, and talking
          to KoLib on the user's other devices on the same network. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Installing a newer KoLib from its GitHub releases, when the user says to. -->
+    <!-- Installing a newer KoLib from its GitHub releases, when the user says to. Android asks each time: KoLib
+         doesn't ask to install updates without that (an app that installs apps without asking is one Play Protect
+         takes for harmful). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- Scanning another device's pairing QR code. Asked for only when Scan QR code is tapped; KoLib works without it. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Asked for when KoLib's first opened: sending books and keeping devices in step aren't cut off. -->

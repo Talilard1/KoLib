@@ -142,6 +142,14 @@ JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_unload(JNIEnv *, jobjec
     kl::unload(engine(handle));
 }
 
+JNIEXPORT jint JNICALL Java_dev_kolib_app_ai_LlamaNative_resetChips(JNIEnv *, jobject) {
+    return (jint) kl::reset_chips();
+}
+
+JNIEXPORT jbyteArray JNICALL Java_dev_kolib_app_ai_LlamaNative_takeLog(JNIEnv * env, jobject) {
+    return bytes(env, kl::take_log());
+}
+
 JNIEXPORT void JNICALL Java_dev_kolib_app_ai_LlamaNative_stop(JNIEnv *, jobject, jlong handle) {
     if (handle) engine(handle)->stop.store(true);
 }

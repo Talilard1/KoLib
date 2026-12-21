@@ -122,6 +122,14 @@ Engine * load(const std::string & path, int n_ctx, int n_threads, int n_threads_
               bool guess, const std::string & guesser_path, std::string & error);
 void unload(Engine * e);
 
+// Lets go of each chip's link to the app where nothing uses it (the AI chip's, so far): the next model opened on it
+// makes a new one. How many were let go of.
+int reset_chips();
+
+// What llama.cpp and its backends said since this was last asked, a line each (its first letter E, W or I for an
+// error, a warning or a note): their warnings and errors, and the AI chip's word on its link. Empty with nothing new.
+std::string take_log();
+
 // How the next token is picked from now on, beside the temperature each call gives.
 void set_sampling(Engine * e, int top_k, float top_p, float min_p, float penalty_repeat, float penalty_present);
 

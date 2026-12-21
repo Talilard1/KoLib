@@ -10,14 +10,94 @@ class GpuException(message: String) : AiException(message)
 
 /**
  * A model in a file on this device, run by llama.cpp on the [runner] it was opened on. On a chip, [guard] hears work
- * start and end, so that if the chip takes KoLib down, the next opening knows.
+ * start and end, so that if the chip takes KoLib down, the next opening knows. On the AI chip, [again] opens the same
+ * model there again (its new handle, or 0): for when the chip's link to KoLib has gone bad (see [onChip]).
  */
 class LocalEngine private constructor(
-    private var handle: Long,
+    @Volatile private var handle: Long,
     override val contextTokens: Int,
     val runner: Runner,
     private val guard: (Boolean) -> Unit = {},
+    private val again: (() -> Long)? = null,
 ) : AiEngine {
+
+    /** It can't be used any more (the AI chip stopped answering, and it couldn't be opened there again): open it afresh. */
+    val lost: Boolean get() = handle == 0L
+
+    /** How gently it works, and how warm the device is, as last set: set again on a model opened again. */
+    @Volatile
+    private var gentleNow = 0
+    @Volatile
+    private var warmthNow = 0
+
+    /**
+     * Runs [call] with the model's handle. On the AI chip, where it fails because the chip's link to KoLib went bad
+     * (after the device has slept for hours, say) and nothing's been written yet ([wrote]), the model's opened on the
+     * chip again, with a new link, and [call] runs once more. Where it still fails that way, the model's let go of,
+     * so that what's asked next opens it afresh, and the error says so plainly.
+     */
+    private inline fun onChip(wrote: () -> Boolean, call: (Long) -> Int): Int {
+        chipError = false
+        var code = guarded { call(handle) }
+        if (!failed(code) || runner != Runner.NPU || !chipLost()) return code
+        if (!wrote() && restart()) {
+            code = guarded { call(handle) }
+            if (!failed(code) || !chipLost()) return code
+        }
+        AppLog.w("AI", "The AI chip isn't answering: the model's let go of, to be opened afresh when it's next asked something")
+        letGo()
+        chipError = false
+        lastError = tr("The AI chip stopped answering. Try again.")
+        return code
+    }
+
+    private fun failed(code: Int) = code !in 0..3
+
+    /** What the engine said about the AI chip's link since this was last asked: whether its link went bad. */
+    @Volatile
+    private var chipError = false
+
+    /** Whether the last call failed because the AI chip's link to KoLib went bad: the chip's own words for it. */
+    private fun chipLost(): Boolean {
+        val h = handle
+        val error = if (h == 0L) "" else String(LlamaNative.error(h), Charsets.UTF_8)
+        return error.startsWith("ggml-hex") || chipError
+    }
+
+    /** Closes the model as it is, on the AI chip, and opens it there again with a new link; false if it couldn't be. */
+    @Synchronized
+    private fun restart(): Boolean {
+        val reopen = again ?: return false
+        val old = handle
+        if (old == 0L) return false
+        AppLog.w("AI", "The AI chip stopped answering (${String(LlamaNative.error(old), Charsets.UTF_8)}): opening the model on it again")
+        handle = 0L
+        LlamaNative.unload(old)
+        LlamaNative.resetChips()
+        engineSaid()
+        val fresh = runCatching { reopen() }.getOrDefault(0L)
+        engineSaid()
+        chipError = false
+        if (fresh == 0L) {
+            AppLog.w("AI", "The model couldn't be opened on the AI chip again: ${String(LlamaNative.loadError(), Charsets.UTF_8)}")
+            return false
+        }
+        handle = fresh
+        eyes = null
+        LlamaNative.setGentle(fresh, gentleNow)
+        LlamaNative.setWarmth(fresh, warmthNow)
+        AppLog.i("AI", "The model's open on the AI chip again")
+        return true
+    }
+
+    /** Lets go of the model now: it's [lost], and the AI chip's link with it. */
+    @Synchronized
+    private fun letGo() {
+        val h = handle
+        handle = 0L
+        if (h != 0L) LlamaNative.unload(h)
+        engineSaid()
+    }
 
     /** How fast the last prompt was read, in tokens a second: what a prompt of a given length will take. */
     @Volatile
@@ -38,6 +118,7 @@ class LocalEngine private constructor(
             return work()
         } finally {
             if (runner != Runner.CPU) guard(false)
+            if (engineSaid()) chipError = true
         }
     }
 
@@ -67,14 +148,13 @@ class LocalEngine private constructor(
                 return true
             }
         }
-        val code = guarded {
+        val code = onChip({ pieces > 0 }) { now ->
             LlamaNative.generate(
-                h, messages.map { it.role }.toTypedArray(), messages.map { it.content.toByteArray(Charsets.UTF_8) }.toTypedArray(),
+                now, messages.map { it.role }.toTypedArray(), messages.map { it.content.toByteArray(Charsets.UTF_8) }.toTypedArray(),
                 maxTokens, temperature, sink,
             )
         }
-        noteSpeeds(h, started, readIn, pieces)
-        return ended(h, code)
+        return ended(code) { noteSpeeds(it, started, readIn, pieces) }
     }
 
     override fun prefill(messages: List<AiMessage>): AiEnd {
@@ -82,13 +162,14 @@ class LocalEngine private constructor(
         if (h == 0L || messages.isEmpty()) return AiEnd.FAILED
         lastError = null
         val started = System.nanoTime()
-        val code = guarded {
-            LlamaNative.prefill(h, messages.map { it.role }.toTypedArray(), messages.map { it.content.toByteArray(Charsets.UTF_8) }.toTypedArray())
+        val code = onChip({ false }) { now ->
+            LlamaNative.prefill(now, messages.map { it.role }.toTypedArray(), messages.map { it.content.toByteArray(Charsets.UTF_8) }.toTypedArray())
         }
         val took = System.nanoTime() - started
-        val read = LlamaNative.lastRead(h)
-        if (code == 0 && took > 300_000_000L && read > 200) readSpeed = read / (took / 1e9f)
-        return ended(h, code)
+        return ended(code) {
+            val read = LlamaNative.lastRead(it)
+            if (code == 0 && took > 300_000_000L && read > 200) readSpeed = read / (took / 1e9f)
+        }
     }
 
     /**
@@ -106,14 +187,16 @@ class LocalEngine private constructor(
     override val canUseTools: Boolean get() = true
 
     override fun gentle(on: Boolean) {
-        val h = handle
         // On the graphics chip, which draws the screen too, it rests longer between steps.
-        if (h != 0L) LlamaNative.setGentle(h, if (!on) 0 else if (runner != Runner.CPU) 30 else 3)
+        gentleNow = if (!on) 0 else if (runner != Runner.CPU) 30 else 3
+        val h = handle
+        if (h != 0L) LlamaNative.setGentle(h, gentleNow)
     }
 
     override fun warmth(level: Warmth) {
+        warmthNow = level.ordinal
         val h = handle
-        if (h != 0L) LlamaNative.setWarmth(h, level.ordinal)
+        if (h != 0L) LlamaNative.setWarmth(h, warmthNow)
     }
 
     /** The projector file the model looks at pictures with, once it's been given it. */
@@ -151,14 +234,16 @@ class LocalEngine private constructor(
                 return true
             }
         }
-        val code = guarded {
+        val code = onChip({ pieces > 0 }) { now ->
+            // Opened again on the AI chip, the model's given its eyes again first.
+            if (this.eyes != eyes && !LlamaNative.attachVision(now, eyes.absolutePath)) return@onChip -1
+            this.eyes = eyes
             LlamaNative.see(
-                h, messages.map { it.role }.toTypedArray(), messages.map { it.content.toByteArray(Charsets.UTF_8) }.toTypedArray(),
+                now, messages.map { it.role }.toTypedArray(), messages.map { it.content.toByteArray(Charsets.UTF_8) }.toTypedArray(),
                 picture.rgb, picture.width, picture.height, maxTokens, temperature, sink,
             )
         }
-        noteSpeeds(h, started, readIn, pieces)
-        return ended(h, code)
+        return ended(code) { noteSpeeds(it, started, readIn, pieces) }
     }
 
     override val heldTokens: Int get() = handle.let { if (it == 0L) 0 else LlamaNative.held(it) }
@@ -179,13 +264,14 @@ class LocalEngine private constructor(
         if (h == 0L || messages.isEmpty()) return AiEnd.FAILED
         lastError = null
         val started = System.nanoTime()
-        val code = guarded {
-            LlamaNative.prefillChat(h, ToolChat.json(messages).toString().toByteArray(Charsets.UTF_8), ToolChat.json(tools).toString().toByteArray(Charsets.UTF_8))
+        val code = onChip({ false }) { now ->
+            LlamaNative.prefillChat(now, ToolChat.json(messages).toString().toByteArray(Charsets.UTF_8), ToolChat.json(tools).toString().toByteArray(Charsets.UTF_8))
         }
         val took = System.nanoTime() - started
-        val read = LlamaNative.lastRead(h)
-        if (code == 0 && took > 300_000_000L && read > 200) readSpeed = read / (took / 1e9f)
-        return ended(h, code)
+        return ended(code) {
+            val read = LlamaNative.lastRead(it)
+            if (code == 0 && took > 300_000_000L && read > 200) readSpeed = read / (took / 1e9f)
+        }
     }
 
     override fun chat(
@@ -213,16 +299,18 @@ class LocalEngine private constructor(
                 return true
             }
         }
-        val code = guarded {
+        val code = onChip({ pieces > 0 }) { now ->
             LlamaNative.chat(
-                h, messages.toString().toByteArray(Charsets.UTF_8),
+                now, messages.toString().toByteArray(Charsets.UTF_8),
                 if (tools.length() == 0) ByteArray(0) else tools.toString().toByteArray(Charsets.UTF_8),
                 maxTokens, temperature, false, sink,
             )
         }
-        noteSpeeds(h, started, readIn, pieces)
-        val end = ended(h, code)
-        val reply = runCatching { org.json.JSONObject(String(LlamaNative.lastReply(h), Charsets.UTF_8)) }.getOrNull()
+        var reply: org.json.JSONObject? = null
+        val end = ended(code) {
+            noteSpeeds(it, started, readIn, pieces)
+            reply = runCatching { org.json.JSONObject(String(LlamaNative.lastReply(it), Charsets.UTF_8)) }.getOrNull()
+        }
         return end to reply
     }
 
@@ -231,14 +319,22 @@ class LocalEngine private constructor(
         if (h != 0L) LlamaNative.yieldAhead(h)
     }
 
-    private fun ended(h: Long, code: Int): AiEnd = when (code) {
-        0 -> AiEnd.DONE
-        1 -> AiEnd.LENGTH
-        2 -> AiEnd.CANCELLED
-        3 -> AiEnd.TOO_LONG
-        else -> {
-            lastError = String(LlamaNative.error(h), Charsets.UTF_8).ifBlank { null }
-            AiEnd.FAILED
+    /**
+     * How a call that returned [code] ended; with the model still open, [after] reads what the call left in it (its
+     * handle given). The error's the model's own, unless it was let go of ([onChip] said why).
+     */
+    private inline fun ended(code: Int, after: (Long) -> Unit = {}): AiEnd {
+        val h = handle
+        if (h != 0L) after(h)
+        return when (code) {
+            0 -> AiEnd.DONE
+            1 -> AiEnd.LENGTH
+            2 -> AiEnd.CANCELLED
+            3 -> AiEnd.TOO_LONG
+            else -> {
+                if (h != 0L) lastError = String(LlamaNative.error(h), Charsets.UTF_8).ifBlank { null }
+                AiEnd.FAILED
+            }
         }
     }
 
@@ -293,6 +389,7 @@ class LocalEngine private constructor(
             val note = String(LlamaNative.guessNote(h), Charsets.UTF_8)
             if (note.isNotEmpty()) AppLog.w("AI", "Guessing ahead: $note")
             LlamaNative.unload(h)
+            engineSaid()
         }
     }
 
@@ -328,11 +425,28 @@ class LocalEngine private constructor(
                     )
                 }
             }
-            if (onChip) guard(true)
-            val handle = try {
+            val load = {
                 LlamaNative.load(file.absolutePath, wantContext, Device.threads(), Device.readingThreads(), copy, chip?.index ?: -1, guess, guesser?.absolutePath)
+            }
+            if (onChip) guard(true)
+            var chipSaid = false
+            var handle = try {
+                load()
             } finally {
                 if (onChip) guard(false)
+                chipSaid = engineSaid()
+            }
+            if (handle == 0L && runner == Runner.NPU && (chipSaid || String(LlamaNative.loadError(), Charsets.UTF_8).startsWith("ggml-hex"))) {
+                // The AI chip's link went bad: let go of, the model's opened once more with a new one.
+                AppLog.w("AI", "Opening ${file.name} on the AI chip failed: ${String(LlamaNative.loadError(), Charsets.UTF_8)}. Trying again with a new link to it")
+                LlamaNative.resetChips()
+                if (onChip) guard(true)
+                handle = try {
+                    load()
+                } finally {
+                    if (onChip) guard(false)
+                    engineSaid()
+                }
             }
             if (handle == 0L) {
                 val why = String(LlamaNative.loadError(), Charsets.UTF_8)
@@ -353,7 +467,33 @@ class LocalEngine private constructor(
                 } + if (note.isNotEmpty()) " ($note)" else "")
             }
             val held = String(LlamaNative.describe(handle), Charsets.UTF_8).substringAfterLast('\n').trim().toIntOrNull() ?: wantContext
-            return LocalEngine(handle, held, runner, guard)
+            val again: (() -> Long)? = if (runner == Runner.NPU) {
+                {
+                    guard(true)
+                    try { load() } finally { guard(false) }
+                }
+            } else null
+            return LocalEngine(handle, held, runner, guard, again)
+        }
+
+        /**
+         * Puts what llama.cpp and the chips' parts said since it was last done into KoLib's log (their warnings and
+         * errors, and the AI chip's word on its link). Whether any of it was an error of the AI chip's.
+         */
+        internal fun engineSaid(): Boolean {
+            val said = runCatching { String(LlamaNative.takeLog(), Charsets.UTF_8) }.getOrDefault("")
+            var chip = false
+            for (line in said.lineSequence()) {
+                if (line.length < 3) continue
+                val text = "Engine: " + line.substring(2)
+                when (line[0]) {
+                    'E' -> AppLog.e("AI", text)
+                    'W' -> AppLog.w("AI", text)
+                    else -> AppLog.i("AI", text)
+                }
+                if (line[0] == 'E' && line.contains("ggml-hex")) chip = true
+            }
+            return chip
         }
 
         /** What's said when [runner]'s chip can't open a model. */

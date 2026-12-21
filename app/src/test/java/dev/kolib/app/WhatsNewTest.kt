@@ -169,6 +169,18 @@ class WhatsNewTest {
         assertEquals(null, WhatsNew.setupSeenBefore("3.8"))
     }
 
+    /** 3.8.6's notes: its own about the AI chip first, then 3.8.5's (and those before it). */
+    @Test
+    fun the386NotesAreItsOwnThen385s() {
+        val notes = WhatsNew.notes("3.8.6")!!.map { it.title }
+        val of385 = WhatsNew.notes("3.8.5")!!.map { it.title }
+        assertEquals(dev.kolib.app.tr("The AI chip keeps working"), notes.first())
+        assertEquals(of385, notes.drop(1))
+        assertTrue(notes.first() !in of385)
+        assertTrue(WhatsNew.seenBefore("3.8.6") != null)
+        assertEquals(null, WhatsNew.setupSeenBefore("3.8.6"))
+    }
+
     /** The first thing it says is that the layout's been reworked. */
     @Test
     fun theReworkedLayoutComesFirst() {

@@ -66,7 +66,18 @@ internal object LlamaNative {
      */
     external fun guesses(handle: Long): LongArray
     external fun loadError(): ByteArray
+    /** Closes the model; on a chip, the chip's link to KoLib is let go of too, where nothing else uses it. */
     external fun unload(handle: Long)
+    /**
+     * Lets go of each chip's link to KoLib where nothing uses it (the AI chip's, so far), so the next model opened on it
+     * makes a new one. How many were let go of.
+     */
+    external fun resetChips(): Int
+    /**
+     * What llama.cpp and the chips' parts said since this was last asked, a line each, its first letter E, W or I (an
+     * error, a warning or a note): their warnings and errors, and the AI chip's word on its link.
+     */
+    external fun takeLog(): ByteArray
     external fun stop(handle: Long)
     /** How the next token is picked from now on, beside each answer's temperature (see [Sampling]). */
     external fun setSampling(handle: Long, topK: Int, topP: Float, minP: Float, penaltyRepeat: Float, penaltyPresent: Float)

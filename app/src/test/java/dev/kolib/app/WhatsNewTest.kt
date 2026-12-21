@@ -174,9 +174,9 @@ class WhatsNewTest {
     fun the386NotesAreItsOwnThen385s() {
         val notes = WhatsNew.notes("3.8.6")!!.map { it.title }
         val of385 = WhatsNew.notes("3.8.5")!!.map { it.title }
-        assertEquals(dev.kolib.app.tr("The AI chip keeps working"), notes.first())
-        assertEquals(of385, notes.drop(1))
-        assertTrue(notes.first() !in of385)
+        assertEquals(listOf(dev.kolib.app.tr("The AI chip keeps working"), dev.kolib.app.tr("Updates come through your browser")), notes.take(2))
+        assertEquals(of385, notes.drop(2))
+        assertTrue(notes.take(2).none { it in of385 })
         assertTrue(WhatsNew.seenBefore("3.8.6") != null)
         assertEquals(null, WhatsNew.setupSeenBefore("3.8.6"))
     }

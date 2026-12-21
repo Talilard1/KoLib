@@ -1111,10 +1111,9 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         val notes = "### What's new\n\n- Look a word up in a small card by the word\n- Summaries and questions about a book\n- **Updates** from inside the app\n"
         val json = """{"tag_name":"v2.1","html_url":"https://github.com/Talilard1/KoLib/releases/tag/v2.1","body":"$notes",
           "assets":[{"name":"KoLib-2.1-arm64-v8a.apk","size":24800676,"browser_download_url":"https://github.com/Talilard1/KoLib/releases/download/v2.1/KoLib-2.1-arm64-v8a.apk"}]}"""
-        val handed = ArrayList<File>()
+        val opened = ArrayList<String>()
         val updater = dev.kolib.app.update.Updater(
-            context, scope, installed = "2.0", abis = listOf("arm64-v8a"), fetch = { json },
-            open = { _, _ -> dev.kolib.app.ai.ModelStore.Answer(200, ByteArray(24_800_676).inputStream()) }, verify = { null }, install = { handed += it },
+            context, scope, installed = "2.0", abis = listOf("arm64-v8a"), fetch = { json }, browse = { opened += it; true },
         )
         compose.setContent { AppSurface(ThemeChoice.SYSTEM) { dev.kolib.app.ui.update.UpdateWindow(updater) } }
         // Nothing to say: nothing shown.
@@ -1126,10 +1125,14 @@ ${chapters.keys.joinToString("\n") { """<item id="$it" href="text/$it.xhtml" med
         compose.onNodeWithTag("update-notes").assertTextEquals("•  Look a word up in a small card by the word\n•  Summaries and questions about a book\n•  Updates from inside the app")
         compose.waitForIdle()
         shoot("99_update_phone")
+        // Update: the browser downloads it, and the window says what to do then.
         compose.onNodeWithTag("update-go").performClick()
-        compose.waitUntil(20_000) { updater.state.value is dev.kolib.app.update.Updater.State.Installing }
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Installing KoLib 2.1…").fetchSemanticsNodes().isNotEmpty() }
-        assertEquals(24_800_676L, handed.single().length())
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Downloading KoLib 2.1…").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(listOf("https://github.com/Talilard1/KoLib/releases/download/v2.1/KoLib-2.1-arm64-v8a.apk"), opened)
+        compose.onNodeWithTag("update-how").assertExists()
+        shoot("99_update_browser_phone")
+        compose.onNodeWithTag("update-done").performClick()
+        compose.onNodeWithTag("update-window").assertDoesNotExist()
     }
 
     @Test

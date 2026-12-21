@@ -215,8 +215,8 @@ See what a word means without leaving the page: the AI says what it means, and w
 
 **And also**
 
-- Updates from inside the app: KoLib tells you when there's a new version, shows you what's new, and
-  downloads and installs it for you.
+- Updates from inside the app: KoLib tells you when there's a new version and shows you what's new.
+  Tap Update and your browser downloads it; open the download to install it.
 - A short tour of each screen the first time you open it, and a guided setup for the reader. You can
   turn the tours off.
 - Sample books to try it with: three classics and a short comic.

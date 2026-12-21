@@ -88,7 +88,7 @@ object WhatsNew {
         "3.5.1" -> tr("These came in 3.5. If you're updating from 3.5 and have seen them already, you can skip this.")
         "3.7.1" -> tr("The first two are new in 3.7.1. The rest came in 3.7, so if you're updating from 3.7 you've seen them already.")
         "3.7.2" -> tr("The first one is new in 3.7.2. The next two came in 3.7.1 and the rest in 3.7, so you may have seen them already.")
-        "3.8.6" -> tr("The first one is new in 3.8.6. The rest came in 3.8.5, 3.8, 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
+        "3.8.6" -> tr("The first two are new in 3.8.6. The rest came in 3.8.5, 3.8, 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
         "3.8.5" -> tr("The first eight are new in 3.8.5. The rest came in 3.8, 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
         "3.8" -> tr("The first two are new in 3.8. The rest came in 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
         else -> null
@@ -107,6 +107,10 @@ object WhatsNew {
             Note(
                 Icons.Outlined.Memory, tr("The AI chip keeps working"),
                 tr("If the AI chip stops answering, KoLib now starts it again by itself, so you no longer have to close KoLib to get the AI back."),
+            ),
+            Note(
+                Icons.Outlined.SystemUpdate, tr("Updates come through your browser"),
+                tr("Tap Update and your browser downloads the new KoLib. Open the download to install it. KoLib no longer needs permission to install apps."),
             ),
         ) + notes("3.8.5").orEmpty()
         // 3.8.5's own, then 3.8's (and those before it).

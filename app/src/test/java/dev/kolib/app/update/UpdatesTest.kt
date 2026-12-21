@@ -1,9 +1,7 @@
 package dev.kolib.app.update
 
 import android.content.Context
-import android.content.pm.PackageInstaller
 import androidx.test.core.app.ApplicationProvider
-import dev.kolib.app.ai.ModelStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -82,49 +80,17 @@ class UpdatesTest {
     }
 
     private fun updater(
-        latest: () -> String = { release() }, installed: String = "2.0", body: ByteArray = ByteArray(1009) { 7 },
-        verify: (File) -> String? = { null }, installedFiles: ArrayList<File> = ArrayList(), alone: Boolean = true, code: Int = 200,
+        latest: () -> String = { release() }, installed: String = "2.0", opened: ArrayList<String> = ArrayList(),
+        browser: Boolean = true, alone: Boolean = true,
     ) = Updater(
         context, scope, installed = installed, abis = listOf("arm64-v8a"), fetch = { latest() },
-        open = { _, _ -> ModelStore.Answer(code, body.inputStream()) }, verify = verify, install = { installedFiles += it }, canLookAlone = alone,
+        browse = { opened += it; browser }, canLookAlone = alone,
     )
 
     private fun wait(u: Updater, until: (Updater.State) -> Boolean): Updater.State {
         val end = System.currentTimeMillis() + 10_000
         while (!until(u.state.value) && System.currentTimeMillis() < end) Thread.sleep(10)
         return u.state.value
-    }
-
-    /** Waits until Android has been handed [count] files, and the work of handing them over is done. */
-    private fun handedOver(handed: List<File>, count: Int) {
-        val end = System.currentTimeMillis() + 10_000
-        while (handed.size < count && System.currentTimeMillis() < end) Thread.sleep(10)
-        Thread.sleep(150)
-    }
-
-    @Test
-    fun aDownloadCanBeStopped() {
-        // A download that never ends by itself.
-        val slow = object : java.io.InputStream() {
-            override fun read(): Int { Thread.sleep(20); return 7 }
-            override fun read(b: ByteArray, off: Int, len: Int): Int { Thread.sleep(20); b[off] = 7; return 1 }
-        }
-        val handed = ArrayList<File>()
-        val u = Updater(
-            context, scope, installed = "2.0", abis = listOf("arm64-v8a"), fetch = { release() },
-            open = { _, _ -> ModelStore.Answer(200, slow) }, verify = { null }, install = { handed += it }, canLookAlone = true,
-        )
-        u.lookNow()
-        val found = wait(u) { it is Updater.State.Available } as Updater.State.Available
-        u.update(found.release)
-        val going = wait(u) { it is Updater.State.Downloading && it.bytes > 0 } as Updater.State.Downloading
-        assertEquals(1009L, going.total)
-        // It can't be closed while it's downloading; stopped, it's on offer again and nothing was installed.
-        u.dismiss()
-        assertTrue(u.state.value is Updater.State.Downloading)
-        u.stop()
-        assertTrue(wait(u) { it is Updater.State.Available } is Updater.State.Available)
-        assertTrue(handed.isEmpty())
     }
 
     @Test
@@ -196,87 +162,46 @@ class UpdatesTest {
     }
 
     @Test
-    fun anUpdateIsDownloadedCheckedAndHandedToAndroid() {
-        val handed = ArrayList<File>()
-        val checked = ArrayList<Long>()
-        val u = updater(verify = { checked += it.length(); null }, installedFiles = handed)
+    fun anUpdateIsHandedToTheBrowser() {
+        val opened = ArrayList<String>()
+        val u = updater(opened = opened)
         u.lookNow()
         val found = wait(u) { it is Updater.State.Available } as Updater.State.Available
+        // The file made for this device, from KoLib's own releases: the browser downloads it.
         u.update(found.release)
-        val installing = wait(u) { it is Updater.State.Installing }
-        assertTrue(installing is Updater.State.Installing)
-        handedOver(handed, 1)
-        assertEquals(listOf(1009L), checked)
-        assertEquals("KoLib-2.1.apk", handed.single().name)
-        assertEquals(1009L, handed.single().length())
-        // It can't be closed while Android has it. Turned down there, it's on offer again; failed, it says why.
+        assertEquals(Updater.State.Downloading(found.release), u.state.value)
+        assertEquals(listOf("https://github.com/Talilard1/KoLib/releases/download/v2.1/KoLib-2.1-arm64-v8a.apk"), opened)
+        // If the browser didn't start it, every file of that version is on its page. Closed, it's done with.
+        assertTrue(u.openPage(found.release))
+        assertEquals("https://github.com/Talilard1/KoLib/releases/tag/v2.1", opened.last())
         u.dismiss()
-        assertTrue(u.state.value is Updater.State.Installing)
-        u.installResult(PackageInstaller.STATUS_FAILURE_ABORTED, null)
-        assertTrue(u.state.value is Updater.State.Available)
-        u.update(found.release)
-        wait(u) { it is Updater.State.Installing }
-        handedOver(handed, 2)
-        u.installResult(PackageInstaller.STATUS_FAILURE_STORAGE, "not enough room")
-        assertEquals("The update couldn't be installed: not enough room", (u.state.value as Updater.State.Failed).message)
-        assertTrue((u.state.value as Updater.State.Failed).installing)
+        assertEquals(Updater.State.Idle, u.state.value)
     }
 
     @Test
-    fun anUpdateDownloadedAlreadyIsntDownloadedAgain() {
-        val handed = ArrayList<File>()
-        var downloads = 0
-        val u = Updater(
-            context, scope, installed = "2.0", abis = listOf("arm64-v8a"), fetch = { release() },
-            open = { _, _ -> downloads++; ModelStore.Answer(200, ByteArray(1009) { 7 }.inputStream()) },
-            verify = { null }, install = { handed += it }, canLookAlone = true,
-        )
+    fun withNoBrowserItSaysSo() {
+        val u = updater(browser = false)
         u.lookNow()
         val found = wait(u) { it is Updater.State.Available } as Updater.State.Available
-        assertFalse(u.downloaded(found.release))
         u.update(found.release)
-        wait(u) { it is Updater.State.Installing }
-        handedOver(handed, 1)
-        // Android didn't install it (Auto Blocker on a Samsung stops it, for one): offered again, saying so, and tried
-        // again from the file downloaded already.
-        u.installResult(PackageInstaller.STATUS_FAILURE_ABORTED, null)
-        assertTrue((u.state.value as Updater.State.Available).stopped)
-        assertTrue(u.downloaded(found.release))
-        u.update(found.release)
-        handedOver(handed, 2)
-        assertEquals(1, downloads)
-        assertEquals("KoLib-2.1.apk", handed.last().name)
-        // Kept while KoLib is opened again before it's installed; gone once the update has been.
-        u.installResult(PackageInstaller.STATUS_FAILURE_ABORTED, null)
-        updater(installed = "2.0").lookIfDue()
-        assertTrue(u.downloaded(found.release))
-        updater(installed = "2.1").lookIfDue()
-        assertFalse(u.downloaded(found.release))
+        assertEquals("No browser could open the download. Install a web browser and try again.", (u.state.value as Updater.State.Failed).message)
     }
 
     @Test
-    fun aDownloadThatIsntAKoLibUpdateIsntInstalled() {
-        val handed = ArrayList<File>()
-        val u = updater(verify = { "That download isn't a KoLib update, so it wasn't installed." }, installedFiles = handed)
-        u.lookNow()
-        val found = wait(u) { it is Updater.State.Available } as Updater.State.Available
-        u.update(found.release)
-        val failed = wait(u) { it is Updater.State.Failed } as Updater.State.Failed
-        assertEquals("That download isn't a KoLib update, so it wasn't installed.", failed.message)
-        assertTrue(handed.isEmpty())
-        assertTrue(File(context.cacheDir, "updates").listFiles().orEmpty().isEmpty())
-        // A file cut short, or an error from the site: not installed either.
-        val short = updater(body = ByteArray(10), installedFiles = handed)
-        short.lookNow()
-        short.update((wait(short) { it is Updater.State.Available } as Updater.State.Available).release)
-        assertEquals("The download didn't come through whole. Try again.", (wait(short) { it is Updater.State.Failed } as Updater.State.Failed).message)
-        val missing = updater(code = 404, installedFiles = handed)
-        missing.lookNow()
-        missing.update((wait(missing) { it is Updater.State.Available } as Updater.State.Available).release)
-        assertEquals("The download failed (error 404).", (wait(missing) { it is Updater.State.Failed } as Updater.State.Failed).message)
-        assertTrue(handed.isEmpty())
-        // A real check of a file that isn't an app at all.
-        val junk = File(context.cacheDir, "junk.apk").apply { writeText("not an app") }
-        assertEquals("That download isn't a KoLib update, so it wasn't installed.", Updater.verifyApk(context, junk))
+    fun updatesDownloadedByEarlierVersionsAreClearedAway() {
+        val old = File(context.cacheDir, "updates").apply { mkdirs() }
+        File(old, "KoLib-3.8.5.apk").writeText("an older download")
+        updater().lookIfDue()
+        assertFalse(old.exists())
+    }
+
+    /** KoLib doesn't install apps itself (Play Protect warns about new apps that can): neither permission is asked for. */
+    @Test
+    fun koLibDoesntAskToInstallApps() {
+        @Suppress("DEPRECATION")
+        val asked = context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty().toList()
+        assertTrue("android.permission.INTERNET" in asked)
+        assertFalse("android.permission.REQUEST_INSTALL_PACKAGES" in asked)
+        assertFalse("android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" in asked)
     }
 }

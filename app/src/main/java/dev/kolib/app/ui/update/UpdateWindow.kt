@@ -1,9 +1,5 @@
 package dev.kolib.app.ui.update
 
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
-import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -43,9 +39,9 @@ import dev.kolib.app.update.Updater
 import dev.kolib.app.update.Updates
 
 /**
- * What the updater has to show: a newer version with what's new in it and the choice to update, its
- * download as it comes, the install, or what went wrong; and, when the user asked, that there's nothing
- * newer. Nothing while there's nothing to say.
+ * What the updater has to show: a newer version with what's new in it and the choice to update, what to do once
+ * the browser has its download, or what went wrong; and, when the user asked, that there's nothing newer.
+ * Nothing while there's nothing to say.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -54,7 +50,6 @@ fun UpdateWindow(updater: Updater) {
     val context = LocalContext.current
     val s = state
     if (s == Updater.State.Idle) return
-    fun page(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 
     FloatingWindow(onDismiss = { updater.dismiss() }, Modifier.testTag("update-window"), maxWidth = 520.dp) {
         Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 14.dp)) {
@@ -64,7 +59,6 @@ fun UpdateWindow(updater: Updater) {
                     when (s) {
                         is Updater.State.Available -> tr("KoLib {0} is available", s.release.version)
                         is Updater.State.Downloading -> tr("Downloading KoLib {0}…", s.release.version)
-                        is Updater.State.Installing -> tr("Installing KoLib {0}…", s.release.version)
                         is Updater.State.Failed -> tr("KoLib {0} is available", s.release.version)
                         else -> tr("Updates")
                     },
@@ -90,59 +84,39 @@ fun UpdateWindow(updater: Updater) {
                     }
                 }
                 is Updater.State.Available -> {
-                    if (s.stopped) {
-                        Text(tr("The update wasn't installed."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                        AutoBlockerNote()
-                    } else {
-                        Text(tr("You have {0}.", updater.installed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    Text(tr("You have {0}.", updater.installed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Notes(s.release)
                     if (s.release.apkUrl == null) {
                         Text(tr("There's no download for this device in that version yet."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                     }
                     Buttons {
-                        // Not installed (the phone may only let some apps install): the file from its page instead.
-                        if (s.stopped) TextButton(onClick = { page(s.release.page) }) { Text(tr("Open the download page")) }
-                        else TextButton(onClick = { updater.skip(s.release) }) { Text(tr("Skip this version")) }
+                        TextButton(onClick = { updater.skip(s.release) }) { Text(tr("Skip this version")) }
                         TextButton(onClick = { updater.dismiss() }, modifier = Modifier.testTag("update-later")) { Text(tr("Not now")) }
                         if (s.release.apkUrl != null) Button(onClick = { updater.update(s.release) }, modifier = Modifier.testTag("update-go")) {
-                            // Downloaded already: it's only installed.
-                            val downloaded = remember(s) { updater.downloaded(s.release) }
-                            Text(
-                                when {
-                                    downloaded -> tr("Install")
-                                    s.release.apkBytes > 0 -> tr("Update ({0})", Fmt.bytes(context, s.release.apkBytes).orEmpty())
-                                    else -> tr("Update")
-                                }
-                            )
+                            Text(if (s.release.apkBytes > 0) tr("Update ({0})", Fmt.bytes(context, s.release.apkBytes).orEmpty()) else tr("Update"))
                         }
-                        else Button(onClick = { page(s.release.page) }) { Text(tr("Open the download page")) }
+                        else Button(onClick = { updater.openPage(s.release) }) { Text(tr("Open the download page")) }
                     }
                 }
                 is Updater.State.Downloading -> {
-                    LinearProgressIndicator(
-                        progress = { if (s.total > 0) (s.bytes.toFloat() / s.total).coerceIn(0f, 1f) else 0f },
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 6.dp).testTag("update-progress"),
+                    Text(
+                        tr("Your browser is downloading it. When it's done, open the download to install it. The first time, Android asks you to let your browser install apps."),
+                        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp).testTag("update-how"),
                     )
                     Text(
-                        tr("{0} of {1}", Fmt.bytes(context, s.bytes).orEmpty(), Fmt.bytes(context, s.total).orEmpty()),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tr("Your books and settings stay as they are."),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp),
                     )
-                    Buttons { TextButton(onClick = { updater.stop() }) { Text(tr("Cancel")) } }
-                }
-                is Updater.State.Installing -> {
-                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp))
-                    Text(
-                        tr("Android may ask you to confirm. The first time, it also asks you to let KoLib install updates. KoLib closes while it's updated: open it again afterwards."),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Buttons {
+                        // If the browser didn't start it: every file of that version, on its page.
+                        TextButton(onClick = { updater.openPage(s.release) }) { Text(tr("Open the download page")) }
+                        Button(onClick = { updater.dismiss() }, modifier = Modifier.testTag("update-done")) { Text(tr("Close")) }
+                    }
                 }
                 is Updater.State.Failed -> {
                     Text(s.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                    if (s.installing) AutoBlockerNote()
                     Buttons {
                         TextButton(onClick = { updater.dismiss() }) { Text(tr("Close")) }
-                        TextButton(onClick = { page(s.release.page) }) { Text(tr("Open the download page")) }
                         Button(onClick = { updater.update(s.release) }) { Text(tr("Try again")) }
                     }
                 }
@@ -166,36 +140,4 @@ private fun androidx.compose.foundation.layout.ColumnScope.Notes(release: Releas
 @Composable
 private fun Buttons(content: @Composable () -> Unit) {
     FlowRow(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalArrangement = Arrangement.Center) { content() }
-}
-
-/**
- * On a Samsung, why an update may not have installed: Auto Blocker stops apps from outside the Galaxy Store and Play
- * Store being installed, updates to KoLib included. How to turn it off, and a way to Settings.
- */
-@Composable
-private fun AutoBlockerNote(samsung: Boolean = Build.MANUFACTURER.equals("samsung", ignoreCase = true)) {
-    if (!samsung) return
-    val context = LocalContext.current
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth().padding(top = 10.dp).testTag("update-auto-blocker"),
-    ) {
-        Column(Modifier.padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
-            Text(tr("Samsung's Auto Blocker may have stopped it."), style = MaterialTheme.typography.titleSmall)
-            Text(
-                tr("Turn it off in Settings > Security and privacy > Auto Blocker, then try again. You can turn it back on afterwards."),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, end = 6.dp),
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = {
-                    // Security and privacy, where Auto Blocker is; or Settings itself, if that can't be opened.
-                    listOf(Settings.ACTION_SECURITY_SETTINGS, Settings.ACTION_SETTINGS).firstOrNull { action ->
-                        runCatching { context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-                    }
-                }) { Text(tr("Open Settings")) }
-            }
-        }
-    }
 }

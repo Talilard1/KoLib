@@ -4409,5 +4409,11 @@
 "The AI chip stopped answering. Try again.",
 "The first one is new in 3.8.6. The rest came in 3.8.5, 3.8, 3.7.2, 3.7.1 and 3.7, so you may have seen them already.",
 "The AI chip keeps working",
-"If the AI chip stops answering, KoLib now starts it again by itself, so you no longer have to close KoLib to get the AI back."
+"If the AI chip stops answering, KoLib now starts it again by itself, so you no longer have to close KoLib to get the AI back.",
+"The first two are new in 3.8.6. The rest came in 3.8.5, 3.8, 3.7.2, 3.7.1 and 3.7, so you may have seen them already.",
+"Updates come through your browser",
+"Tap Update and your browser downloads the new KoLib. Open the download to install it. KoLib no longer needs permission to install apps.",
+"Your browser is downloading it. When it's done, open the download to install it. The first time, Android asks you to let your browser install apps.",
+"Your books and settings stay as they are.",
+"No browser could open the download. Install a web browser and try again."
 ]

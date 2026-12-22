@@ -1,0 +1,33 @@
+@fr
+4411|Les mises à jour ouvrent l’installateur d’Android
+4412|Quand vous mettez à jour depuis KoLib, il télécharge la nouvelle version et ouvre l’installateur d’Android, où vous touchez Mettre à jour.
+@de
+4411|Updates öffnen den Installer von Android
+4412|Wenn du KoLib in der App aktualisierst, lädt es die neue Version herunter und öffnet den Installer von Android. Dort tippst du auf Aktualisieren.
+@es
+4411|Las actualizaciones abren el instalador de Android
+4412|Cuando actualizas desde KoLib, descarga la nueva versión y abre el instalador de Android, donde tocas Actualizar.
+@it
+4411|Gli aggiornamenti aprono il programma di installazione di Android
+4412|Quando aggiorni da KoLib, scarica la nuova versione e apre il programma di installazione di Android, dove tocchi Aggiorna.
+@nl
+4411|Updates openen het installatieprogramma van Android
+4412|Als je KoLib vanuit de app bijwerkt, downloadt het de nieuwe versie en opent het het installatieprogramma van Android. Daar tik je op Bijwerken.
+@pt
+4411|As atualizações abrem o instalador do Android
+4412|Quando você atualiza pelo KoLib, ele baixa a nova versão e abre o instalador do Android, onde você toca em Atualizar.
+@ro
+4411|Actualizările deschid programul de instalare Android
+4412|Când actualizezi din KoLib, acesta descarcă noua versiune și deschide programul de instalare Android, unde atingi Actualizează.
+@ru
+4411|Обновления открывают установщик Android
+4412|Когда вы обновляете KoLib из приложения, он скачивает новую версию и открывает установщик Android, где нужно нажать «Обновить».
+@ja
+4411|アップデートはAndroidのインストーラーで
+4412|KoLibの中からアップデートすると、新しいバージョンをダウンロードしてAndroidのインストーラーを開きます。そこで「アップデート」をタップしてください。
+@ko
+4411|업데이트는 Android 설치 프로그램으로 열려요
+4412|KoLib 안에서 업데이트하면 새 버전을 내려받고 Android 설치 프로그램을 열어요. 거기서 업데이트를 누르세요.
+@zh
+4411|更新会打开 Android 安装程序
+4412|在 KoLib 中更新时，它会下载新版本并打开 Android 安装程序，你在那里点按“更新”即可。

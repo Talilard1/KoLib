@@ -4409,5 +4409,7 @@
 "The AI chip stopped answering. Try again.",
 "The first one is new in 3.8.6. The rest came in 3.8.5, 3.8, 3.7.2, 3.7.1 and 3.7, so you may have seen them already.",
 "The AI chip keeps working",
-"If the AI chip stops answering, KoLib now starts it again by itself, so you no longer have to close KoLib to get the AI back."
+"If the AI chip stops answering, KoLib now starts it again by itself, so you no longer have to close KoLib to get the AI back.",
+"Updates open Android's installer",
+"When you update from inside KoLib, it downloads the new version and opens Android's installer, where you tap Update."
 ]

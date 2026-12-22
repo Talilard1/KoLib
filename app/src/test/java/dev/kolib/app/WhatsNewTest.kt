@@ -169,15 +169,21 @@ class WhatsNewTest {
         assertEquals(null, WhatsNew.setupSeenBefore("3.8"))
     }
 
-    /** 3.8.6's notes: its own about the AI chip first, then 3.8.5's (and those before it). */
+    /**
+     * 3.8.6's notes: only what changed since 3.8, the last version put out. Its own about the AI chip and updates first,
+     * then 3.8.5's, which wasn't put out on its own; nothing from 3.8 or before, and no word of 3.8.5.
+     */
     @Test
-    fun the386NotesAreItsOwnThen385s() {
-        val notes = WhatsNew.notes("3.8.6")!!.map { it.title }
+    fun the386NotesAreOnlyWhatChangedSince38() {
+        val notes = WhatsNew.notes("3.8.6")!!
+        val titles = notes.map { it.title }
+        val of38 = WhatsNew.notes("3.8")!!.map { it.title }
         val of385 = WhatsNew.notes("3.8.5")!!.map { it.title }
-        assertEquals(dev.kolib.app.tr("The AI chip keeps working"), notes.first())
-        assertEquals(of385, notes.drop(1))
-        assertTrue(notes.first() !in of385)
-        assertTrue(WhatsNew.seenBefore("3.8.6") != null)
+        assertEquals(listOf(dev.kolib.app.tr("The AI chip keeps working"), dev.kolib.app.tr("Updates open Android's installer")), titles.take(2))
+        assertEquals(of385.filter { it !in of38 }, titles.drop(2))
+        assertTrue(titles.none { it in of38 })
+        assertTrue(notes.none { "3.8.5" in it.title || "3.8.5" in it.text })
+        assertEquals(null, WhatsNew.seenBefore("3.8.6"))
         assertEquals(null, WhatsNew.setupSeenBefore("3.8.6"))
     }
 

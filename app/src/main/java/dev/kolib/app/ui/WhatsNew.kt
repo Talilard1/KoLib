@@ -88,7 +88,6 @@ object WhatsNew {
         "3.5.1" -> tr("These came in 3.5. If you're updating from 3.5 and have seen them already, you can skip this.")
         "3.7.1" -> tr("The first two are new in 3.7.1. The rest came in 3.7, so if you're updating from 3.7 you've seen them already.")
         "3.7.2" -> tr("The first one is new in 3.7.2. The next two came in 3.7.1 and the rest in 3.7, so you may have seen them already.")
-        "3.8.6" -> tr("The first one is new in 3.8.6. The rest came in 3.8.5, 3.8, 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
         "3.8.5" -> tr("The first eight are new in 3.8.5. The rest came in 3.8, 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
         "3.8" -> tr("The first two are new in 3.8. The rest came in 3.7.2, 3.7.1 and 3.7, so you may have seen them already.")
         else -> null
@@ -102,48 +101,59 @@ object WhatsNew {
 
     /** The notes for KoLib [version] (its name, as "3.5"); null for a version that has none. */
     fun notes(version: String): List<Note>? = when (version.substringBefore('-').substringBefore(' ').trim()) {
-        // 3.8.6's own, then 3.8.5's (and those before it): 3.8.5 wasn't put out on its own.
+        // Everything since 3.8, the last version put out: 3.8.5 wasn't put out on its own, so its changes are 3.8.6's.
         "3.8.6" -> listOf(
             Note(
                 Icons.Outlined.Memory, tr("The AI chip keeps working"),
                 tr("If the AI chip stops answering, KoLib now starts it again by itself, so you no longer have to close KoLib to get the AI back."),
             ),
-        ) + notes("3.8.5").orEmpty()
+            Note(
+                Icons.Outlined.SystemUpdate, tr("Updates open Android's installer"),
+                tr("When you update from inside KoLib, it downloads the new version and opens Android's installer, where you tap Update."),
+            ),
+        ) + since38()
         // 3.8.5's own, then 3.8's (and those before it).
-        "3.8.5" -> listOf(
-            Note(
-                Icons.Outlined.EditNote, tr("Edit many books at once"),
-                tr("Choose some books, or open a collection, and change their series, authors, tags, collections and more in one go. Each book shows as it will look before you save."),
-            ),
-            Note(
-                Icons.Outlined.FormatListNumbered, tr("Titles and series numbers your way"),
-                tr("Type how titles should look, like 01 Title or Title Book 1, and take old numbers out of them. KoLib works out each book's number from its title or date, or the AI does."),
-            ),
-            Note(
-                Icons.Outlined.AutoAwesome, tr("The AI fills in the details"),
-                tr("In Edit details, the AI can fill in any detail, one at a time or all at once, and look the book up online if you like. You choose what to keep and can ask again for any of them."),
-            ),
-            Note(
-                Icons.Outlined.RecordVoiceOver, tr("Descriptions in a character's voice"),
-                tr("Write with AI can tell a book's description as one of its characters, chosen from those the AI finds in the book or typed in."),
-            ),
-            Note(
-                Icons.Outlined.ViewAgenda, tr("A tidier Edit details"),
-                tr("Edit details, the AI window and the dictionary settings are laid out in cards, with a layout made for phones and one for tablets."),
-            ),
-            Note(
-                Icons.Outlined.Dashboard, tr("Covers glide wherever you tap"),
-                tr("Open a book's details beside the shelf and the covers glide into their new places, whichever row the book is in, even when you've scrolled down."),
-            ),
-            Note(
-                Icons.Outlined.Swipe, tr("Swipe from book to book"),
-                tr("Where a book's details fill the screen, swipe left or right for the next or previous book on the shelf, as you swipe between tabs."),
-            ),
-            Note(
-                Icons.Outlined.Animation, tr("Smoother all round"),
-                tr("Screens, book pages and menus open and close more smoothly, covers press in when you tap them, and More is sorted into groups."),
-            ),
-        ) + notes("3.8").orEmpty()
+        "3.8.5" -> since38() + notes("3.8").orEmpty()
+        else -> older(version)
+    }
+
+    /** What came after 3.8 in 3.8.5. */
+    private fun since38(): List<Note> = listOf(
+        Note(
+            Icons.Outlined.EditNote, tr("Edit many books at once"),
+            tr("Choose some books, or open a collection, and change their series, authors, tags, collections and more in one go. Each book shows as it will look before you save."),
+        ),
+        Note(
+            Icons.Outlined.FormatListNumbered, tr("Titles and series numbers your way"),
+            tr("Type how titles should look, like 01 Title or Title Book 1, and take old numbers out of them. KoLib works out each book's number from its title or date, or the AI does."),
+        ),
+        Note(
+            Icons.Outlined.AutoAwesome, tr("The AI fills in the details"),
+            tr("In Edit details, the AI can fill in any detail, one at a time or all at once, and look the book up online if you like. You choose what to keep and can ask again for any of them."),
+        ),
+        Note(
+            Icons.Outlined.RecordVoiceOver, tr("Descriptions in a character's voice"),
+            tr("Write with AI can tell a book's description as one of its characters, chosen from those the AI finds in the book or typed in."),
+        ),
+        Note(
+            Icons.Outlined.ViewAgenda, tr("A tidier Edit details"),
+            tr("Edit details, the AI window and the dictionary settings are laid out in cards, with a layout made for phones and one for tablets."),
+        ),
+        Note(
+            Icons.Outlined.Dashboard, tr("Covers glide wherever you tap"),
+            tr("Open a book's details beside the shelf and the covers glide into their new places, whichever row the book is in, even when you've scrolled down."),
+        ),
+        Note(
+            Icons.Outlined.Swipe, tr("Swipe from book to book"),
+            tr("Where a book's details fill the screen, swipe left or right for the next or previous book on the shelf, as you swipe between tabs."),
+        ),
+        Note(
+            Icons.Outlined.Animation, tr("Smoother all round"),
+            tr("Screens, book pages and menus open and close more smoothly, covers press in when you tap them, and More is sorted into groups."),
+        ),
+    )
+
+    private fun older(version: String): List<Note>? = when (version.substringBefore('-').substringBefore(' ').trim()) {
         // 3.8's own, then 3.7.2's (which has 3.7.1's and 3.7's after it): many will come to it from 3.6.2.
         "3.8" -> listOf(
             Note(
